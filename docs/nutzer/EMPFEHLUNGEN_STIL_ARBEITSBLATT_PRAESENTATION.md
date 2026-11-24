@@ -174,3 +174,37 @@ Teilaufgabe richten sich die Teilpunkte nach dem Aufwand (Ankreuzen 0,5 P, ein
 ausformuliertes Beispiel 1,5 P). Teilaufgaben bekommen ganze Punkte (`points=`), halbe
 Punkte gibt es nur bei einzelnen Erwartungen im `:::expectation`. Die Gewichtung der
 Aufgaben orientiert sich an der Unterrichtszeit laut Kompetenzhorizont.
+
+Die Punkte folgen der Zeit, nie umgekehrt: Fehlt nach Kürzungen Arbeitszeit, kommen Aufgaben
+dazu -- die Punkte werden nicht auf eine Zielsumme hochgerechnet, sonst stimmt
+„1 P ≈ 1 min“ nicht mehr.
+
+## Klausuren: Länge nach Arbeitszeit, nicht nach Seitenzahl
+
+Ob eine Klausur zu lang ist, entscheidet die geschätzte Arbeitszeit, nicht die Seitenzahl.
+Seiten füllen sich vor allem mit Material, Antwortlinien und Vorlagen, Zeit kosten vor allem
+Begründungen -- wer nach Seiten kürzt, streicht deshalb meist genau den Anspruch. Zu viele
+Seiten zuerst über das Layout lösen (Operatorentabelle auf die Titelseite ohne `--!` danach,
+kürzere Kastentexte, passende Antwortflächen), erst dann über Inhalt.
+
+## Klausuren: Gesamtcheck nach jeder Kürzung
+
+Nach jeder Kürzungs- oder Änderungsrunde drei Dinge neu prüfen, nicht nur die geänderte Stelle:
+
+- **Arbeitszeit:** passt die Summe noch zur Dauer (siehe oben)?
+- **AFB-Verteilung, neu bewertet:** Wird aus „Nenne und begründe“ ein „Nenne“, sinkt auch die
+  AFB der Teilaufgabe -- `afb=` anpassen, statt die alte Angabe stehen zu lassen.
+- **Kompetenzhorizont:** Ist jede geprüfte Kompetenz noch durch mindestens eine Teilaufgabe
+  abgedeckt?
+
+## Klausuren: Begründungen mit Gerüst kürzen statt streichen
+
+Begründungen tragen den Anspruch (AFB 2/3). Kosten sie zu viel Zeit, sie mit einem Gerüst
+verkürzen (Satzanfang wie `§ …, weil …`, „in einem Satz“, eine statt drei Begründungen), statt
+sie ganz zu streichen.
+
+## Klausuren: Transfer statt Unterrichtsfall
+
+Klausuraufgaben übernehmen nicht 1:1 die Fälle, die im Unterricht durchgespielt wurden. Der
+Fall ist neu; zusammengehörige Hinweise dürfen aber nah beieinanderstehen, damit die
+Schwierigkeit im Übertragen liegt und nicht im Zusammensuchen.
