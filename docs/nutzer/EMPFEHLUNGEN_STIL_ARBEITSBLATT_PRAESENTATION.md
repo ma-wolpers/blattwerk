@@ -131,4 +131,46 @@ zweiten Variable ist -- hier zusätzlich `in Abhängigkeit von $s$` ergänzen, d
 Operator nicht in die Irre führt. Passt kein Operator der offiziellen Liste inhaltlich
 (z. B. bei rein mechanischen Instruktionen wie "kürzen"), die Formulierung frei lassen
 (ggf. **fett** statt `!!...!!`), statt einen unpassenden Operator zu erzwingen oder die
-Anweisung ganz ohne Verb zu lassen.
+Anweisung ganz ohne Verb zu lassen. **In Klausuren (`.kbw`) gilt das nicht:** Dort läuft jede
+Handlungsanweisung über einen Operator der Liste, notfalls umformuliert, z. B.
+`!!Gib!! … an, ob … wahr oder falsch ist` statt „Entscheide“ oder
+`!!Gib!! mit Verbindungslinien an, …` statt „Verbinde“.
+
+## Material genau dort, wo es gebraucht wird
+
+Ein `:::material` steht direkt vor der ersten (Teil-)Aufgabe, die es braucht -- nicht
+früher (z. B. alle Materialien gesammelt am Aufgabenanfang) und nicht später. Gilt für
+Arbeitsblätter, Klausuren und Präsentationen gleichermaßen. Material verrät die Antwort
+nicht: Was SuS herauslesen sollen, steht dort ohne Fettdruck oder andere Hervorhebung.
+
+## Teilaufgaben unabhängig und sprachlich eindeutig
+
+- **Keine Teilaufgabe setzt das Ergebnis einer früheren voraus.** Sonst wird dieselbe
+  Lücke doppelt bestraft. Beispiel: Erst „Nenne die vier Netzwerktopologien“, dann
+  „Ordne eine Topologie zu“ -- besser die Namen in der Zuordnungsaufgabe vorgeben und
+  das Wissen separat abfragen (z. B. „Zeichne die Topologie Ring“), ans Ende gestellt.
+- **Sprachlich muss immer klar sein, was erwartet wird.** Keine Sammelfragen, die mehrere
+  Leistungen in einen Satz packen, keine unpräzisen Bezüge („in Mias Ablauf“), keine
+  Lösungshinweise in Klammern (`(URL → IP-Adresse)`).
+- **Fachbegriffe nur, wenn sie behandelt wurden** (z. B. „redundant“, „Datenschutzrichtlinie“);
+  sonst in einfacher Sprache umschreiben.
+
+## Wahr/Falsch-Aufgaben mit Beispiel oder Gegenbeispiel
+
+Statt „Korrigiere die falschen Aussagen“ zu jeder Aussage ein Beispiel (wenn wahr) oder
+Gegenbeispiel (wenn falsch) verlangen, direkt unter der Aussage. So gibt es bei jeder
+Aussage etwas Fachliches zu schreiben, und wer eine wahre Aussage für falsch hält,
+verschwendet keine Zeit mit einer Korrektur, für die es keine Punkte geben kann. Im
+Erwartungshorizont Urteil und Beispiel getrennt bepunkten; ein fachlich richtiges
+Beispiel zählt auch bei falschem Kreuz. Aufbau je Aussage: `:::columns cols=2 widths="3 1"`
+mit Aussage und `:::mc inline=true` (wahr/falsch), darunter `:::lines`.
+
+## Klausuren: Punkte nach Arbeitszeit
+
+1 Punkt entspricht etwa 1 Minute Arbeitszeit einer durchschnittlichen Schülerin bzw.
+eines durchschnittlichen Schülers; dazu kommen rund 10 Minuten Puffer für Lesen, Trinken
+und Orientierung. Eine 75-Minuten-Klausur hat also etwa 65 Punkte. Auch innerhalb einer
+Teilaufgabe richten sich die Teilpunkte nach dem Aufwand (Ankreuzen 0,5 P, ein
+ausformuliertes Beispiel 1,5 P). Teilaufgaben bekommen ganze Punkte (`points=`), halbe
+Punkte gibt es nur bei einzelnen Erwartungen im `:::expectation`. Die Gewichtung der
+Aufgaben orientiert sich an der Unterrichtszeit laut Kompetenzhorizont.
