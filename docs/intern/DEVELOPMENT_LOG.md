@@ -7,6 +7,7 @@ Regel:
 - Bugfix-Only-Changes koennen ohne Eintrag erfolgen.
 
 ## [Unreleased]
+- [intern] `bw_libs/app_paths.atomic_write_text` schreibt mit `newline=""` (2026-11-28, Freigabe der Nutzerin): unter Windows wurde aus jedem `\n` ein CRLF, obwohl der Vault LF nutzt. Gleich in allen `bw_libs`-Kopien (geprüft von bw-gui `tests/test_consumer_bw_libs_in_sync.py`); Test liegt im Kursplaner (`tests/test_atomic_write_text.py`).
 
 - **Kurzentwurf: Antizipationen in Quellreihenfolge, ohne Anführungszeichen; sichtbare Leerzeilen (2026-11-25).** Bisher sammelte `_SegmentBuilder` `s<` und `ant<` in zwei Strings, `render_html._activity_cell_text` hängte alle Antizipationen hinter alle `s<`. Jetzt ist `activities: tuple[ActivityEntry, ...]` (`model.py`) die eine Quelle der Spalte; `aktivitaeten`/`antizipiert` sind abgeleitete Properties (`activity_text`), die Validator-Vererbung erbt weiter nur `s<`-Einträge. Neue Module (Ausnahme-Regel für `render_html.py`): `cell_html.py` (`render_cell_text`, verschoben aus `render_html._render_text`, mit `line_renderer` und Leerzeilen-Klasse `cell-gap`) und `activity_cell.py` (`activity_cell_html`, `split_utterance`/`render_utterance`/`line_has_quotes`). `cell_text.label_block` entfällt. Neue Warnung `KZF155` (abhakbar, eine pro `ant<`-Block) über `_SegmentBuilder.report_quoted_ant_line`; `KZF154`/`KZF155` teilen `_ackable_line_warning`. Vorlage und Stil-Empfehlungen ohne Anführungszeichen. Tests: `tests/test_kurzentwurf_cell_text.py`.
 
