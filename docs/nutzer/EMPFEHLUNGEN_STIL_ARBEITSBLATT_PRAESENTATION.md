@@ -230,6 +230,12 @@ als Liste zeigen:
 - **Antwort nicht im Aufgabentext:** Steckt die erwartete Antwort schon in der Frage (z. B.
   „Welche Angaben fehlen, damit man Problem und Lösung nachvollziehen kann?“ → „Problem und
   Lösung“)? Was nur abgeschrieben werden kann, bekommt höchstens einen kleinen Punktanteil.
+- **Textbausteine:** Ein Satzanfang oder Etikett im Antwortfeld steht nur dort, wo es der
+  Antwort näher bringt, z. B. „Dafür spricht … / Dagegen spricht … / Mein Fazit: …“ bei
+  Abwägungen oder „Wespe:“ / „Biene:“, wenn zwei Teile gefordert sind. Reine Satzgerüste
+  wie „Wenn …, hilft die Doku, weil …“, „…, weil …“ oder „Ich ergänze …“ nehmen nur Platz
+  weg. Kein Baustein verrät einen bepunkteten Teil der Antwort (z. B. die Position einer
+  Ergänzung).
 - **Erkennbarer Zweck:** Fragt eine Aufgabe nach dem Nutzen von etwas (Dokumentation,
   Kommentare, Tests), zeigt der Fall einen Moment, in dem es wirklich gebraucht wird, und
   sagt, wobei es hilft. Ein Beispiel, in dem es auch ohne ginge, lässt die Sache überflüssig
