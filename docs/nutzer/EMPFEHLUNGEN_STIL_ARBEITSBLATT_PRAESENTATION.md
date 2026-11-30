@@ -227,6 +227,13 @@ als Liste zeigen:
   (Namen von Programmbereichen) zählt nicht. Einträge in die Reihenfolge eines fachlichen
   Ablaufs bringen (z. B. Dokumentation: Idee, Planung, Entwicklung, Reflexion) setzt
   dagegen Fachwissen über den Ablauf voraus.
+- **Antwort nicht im Aufgabentext:** Steckt die erwartete Antwort schon in der Frage (z. B.
+  „Welche Angaben fehlen, damit man Problem und Lösung nachvollziehen kann?“ → „Problem und
+  Lösung“)? Was nur abgeschrieben werden kann, bekommt höchstens einen kleinen Punktanteil.
+- **Erkennbarer Zweck:** Fragt eine Aufgabe nach dem Nutzen von etwas (Dokumentation,
+  Kommentare, Tests), zeigt der Fall einen Moment, in dem es wirklich gebraucht wird, und
+  sagt, wobei es hilft. Ein Beispiel, in dem es auch ohne ginge, lässt die Sache überflüssig
+  wirken.
 - **Nur Behandeltes:** Kommt jeder Inhalt in den Stunden oder Materialien vor? Was nur in
   einem optionalen Tutorial stand, gilt nicht als behandelt.
 - **Hilfsmittel:** Was dürfen die Lernenden nachschlagen (z. B. eine Befehlsliste)? Keine
