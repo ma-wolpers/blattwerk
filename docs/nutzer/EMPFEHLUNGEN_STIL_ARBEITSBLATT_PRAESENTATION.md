@@ -155,15 +155,18 @@ nicht: Was SuS herauslesen sollen, steht dort ohne Fettdruck oder andere Hervorh
 - **Fachbegriffe nur, wenn sie behandelt wurden** (z. B. „redundant“, „Datenschutzrichtlinie“);
   sonst in einfacher Sprache umschreiben.
 
-## Wahr/Falsch-Aufgaben mit Beispiel oder Gegenbeispiel
+## Fehlerhafte Aussagen richtig angeben statt Wahr/Falsch
 
-Statt „Korrigiere die falschen Aussagen“ zu jeder Aussage ein Beispiel (wenn wahr) oder
-Gegenbeispiel (wenn falsch) verlangen, direkt unter der Aussage. So gibt es bei jeder
-Aussage etwas Fachliches zu schreiben, und wer eine wahre Aussage für falsch hält,
-verschwendet keine Zeit mit einer Korrektur, für die es keine Punkte geben kann. Im
-Erwartungshorizont Urteil und Beispiel getrennt bepunkten; ein fachlich richtiges
-Beispiel zählt auch bei falschem Kreuz. Aufbau je Aussage: `:::columns cols=2 widths="3 1"`
-mit Aussage und `:::mc inline=true` (wahr/falsch), darunter `:::lines`.
+Statt Wahr/Falsch-Aufgaben nur falsche Aussagen vorgeben: „Jede Aussage enthält genau
+einen Fehler. !!Gib!! sie jeweils richtig an.“ Darunter je Aussage ein `:::lines`. So gibt
+es bei jeder Aussage etwas Fachliches zu tun, niemand rät per Kreuz, und alle Aussagen
+kosten ähnlich viel Zeit. Wahre Aussagen taugen dafür nicht: Verlangt man zu ihnen ein
+bestätigendes Beispiel oder eine Begründung, gibt es keinen naheliegenden Lösungsweg
+(„Wie soll ich darauf kommen?“), und viele wahre Aussagen sind bloße Festlegungen, die
+sich nicht begründen lassen. Jede Aussage enthält genau einen echten Denkfehler, keinen
+Fehler, der nur an einer Konvention hängt (siehe `docs/intern/ARBEITSBLATT_NOTIZEN.md`
+zu Fehlersuche-Aufgaben). Im Erwartungshorizont je Aussage den erkannten Fehler und die
+richtige Angabe bepunkten.
 
 ## Klausuren: Punkte nach Arbeitszeit
 
