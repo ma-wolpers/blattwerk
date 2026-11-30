@@ -206,6 +206,16 @@ Begründungen tragen den Anspruch (AFB 2/3). Kosten sie zu viel Zeit, sie mit ei
 verkürzen (Satzanfang wie `§ …, weil …`, „in einem Satz“, eine statt drei Begründungen), statt
 sie ganz zu streichen.
 
+## Klausuren: Beurteilen-Aufgaben mit beiden Urteilsrichtungen
+
+Bei Beurteilen-, Erörtern- und Bewerten-Aufgaben antizipieren Lösung und Erwartungen
+**beide** möglichen Urteile mit ihren typischen Argumenten („eher erfüllt, weil …“ und
+„eher nicht erfüllt, weil …“), nicht nur das Urteil, das die Lehrkraft selbst fällen würde.
+Bepunktet werden die Abwägung und ein dazu passendes Urteil, nicht die Richtung. Prüfen,
+ob die Situation das Urteil überhaupt trägt: Ein Kriterium wie „fair“ setzt zum Beispiel
+mehrere Projekte voraus, die verglichen werden, und passt nicht zu einer einzelnen Gruppe
+mit nur einem Projekt.
+
 ## Klausuren: Transfer statt Unterrichtsfall
 
 Klausuraufgaben übernehmen nicht 1:1 die Fälle, die im Unterricht durchgespielt wurden. Der
