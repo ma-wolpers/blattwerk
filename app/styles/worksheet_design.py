@@ -5,7 +5,7 @@ from __future__ import annotations
 from dataclasses import dataclass
 
 from .color_profile_presets import _COLOR_PROFILE_PRESETS
-from .diagram_palette import data_palette_css
+from .diagram_palette import data_palette_css, place_value_palette_css
 
 
 COLOR_PROFILE_ORDER = list(_COLOR_PROFILE_PRESETS.keys())
@@ -224,6 +224,7 @@ h1 {
 :root {{
     --theme-accent-main: {accent_main};
 {data_palette_css(accent_main, bw_mode)}
+{place_value_palette_css(bw_mode)}
     --theme-accent-secondary: {accent_secondary};
     --theme-accent-secondary-soft: {accent_secondary_soft};
     --theme-accent-soft: {accent_soft};

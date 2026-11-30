@@ -143,8 +143,31 @@ def test_values_row_is_automatic_and_labels_are_optional():
 def test_color_modes(colors, expected):
     """`decimals` tönt nur Nachkommaspalten, `all` auch Ganze, `none` nichts."""
     html = render_diagram_block("placevalue", {"colors": colors}, "2,8")
-    toned = {cls for cls in re.findall(r"pv-col( pv-tone-\d)?", html) if cls}
+    toned = {cls for cls in re.findall(r"pv-col( pv-(?:tone|place)-\d)?", html) if cls}
     assert len(toned) == expected
+
+
+def test_first_three_decimal_places_get_book_colors():
+    """Zehntel, Hundertstel, Tausendstel: feste Buchfarben `pv-place-1..3`; danach Datenpalette."""
+    html = render_diagram_block("placevalue", {}, "0,2345")
+    assert re.search(r"pv-col pv-place-1'>z</th>", html)
+    assert re.search(r"pv-col pv-place-2'>h</th>", html)
+    assert re.search(r"pv-col pv-place-3'>t</th>", html)
+    assert re.search(r"pv-col pv-tone-4'>zt</th>", html)
+
+
+def test_place_value_palette_is_red_blue_green_and_gray_in_black_white():
+    """Buchfarben: rot, blau, grün unabhängig vom Profil; S/W wie die ersten Datengrautöne."""
+    from app.styles.diagram_palette import data_palette, place_value_palette
+
+    def channels(color: str) -> tuple[int, int, int]:
+        return tuple(int(color[i: i + 2], 16) for i in (1, 3, 5))
+
+    red, blue, green = (channels(color) for color in place_value_palette(False))
+    assert red[0] > max(red[1], red[2])
+    assert blue[2] > max(blue[0], blue[1])
+    assert green[1] > max(green[0], green[2])
+    assert place_value_palette(True) == data_palette("#123456", True)[:3]
 
 
 def test_ones_column_has_thick_line_and_comma_in_header():

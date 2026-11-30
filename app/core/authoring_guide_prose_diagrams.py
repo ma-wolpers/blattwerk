@@ -68,8 +68,9 @@ DIAGRAM_PROSE_SECTIONS: dict[str, str] = {
         "Stellenwertzeile im Kopf (… 10, 1, 1/10 …). Ohne Angabe nur, wenn die Tafel Nachkommastellen hat."
     ),
     "block:placevalue.colors": (
-        "`decimals` färbt die Nachkommaspalten wie im Buch, `all` alle Spalten, `none` keine. Die Töne kommen aus "
-        "dem Farbprofil (im Schwarz-Weiß-Profil Grau)."
+        "`decimals` färbt die Nachkommaspalten wie im Buch, `all` alle Spalten, `none` keine. Zehntel sind immer "
+        "rot, Hundertstel blau, Tausendstel grün; weitere Spalten bekommen Töne aus dem Farbprofil (im "
+        "Schwarz-Weiß-Profil alles Grau)."
     ),
     "block:placevalue.comma": ("`false` lässt das Komma in leeren Einerzellen weg (sonst vorgedruckt)."),
     "block:placevalue.labels": ("`numbers` beschriftet die Zeilen mit 1), 2) …, `letters` mit a), b) …"),

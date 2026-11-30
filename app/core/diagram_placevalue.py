@@ -8,8 +8,9 @@ Lehrkraft, 2026-11-22):
   fehlende Zeilen bleiben leer, so entsteht auch eine leere Vorlage.
 * ``values`` Stellenwertzeile im Kopf (``… 10 1 1/10 …``); ohne Angabe nur, wenn die Tafel
   Nachkommastellen hat.
-* ``colors`` ``none`` | ``decimals`` (Standard, wie im Buch) | ``all``: Töne aus der
-  Datenpalette des Farbprofils (im S/W-Profil Grau), Kopf kräftiger als die Zellen.
+* ``colors`` ``none`` | ``decimals`` (Standard, wie im Buch) | ``all``: Zehntel rot,
+  Hundertstel blau, Tausendstel grün wie im Schulbuch, weitere Spalten Töne aus der
+  Datenpalette des Farbprofils; im S/W-Profil alles Grau, Kopf kräftiger als die Zellen.
 * ``comma`` (Standard ja): Komma auch in leeren Einerzellen vorgedruckt.
 * ``labels`` ``none`` (Standard) | ``numbers`` | ``letters``: Zeilen 1) 2) bzw. a) b) links
   außerhalb der Tafel (Buchstaben gehören sonst eher zu Teilaufgaben).
@@ -29,10 +30,12 @@ from .diagram_placevalue_model import NAME_OF, Columns, Row, Table, fraction_tex
 from .diagram_svg import width_style
 from .diagram_text import Cell, make_cell, option_flag, render_cell
 from .document_language import label, language_from_options
+from ..styles.diagram_palette import PLACE_VALUE_HUES
 
 __all__ = ["check", "estimate_weight", "is_empty", "parse", "render"]
 
 _TONE_COUNT = 8
+_PLACE_COLOR_COUNT = len(PLACE_VALUE_HUES)
 _COLOR_MODES = ("none", "decimals", "all")
 _LABEL_STYLES = ("none", "numbers", "letters")
 _FRACTION_MODES = ("mixed", "improper")
@@ -56,7 +59,14 @@ def is_empty(options, table: Table) -> bool:
 
 
 def _tone(exponent: int, colors: str) -> str:
-    """CSS-Klasse des Spaltentons; Nachkommastellen zuerst, damit sie wie im Buch je eine Farbe haben."""
+    """CSS-Klasse des Spaltentons.
+
+    Zehntel, Hundertstel und Tausendstel bekommen die festen Buchfarben `pv-place-1` bis `-3`
+    (rot, blau, grün; `diagram_palette.place_value_palette`), alle weiteren Spalten Töne der
+    Datenpalette des Farbprofils.
+    """
+    if -_PLACE_COLOR_COUNT <= exponent < 0 and colors != "none":
+        return f" pv-place-{-exponent}"
     if exponent < 0 and colors != "none":
         return f" pv-tone-{(-exponent - 1) % _TONE_COUNT + 1}"
     if exponent >= 0 and colors == "all":

@@ -2239,6 +2239,14 @@ pre,
 .pv-table td.pv-tone-6 { background: color-mix(in srgb, var(--diagram-data-6, var(--diagram-tone-fallback)) calc(40% * var(--tint, 1)), white); }
 .pv-table td.pv-tone-7 { background: color-mix(in srgb, var(--diagram-data-7, var(--diagram-tone-fallback)) calc(40% * var(--tint, 1)), white); }
 .pv-table td.pv-tone-8 { background: color-mix(in srgb, var(--diagram-data-8, var(--diagram-tone-fallback)) calc(40% * var(--tint, 1)), white); }
+/* Buchfarben der ersten drei Nachkommastellen: Zehntel rot, Hundertstel blau, Tausendstel grün
+   (app/styles/diagram_palette.py, place_value_palette). Gleiche Abstufung wie die Datentöne. */
+.pv-table th.pv-place-1 { background: color-mix(in srgb, var(--pv-place-1, var(--diagram-tone-fallback)) calc(100% * var(--tint, 1)), white); }
+.pv-table th.pv-place-2 { background: color-mix(in srgb, var(--pv-place-2, var(--diagram-tone-fallback)) calc(100% * var(--tint, 1)), white); }
+.pv-table th.pv-place-3 { background: color-mix(in srgb, var(--pv-place-3, var(--diagram-tone-fallback)) calc(100% * var(--tint, 1)), white); }
+.pv-table td.pv-place-1 { background: color-mix(in srgb, var(--pv-place-1, var(--diagram-tone-fallback)) calc(40% * var(--tint, 1)), white); }
+.pv-table td.pv-place-2 { background: color-mix(in srgb, var(--pv-place-2, var(--diagram-tone-fallback)) calc(40% * var(--tint, 1)), white); }
+.pv-table td.pv-place-3 { background: color-mix(in srgb, var(--pv-place-3, var(--diagram-tone-fallback)) calc(40% * var(--tint, 1)), white); }
 
 /* Flache Abstufungen des Farbprofils, ohne Verläufe und Schatten. Text und Lücken stehen
    immer auf hellem Grund: Die Töne enthalten höchstens gut 20 Prozent Farbe. */

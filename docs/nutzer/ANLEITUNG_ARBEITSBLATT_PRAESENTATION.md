@@ -834,7 +834,7 @@ Stellenwerttafel wie im Schulbuch: dicker Strich nach den Einern, Komma hinter j
 | Option | Art | Erlaubte Werte | Geprüft? | Standard | Erklärung |
 |---|---|---|---|---|---|
 | `align` | Enum | `b`, `block`, `blocksatz`, `c`, `center`, `centre`, `j`, `justify`, `l`, `left`, `links`, `linksbuendig`, `linksbundig`, `m`, `middle`, `mitte`, `r`, `rechts`, `rechtsbuendig`, `rechtsbundig`, `right`, `zentriert` | ja | -- | Horizontale Ausrichtung des Blockinhalts: `left`/`links`, `right`/`rechts`, `center`/`mitte`/`zentriert` oder `block`/`blocksatz` (deutsche und englische Schreibweisen gleichwertig). |
-| `colors` | Enum | `all`, `decimals`, `none` | ja | `decimals` | `decimals` färbt die Nachkommaspalten wie im Buch, `all` alle Spalten, `none` keine. Die Töne kommen aus dem Farbprofil (im Schwarz-Weiß-Profil Grau). |
+| `colors` | Enum | `all`, `decimals`, `none` | ja | `decimals` | `decimals` färbt die Nachkommaspalten wie im Buch, `all` alle Spalten, `none` keine. Zehntel sind immer rot, Hundertstel blau, Tausendstel grün; weitere Spalten bekommen Töne aus dem Farbprofil (im Schwarz-Weiß-Profil alles Grau). |
 | `comma` | Bool | -- | nein | `True` | `false` lässt das Komma in leeren Einerzellen weg (sonst vorgedruckt). |
 | `fraction` | Enum | `improper`, `mixed` | ja | *(keiner)* | Zusatzspalte mit dem Wert als Bruch mit Nenner 10, 100, 1000 …: `mixed` gemischt (2,02 als 2 2/100), `improper` als ein Bruch (202/100). Hat die Zeile eine Lücke, ist auch der Bruch offen. |
 | `fraction_gap` | Bool | -- | nein | `False` | `true` lässt die ganze Bruchspalte im Arbeitsblatt offen (Tafel gegeben, Bruch gesucht). |
