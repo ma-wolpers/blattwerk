@@ -6,6 +6,7 @@ Diese Datei sammelt feste Standards für Arbeitsblätter, die bei der Inhaltsers
 
 - Keine Kopfzeile für Name, Klasse, Datum: `show_student_header: false`
 - Aufgaben ohne Punkte: bei `:::task` kein Parameter `points`
+- Aufgaben ohne Zeitangaben: bei `:::task`/`:::subtask` kein Parameter `time` (Festlegung der Lehrkraft, 2026-11-30). Eine Gesamt-Bearbeitungszeit für das Blatt darf als Hinweis-Box stehen (siehe unten).
 - Operatoren in Aufgaben fett setzen, z. B. **Beschreibt**, **Vergleicht**, **Begründet**
 - Umlaute konsequent verwenden (ä, ö, ü, Ä, Ö, Ü, ß), nicht als ae/oe/ue umschreiben
 - Bearbeitungszeit-Angaben (z. B. in einer Hinweis-Box) nie mit "ca."/"etwa" hedgen, sondern als feste Zeitangabe nennen (z. B. "15 Minuten" statt "ca. 15 Minuten")
