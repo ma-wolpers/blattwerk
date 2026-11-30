@@ -216,6 +216,26 @@ ob die Situation das Urteil überhaupt trägt: Ein Kriterium wie „fair“ setz
 mehrere Projekte voraus, die verglichen werden, und passt nicht zu einer einzelnen Gruppe
 mit nur einem Projekt.
 
+## Klausuren: Endkontrolle vor der Übergabe
+
+Am Ende jedes Klausurentwurfs jede Teilaufgabe gegen diese Fragen prüfen und das Ergebnis
+als Liste zeigen:
+
+- **Fachkompetenz statt Nebenleistung:** Prüft die Teilaufgabe eine Fachkompetenz aus dem
+  Unterricht? Reines Leseverständnis (Textabschnitte zuordnen, eine Stelle im Material
+  wiederfinden) oder Bedienwissen ohne Praxiswert (Namen von Programmbereichen) zählt nicht.
+- **Nur Behandeltes:** Kommt jeder Inhalt in den Stunden oder Materialien vor? Was nur in
+  einem optionalen Tutorial stand, gilt nicht als behandelt.
+- **Hilfsmittel:** Was dürfen die Lernenden nachschlagen (z. B. eine Befehlsliste)? Keine
+  Aufgabe verlangt Auswendigwissen, das nicht vorausgesetzt werden kann.
+- **Aussagen:** nur fehlerhafte Aussagen, die richtig anzugeben sind (siehe oben).
+- **Beurteilen:** beide Urteilsrichtungen antizipiert, und die Situation trägt das Urteil
+  (siehe oben).
+- **Fälle und Namen:** Fallbeispiele erfunden und neu, keine Projekte oder Namen, die es in
+  der Lerngruppe tatsächlich gibt; im Zweifel bei der Lehrkraft nachfragen.
+- Dazu wie immer: Arbeitszeit, AFB-Verteilung, Kompetenzabdeckung (siehe „Gesamtcheck
+  nach jeder Kürzung“).
+
 ## Klausuren: Transfer statt Unterrichtsfall
 
 Klausuraufgaben übernehmen nicht 1:1 die Fälle, die im Unterricht durchgespielt wurden. Der
