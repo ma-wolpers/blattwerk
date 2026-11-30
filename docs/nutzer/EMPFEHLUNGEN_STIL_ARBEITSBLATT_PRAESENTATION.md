@@ -222,8 +222,11 @@ Am Ende jedes Klausurentwurfs jede Teilaufgabe gegen diese Fragen prüfen und da
 als Liste zeigen:
 
 - **Fachkompetenz statt Nebenleistung:** Prüft die Teilaufgabe eine Fachkompetenz aus dem
-  Unterricht? Reines Leseverständnis (Textabschnitte zuordnen, eine Stelle im Material
-  wiederfinden) oder Bedienwissen ohne Praxiswert (Namen von Programmbereichen) zählt nicht.
+  Unterricht? Reines Leseverständnis (Textabschnitten eine Kategorie zuordnen, die schon
+  im Text steckt, eine Stelle im Material wiederfinden) oder Bedienwissen ohne Praxiswert
+  (Namen von Programmbereichen) zählt nicht. Einträge in die Reihenfolge eines fachlichen
+  Ablaufs bringen (z. B. Dokumentation: Idee, Planung, Entwicklung, Reflexion) setzt
+  dagegen Fachwissen über den Ablauf voraus.
 - **Nur Behandeltes:** Kommt jeder Inhalt in den Stunden oder Materialien vor? Was nur in
   einem optionalen Tutorial stand, gilt nicht als behandelt.
 - **Hilfsmittel:** Was dürfen die Lernenden nachschlagen (z. B. eine Befehlsliste)? Keine
