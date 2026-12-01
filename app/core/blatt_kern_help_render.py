@@ -42,6 +42,12 @@ jeder Karte im gedruckten PDF wiederfindet."""
 
 HELP_CARD_LAYOUTS = (HELP_CARD_LAYOUT_SHEET, HELP_CARD_LAYOUT_SINGLE)
 
+HELP_CARD_TITLE_LEVEL = 2
+"""Überschriftenebene des Kartentitels (``<h2 class="help-card-title">``). Zugleich der
+Überschriften-Versatz des Karteninhalts: ``#`` landet so auf ``<h3>``, eine Ebene unter
+dem Titel (gleiche Regel wie `document_type_registry.BELOW_TITLE_HEADING_OFFSET` unter
+dem ``<h1>``-Dokumenttitel)."""
+
 HELP_CARD_MARKER_PREFIX = "BWHC-"
 """Präfix des unsichtbaren Seitenmarkers im Einzelseiten-Layout; vier Ziffern
 Kartennummer folgen (`BWHC-0001`). Wird nach dem Druck aus dem PDF entfernt."""
@@ -148,7 +154,7 @@ def _render_help_card_section(index, block, layout, language=DEFAULT_LANGUAGE):
     block_content = block["content"]
     level = block["level"]
 
-    markdown_converter = _new_markdown_converter()
+    markdown_converter = _new_markdown_converter(heading_offset=HELP_CARD_TITLE_LEVEL)
     body_html = (
         convert_markdown_with_math(markdown_converter, block_content)
         if block_content
@@ -173,7 +179,7 @@ def _render_help_card_section(index, block, layout, language=DEFAULT_LANGUAGE):
     return f"""
 <section class="help-card" data-help-index="{index}">
 {marker_html}<header class="help-card-header">
-<h2>{escape(header_title)}</h2>
+<h{HELP_CARD_TITLE_LEVEL} class="help-card-title">{escape(header_title)}</h{HELP_CARD_TITLE_LEVEL}>
 {level_badge}
 </header>
 <div class="help-card-body">{body_html}</div>
@@ -254,7 +260,7 @@ body {{
     margin: 0 0 0.4em 0;
 }
 
-.help-card-header h2 {
+.help-card-title {
     margin: 0;
     font-size: 1.18em;
 }
