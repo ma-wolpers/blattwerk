@@ -103,3 +103,45 @@ def test_without_selection_percent_is_typed_normally(tk_root):
     editor = _Editor(tk_root, "a")
 
     assert editor._on_editor_percent_key() is None
+
+
+def _at_caret(line, cursor):
+    """Menü ohne Auswahl: schaltet *line* mit dem Cursor an Spalte *cursor* um; Ergebnis mit ``|``."""
+    from app.ui.editor_marker_shortcuts import apply_percent_at_caret
+
+    edit = apply_percent_at_caret(line[:cursor], line[cursor:])
+    assert (edit.strip_left, edit.strip_right) == (cursor, len(line) - cursor)
+    assert edit.select_start == edit.select_end
+    return edit.replacement[: edit.select_start] + "|" + edit.replacement[edit.select_start:]
+
+
+@pytest.mark.parametrize(
+    ("line", "cursor", "expected"),
+    [
+        ("  abc  ", 0, "|  %%abc%%  "),
+        ("  abc  ", 2, "  |%%abc%%  "),
+        ("  abc  ", 3, "  %%a|bc%%  "),
+        ("  abc  ", 5, "  %%abc|%%  "),
+        ("  abc  ", 6, "  %%abc%% | "),
+        ("  %%abc%%  ", 3, "  |abc  "),
+        ("  %%abc%%  ", 5, "  a|bc  "),
+        ("  %%abc%%  ", 8, "  abc|  "),
+        ("  %%abc%%  ", 10, "  abc | "),
+        ("  %%abc%%  ", 1, " | abc  "),
+    ],
+)
+def test_menu_without_selection_toggles_the_whole_line(line, cursor, expected):
+    assert _at_caret(line, cursor) == expected
+
+
+def test_menu_without_selection_twice_restores_line_and_cursor():
+    line = "  Text  "
+    for cursor in range(len(line) + 1):
+        once = _at_caret(line, cursor)
+        position = once.index("|")
+        twice = _at_caret(once.replace("|", ""), position)
+        assert twice == line[:cursor] + "|" + line[cursor:], cursor
+
+
+def test_menu_without_selection_keeps_a_blank_line():
+    assert _at_caret("   ", 1) == " |  "

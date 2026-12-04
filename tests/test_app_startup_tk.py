@@ -48,6 +48,18 @@ def test_start_installs_router_and_window_shortcuts(app):
     assert "Strg+E   Exportieren" in list(app._iter_shortcut_menu_labels())
 
 
+def test_menu_bar_has_bearbeiten_and_greys_editor_menus_without_a_document(app):
+    """Leiste: Datei, Bearbeiten (Alt+B), Ansicht, Einfügen …; ohne Dokument sind Bearbeiten und Einfügen grau."""
+    definitions = app._menu_bar.definitions
+    assert [d.key for d in definitions][:4] == ["file", "edit", "view", "insert_block"]
+    edit = next(d for d in definitions if d.key == "edit")
+    assert (edit.label, edit.alt) == ("Bearbeiten", "b")
+    assert not app._editor_menu_enabled()
+    edit_items = edit.items_provider()
+    assert edit_items and all(item.type in {"disabled", "separator", "submenu"} for item in edit_items)
+    assert edit_items[0].label == "Rückgängig (Strg+Z)"
+
+
 def test_ctrl_shift_d_toggles_the_debug_overlay(app):
     before = bool(app.shortcut_debug_enabled_var.get())
     assert press_key(app.root, "D", state=CONTROL | SHIFT) is True

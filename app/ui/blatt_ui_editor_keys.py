@@ -1,6 +1,8 @@
-"""Schreibbereich: Tastenhandler, Completion-Abgleich beim Tippen, Marker-Tasten, Wortlöschen, Snippets (BlattwerkApp-Mixin).
+"""Schreibbereich: Tastenbindung, Completion-Abgleich beim Tippen, Wortlöschen (BlattwerkApp-Mixin).
 
-Aus ``blatt_ui_editor.py`` ausgelagert (300-Zeilen-Regel); Tasten über den bw-gui-Keyboard-Contract."""
+Aus ``blatt_ui_editor.py`` ausgelagert (300-Zeilen-Regel); Tasten über den bw-gui-Keyboard-Contract.
+Welche Taste was tut, steht in der einen Tabelle ``editor_commands.build_editor_commands``;
+Formatieren und Kommentieren liegen in ``blatt_ui_editor_markers.py``."""
 
 from __future__ import annotations
 
@@ -9,75 +11,56 @@ from bw_libs.shared_gui_core import ensure_bw_gui_on_path
 ensure_bw_gui_on_path()
 from bw_gui.contracts import Key
 from bw_gui.contracts.events import EventResult
-from bw_gui.contracts.key_spec import KeySpec
 from bw_gui.runtime import WidgetShortcutBinder
 
-from .blatt_ui_editor_edits import editor_surface
-from .blatt_ui_editor_multicursor import MATH_CROSSING_MESSAGE, BlattwerkAppEditorMultiCursorMixin
-from .editor_marker_shortcuts import apply_backtick_marker, apply_caret_marker, apply_dollar_marker, apply_highlight_marker, apply_percent_marker, apply_pipe_marker, apply_star_marker, apply_tilde_marker, apply_underscore_marker, selection_crosses_math_boundary
+from .blatt_ui_editor_markers import BlattwerkAppEditorMarkersMixin
+from .editor_commands import build_editor_commands
 from .ui_constants import EDITOR_DOCUMENT_LOADED
 
 
-class BlattwerkAppEditorKeysMixin(BlattwerkAppEditorMultiCursorMixin):
-    """Schreibbereich: Tastenhandler, Completion-Abgleich beim Tippen, Marker-Tasten, Wortlöschen, Snippets (BlattwerkApp-Mixin)."""
+class BlattwerkAppEditorKeysMixin(BlattwerkAppEditorMarkersMixin):
+    """Schreibbereich: Tastenbindung, Completion-Abgleich beim Tippen, Wortlöschen (BlattwerkApp-Mixin)."""
+
+    def _editor_commands(self):
+        """Die Befehlstabelle des Schreibbereichs (``build_editor_commands``), einmal je App gebaut."""
+        commands = getattr(self, "_editor_command_table", None)
+        if commands is None:
+            commands = build_editor_commands(self)
+            self._editor_command_table = commands
+        return commands
 
     def _bind_editor_keys(self):
         """Bind the editor shortcuts on a ``WidgetShortcutBinder`` of the editor (before Text class bindings).
 
-        Every definition is active while the editor itself has text focus. A handler
-        returning ``None`` lets the key reach the Text class binding (e.g. ↑ moves
-        the cursor while no completion is open, a marker key without selection is
-        typed). Modifiers are exact; Shift+Tab therefore no longer needs a no-op
-        binding to keep Tab's completion accept from firing. Ctrl+Shift+Enter keeps
-        rejecting the completion like Ctrl+Enter (formerly Tk picked either binding).
+        Every row of ``_editor_commands()`` with an ``on_key`` handler is bound as
+        ``editor.<binding_id>``; rows without one (undo, clipboard) are bound by
+        bw-gui's multi-cursor controller itself. Every definition is active while
+        the editor itself has text focus. A handler returning ``None`` lets the key
+        reach the Text class binding (e.g. ↑ moves the cursor while no completion is
+        open, a marker key without selection is typed). Modifiers are exact;
+        Shift+Tab therefore no longer needs a no-op binding to keep Tab's completion
+        accept from firing. Ctrl+Shift+Enter keeps rejecting the completion like
+        Ctrl+Enter (formerly Tk picked either binding).
         """
-        _k = KeySpec.parse
-        rows = [
-            (_k("Ctrl+Space"), "completion.trigger", self._on_editor_completion_trigger),
-            # Ctrl+":" -- formerly <Control-colon> plus <Control-Shift-period>; on the German
-            # and US layouts ":" *is* Shift+".", so one logical spec covers both.
-            (_k("Ctrl+:"), "insert_triple_pair", self._on_editor_insert_triple_pair),
-            (_k("Escape (tolerate: Shift)"), "escape", self._on_editor_escape),
-            (_k("Tab"), "completion.tab", self._on_editor_tab),
-            (_k("Up"), "completion.up", self._on_editor_completion_move_up),
-            (_k("Down"), "completion.down", self._on_editor_completion_move_down),
-            (_k("Enter"), "completion.enter", self._on_editor_completion_enter),
-            ([_k("Ctrl+Enter (tolerate: Shift)"), _k("Shift+Enter")], "completion.reject_newline", self._on_editor_completion_reject_and_newline),
-            (_k("Ctrl+Backspace (tolerate: Shift)"), "delete_word_before", self._on_editor_delete_word_before),
-            (_k("Ctrl+Delete (tolerate: Shift)"), "delete_word_after", self._on_editor_delete_word_after),
-            (_k("Ctrl+F"), "find", self._toggle_editor_find_bar),
-            (_k("Ctrl+H"), "replace", self._toggle_editor_replace_bar),
-            (_k("Ctrl+Alt+Up"), "multicursor.add_above", self._on_editor_add_cursor_above),
-            (_k("Ctrl+Alt+Down"), "multicursor.add_below", self._on_editor_add_cursor_below),
-            (KeySpec.char("`"), "marker.backtick", self._on_editor_backtick_key),
-            (KeySpec.char("%"), "marker.percent", self._on_editor_percent_key),
-        ]
-        rows += [
-            (KeySpec.char(marker), f"marker.{name}", lambda event, m=marker: self._on_editor_marker_key(event, m))
-            for name, marker in (("star", "*"), ("underscore", "_"), ("equal", "="), ("tilde", "~"),
-                                 ("caret", "^"), ("bar", "|"), ("dollar", "$"))
-        ]
         keys = WidgetShortcutBinder(self.editor_widget)
-        for spec, binding_id, handler in rows:
+        for command in self._editor_commands():
+            if command.on_key is None:
+                continue
             keys.bind(
-                spec, handler, binding_id=f"editor.{binding_id}", intent=f"editor.{binding_id}",
-                allow_when_text_input=True, applies_when=self._editor_key_condition(binding_id),
+                command.keys, command.on_key, binding_id=f"editor.{command.binding_id}",
+                intent=f"editor.{command.binding_id}", allow_when_text_input=True,
+                applies_when=command.applies_when,
             )
         self._editor_keys = keys
 
-    _SINGLE_CURSOR_BINDINGS = frozenset({"completion.tab", "completion.up", "completion.down", "completion.enter", "completion.reject_newline"})
+    def _editor_single_cursor_applies(self, _event) -> bool:
+        """Ob eine Completion-Taste (Tab, ↑/↓, Enter …) zuständig ist: nur mit einem Cursor.
 
-    def _editor_key_condition(self, binding_id):
-        """Wann eine Editor-Taste zuständig ist; sonst geht sie an den Multi-Cursor-Controller.
-
-        Ein ausgeführter Widget-Shortcut unterdrückt `on_key` auch dann, wenn er `None`
+        Mit mehreren Cursorn bekommt der Multi-Cursor-Controller die Taste. Ein
+        ausgeführter Widget-Shortcut unterdrückt `on_key` auch dann, wenn er `None`
         liefert (bw-gui-Keyboard-Contract), deshalb reicht „nicht zuständig“ im Handler nicht.
         """
-        if binding_id in self._SINGLE_CURSOR_BINDINGS:
-            return lambda _event: not self._editor_multicursor_active()
-        if binding_id.startswith("marker."):
-            return lambda _event: not self._editor_multicursor_active() or self._editor_multicursor_has_selection()
-        return None
+        return not self._editor_multicursor_active()
 
     _EDITOR_ARROWS = frozenset({Key.UP, Key.DOWN, Key.LEFT, Key.RIGHT})
 
@@ -148,199 +131,6 @@ class BlattwerkAppEditorKeysMixin(BlattwerkAppEditorMultiCursorMixin):
         self._queue_editor_outline(immediate=True)
         self._open_editor_completion(auto=False)
         return EventResult.HANDLED
-
-    _MARKER_KEY_HANDLERS = {
-        "*": apply_star_marker,
-        "_": apply_underscore_marker,
-        "=": apply_highlight_marker,
-        "~": apply_tilde_marker,
-        "^": apply_caret_marker,
-        "|": apply_pipe_marker,
-        "$": apply_dollar_marker,
-    }
-    """Marker-Tasten mit einheitlicher `(before, selected, after) -> MarkerEdit`-
-    Signatur. `` ` `` fehlt hier absichtlich -- es braucht zusätzlich das
-    `is_multiline`-Flag und wird in `_on_editor_backtick_key` separat
-    behandelt (siehe dort)."""
-
-    _MARKER_CONTEXT_CHARS = 40
-
-    def _editor_marker_context(self):
-        """Liefert `(before, selected, after)` um die aktuelle Selektion, plus die absoluten Zeichen-Offsets.
-
-        Kontext ist auf `_MARKER_CONTEXT_CHARS` begrenzt -- für die
-        Randlauf-Erkennung reicht ein kurzer Ausschnitt, das volle Dokument
-        muss dafür nicht gelesen werden. Liefert `None`, wenn keine
-        Selektion existiert.
-        """
-        if self.editor_widget is None:
-            return None
-
-        selection = self.editor_widget.tag_ranges("sel")
-        if not selection:
-            return None
-
-        sel_first, sel_last = selection[0], selection[1]
-        return (*self._editor_context_around(sel_first, sel_last), sel_first, sel_last)
-
-    def _editor_context_around(self, sel_first, sel_last):
-        """Liefert `(before, selected, after)` um einen Bereich (für die Randlauf-Erkennung)."""
-        before = self.editor_widget.get(f"{sel_first} -{self._MARKER_CONTEXT_CHARS}c", sel_first)
-        selected = self.editor_widget.get(sel_first, sel_last)
-        after = self.editor_widget.get(sel_last, f"{sel_last} +{self._MARKER_CONTEXT_CHARS}c")
-        return before, selected, after
-
-    def _editor_selection_crosses_math(self, sel_first, sel_last) -> bool:
-        """Prüft die Selektion gegen das GESAMTE Dokument auf eine Formelgrenzen-Überschneidung."""
-        surface = editor_surface(self.editor_widget)
-        return selection_crosses_math_boundary(surface.content(), surface.offset(sel_first), surface.offset(sel_last))
-
-    def _apply_editor_marker_edit(self, sel_first, sel_last, edit) -> None:
-        """Wendet ein `MarkerEdit` an: Text ersetzen, neue (innere) Selektion setzen, Editor-Zustand aktualisieren.
-
-        Reihenfolge ist hier bewusst wichtig (Tk löst einen relativen
-        Indexausdruck wie `"1.7 -1c"` bei JEDEM Aufruf frisch gegen den
-        AKTUELLEN Textinhalt auf, nicht gegen den Zustand zum Zeitpunkt der
-        String-Erzeugung):
-        1. `replace_start`/`replace_end` werden VOR jeder Mutation zu
-           konkreten `"zeile.spalte"`-Strings aufgelöst -- sie beziehen
-           sich auf die ALTE Selektion, deren Zeilenlänge sich durch das
-           gleich folgende `delete()` ändert.
-        2. `select_from`/`select_to` werden dagegen ERST NACH `insert()`
-           aufgelöst -- sie beziehen sich auf `edit.replacement`, dessen
-           Länge von der alten Selektion abweichen kann (z. B.
-           `*Welt*` -> `**Welt**`); vor dem Einfügen existiert dieser
-           Text an der Zielposition schlicht noch nicht.
-        Beide Fehler (zu früh bzw. zu spät aufgelöst) wurden beim Testen
-        mit einem echten Tk-`Text`-Widget als reale Bugs gefunden.
-        """
-        replace_start = self.editor_widget.index(
-            f"{sel_first} -{edit.strip_left}c" if edit.strip_left else sel_first
-        )
-        replace_end = self.editor_widget.index(
-            f"{sel_last} +{edit.strip_right}c" if edit.strip_right else sel_last
-        )
-
-        self.editor_widget.delete(replace_start, replace_end)
-        self.editor_widget.insert(replace_start, edit.replacement)
-
-        select_from = self.editor_widget.index(f"{replace_start} +{edit.select_start}c")
-        select_to = self.editor_widget.index(f"{replace_start} +{edit.select_end}c")
-        self.editor_widget.tag_remove("sel", "1.0", "end")
-        self.editor_widget.tag_add("sel", select_from, select_to)
-        self.editor_widget.mark_set("insert", select_to)
-
-        self.editor_widget.focus_set()
-        self._queue_editor_highlighting(immediate=True)
-        self._queue_editor_diagnostics(immediate=True)
-        self._queue_editor_outline(immediate=True)
-
-    def _on_editor_marker_key(self, event, marker_char):
-        """Dispatcht eine Marker-Tastendruck auf die aktuelle Editor-Selektion.
-
-        Liefert `None` (fällt auf normales Zeichen-Einfügen zurück), wenn
-        nichts selektiert ist -- so bleibt Tippen von `*`/`_`/`=`/`~`/`^`/
-        `|`/`$` außerhalb des dokumentierten "Text markieren, Taste drücken"-
-        Ablaufs unverändert normales Verhalten. Verweigert die Aktion
-        (ohne Textänderung), wenn die Selektion eine `$...$`-Formelgrenze
-        überschneidet -- die konkrete Umsetzung der geforderten Absicherung
-        gegen Formatierungsfehler durch falsche Auswertungsreihenfolge. Bei
-        mehreren Cursorn gilt dasselbe je Region (`_apply_marker_to_regions`).
-        """
-        if self._editor_multicursor_active():
-            handler = self._MARKER_KEY_HANDLERS[marker_char]
-            return self._apply_marker_to_regions(marker_char, lambda before, selected, after, _f, _l: handler(before, selected, after))
-
-        context = self._editor_marker_context()
-        if context is None:
-            return None
-
-        before, selected, after, sel_first, sel_last = context
-        if self._editor_selection_crosses_math(sel_first, sel_last):
-            self.status_var.set(MATH_CROSSING_MESSAGE)
-            return EventResult.HANDLED
-
-        handler = self._MARKER_KEY_HANDLERS[marker_char]
-        edit = handler(before, selected, after)
-        self._apply_editor_marker_edit(sel_first, sel_last, edit)
-        return EventResult.HANDLED
-
-    def _on_editor_backtick_key(self, _event=None):
-        """Wie `_on_editor_marker_key`, aber für `` ` `` mit Einzeilig/Mehrzeilig-Verzweigung."""
-        if self._editor_multicursor_active():
-            return self._apply_marker_to_regions(
-                "`",
-                lambda before, selected, after, first, last: apply_backtick_marker(
-                    before, selected, after, is_multiline=str(first).split(".")[0] != str(last).split(".")[0]
-                ),
-            )
-
-        context = self._editor_marker_context()
-        if context is None:
-            return None
-
-        before, selected, after, sel_first, sel_last = context
-        if self._editor_selection_crosses_math(sel_first, sel_last):
-            self.status_var.set(MATH_CROSSING_MESSAGE)
-            return EventResult.HANDLED
-
-        is_multiline = str(sel_first).split(".")[0] != str(sel_last).split(".")[0]
-        edit = apply_backtick_marker(before, selected, after, is_multiline=is_multiline)
-        self._apply_editor_marker_edit(sel_first, sel_last, edit)
-        return EventResult.HANDLED
-
-    def _on_editor_percent_key(self, _event=None):
-        """`%` bei Auswahl: auskommentieren/entkommentieren (`apply_percent_marker`); ohne Auswahl normales Tippen.
-
-        Mehrzeilig wird die Auswahl vorher auf ganze Zeilen erweitert
-        (`_editor_full_line_selection`), damit jede berührte Zeile vollständig
-        umgeschaltet wird. Eine Auswahl, die eine Formelgrenze schneidet, wird
-        wie bei den anderen Marker-Tasten abgelehnt.
-        """
-        if self._editor_multicursor_active():
-            return self._apply_percent_to_regions()
-
-        context = self._editor_marker_context()
-        if context is None:
-            return None
-
-        before, selected, after, sel_first, sel_last = context
-        is_multiline = str(sel_first).split(".")[0] != str(sel_last).split(".")[0]
-        if is_multiline:
-            sel_first, sel_last = self._editor_full_line_selection(sel_first, sel_last)
-            selected = self.editor_widget.get(sel_first, sel_last)
-        if self._editor_selection_crosses_math(sel_first, sel_last):
-            self.status_var.set(MATH_CROSSING_MESSAGE)
-            return EventResult.HANDLED
-
-        edit = apply_percent_marker(before, selected, after, is_multiline=is_multiline)
-        self._apply_editor_marker_edit(sel_first, sel_last, edit)
-        return EventResult.HANDLED
-
-    def _apply_percent_to_regions(self):
-        """`%` bei mehreren Cursorn: je Auswahl wie mit einem Cursor, mehrzeilig auf ganze Zeilen erweitert."""
-
-        def is_multiline(first, last):
-            return str(first).split(".")[0] != str(last).split(".")[0]
-
-        return self._apply_marker_to_regions(
-            "%",
-            lambda before, selected, after, first, last: apply_percent_marker(before, selected, after, is_multiline=is_multiline(first, last)),
-            resolve_range=lambda first, last: self._editor_full_line_selection(first, last) if is_multiline(first, last) else (first, last),
-        )
-
-    def _editor_full_line_selection(self, sel_first, sel_last):
-        """Erweitert eine mehrzeilige Auswahl auf ganze Zeilen (Zeilenanfang bis Zeilenende).
-
-        Endet die Auswahl ganz am Anfang einer Zeile (Spalte 0, typisch beim
-        zeilenweisen Markieren mit Shift+↓), gehört diese Zeile nicht dazu.
-        Liefert konkrete ``"zeile.spalte"``-Indizes.
-        """
-        start = self.editor_widget.index(f"{sel_first} linestart")
-        end_index = self.editor_widget.index(sel_last)
-        if end_index.endswith(".0"):
-            end_index = self.editor_widget.index(f"{end_index} -1c")
-        return start, self.editor_widget.index(f"{end_index} lineend")
 
     def _on_editor_escape(self, _event=None):
         """Escape: first ends multi-cursor mode, then closes completion and leaves the editor."""

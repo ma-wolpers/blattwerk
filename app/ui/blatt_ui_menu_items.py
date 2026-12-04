@@ -181,8 +181,27 @@ class BlattwerkAppMenuItemsMixin:
     def _iter_shortcut_menu_labels(self):
             """Liefert deduplizierte Shortcut-Hinweise in definierter Reihenfolge."""
 
-            preferences = getattr(self, "user_preferences", {})
-            if not bool(preferences.get("shortcuts_menu_hints_visible", True)):
+            if not self._menu_hints_visible():
                 return
 
             yield from iter_menu_labels(self.keybinding_registry.all())
+
+    def _menu_hints_visible(self) -> bool:
+        """Ob Menüs Tastenkürzel zeigen (Einstellung „Shortcut-Hinweise im Menü anzeigen“).
+
+        Die eine Prüfung für das Menü „Shortcuts“ und für die Hinweise in Klammern
+        hinter Menüeinträgen (``_menu_hint``).
+        """
+        preferences = getattr(self, "user_preferences", {})
+        return bool(preferences.get("shortcuts_menu_hints_visible", True))
+
+    def _menu_hint(self, shortcut):
+        """Die Taste, die ein Menüeintrag in Klammern zeigt, oder ``None``, wenn Hinweise aus sind.
+
+        Args:
+            shortcut: ``KeySpec`` (oder ``None``) aus der Tabelle, die die Taste auch bindet.
+
+        Returns:
+            *shortcut* bzw. ``None``; das Ergebnis geht an ``compose_menu_label``.
+        """
+        return shortcut if self._menu_hints_visible() else None
