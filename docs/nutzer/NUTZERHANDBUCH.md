@@ -55,7 +55,7 @@ Nach einer einmaligen Einrichtung (`register-blattwerk-file-association.ps1`) la
 
 ## 2a) Einstellungen (Registerkarten)
 
-- Einstellungen öffnen: `Datei > Einstellungen…` oder `Strg+,`.
+- Einstellungen öffnen: `Datei > Einstellungen` oder `Strg+,`. „Einstellungen“ und „Beenden“ stehen immer am Ende des Menüs „Datei“.
 - Die Einstellungen sind in Registerkarten organisiert (links scrollbare Tab-Liste, rechts scrollbare Inhalte).
 - Es gibt `Anwenden` (speichert sofort und bleibt offen), `Speichern` (speichert und schließt), `Abbrechen` (verwirft nicht gespeicherte Änderungen).
 - Wichtige Bereiche:
@@ -97,12 +97,14 @@ Die Leiste „Vorschau-Optionen“ über der Vorschau startet eingeklappt; mit �
 
 ## 4) Wichtige Shortcuts (Vorschau)
 
+Alle Tasten stehen auch im Menü „Shortcuts“. Die Vorschau-Tasten gibt es zusätzlich als Einträge im Menü „Ansicht“, jeweils mit der Taste in Klammern; dort wirken sie auch, wenn die Vorschau nicht den Fokus hat. Was für das aktive Dokument nichts zu wählen bietet (z. B. das Seitenformat beim Kurzentwurf), ist im Menü grau.
+
 - `← / →`: Seitenwechsel
 - `↑ / ↓`: Scrollen
-- `S`: Druckprofil wechseln
+- `S`: Kontrast wechseln (Normal / Hoch)
 - `F`: Farbprofil wechseln
 - `4 / Q / 5`: DIN A4 / A4 quer / DIN A5
-- `K`: Black-Screen schnell auf `Beides` setzen
+- `K`: Black-Screen vorher und nachher (nur Präsentationen)
 - `0 / 1`: Seitenbreite / ganze Seite
 - `E / N / U`: Einzel / nebeneinander / untereinander
 - `- / +`: Zoom
@@ -118,7 +120,7 @@ Die Leiste „Vorschau-Optionen“ über der Vorschau startet eingeklappt; mit �
 - `Strg+T`: Theme wechseln
 - `Strg+Shift+F`: Schriftprofil wechseln
 - `Strg+Shift+H`: Lernhilfenansicht öffnen
-- `Esc`: App beenden
+- `Esc`: zurück – schließt ein offenes Fenster oder die Vorschlagsliste, sonst wechselt es zu „Nur Vorschau“
 
 ## 5) Exportdialog-Shortcuts
 
@@ -216,7 +218,7 @@ Die Leiste „Vorschau-Optionen“ über der Vorschau startet eingeklappt; mit �
 - Blattwerk-Syntax wird im Editor farbig dargestellt (Frontmatter, `:::`-Blockkopf, `key=value`-Optionen, Marker `§/%/&`).
 - Für Vervollständigung im aktuellen Kontext `Strg+Leertaste` drücken.
 - Direkt nach `:::` (ohne Leerzeichen) werden automatisch alle möglichen Blocktypen vorgeschlagen.
-- `Strg+Shift+.` fügt `::: :::` ein, setzt den Cursor dazwischen und öffnet die normale Completion.
+- `Strg+:` (auf deutscher Tastatur `Strg+Shift+.`) fügt `::: :::` ein, setzt den Cursor dazwischen und öffnet die normale Completion. Auch über `Bearbeiten > Blockpaar ::: ::: einfügen`.
 - Snippet-Vorlagen im Schreibbereich sind deaktiviert.
 - Als passender Kontext gilt aktuell insbesondere:
 	- in öffnenden `:::`-Blockkopfzeilen (nicht bei schließenden `:::`)
@@ -262,6 +264,15 @@ Die Leiste „Vorschau-Optionen“ über der Vorschau startet eingeklappt; mit �
 - `Strg+C` kopiert alle Markierungen zeilenweise. `Strg+V` fügt je Cursor eine Zeile ein, wenn Zeilen- und Cursorzahl übereinstimmen, sonst an jedem Cursor den ganzen Text.
 - `Strg+Z` macht einen Tastendruck an allen Cursorn in einem Schritt rückgängig und stellt die Cursor wieder her, auch nachdem du den Modus schon verlassen hast.
 - `Esc` oder ein normaler Klick beenden den Modus. Solange mehrere Cursor aktiv sind, öffnet sich keine Vorschlagsliste.
+- `Bearbeiten > Formatieren` gibt jedem Cursor ohne Markierung ein leeres Paar (ein Rückgängig-Schritt). Liegen Cursor so dicht, dass sich die Änderungen überschneiden würden, ändert sich nichts und die Statusleiste sagt es. `Bearbeiten > Aus-/Einkommentieren` braucht bei mehreren Cursorn an jedem Cursor eine Markierung.
+
+## 11c) Menü „Bearbeiten“ (Alt+B)
+
+- Enthält alles, was der Schreibbereich per Taste kann, jeweils mit der Taste in Klammern: Rückgängig/Wiederholen, Ausschneiden/Kopieren/Einfügen/Alles auswählen, Suchen/Ersetzen, Aus-/Einkommentieren, das Untermenü „Formatieren“ (Kursiv/Fett, Unterstrichen, Hervorheben, Spoiler, Formel, Code, Hoch- und Tiefstellen/Durchstreichen), „Vorschläge anzeigen“ und „Blockpaar ::: ::: einfügen“.
+- **Mit Markierung** wirkt ein Menüeintrag wie seine Taste.
+- **Ohne Markierung** schaltet „Aus-/Einkommentieren“ die Zeile des Cursors um. „Formatieren“ fügt ein leeres Paar ein (z. B. `**`) und setzt den Cursor in die Mitte; ein zweiter Aufruf an derselben Stelle steigert bzw. entfernt es wie die Taste. Die Taste selbst tippt ohne Markierung weiter nur ihr Zeichen.
+- „Bearbeiten“ und „Einfügen“ sind grau, solange nur die Vorschau sichtbar ist oder kein Dokument geladen ist.
+- Die Tasten in Klammern folgen der Einstellung „Shortcut-Hinweise im Menü anzeigen“. Sind die Editor-Kürzel in den Einstellungen ausgeschaltet, fehlen die Hinweise der Editor-Einträge; Rückgängig und Zwischenablage behalten ihren.
 
 ## 12) Struktur-Outline
 
