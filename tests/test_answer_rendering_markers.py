@@ -45,40 +45,34 @@ def test_dots_answer_can_show_both_marker_text_in_worksheet():
     assert "Leitfrage" in solution_html
 
 
-def test_lines_answer_worksheet_rows_use_max_of_rows_and_visible_lines():
+def test_lines_answer_rows_option_is_only_the_minimum_line_count():
     options = {"type": "lines", "rows": "2"}
     content = "&{Impuls 1}\n§{Impuls 2}\n%{Nur Loesung}"
 
     worksheet_html = _render_answer_block(options, content, include_solutions=False)
 
-    assert worksheet_html.count("<div class='line'></div>") == 2
+    assert "style='--rows:2'" in worksheet_html
+    assert worksheet_html.count("<div class='answer-line-row'>") == 2
 
 
-def test_lines_answer_worksheet_uses_visible_lines_when_greater_than_rows():
+def test_lines_answer_visible_lines_beyond_rows_flow_below_the_minimum():
     options = {"type": "lines", "rows": "1"}
     content = "&{Impuls 1}\n§{Impuls 2}\n&{Impuls 3}"
 
     worksheet_html = _render_answer_block(options, content, include_solutions=False)
 
-    assert worksheet_html.count("<div class='line'></div>") == 3
+    assert "style='--rows:1'" in worksheet_html
+    assert worksheet_html.count("<div class='answer-line-row'>") == 3
 
 
-def test_lines_answer_solution_uses_visible_solution_line_count():
-    options = {"type": "lines", "rows": "2"}
-    content = "&{Impuls 1}\n%{Loesung 2}\n§{Nur AB}"
-
-    solution_html = _render_answer_block(options, content, include_solutions=True)
-
-    assert solution_html.count("<div class='line'></div>") == 2
-
-
-def test_lines_answer_solution_does_not_add_lines_for_wrapped_long_text():
+def test_lines_answer_solution_text_sits_in_flow_so_wrapped_text_grows_the_area():
     options = {"type": "lines", "rows": "1"}
     content = "% " + ("Sehr langer Loesungssatz " * 8).strip()
 
     solution_html = _render_answer_block(options, content, include_solutions=True)
 
-    assert solution_html.count("<div class='line'></div>") == 1
+    assert solution_html.startswith("<div class='answer lines ruled-lines' style='--rows:1'>")
+    assert "answer-overlay" not in solution_html
 
 
 def test_lines_answer_creates_row_markup_per_visible_line():

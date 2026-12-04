@@ -644,10 +644,81 @@ h1 {
     margin-bottom: var(--block-gap-regular);
 }
 
-.answer.lines {
+/* Wachsende Antwortflächen (`app/core/answer_area_markup.py`): Text im Fluss + Mindesthöhe
+   + eine Liniatur, die sich über jede Höhe fortsetzt. `rows`/`height` sind nur Mindestmaße;
+   die `line-height` rastet den Text auf ganze Linien bzw. Kästchen ein. */
+.ruled-lines {
     --answer-line-height: 1.5em;
     --answer-line-gap: 0.2em;
     --answer-line-pitch: calc(var(--answer-line-height) + var(--answer-line-gap));
+    position: relative;
+    min-height: calc(var(--rows, 1) * var(--answer-line-pitch));
+    padding: 0 0.18em;
+    overflow-y: clip;
+    overflow-clip-margin: var(--field-border-width);
+    color: var(--theme-accent-secondary);
+}
+
+/* Liniatur: SVG mit festen Abständen, oben verankert, nie gestreckt (`_ruling_svg_html`). */
+.ruling-bg {
+    position: absolute;
+    left: 0;
+    top: 0;
+    width: 100%;
+    height: calc(var(--ruling-lines) * var(--answer-line-pitch));
+    overflow: visible;
+    z-index: 0;
+}
+
+.ruling-line {
+    stroke: var(--field-border-color);
+    stroke-width: var(--field-border-width);
+    vector-effect: non-scaling-stroke;
+}
+
+.ruled-lines > .lines-row-stack {
+    position: relative;
+    z-index: 1;
+}
+
+.ruled-lines .answer-line-row {
+    min-height: var(--answer-line-pitch);
+    line-height: var(--answer-line-pitch);
+}
+
+.ruled-lines .answer-line-row > * {
+    margin: 0;
+    line-height: inherit;
+}
+
+.answer-flow-text {
+    position: relative;
+    z-index: 2;
+    padding: calc(var(--box-buffer-block, 0.13cm) * 0.55) calc(var(--box-buffer-inline, 0.2cm) * 0.9);
+    color: var(--theme-accent-secondary);
+}
+
+.answer-flow-text :is(p, ul, ol) {
+    margin-block: 0;
+}
+
+/* `:::grid`: Höhe nur Mindestmaß; das SVG-Raster hat feste Zellmaße und wird abgeschnitten.
+   Rahmen als Outline nach innen, damit der Inhaltsbereich genau `cols × rows` Kästchen misst
+   und die Box auf einer Rasterlinie endet. */
+.answer.grid:not(.geometry) {
+    height: auto;
+    min-height: calc(var(--rows) * var(--cell-size));
+    overflow-x: visible;
+    overflow-y: clip;
+    border: 0;
+    outline: var(--grid-border-width) solid var(--grid-border-color);
+    outline-offset: calc(-1 * var(--grid-border-width));
+}
+
+.answer.grid:not(.geometry) > .answer-flow-text {
+    padding-block: 0;
+    /* Ganze Kästchen; bei normalen Zellen (0,5 cm) genau eins, damit der Text in der Reihe sitzt. */
+    line-height: max(var(--cell-size), round(nearest, 1.2em, var(--cell-size)));
 }
 
 .answer-with-solution > .answer-solution-text {
@@ -659,99 +730,26 @@ h1 {
     margin-bottom: 0;
 }
 
-.answer-solution-on-lines {
-    --line-gap: 1.6em;
-    --line-height: 1px;
-    min-height: calc(var(--rows) * var(--line-gap));
-    padding: 0.08em 0.1em 0.02em 0.1em;
-    background-image: repeating-linear-gradient(
-        to bottom,
-        transparent,
-        transparent calc(var(--line-gap) - var(--line-height)),
-        var(--theme-accent-main) calc(var(--line-gap) - var(--line-height)),
-        var(--theme-accent-main) var(--line-gap)
-    );
-    color: var(--theme-accent-secondary);
-}
-
-.answer-solution-on-lines .answer-solution-text {
-    margin: 0;
-    line-height: var(--line-gap);
-}
-
-.answer-solution-on-lines .answer-solution-text > *:first-child {
-    margin-top: 0;
-}
-
-.answer-solution-on-lines .answer-solution-text > *:last-child {
-    margin-bottom: 0;
-}
-
+/* Box für absolut gelegte Zeichnungsebenen (Raster-/Geometrie-SVG); Text liegt nie darin. */
 .answer-overlay-container {
     position: relative;
 }
 
-.answer-overlay-text {
-    position: absolute;
-    inset: calc(var(--box-buffer-block, 0.13cm) * 0.55) calc(var(--box-buffer-inline, 0.2cm) * 0.9);
-    z-index: 3;
-    pointer-events: none;
-    color: var(--theme-accent-secondary);
-}
-
-.answer-overlay-text .answer-solution-text {
-    margin: 0;
-}
-
-.answer-overlay-text .answer-solution-text > *:first-child {
-    margin-top: 0;
-}
-
-.answer-overlay-text .answer-solution-text > *:last-child {
-    margin-bottom: 0;
-}
-
-.lines-overlay-text {
-    inset: 0 0.18em;
-}
-
-.lines-overlay-text .answer-solution-text {
-    margin: 0;
-}
-
-.lines-overlay-text .lines-row-stack {
-    display: flex;
-    flex-direction: column;
-    gap: 0;
-}
-
-.lines-overlay-text .lines-row-stack .answer-line-row {
-    min-height: var(--answer-line-pitch, calc(1.5em + 0.2em));
-    line-height: var(--answer-line-pitch, calc(1.5em + 0.2em));
-    padding: 0;
-    font-size: inherit;
-}
-
-.lines-overlay-text .lines-row-stack .answer-line-row > * {
-    margin: 0;
+.ruled-lines .answer-line-row strong,
+.ruled-lines .answer-line-row em,
+.ruled-lines .answer-line-row span,
+.ruled-lines .answer-line-row code {
     line-height: inherit;
 }
 
-.lines-overlay-text .lines-row-stack .answer-line-row strong,
-.lines-overlay-text .lines-row-stack .answer-line-row em,
-.lines-overlay-text .lines-row-stack .answer-line-row span,
-.lines-overlay-text .lines-row-stack .answer-line-row code {
-    line-height: inherit;
-}
-
-.lines-overlay-text .lines-row-stack .answer-line-row ul,
-.lines-overlay-text .lines-row-stack .answer-line-row ol {
+.ruled-lines .answer-line-row ul,
+.ruled-lines .answer-line-row ol {
     margin: 0;
     padding-left: 1.1em;
     line-height: inherit;
 }
 
-.lines-overlay-text .lines-row-stack .answer-line-row li {
+.ruled-lines .answer-line-row li {
     margin: 0;
     padding: 0;
     line-height: inherit;
@@ -914,12 +912,6 @@ h1 {
     background: color-mix(in srgb, var(--theme-accent-secondary-soft, #f3f3f3) calc(100% * var(--tint, 1)), white);
     color: var(--theme-accent-secondary);
     font-size: 0.92em;
-}
-
-.answer.lines .line {
-    border-bottom: var(--field-border-width) solid var(--field-border-color);
-    height: var(--answer-line-pitch, calc(1.5em + 0.2em));
-    margin-bottom: 0;
 }
 
 .answer.grid {
@@ -2020,12 +2012,6 @@ h1 {
 .writebox-prompt p {
     margin: 0 0 0.35em 0;
     font-weight: 600;
-}
-
-.writebox-lines .line {
-    border-bottom: var(--field-border-width) solid var(--field-border-color);
-    height: var(--answer-line-pitch, calc(1.5em + 0.2em));
-    margin-bottom: 0;
 }
 
 /* Tönung an einer Stelle: Jede farbige Fläche mischt ihre Farbe mit `var(--tint)`. Der

@@ -4,6 +4,7 @@ from __future__ import annotations
 
 from html import escape
 
+from .answer_area_markup import wrap_answer_with_solution
 from .answer_special_shared import _option_is_enabled, frame_requested
 from .answer_numberline_values import _format_numberline_value, _is_visible, _parse_css_size
 from .answer_numberline_scale import _resolve_numberline_width
@@ -61,9 +62,7 @@ def render_number_line_answer(
     )
 
     if include_solutions and fallback_solution_text.strip():
-        solution_text_html = render_solution_text(fallback_solution_text)
-        if solution_text_html:
-            return f"<div class='answer-with-solution'>{solution_text_html}{base_html}</div>"
+        return wrap_answer_with_solution(base_html, render_solution_text(fallback_solution_text))
 
     return base_html
 

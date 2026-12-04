@@ -9,6 +9,7 @@ import re
 from html import escape
 
 from .blatt_kern_shared import _safe_int
+from .answer_area_markup import wrap_answer_with_solution
 from .answer_table_content import render_solution_marked_cell_text
 from .answer_table_layout import resolve_table_column_widths, resolve_table_layout
 from .blatt_kern_answer_choice import _render_answer_solution_text
@@ -196,13 +197,6 @@ def _render_table_answer(options, content, include_solutions):
             include_solutions=True,
         )
         if solution_text:
-            return _wrap_answer_with_solution(table_html, solution_text)
+            return wrap_answer_with_solution(table_html, solution_text)
 
     return table_html
-
-def _wrap_answer_with_solution(base_answer_html, solution_text_html):
-    """Kombiniert Antwortfläche und zugehörigen Lösungstext."""
-    if not solution_text_html:
-        return base_answer_html
-
-    return f"<div class='answer-with-solution'>{solution_text_html}{base_answer_html}</div>"

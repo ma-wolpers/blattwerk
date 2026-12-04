@@ -1,8 +1,12 @@
+import re
+
 from app.core.answer_special_writebox import estimate_writebox_weight, render_writebox_block
 
 
 def _line_count(html):
-    return html.count("<div class='line'></div>")
+    """Liest die Mindestanzahl Linien aus `--rows` der linierten Fläche."""
+    match = re.search(r"class='writebox-lines ruled-lines' style='--rows:(\d+)'", html)
+    return int(match.group(1)) if match else 0
 
 
 def test_render_writebox_block_default_style_and_line_count():
