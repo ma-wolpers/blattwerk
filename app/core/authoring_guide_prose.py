@@ -218,11 +218,14 @@ PROSE_SECTIONS: dict[str, str] = {
         "Spaltenbreite -- nützlich zum manuellen Feintuning des Layouts."
     ),
     "marker:soft_section_break": (
-        "`--` auf einer eigenen Zeile markiert einen weichen Abschnittswechsel (Solltrennstelle) ohne "
-        "zusätzlichen vertikalen Abstand. Die normale Markdown-Trennlinie `---` ist demgegenüber "
-        "**kein** Blattwerk-Kontrollmarker, sondern gewöhnliches Markdown: sie erzeugt ebenfalls einen "
-        "Abschnittswechsel, aber zusätzlich mit `1cm` Abstand (per CSS in `assets/worksheet.css`), weil "
-        "der Parser sie gar nicht als eigenes Token erkennt."
+        "`--` auf einer eigenen Zeile markiert einen Abschnittswechsel ohne zusätzlichen vertikalen "
+        "Abstand. Abschnitte halten im Druck zusammen: Passt ein Abschnitt nicht mehr auf die Seite, "
+        "beginnt er auf der nächsten. Ohne ein einziges `--` fließt das Blatt frei über die Seiten; "
+        "Aufgaben bleiben dabei bei ihrem Antwortfeld. Ein Abschnitt, der länger als eine Seite ist, "
+        "beginnt trotzdem auf einer neuen Seite -- lange Abschnitte deshalb mit weiteren `--` "
+        "teilen. Die normale Markdown-Trennlinie `---` ist demgegenüber **kein** Blattwerk-"
+        "Kontrollmarker, sondern gewöhnliches Markdown: eine sichtbare Linie mit etwas Abstand, "
+        "ohne Abschnittswechsel."
     ),
     "blocks:closing_rule": (
         "**Jeder Block braucht sein eigenes `:::`, bevor der nächste Block beginnt -- Verschachtelung "

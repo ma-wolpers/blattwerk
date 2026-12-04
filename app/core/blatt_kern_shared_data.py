@@ -225,3 +225,15 @@ deshalb `block_type=None` statt eines erfundenen Blocktyps. `---`
 **kein** Eintrag hier — der Parser erkennt sie gar nicht als eigenes
 Token.
 """
+
+SECTION_BREAK_MARKER = "<!--BLATTWERK_SECTION_BREAK-->"
+"""Abschnittswechsel, den der Autor mit `--` gesetzt hat (`parse_blocks`).
+
+Nur solche Abschnitte halten im Druck zusammen (`split_sections`): Wer `--` schreibt,
+gruppiert bewusst."""
+
+AUTO_SECTION_BREAK_MARKER = "<!--BLATTWERK_AUTO_SECTION_BREAK-->"
+"""Abschnittswechsel, den Blattwerk selbst einfügt (z. B. vor einer Operatorenliste).
+
+Trennt wie `SECTION_BREAK_MARKER`, macht ein Dokument aber nicht zu einem mit
+Abschnitten. Ohne `--` des Autors fließt der Inhalt frei über Seiten."""

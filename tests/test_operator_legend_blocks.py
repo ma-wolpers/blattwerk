@@ -94,9 +94,9 @@ def test_table_before_hm_stays_in_part_a():
 
 def test_top_level_table_is_its_own_print_section_but_not_inside_columns():
     html = _html(TASK_A + OPS)
-    assert "<section class='ab-section'><div data-block-type=\"operators\"" in html
+    assert "<section class='ab-section ab-section-flow'><div data-block-type=\"operators\"" in html
     columns = _html(":::columns:::\n" + TASK_A + ":::nextcol:::\n" + OPS + ":::endcolumns:::\n")
-    assert "<section class='ab-section'><div data-block-type=\"operators\"" not in columns
+    assert "<section class='ab-section ab-section-flow'><div data-block-type=\"operators\"" not in columns
 
 
 def test_title_is_inside_wrapper():

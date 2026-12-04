@@ -53,6 +53,7 @@ The format is based on Keep a Changelog.
 
 ### Fixed
 - **Lösungstext läuft nicht mehr über Linien, Kästchen und Punktfelder hinaus.** Bricht ein Lösungssatz auf `:::lines rows=1` auf zwei Zeilen um, bekommt das Feld jetzt eine zweite Linie, statt dass der Text in die nächste Aufgabe läuft. Ebenso wachsen `:::grid` (um ganze Kästchenreihen) und `:::dots`. Arbeitsblätter ohne Lösungstext sehen aus wie bisher.
+- **Keine leere erste Seite mehr bei Blättern ohne `--`.** War ein Blatt ohne `--`-Trenner länger als eine Seite, stand auf Seite 1 nur der Titel und alle Aufgaben begannen auf Seite 2. Jetzt fließt ein solches Blatt frei über die Seiten. Ein Aufgabenkopf bleibt dabei bei seinem Antwortfeld bzw. seiner ersten Teilaufgabe. Mit `--` halten Abschnitte wie bisher zusammen.
 - **`:::writebox` wird nicht mehr über einen Seitenumbruch zerschnitten.** Passt die Schreibbox nicht mehr auf die Seite, beginnt sie auf der nächsten, wie die übrigen Antwortfelder.
 - **„Datei“ › „Beenden“ speichert die Ansicht wie das Schließkreuz.** Bisher schloss der Menüeintrag das Fenster direkt und übersprang dabei das Speichern von Fenster- und Ansichtseinstellungen.
 - **Automatische Spaltenbreiten berücksichtigen die echte Größe von Koordinatensystemen.** Steht ein `:::geometry` in `:::columns`, wurde bisher immer mit 20×5 Zellen gerechnet, egal was `width`/`height` sagten; jetzt zählt die tatsächliche Größe samt Randbereich.

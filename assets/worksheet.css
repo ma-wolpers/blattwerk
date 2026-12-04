@@ -2624,8 +2624,10 @@ pre,
     margin-bottom: var(--block-gap-regular);
 }
 
-.ab-section-gap {
-    height: 1cm;
+/* Ohne `--` des Autors fließen Abschnitte frei (`split_sections`). */
+.ab-section.ab-section-flow {
+    break-inside: auto;
+    page-break-inside: auto;
 }
 
 .ab-section.page-break-before {
@@ -2650,4 +2652,12 @@ pre,
 .writebox-block {
     break-inside: avoid-page;
     page-break-inside: avoid;
+}
+
+/* Aufgabenköpfe bleiben bei dem, was folgt (Antwortfeld, Teilaufgabe): Sie sind Geschwister
+   im Fluss, nicht Eltern, und ohne `--` hält kein Abschnitt sie zusammen. */
+.task,
+.subtask {
+    break-after: avoid-page;
+    page-break-after: avoid;
 }

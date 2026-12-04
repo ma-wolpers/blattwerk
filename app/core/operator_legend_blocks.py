@@ -36,6 +36,7 @@ from __future__ import annotations
 from dataclasses import dataclass
 from html import escape
 
+from .blatt_kern_shared_data import AUTO_SECTION_BREAK_MARKER
 from .exam_parts import resolve_exam_parts
 from .document_type_registry import shows_operator_legend
 from .inline_markup import parse_inline_markup
@@ -84,12 +85,12 @@ def wrap_legend_html(table_html: str, legend_index: int) -> str:
     )
 
 
-SECTION_BREAK_MARKER = "<!--BLATTWERK_SECTION_BREAK-->"
-
-
 def as_own_section(table_html: str) -> str:
     """Lässt mit der gerenderten Tabelle einen neuen Druckabschnitt beginnen (`split_sections`).
 
+    Der Trenner ist `AUTO_SECTION_BREAK_MARKER`: Er macht ein Blatt ohne `--` nicht zu
+    einem mit zusammenhaltenden Abschnitten. Dort fließt alles frei, und die Tabelle hält
+    über ihre eigene `break-inside`-Regel zusammen. Mit `--` gilt:
     Abschnitte (`.ab-section`) werden nicht umbrochen. Stünde die Tabelle im
     Abschnitt der Aufgabe davor, würde die Aufgabe mit auf die nächste Seite
     wandern, sobald beide zusammen nicht mehr passen. Mit dem Trenner davor
@@ -103,7 +104,7 @@ def as_own_section(table_html: str) -> str:
     Leerseite, die Pass 2 der Platzierung (zu Recht) verwirft. Gilt nur auf
     oberster Ebene, nie innerhalb von `:::columns` (der Aufrufer prüft das).
     """
-    return f"{SECTION_BREAK_MARKER}{table_html}"
+    return f"{AUTO_SECTION_BREAK_MARKER}{table_html}"
 
 
 def resolve_scope(options: dict | None) -> str:

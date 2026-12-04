@@ -1,5 +1,6 @@
 from app.core.blatt_kern_layout_render import render_columns_container
 from app.core.blatt_kern_shared import parse_blocks, split_sections
+from app.core.blatt_kern_shared_data import AUTO_SECTION_BREAK_MARKER, SECTION_BREAK_MARKER
 
 
 def test_parse_blocks_maps_double_dash_to_soft_section_break_marker():
@@ -14,16 +15,30 @@ def test_parse_blocks_maps_double_dash_to_soft_section_break_marker():
 def test_split_sections_keeps_hr_as_regular_markdown_content():
     html = split_sections("<p>A</p><hr><p>B</p>")
 
-    assert html.count("<section class='ab-section'>") == 1
+    assert html.count("<section class='ab-section ab-section-flow'>") == 1
     assert "<hr>" in html
-    assert "ab-section-gap" not in html
 
 
-def test_split_sections_uses_soft_break_without_extra_gap():
-    html = split_sections("<p>A</p><!--BLATTWERK_SECTION_BREAK--><p>B</p>")
+def test_split_sections_uses_soft_break_and_keeps_author_sections_together():
+    html = split_sections(f"<p>A</p>{SECTION_BREAK_MARKER}<p>B</p>")
 
     assert html.count("<section class='ab-section'>") == 2
-    assert "ab-section-gap" not in html
+
+
+def test_split_sections_without_author_break_flows_freely_even_with_auto_breaks():
+    # Ein Blatt ohne `--` darf nicht als ein einziger Zusammenhalt-Block auf Seite 2 rutschen.
+    html = split_sections(f"<p>A</p>{AUTO_SECTION_BREAK_MARKER}<p>Liste</p>")
+
+    assert html == (
+        "<section class='ab-section ab-section-flow'><p>A</p></section>"
+        "<section class='ab-section ab-section-flow'><p>Liste</p></section>"
+    )
+
+
+def test_split_sections_auto_break_counts_as_section_when_author_also_split():
+    html = split_sections(f"<p>A</p>{SECTION_BREAK_MARKER}<p>B</p>{AUTO_SECTION_BREAK_MARKER}<p>Liste</p>")
+
+    assert html.count("<section class='ab-section'>") == 3
 
 
 def test_render_columns_container_supports_gap_option():

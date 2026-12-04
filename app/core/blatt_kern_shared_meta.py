@@ -13,8 +13,10 @@ import re
 from datetime import datetime
 
 from .blatt_kern_shared_data import (
+    AUTO_SECTION_BREAK_MARKER,
     JA_NEIN_TRUE_TOKENS,
     JA_NEIN_BOOLEAN_TOKENS,
+    SECTION_BREAK_MARKER,
     TASK_ACTION_MAP,
     TASK_HINT_MAP,
     WORK_MODE_MAP,
@@ -22,7 +24,7 @@ from .blatt_kern_shared_data import (
 from .document_language import DEFAULT_LANGUAGE, label
 
 _SECTION_BREAK_SPLIT_PATTERN = re.compile(
-    r"(<!--BLATTWERK_SECTION_BREAK-->)", flags=re.IGNORECASE
+    f"{re.escape(SECTION_BREAK_MARKER)}|{re.escape(AUTO_SECTION_BREAK_MARKER)}", flags=re.IGNORECASE
 )
 
 
@@ -170,50 +172,28 @@ def get_task_hint_info(hint_raw):
 
 
 def split_sections(body_html):
-    """Teilt den Body an Solltrennstellen in druckstabile Abschnittscontainer.
+    """Teilt den Body an Abschnittswechseln in Abschnittscontainer (`<section class='ab-section'>`).
 
     Regeln:
     - `---` bleibt normale Markdown-HR und wird hier nicht als Layoutsteuerung behandelt.
-    - `--` wird vorher als `<!--BLATTWERK_SECTION_BREAK-->` markiert und trennt ohne Zusatzabstand.
+    - `--` (`SECTION_BREAK_MARKER`) und von Blattwerk eingefügte Wechsel
+      (`AUTO_SECTION_BREAK_MARKER`, z. B. vor einer Operatorenliste) trennen gleich,
+      ohne Zusatzabstand.
+    - Zusammenhalten (`break-inside: avoid-page`, CSS `.ab-section`) gibt es nur, wenn der
+      Autor mindestens ein `--` gesetzt hat. Sonst bekommt jeder Abschnitt zusätzlich
+      `ab-section-flow` und fließt frei über Seiten. Ohne diese Regel wäre ein Blatt ganz
+      ohne `--` ein einziger Abschnitt, und war er länger als eine Seite, schob Chromium ihn
+      komplett auf Seite 2, sodass Seite 1 nur den Titel trug.
+
+    GRENZE: Ein vom Autor gesetzter Abschnitt, der länger als eine Seite ist, wird weiterhin
+    erst auf die nächste Seite geschoben (Chromium bricht lieber davor als darin um).
+
+    Args:
+        body_html: Gerendeter Body mit Abschnittsmarkern.
+
+    Returns:
+        Aneinandergereihte `<section>`-Container (leere Teile entfallen).
     """
-    tokens = _SECTION_BREAK_SPLIT_PATTERN.split(body_html)
-    section_parts = []
-    pending_breaks = []
-    current = []
-
-    for token in tokens:
-        if token is None:
-            continue
-
-        stripped = token.strip()
-        if not stripped:
-            current.append(token)
-            continue
-
-        is_soft_break = stripped.lower() == "<!--blattwerk_section_break-->"
-
-        if is_soft_break:
-            part = "".join(current).strip()
-            current = []
-            if part:
-                section_parts.append(("section", part))
-                pending_breaks.append("soft")
-            continue
-
-        current.append(token)
-
-    tail = "".join(current).strip()
-    if tail:
-        section_parts.append(("section", tail))
-
-    if not section_parts and body_html.strip():
-        section_parts.append(("section", body_html.strip()))
-
-    html_parts = []
-    for part_kind, part_html in section_parts:
-        if part_kind == "gap":
-            html_parts.append("<div class='ab-section-gap' aria-hidden='true'></div>")
-        else:
-            html_parts.append(f"<section class='ab-section'>{part_html}</section>")
-
-    return "".join(html_parts)
+    parts = [part.strip() for part in _SECTION_BREAK_SPLIT_PATTERN.split(body_html)]
+    classes = "ab-section" if SECTION_BREAK_MARKER.lower() in body_html.lower() else "ab-section ab-section-flow"
+    return "".join(f"<section class='{classes}'>{part}</section>" for part in parts if part)

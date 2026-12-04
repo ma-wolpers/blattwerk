@@ -15,7 +15,7 @@ from __future__ import annotations
 import re
 import shlex
 
-from .blatt_kern_shared_data import CONTROL_MARKERS, MARKDOWN_EXTENSIONS
+from .blatt_kern_shared_data import CONTROL_MARKERS, MARKDOWN_EXTENSIONS, SECTION_BREAK_MARKER
 from .markdown_factory import new_markdown
 from .math_span_protection import convert_markdown_with_math as _convert_markdown_with_math
 
@@ -197,7 +197,7 @@ def parse_blocks(text):
                 if stripped_line == _SOFT_SECTION_BREAK_LITERAL:
                     # `--` ist ein weicher Abschnittswechsel (Solltrennstelle ohne Zusatzabstand).
                     line_break = "\n" if line.endswith("\n") else ""
-                    raw_buffer.append(f"<!--BLATTWERK_SECTION_BREAK-->{line_break}")
+                    raw_buffer.append(f"{SECTION_BREAK_MARKER}{line_break}")
                     continue
                 raw_buffer.append(line)
         else:
