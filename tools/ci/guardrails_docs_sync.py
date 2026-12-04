@@ -64,7 +64,8 @@ def _check_authoring_guides_sync(errors: list[str]) -> None:
 
 
 _KZF_CODE_SEVERITY_RE = re.compile(r'code="(KZF\d+)",\s+severity="(\w+)"')
-_KZF_DOC_ENTRY_RE = re.compile(r'`(KZF\d+)`\s*\((\w+)\)')
+# Schweregrad direkt nach der Klammer, Zusätze wie `(warning, abhakbar)` erlaubt.
+_KZF_DOC_ENTRY_RE = re.compile(r'`(KZF\d+)`\s*\((\w+)[,)]')
 
 
 def _extract_kzf_codes_from_runtime_source(errors: list[str]) -> dict[str, str]:
