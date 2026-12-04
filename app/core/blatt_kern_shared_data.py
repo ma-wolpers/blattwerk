@@ -30,6 +30,8 @@ from __future__ import annotations
 import re
 from dataclasses import dataclass
 
+from ..styles.css_length import CSS_LENGTH_PATTERN
+
 MARKDOWN_EXTENSIONS = ["tables", "nl2br"]
 
 WORK_MODE_MAP = {
@@ -116,9 +118,10 @@ Gruppe 1 = `[k]` roh mit Klammern (leer, wenn ohne Klammern -- so bleibt
 `--w[]` als ungültiges `k` von `--w` unterscheidbar), Gruppe 2 = Titel. Die
 Bedeutung prüft allein `exam_parts.resolve_exam_parts`."""
 PRESENTATION_SPACER_MARK_PATTERN = re.compile(
-    r"^-=\s*(\d+(?:\.\d+)?(?:cm|mm|px|pt|em|rem|vh|vw|%))\s*$",
+    rf"^-=\s*({CSS_LENGTH_PATTERN})\s*$",
     flags=re.IGNORECASE,
 )
+"""Abstandsmarker `-=<länge>`; die Länge folgt der gemeinsamen Regel (`app/styles/css_length.py`)."""
 
 JA_NEIN_TRUE_TOKENS = frozenset({"1", "true", "yes", "on", "ja", "j"})
 JA_NEIN_FALSE_TOKENS = frozenset({"0", "false", "no", "off", "nein", "n"})

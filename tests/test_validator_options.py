@@ -143,12 +143,14 @@ def test_qrcode_with_invalid_url_emits_qr002_error():
     assert qr002[0].severity == "error"
 
 
-def test_qrcode_with_invalid_size_emits_op002():
+def test_qrcode_with_invalid_size_emits_one_op006():
+    """Ungültige QR-Größe: genau eine Meldung über die gemeinsame Längenregel, kein zweites OP002."""
     text = build_document(":::qrcode url=https://example.org w=riesig\n:::")
     inspected = inspect_markdown_text(text)
-    codes = {diagnostic.code for diagnostic in inspected.diagnostics}
+    codes = [diagnostic.code for diagnostic in inspected.diagnostics]
 
-    assert "OP002" in codes
+    assert codes.count("OP006") == 1
+    assert "OP002" not in codes
 
 
 def test_task_with_invalid_align_emits_op002():

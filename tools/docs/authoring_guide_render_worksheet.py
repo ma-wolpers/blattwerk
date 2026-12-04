@@ -190,6 +190,8 @@ def render_worksheet_presentation_guide(catalog: MarkdownConventionCatalog) -> s
         "sichtbar).\n\n"
         + _prose("blocks:closing_rule")
         + "\n\n"
+        + _prose("blocks:css_lengths")
+        + "\n\n"
         + _prose("markdown:math_formulas"),
         "## 2. Schnellstart: Arbeitsblatt\n\n" + _fenced(worksheet_example),
         "## 3. Schnellstart: Präsentation\n\n" + _fenced(presentation_example)

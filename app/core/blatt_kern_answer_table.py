@@ -5,24 +5,14 @@ Datei auf die Tabellen-spezifische Logik begrenzt bleibt."""
 
 from __future__ import annotations
 
-import re
 from html import escape
 
+from ..styles.css_length import parse_css_length
 from .blatt_kern_shared import _safe_int
 from .answer_area_markup import wrap_answer_with_solution
 from .answer_table_content import render_solution_marked_cell_text
 from .answer_table_layout import resolve_table_column_widths, resolve_table_layout
 from .blatt_kern_answer_choice import _render_answer_solution_text
-
-def _parse_css_size(value, default_value):
-    """Liest sichere CSS-Längenangaben (z. B. `2.4cm`)."""
-    if not value:
-        return default_value
-
-    text = str(value).strip()
-    if re.fullmatch(r"\d+(?:\.\d+)?(px|%|cm|mm|in|pt|em|rem|vh|vw)", text, flags=re.IGNORECASE):
-        return text
-    return default_value
 
 def _normalize_table_alignment_token(value):
     """Normalisiert Alias- und Kurzschreibweisen auf CSS-Ausrichtungswerte."""
@@ -79,7 +69,7 @@ def _render_table_answer(options, content, include_solutions):
     column_headers, row_headers = layout.column_headers, layout.row_headers
     cells_matrix, extra_solution_text = layout.cells, layout.extra_solution_text
     has_row_header_column = layout.has_row_header_column
-    row_height = _parse_css_size(options.get("row_height"), "1.9cm")
+    row_height = parse_css_length(options.get("row_height"), "1.9cm")
 
     table_alignment, column_alignments = _parse_table_alignment(
         options.get("alignment"), cols

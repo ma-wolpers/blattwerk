@@ -214,7 +214,7 @@ PROSE_SECTIONS: dict[str, str] = {
         "Präsentationen. Alles nach `--# ` bis Zeilenende wird als Abschnittstitel übernommen."
     ),
     "marker:vspacer": (
-        "`-=<css-länge>` (z. B. `-=0.5cm`, `-=20px`) erzeugt vertikalen Abstand in voller Seiten-/"
+        "`-=<css-länge>` (z. B. `-=0.5cm`, `-=2,5mm`, `-=20px`) erzeugt vertikalen Abstand in voller Seiten-/"
         "Spaltenbreite -- nützlich zum manuellen Feintuning des Layouts."
     ),
     "marker:soft_section_break": (
@@ -233,6 +233,14 @@ PROSE_SECTIONS: dict[str, str] = {
         "sind ganz normale Blocktypen wie jeder andere, kein syntaktischer Sonderfall. Bei fehlendem "
         "Inhalt kann die Kurzform `:::blockname ... :::` (öffnendes und schließendes `:::` auf "
         "derselben Zeile) verwendet werden, z. B. `:::nextcol :::`."
+    ),
+    "blocks:css_lengths": (
+        "**Längenangaben** (`height`, `width`, `gap`, `scale`, `-=` ...) sind CSS-Längen: eine Zahl "
+        "**mit Einheit**, z. B. `3cm`, `2,5cm`, `12mm`, `70%`, `1.5em` (erlaubt: `cm`, `mm`, `in`, "
+        "`pt`, `px`, `%`, `em`, `rem`, `vw`, `vh`, `vmin`, `vmax`). Dezimalkomma und -punkt sind "
+        "gleichwertig. Eine Zahl ohne Einheit (`height=3`) ist keine Länge und wird als `OP006` "
+        "gemeldet; der Block nutzt dann seinen Standardwert. `auto` gilt nur dort, wo die "
+        "Blockreferenz es unter \"Erlaubte Werte\" nennt."
     ),
     "markdown:math_formulas": (
         "Überall, wo `**fett**`/`*kursiv*` funktioniert, funktioniert auch `$formel$` (Inline) und "
@@ -829,7 +837,7 @@ PROSE_SECTIONS: dict[str, str] = {
         "\"Standard\")."
     ),
     "option:height": (
-        "Höhe des Antwortfelds als CSS-Länge (z. B. `4cm`, `120px`). Bei Schreibfeldern ist sie nur "
+        "Höhe des Antwortfelds als CSS-Länge mit Einheit (z. B. `4cm`, `2,5cm`, `120px`). Bei Schreibfeldern ist sie nur "
         "die Mindesthöhe: Braucht der Inhalt mehr Platz, wird das Feld größer. Der genaue "
         "Standardwert hängt vom Blocktyp ab (siehe Tabelle: Spalte \"Standard\")."
     ),
@@ -897,7 +905,7 @@ PROSE_SECTIONS: dict[str, str] = {
     ),
     "block:qrcode.height": (
         "Alias von `h` -- Höhe des QR-Codes, folgt derselben CSS-Größen-Logik wie Bildgrößen in "
-        "Markdown (z. B. `3cm`, `120px`, `60%`, `auto`); ungültige Werte werden als `OP002` gemeldet."
+        "Markdown (z. B. `3cm`, `120px`, `60%`, `auto`); ungültige Werte werden als `OP006` gemeldet."
     ),
     "block:table.width": ("Gesamtbreite der Tabelle als CSS-Länge."),
     "block:qrcode.width": ("Alias von `w` -- Breite des QR-Codes, siehe `height`/`w`/`h`/`maxw`."),
@@ -1130,6 +1138,9 @@ PROSE_SECTIONS: dict[str, str] = {
         "im Blockinhalt). `none` (Standard) zeigt keine Wortbank; `above`/`below`/`left`/`right` "
         "schalten sie ein und legen die Position fest."
     ),
+    "block:numberline.height": (
+        "Höhe des Zahlenstrahl-Felds als CSS-Länge (Standard `2.7cm`) oder `auto` (Höhe nach Inhalt)."
+    ),
     "block:numberline.min": ("Untere Grenze des dargestellten Zahlenbereichs."),
     "block:numberline.max": ("Obere Grenze des dargestellten Zahlenbereichs."),
     "block:numberline.minimum": ("Alias von `min`."),
@@ -1152,8 +1163,8 @@ PROSE_SECTIONS: dict[str, str] = {
         "Leerzeichen). Ungültige Werte werden als `QR002` gemeldet, ein fehlender Wert als `QR001`."
     ),
     "block:qrcode.w": (
-        "Breite des QR-Codes als CSS-Größe (z. B. `3cm`, `120px`, `60%`, `auto`); ungültige Werte "
-        "werden als `OP002` gemeldet."
+        "Breite des QR-Codes als CSS-Länge (z. B. `3cm`, `120px`, `60%`) oder `auto`; ungültige Werte "
+        "werden als `OP006` gemeldet."
     ),
     "block:qrcode.h": (
         "Höhe des QR-Codes als CSS-Größe, gleiche Regeln wie `w`."

@@ -18,6 +18,7 @@ import math
 import re
 from html import escape
 
+from ..styles.css_length import normalize_css_length
 from .answer_grid_label_model import estimate_text_width
 from .diagram_text import Cell, plain_cell, render_cell
 
@@ -33,8 +34,6 @@ _TONE_RE = re.compile(r"diagram-tone-(\d)")
 ARROW_LENGTH = 10.0
 ARROW_HALF_WIDTH = 4.5
 _MATH_RE = re.compile(r"\$+([^$]*)\$+")
-WIDTH_RE = re.compile(r"^\d+(?:\.\d+)?(?:%|cm|mm|px|em|rem)$")
-"""Erlaubte Werte der Option `width`; alles andere landet nie im `style`."""
 
 
 def _visible_math(match: re.Match) -> str:
@@ -74,9 +73,12 @@ def balanced_lines(text: str, limit: float, max_lines: int = 3) -> list[str]:
 
 
 def width_style(options) -> str:
-    """CSS-Fragment für die Option `width`, leer bei fehlendem oder ungültigem Wert."""
-    width = str((options or {}).get("width") or "").strip()
-    return f"width:{width};" if WIDTH_RE.match(width) else ""
+    """CSS-Fragment für die Option `width`, leer bei fehlendem oder ungültigem Wert.
+
+    Gültig ist, was `styles.css_length` als CSS-Länge liest; alles andere landet nie im `style`.
+    """
+    width = normalize_css_length((options or {}).get("width"))
+    return f"width:{width};" if width else ""
 
 
 def _attr(value: float) -> str:

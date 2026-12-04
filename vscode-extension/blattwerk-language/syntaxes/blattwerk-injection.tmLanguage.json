@@ -3,7 +3,7 @@
   "injectionSelector": "L:text.html.markdown",
   "patterns": [
     {
-      "match": "^(\\s*)(\\-\\-!|\\-\\+|\\-\\-hf|--#\\s+(?:.+)|-=\\s*(?:\\d+(?:\\.\\d+)?(?:cm|mm|px|pt|em|rem|vh|vw|%))|\\-\\-hm|--w(?:\\[[^\\]\\n]*\\])?(?:\\s+(?:.+?))?|\\-\\-)(?<=\\S)\\s*$",
+      "match": "^(\\s*)(\\-\\-!|\\-\\+|\\-\\-hf|--#\\s+(?:.+)|-=\\s*(?:\\d+(?:[.,]\\d+)?(?:vmin|vmax|rem|px|cm|mm|in|pt|em|vw|vh|%))|\\-\\-hm|--w(?:\\[[^\\]\\n]*\\])?(?:\\s+(?:.+?))?|\\-\\-)(?<=\\S)\\s*$",
       "captures": {
         "2": {
           "name": "keyword.control.blattwerk"

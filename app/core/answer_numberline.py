@@ -6,7 +6,8 @@ from html import escape
 
 from .answer_area_markup import wrap_answer_with_solution
 from .answer_special_shared import _option_is_enabled, frame_requested
-from .answer_numberline_values import _format_numberline_value, _is_visible, _parse_css_size
+from ..styles.css_length import parse_css_length
+from .answer_numberline_values import _format_numberline_value, _is_visible
 from .answer_numberline_scale import _resolve_numberline_width
 from .answer_numberline_parse import (
     _build_number_line_config,
@@ -50,7 +51,7 @@ def render_number_line_answer(
     )
     debug_html = _render_numberline_debug_comment(options, config)
 
-    height = _parse_css_size(options.get("height"), "2.7cm")
+    height = parse_css_length(options.get("height"), "2.7cm", allow_auto=True)
     width = _resolve_numberline_width(options, config)
     # Rahmen nur auf Wunsch (`frame=true`); ohne Rahmen bleibt die Box gleich groß.
     framed = " numberline-framed" if frame_requested(options) else ""

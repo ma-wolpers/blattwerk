@@ -15,6 +15,7 @@ from __future__ import annotations
 from pathlib import Path
 import re
 
+from .css_length import css_length_to_cm
 from .page_geometry import build_gutter_css
 from .worksheet_design import build_design_css
 from .bundled_fonts import font_face_css
@@ -196,23 +197,9 @@ def build_page_layout_css(page_format, hole_punch_enabled=False, slide_layout=Fa
 
 
 def _css_length_to_cm(raw_value, default_cm):
-    """Convert a simple CSS length (`cm|mm|px|pt`) to centimeters."""
-    text = str(raw_value or "").strip().lower()
-    match = re.fullmatch(r"(\d+(?:\.\d+)?)(cm|mm|px|pt)", text)
-    if not match:
-        return default_cm
-
-    value = float(match.group(1))
-    unit = match.group(2)
-    if unit == "cm":
-        return value
-    if unit == "mm":
-        return value / 10.0
-    if unit == "px":
-        return value * (2.54 / 96.0)
-    if unit == "pt":
-        return value * (2.54 / 72.0)
-    return default_cm
+    """Rechnet eine absolute CSS-Länge in cm um, sonst `default_cm` (Regel: `css_length`)."""
+    centimeters = css_length_to_cm(raw_value)
+    return default_cm if centimeters is None else centimeters
 
 
 def _layout_page_width_cm(layout):

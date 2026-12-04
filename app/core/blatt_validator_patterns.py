@@ -48,7 +48,3 @@ _VALID_SLIDE_CHROME_OFF_PATTERN = re.compile(
     rf"^{re.escape(_SLIDE_CHROME_OFF_LITERAL)}\s*$"
 )
 
-_QRCODE_CSS_SIZE_PATTERN = re.compile(
-    r"(?:\d+(?:\.\d+)?(?:px|%|cm|mm|in|pt|em|rem|vw|vh|vmin|vmax)?|auto)",
-    flags=re.IGNORECASE,
-)

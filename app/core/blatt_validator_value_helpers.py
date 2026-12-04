@@ -19,7 +19,6 @@ from .blatt_validator_constants import KNOWN_ALIGN_VALUES
 from .frontmatter import content_after_frontmatter
 from .blatt_validator_patterns import (
     _POSIX_ABSOLUTE_PATH_RE,
-    _QRCODE_CSS_SIZE_PATTERN,
     _UNC_ABSOLUTE_PATH_RE,
     _WINDOWS_ABSOLUTE_PATH_RE,
     _MARKDOWN_IMAGE_PATH_RE,
@@ -155,14 +154,6 @@ def _collect_absolute_image_paths(block_content):
             paths.append(candidate)
 
     return paths
-
-
-def _is_valid_qrcode_css_size(value):
-    """Prüft, ob ein `qrcode`-Größenwert (`w`/`h`/`maxw`/...) eine gültige CSS-Länge oder `auto` ist."""
-    text = str(value or "").strip()
-    if not text:
-        return False
-    return bool(_QRCODE_CSS_SIZE_PATTERN.fullmatch(text))
 
 
 def _is_valid_object_align(value):

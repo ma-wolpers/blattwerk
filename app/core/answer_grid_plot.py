@@ -13,11 +13,10 @@ den Nachbarmodulen `answer_grid_svg_frame.py` (Viewport/Hintergrundraster),
 from __future__ import annotations
 
 import math
-import re
 
 from .answer_area_markup import flow_text_html, wrap_answer_with_solution
 from .answer_special_shared import _safe_int
-from .blatt_kern_answer_table import _parse_css_size
+from ..styles.css_length import css_length_to_cm, parse_css_length
 from .answer_yaml_payload import parse_yaml_answer_payload_with_solution
 from .answer_grid_frame import DEFAULT_GEOMETRY_COLS, resolve_geometry_frame
 from .answer_grid_primitives import _render_grid_primitives_svg
@@ -58,42 +57,18 @@ def _resolve_geometry_background_mode(options):
 
 
 def _parse_grid_scale(raw_value):
-    """Parst den Grid-Maßstab als sichere CSS-Länge."""
-    if raw_value is None:
-        return "0.5cm"
-
-    text = str(raw_value).strip()
-    if re.fullmatch(r"\d+(?:\.\d+)?(cm|mm|px|pt|em|rem|%)", text, flags=re.IGNORECASE):
-        return text
-    return "0.5cm"
+    """Liest den Raster-Maßstab (`scale=`) nach der gemeinsamen CSS-Längen-Regel, Standard `0.5cm`."""
+    return parse_css_length(raw_value, "0.5cm")
 
 
 def _grid_cell_size_to_cm(scale_value):
-    """Konvertiert einen geparsten Grid-Zellwert nach cm für deterministisches Bleed-Padding.
+    """Zellgröße in cm für deterministisches Bleed-Padding und Zeilenzahlen.
 
-    `em`/`rem`/`%` sind kontextabhängig und lassen sich ohne Layout-Engine
-    nicht exakt in cm umrechnen; dafür ein stabiler Fallback (`0.5`) statt
-    einer Fehlberechnung.
+    Relative Einheiten (`em`/`rem`/`%`/…) lassen sich ohne Layout-Engine nicht exakt in cm
+    umrechnen; dafür ein stabiler Rückfall (`0.5`) statt einer Fehlberechnung.
     """
-    text = str(scale_value or "").strip().lower()
-    match = re.fullmatch(r"(\d+(?:\.\d+)?)(cm|mm|px|pt|em|rem|%)", text)
-    if not match:
-        return 0.5
-
-    value = float(match.group(1))
-    unit = match.group(2)
-
-    if unit == "cm":
-        return value
-    if unit == "mm":
-        return value / 10.0
-    if unit == "px":
-        return value * (2.54 / 96.0)
-    if unit == "pt":
-        return value * (2.54 / 72.0)
-
-    # em/rem/% are context-dependent; keep a stable fallback.
-    return 0.5
+    centimeters = css_length_to_cm(scale_value)
+    return 0.5 if centimeters is None else centimeters
 
 
 def _resolve_runtime_printable_width_cm(options):
@@ -141,7 +116,7 @@ def render_dots_answer(options, content, include_solutions, render_solution_text
     Returns:
         HTML des Felds.
     """
-    min_height = _parse_css_size(options.get("height"), "4cm")
+    min_height = parse_css_length(options.get("height"), "4cm")
     text_html = flow_text_html(render_solution_text(content, include_solutions))
     return f"<div class='answer dots' style='min-height:{min_height}'>{text_html}</div>"
 

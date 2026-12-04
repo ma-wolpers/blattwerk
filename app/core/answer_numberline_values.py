@@ -4,22 +4,6 @@
 
 from __future__ import annotations
 
-import re
-
-
-def _css_length_to_mm(css_size):
-    """Convert absolute CSS lengths to mm where possible, else return None."""
-    text = str(css_size or "").strip().lower()
-    mm_match = re.fullmatch(r"(\d+(?:\.\d+)?)mm", text)
-    if mm_match:
-        return float(mm_match.group(1))
-
-    cm_match = re.fullmatch(r"(\d+(?:\.\d+)?)cm", text)
-    if cm_match:
-        return float(cm_match.group(1)) * 10.0
-
-    return None
-
 
 def _format_numberline_value(value, positive_sign=False):
     """Format numeric values with compact decimal output and comma separator."""
@@ -30,19 +14,6 @@ def _format_numberline_value(value, positive_sign=False):
     if positive_sign and rounded > 0:
         text = f"+{text}"
     return text.replace(".", ",")
-
-
-def _parse_css_size(raw_value, default_value):
-    """Parse safe CSS sizes for answer-field width/height values."""
-    if raw_value is None:
-        return default_value
-
-    text = str(raw_value).strip().lower().replace(",", ".")
-    if text == "auto":
-        return text
-    if re.fullmatch(r"\d+(?:\.\d+)?(px|%|cm|mm|in|pt|em|rem|vh|vw)", text):
-        return text
-    return default_value
 
 
 def _as_numberline_float(value):

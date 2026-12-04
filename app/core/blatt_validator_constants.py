@@ -350,6 +350,8 @@ _OPT_TITLE = BlockOptionSpec("title", "text", None, False, MISSING)
 _OPT_AFB = BlockOptionSpec("afb", "enum", frozenset({"1", "2", "3"}), True, MISSING)
 _OPT_BONUS = BlockOptionSpec("bonus", "boolean", None, False, False)
 _OPT_WIDTHS = BlockOptionSpec("widths", "text", None, False, MISSING)
+_CSS_AUTO = frozenset({"auto"})
+"""`allowed_values` einer `css_length`-Option = zusätzlich erlaubte Schlüsselwörter (nur dort, wo der Renderer `auto` versteht)."""
 _OPT_SCALE = BlockOptionSpec("scale", "css_length", None, False, "0.5cm")
 _OPT_FRAME = BlockOptionSpec("frame", "boolean", None, False, False)
 _DIAGRAM_COMMON_OPTIONS = (
@@ -360,8 +362,6 @@ _DIAGRAM_COMMON_OPTIONS = (
 )
 """Optionen jedes Diagrammblocks, hinter dessen eigenen aus `diagram_block_catalog`."""
 
-QRCODE_SIZE_OPTION_KEYS = {"w", "h", "maxw", "width", "height", "max-width"}
-_OPT_QRCODE_SIZE_HINT = "CSS-Größe wie `3cm`, `120px`, `60%` oder `auto`"
 
 BLOCK_OPTION_SPECS: dict[str, tuple[BlockOptionSpec, ...]] = {
     "material": (_OPT_TITLE, _OPT_SHOW, _OPT_MODE, _OPT_ALIGN),
@@ -465,7 +465,7 @@ BLOCK_OPTION_SPECS: dict[str, tuple[BlockOptionSpec, ...]] = {
     "numberline": (
         _OPT_SHOW,
         _OPT_MODE,
-        BlockOptionSpec("height", "css_length", None, False, "2.7cm"),
+        BlockOptionSpec("height", "css_length", _CSS_AUTO, False, "2.7cm"),
         BlockOptionSpec("min", "number", None, False, MISSING),
         BlockOptionSpec("max", "number", None, False, MISSING),
         BlockOptionSpec("minimum", "number", None, False, MISSING),  # Alias von min
@@ -617,12 +617,12 @@ BLOCK_OPTION_SPECS: dict[str, tuple[BlockOptionSpec, ...]] = {
     ),
     "qrcode": (
         BlockOptionSpec("url", "url", None, True, MISSING),
-        BlockOptionSpec("w", "css_length", None, True, MISSING),
-        BlockOptionSpec("h", "css_length", None, True, MISSING),
-        BlockOptionSpec("maxw", "css_length", None, True, MISSING),
-        BlockOptionSpec("width", "css_length", None, True, MISSING),  # Alias von w
-        BlockOptionSpec("height", "css_length", None, True, MISSING),  # Alias von h
-        BlockOptionSpec("max-width", "css_length", None, True, MISSING),  # Alias von maxw
+        BlockOptionSpec("w", "css_length", _CSS_AUTO, True, MISSING),
+        BlockOptionSpec("h", "css_length", _CSS_AUTO, True, MISSING),
+        BlockOptionSpec("maxw", "css_length", _CSS_AUTO, True, MISSING),
+        BlockOptionSpec("width", "css_length", _CSS_AUTO, True, MISSING),  # Alias von w
+        BlockOptionSpec("height", "css_length", _CSS_AUTO, True, MISSING),  # Alias von h
+        BlockOptionSpec("max-width", "css_length", _CSS_AUTO, True, MISSING),  # Alias von maxw
         _OPT_ALIGN,
         _OPT_ALIGNMENT_GENERIC,
         _OPT_SHOW,

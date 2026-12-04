@@ -11,7 +11,7 @@ from __future__ import annotations
 import random
 from html import escape
 
-from .answer_grid_plot import _grid_cell_size_to_cm, _parse_grid_scale
+from ..styles.css_length import css_length_to_cm
 from .answer_special_shared import _new_markdown_converter, _safe_int, convert_markdown_with_math
 from .blatt_kern_shared_blocks import _alpha_label
 from .block_computation_cache import ComputationKey, get_or_compute
@@ -52,21 +52,14 @@ def _as_float(value):
 def _resolve_cell_size_cm(options):
     """Resolves the `scale=` option to a cell size in cm.
 
-    Reuses `answer_grid_plot.py`'s generic CSS-length parser/converter
-    (already shared by `grid`/`geometry`'s own `scale=` option) instead of
-    duplicating unit-conversion logic. Falls back to crossword's own
-    default `_CELL_SIZE_CM` (0.72cm) -- not `answer_grid_plot.py`'s
-    unrelated 0.5cm default -- both when `scale=` is absent and when it
-    doesn't parse as a recognized CSS length, so existing crosswords (and
-    ones with a typo'd `scale=`) render at exactly today's size.
+    Reads it with the shared CSS-length rule (`styles.css_length`, also used by
+    `grid`/`geometry`'s `scale=`) instead of duplicating unit conversion. Falls
+    back to crossword's own default `_CELL_SIZE_CM` (0.72cm) -- not the grid's
+    0.5cm -- when `scale=` is absent, invalid (the validator reports `OP006`)
+    or relative (`em`/`%`, no fixed size without a layout engine).
     """
-    raw_scale = str((options or {}).get("scale") or "").strip()
-    if not raw_scale:
-        return _CELL_SIZE_CM
-    validated = _parse_grid_scale(raw_scale)
-    if validated != raw_scale:
-        return _CELL_SIZE_CM
-    return _grid_cell_size_to_cm(validated)
+    centimeters = css_length_to_cm((options or {}).get("scale"))
+    return _CELL_SIZE_CM if centimeters is None else centimeters
 
 
 def _format_number_label(index, style, symbol_set_name):

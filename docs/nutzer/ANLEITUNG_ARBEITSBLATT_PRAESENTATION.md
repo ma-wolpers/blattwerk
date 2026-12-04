@@ -14,6 +14,8 @@ Ein Blattwerk-Dokument besteht aus YAML-Frontmatter (Pflicht) gefolgt von einer 
 
 **Jeder Block braucht sein eigenes `:::`, bevor der nächste Block beginnt -- Verschachtelung ist nicht erlaubt.** Das gilt uneingeschränkt auch für `columns`/`nextcol`/`endcolumns`: das sind ganz normale Blocktypen wie jeder andere, kein syntaktischer Sonderfall. Bei fehlendem Inhalt kann die Kurzform `:::blockname ... :::` (öffnendes und schließendes `:::` auf derselben Zeile) verwendet werden, z. B. `:::nextcol :::`.
 
+**Längenangaben** (`height`, `width`, `gap`, `scale`, `-=` ...) sind CSS-Längen: eine Zahl **mit Einheit**, z. B. `3cm`, `2,5cm`, `12mm`, `70%`, `1.5em` (erlaubt: `cm`, `mm`, `in`, `pt`, `px`, `%`, `em`, `rem`, `vw`, `vh`, `vmin`, `vmax`). Dezimalkomma und -punkt sind gleichwertig. Eine Zahl ohne Einheit (`height=3`) ist keine Länge und wird als `OP006` gemeldet; der Block nutzt dann seinen Standardwert. `auto` gilt nur dort, wo die Blockreferenz es unter "Erlaubte Werte" nennt.
+
 Überall, wo `**fett**`/`*kursiv*` funktioniert, funktioniert auch `$formel$` (Inline) und `$$formel$$` (freistehend) für mathematische Formeln (LaTeX-Syntax, z. B. `$\frac{a}{b}$`, `$x_i$`). Vorschau und PDF setzen Formeln auch ohne Internet. Eine exportierte HTML-Datei lädt MathJax beim Öffnen von einem CDN nach; ohne Internet zeigt sie die rohe Formel-Quelle als lesbaren Text -- der HTML-Export weist nicht-blockierend darauf hin (`MJ001`). Ein einzelnes, nicht als Formel gemeintes `$`-Zeichen (z. B. `$5`) wird nicht fälschlich als Formelbeginn erkannt, solange kein passendes zweites `$` unmittelbar danach folgt. `**$formel$**`/`**$$formel$$**` setzt die Formel selbst fett (nicht nur Text drumherum) -- praktisch, um z. B. ein Endergebnis hervorzuheben. Das funktioniert nicht für eine ganze mehrzeilige LaTeX-Umgebung in Fett (z. B. `$$\begin{aligned}...\end{aligned}$$`); dort stattdessen nur Teile der Formel oder den umgebenden Text fett setzen.
 
 ## 2. Schnellstart: Arbeitsblatt
@@ -306,7 +308,7 @@ Punktraster-Schreibfeld (z. B. für Übungen zur Feinmotorik/Schrift). `height` 
 | Option | Art | Erlaubte Werte | Geprüft? | Standard | Erklärung |
 |---|---|---|---|---|---|
 | `align` | Enum | `b`, `block`, `blocksatz`, `c`, `center`, `centre`, `j`, `justify`, `l`, `left`, `links`, `linksbuendig`, `linksbundig`, `m`, `middle`, `mitte`, `r`, `rechts`, `rechtsbuendig`, `rechtsbundig`, `right`, `zentriert` | ja | -- | Horizontale Ausrichtung des Blockinhalts: `left`/`links`, `right`/`rechts`, `center`/`mitte`/`zentriert` oder `block`/`blocksatz` (deutsche und englische Schreibweisen gleichwertig). |
-| `height` | CSS-Länge | -- | nein | `4cm` | Höhe des Antwortfelds als CSS-Länge (z. B. `4cm`, `120px`). Bei Schreibfeldern ist sie nur die Mindesthöhe: Braucht der Inhalt mehr Platz, wird das Feld größer. Der genaue Standardwert hängt vom Blocktyp ab (siehe Tabelle: Spalte "Standard"). |
+| `height` | CSS-Länge | -- | nein | `4cm` | Höhe des Antwortfelds als CSS-Länge mit Einheit (z. B. `4cm`, `2,5cm`, `120px`). Bei Schreibfeldern ist sie nur die Mindesthöhe: Braucht der Inhalt mehr Platz, wird das Feld größer. Der genaue Standardwert hängt vom Blocktyp ab (siehe Tabelle: Spalte "Standard"). |
 | `mode` | Enum | `solution`, `worksheet` | ja | -- | Blockweite Fassung, Nachfolger von `show`. In Arbeitsblatt und Klausur Sichtbarkeit: `worksheet` blendet den Block nur im Arbeitsblatt ein, `solution` nur in der Lösung; ohne `mode` **und** ohne `show` ist der Block in beiden Ausgaben sichtbar. In Präsentationen ist jeder Block sichtbar; dort wählt `mode` nur an Antwort- und Diagrammblöcken, ob ihre Lösungen eingetragen erscheinen (`solution`) oder leer bleiben (`worksheet`, Standard), und ist an allen anderen Blöcken wirkungslos (`OP004`). |
 | `show` | Enum | `both`, `solution`, `worksheet` | ja | `both` | Steuert die Sichtbarkeit des Blocks: `worksheet` (nur Arbeitsblatt), `solution` (nur Lösung) oder `both` (Standard, in beiden Ausgaben sichtbar). **Veraltet:** Neue Dokumente sollten stattdessen `mode=worksheet|solution` verwenden (`show` löst dafür die Warnung `OP003` aus, bleibt aber weiterhin funktionsfähig). |
 
@@ -555,7 +557,7 @@ Textbasiertes Antwortfeld mit Linien zum Beschriften. `rows=<n>` setzt die Minde
 | Option | Art | Erlaubte Werte | Geprüft? | Standard | Erklärung |
 |---|---|---|---|---|---|
 | `align` | Enum | `b`, `block`, `blocksatz`, `c`, `center`, `centre`, `j`, `justify`, `l`, `left`, `links`, `linksbuendig`, `linksbundig`, `m`, `middle`, `mitte`, `r`, `rechts`, `rechtsbuendig`, `rechtsbundig`, `right`, `zentriert` | ja | -- | Horizontale Ausrichtung des Blockinhalts: `left`/`links`, `right`/`rechts`, `center`/`mitte`/`zentriert` oder `block`/`blocksatz` (deutsche und englische Schreibweisen gleichwertig). |
-| `height` | CSS-Länge | -- | nein | -- | Höhe des Antwortfelds als CSS-Länge (z. B. `4cm`, `120px`). Bei Schreibfeldern ist sie nur die Mindesthöhe: Braucht der Inhalt mehr Platz, wird das Feld größer. Der genaue Standardwert hängt vom Blocktyp ab (siehe Tabelle: Spalte "Standard"). |
+| `height` | CSS-Länge | -- | nein | -- | Höhe des Antwortfelds als CSS-Länge mit Einheit (z. B. `4cm`, `2,5cm`, `120px`). Bei Schreibfeldern ist sie nur die Mindesthöhe: Braucht der Inhalt mehr Platz, wird das Feld größer. Der genaue Standardwert hängt vom Blocktyp ab (siehe Tabelle: Spalte "Standard"). |
 | `mode` | Enum | `solution`, `worksheet` | ja | -- | Blockweite Fassung, Nachfolger von `show`. In Arbeitsblatt und Klausur Sichtbarkeit: `worksheet` blendet den Block nur im Arbeitsblatt ein, `solution` nur in der Lösung; ohne `mode` **und** ohne `show` ist der Block in beiden Ausgaben sichtbar. In Präsentationen ist jeder Block sichtbar; dort wählt `mode` nur an Antwort- und Diagrammblöcken, ob ihre Lösungen eingetragen erscheinen (`solution`) oder leer bleiben (`worksheet`, Standard), und ist an allen anderen Blöcken wirkungslos (`OP004`). |
 | `rows` | Ganzzahl | -- | nein | `3` | Anzahl Zeilen des Rasters/der Linien. Der genaue Standardwert und ob eine fehlende Angabe automatisch berechnet wird, hängt vom Blocktyp ab (siehe Tabelle: Spalte "Standard"). |
 | `show` | Enum | `both`, `solution`, `worksheet` | ja | `both` | Steuert die Sichtbarkeit des Blocks: `worksheet` (nur Arbeitsblatt), `solution` (nur Lösung) oder `both` (Standard, in beiden Ausgaben sichtbar). **Veraltet:** Neue Dokumente sollten stattdessen `mode=worksheet|solution` verwenden (`show` löst dafür die Warnung `OP003` aus, bleibt aber weiterhin funktionsfähig). |
@@ -752,7 +754,7 @@ Zahlenstrahl-Antwortfeld mit YAML-Payload (`labels`/`answers`/`arcs`/... je Elem
 | `align` | Enum | `b`, `block`, `blocksatz`, `c`, `center`, `centre`, `j`, `justify`, `l`, `left`, `links`, `linksbuendig`, `linksbundig`, `m`, `middle`, `mitte`, `r`, `rechts`, `rechtsbuendig`, `rechtsbundig`, `right`, `zentriert` | ja | -- | Horizontale Ausrichtung des Blockinhalts: `left`/`links`, `right`/`rechts`, `center`/`mitte`/`zentriert` oder `block`/`blocksatz` (deutsche und englische Schreibweisen gleichwertig). |
 | `frame` | Bool | -- | nein | `False` | Zeichnet einen Rahmen um den Block (Standard: ohne Rahmen); die Box ist mit und ohne Rahmen gleich groß. |
 | `full_width` | Bool | -- | nein | -- | Erzwingt volle verfügbare Breite für den Zahlenstrahl. |
-| `height` | CSS-Länge | -- | nein | `2.7cm` | Höhe des Antwortfelds als CSS-Länge (z. B. `4cm`, `120px`). Bei Schreibfeldern ist sie nur die Mindesthöhe: Braucht der Inhalt mehr Platz, wird das Feld größer. Der genaue Standardwert hängt vom Blocktyp ab (siehe Tabelle: Spalte "Standard"). |
+| `height` | CSS-Länge | `auto` | nein | `2.7cm` | Höhe des Zahlenstrahl-Felds als CSS-Länge (Standard `2.7cm`) oder `auto` (Höhe nach Inhalt). |
 | `major_every` | Ganzzahl | -- | nein | `0` | Jede n-te Tick-Marke wird als Hauptmarkierung hervorgehoben. |
 | `max` | Zahl | -- | nein | -- | Obere Grenze des dargestellten Zahlenbereichs. |
 | `max_width_cm` | Zahl | -- | nein | -- | Maximale Darstellungsbreite des Zahlenstrahls in Zentimetern. |
@@ -887,15 +889,15 @@ Klickbarer QR-Code-Link. `url` ist Pflicht (http/https-Link oder relativer Pfad 
 |---|---|---|---|---|---|
 | `align` | Enum | `b`, `block`, `blocksatz`, `c`, `center`, `centre`, `j`, `justify`, `l`, `left`, `links`, `linksbuendig`, `linksbundig`, `m`, `middle`, `mitte`, `r`, `rechts`, `rechtsbuendig`, `rechtsbundig`, `right`, `zentriert` | ja | -- | Horizontale Ausrichtung des Blockinhalts: `left`/`links`, `right`/`rechts`, `center`/`mitte`/`zentriert` oder `block`/`blocksatz` (deutsche und englische Schreibweisen gleichwertig). |
 | `alignment` | Enum | `b`, `block`, `blocksatz`, `c`, `center`, `centre`, `j`, `justify`, `l`, `left`, `links`, `linksbuendig`, `linksbundig`, `m`, `middle`, `mitte`, `r`, `rechts`, `rechtsbuendig`, `rechtsbundig`, `right`, `zentriert` | ja | -- | Alias von `align` bei `qrcode` -- identische generische Objekt-Ausrichtung (`left|right|center|block`), nur andere Schreibweise. |
-| `h` | CSS-Länge | -- | ja | -- | Höhe des QR-Codes als CSS-Größe, gleiche Regeln wie `w`. |
-| `height` | CSS-Länge | -- | ja | -- | Alias von `h` -- Höhe des QR-Codes, folgt derselben CSS-Größen-Logik wie Bildgrößen in Markdown (z. B. `3cm`, `120px`, `60%`, `auto`); ungültige Werte werden als `OP002` gemeldet. |
-| `max-width` | CSS-Länge | -- | ja | -- | Alias von `maxw`. |
-| `maxw` | CSS-Länge | -- | ja | -- | Maximale Breite des QR-Codes als CSS-Größe, gleiche Regeln wie `w`. |
+| `h` | CSS-Länge | `auto` | ja | -- | Höhe des QR-Codes als CSS-Größe, gleiche Regeln wie `w`. |
+| `height` | CSS-Länge | `auto` | ja | -- | Alias von `h` -- Höhe des QR-Codes, folgt derselben CSS-Größen-Logik wie Bildgrößen in Markdown (z. B. `3cm`, `120px`, `60%`, `auto`); ungültige Werte werden als `OP006` gemeldet. |
+| `max-width` | CSS-Länge | `auto` | ja | -- | Alias von `maxw`. |
+| `maxw` | CSS-Länge | `auto` | ja | -- | Maximale Breite des QR-Codes als CSS-Größe, gleiche Regeln wie `w`. |
 | `mode` | Enum | `solution`, `worksheet` | ja | -- | Blockweite Fassung, Nachfolger von `show`. In Arbeitsblatt und Klausur Sichtbarkeit: `worksheet` blendet den Block nur im Arbeitsblatt ein, `solution` nur in der Lösung; ohne `mode` **und** ohne `show` ist der Block in beiden Ausgaben sichtbar. In Präsentationen ist jeder Block sichtbar; dort wählt `mode` nur an Antwort- und Diagrammblöcken, ob ihre Lösungen eingetragen erscheinen (`solution`) oder leer bleiben (`worksheet`, Standard), und ist an allen anderen Blöcken wirkungslos (`OP004`). |
 | `show` | Enum | `both`, `solution`, `worksheet` | ja | `both` | Steuert die Sichtbarkeit des Blocks: `worksheet` (nur Arbeitsblatt), `solution` (nur Lösung) oder `both` (Standard, in beiden Ausgaben sichtbar). **Veraltet:** Neue Dokumente sollten stattdessen `mode=worksheet|solution` verwenden (`show` löst dafür die Warnung `OP003` aus, bleibt aber weiterhin funktionsfähig). |
 | `url` | URL | -- | ja | -- | Pflichtoption: Ziel-Link des QR-Codes (http/https-URL oder relativer Pfad ohne Leerzeichen). Ungültige Werte werden als `QR002` gemeldet, ein fehlender Wert als `QR001`. |
-| `w` | CSS-Länge | -- | ja | -- | Breite des QR-Codes als CSS-Größe (z. B. `3cm`, `120px`, `60%`, `auto`); ungültige Werte werden als `OP002` gemeldet. |
-| `width` | CSS-Länge | -- | ja | -- | Alias von `w` -- Breite des QR-Codes, siehe `height`/`w`/`h`/`maxw`. |
+| `w` | CSS-Länge | `auto` | ja | -- | Breite des QR-Codes als CSS-Länge (z. B. `3cm`, `120px`, `60%`) oder `auto`; ungültige Werte werden als `OP006` gemeldet. |
+| `width` | CSS-Länge | `auto` | ja | -- | Alias von `w` -- Breite des QR-Codes, siehe `height`/`w`/`h`/`maxw`. |
 
 **Beispiel** (identisch mit dem Menü "Einfügen" (Alt+I, dann Q) im Editor):
 
@@ -985,7 +987,7 @@ Freier Leerraum ohne Linien/Raster, z. B. für Zeichnungen. Text steht im Kasten
 | Option | Art | Erlaubte Werte | Geprüft? | Standard | Erklärung |
 |---|---|---|---|---|---|
 | `align` | Enum | `b`, `block`, `blocksatz`, `c`, `center`, `centre`, `j`, `justify`, `l`, `left`, `links`, `linksbuendig`, `linksbundig`, `m`, `middle`, `mitte`, `r`, `rechts`, `rechtsbuendig`, `rechtsbundig`, `right`, `zentriert` | ja | -- | Horizontale Ausrichtung des Blockinhalts: `left`/`links`, `right`/`rechts`, `center`/`mitte`/`zentriert` oder `block`/`blocksatz` (deutsche und englische Schreibweisen gleichwertig). |
-| `height` | CSS-Länge | -- | nein | `3cm` | Höhe des Antwortfelds als CSS-Länge (z. B. `4cm`, `120px`). Bei Schreibfeldern ist sie nur die Mindesthöhe: Braucht der Inhalt mehr Platz, wird das Feld größer. Der genaue Standardwert hängt vom Blocktyp ab (siehe Tabelle: Spalte "Standard"). |
+| `height` | CSS-Länge | -- | nein | `3cm` | Höhe des Antwortfelds als CSS-Länge mit Einheit (z. B. `4cm`, `2,5cm`, `120px`). Bei Schreibfeldern ist sie nur die Mindesthöhe: Braucht der Inhalt mehr Platz, wird das Feld größer. Der genaue Standardwert hängt vom Blocktyp ab (siehe Tabelle: Spalte "Standard"). |
 | `mode` | Enum | `solution`, `worksheet` | ja | -- | Blockweite Fassung, Nachfolger von `show`. In Arbeitsblatt und Klausur Sichtbarkeit: `worksheet` blendet den Block nur im Arbeitsblatt ein, `solution` nur in der Lösung; ohne `mode` **und** ohne `show` ist der Block in beiden Ausgaben sichtbar. In Präsentationen ist jeder Block sichtbar; dort wählt `mode` nur an Antwort- und Diagrammblöcken, ob ihre Lösungen eingetragen erscheinen (`solution`) oder leer bleiben (`worksheet`, Standard), und ist an allen anderen Blöcken wirkungslos (`OP004`). |
 | `show` | Enum | `both`, `solution`, `worksheet` | ja | `both` | Steuert die Sichtbarkeit des Blocks: `worksheet` (nur Arbeitsblatt), `solution` (nur Lösung) oder `both` (Standard, in beiden Ausgaben sichtbar). **Veraltet:** Neue Dokumente sollten stattdessen `mode=worksheet|solution` verwenden (`show` löst dafür die Warnung `OP003` aus, bleibt aber weiterhin funktionsfähig). |
 
@@ -1214,7 +1216,7 @@ Erzeugt vertikalen Abstand in voller Breite -- siehe Control-Marker `-=`.
 
 | Option | Art | Erlaubte Werte | Geprüft? | Standard | Erklärung |
 |---|---|---|---|---|---|
-| `height` | CSS-Länge | -- | nein | -- | Höhe des Antwortfelds als CSS-Länge (z. B. `4cm`, `120px`). Bei Schreibfeldern ist sie nur die Mindesthöhe: Braucht der Inhalt mehr Platz, wird das Feld größer. Der genaue Standardwert hängt vom Blocktyp ab (siehe Tabelle: Spalte "Standard"). |
+| `height` | CSS-Länge | -- | nein | -- | Höhe des Antwortfelds als CSS-Länge mit Einheit (z. B. `4cm`, `2,5cm`, `120px`). Bei Schreibfeldern ist sie nur die Mindesthöhe: Braucht der Inhalt mehr Platz, wird das Feld größer. Der genaue Standardwert hängt vom Blocktyp ab (siehe Tabelle: Spalte "Standard"). |
 
 ### `wordsearch`
 
@@ -1281,7 +1283,7 @@ Schreibimpuls hier…
 - **sectionmark**: `--# Abschnittsname` setzt den aktuellen Abschnittsnamen für die Footer-Navigation in Präsentationen. Alles nach `--# ` bis Zeilenende wird als Abschnittstitel übernommen.
 - **slidechromeoff**: `--hf` auf einer eigenen Zeile blendet auf der aktuellen Folie Mini-Header und Footer (Phasenübersicht + Folienzähler) aus, ohne das globale Präsentationslayout zu verändern -- nützlich für Folien mit wenig Platz.
 - **soft_section_break**: `--` auf einer eigenen Zeile markiert einen Abschnittswechsel ohne zusätzlichen vertikalen Abstand. Abschnitte halten im Druck zusammen: Passt ein Abschnitt nicht mehr auf die Seite, beginnt er auf der nächsten. Ohne ein einziges `--` fließt das Blatt frei über die Seiten; Aufgaben bleiben dabei bei ihrem Antwortfeld. Ein Abschnitt, der länger als eine Seite ist, beginnt trotzdem auf einer neuen Seite -- lange Abschnitte deshalb mit weiteren `--` teilen. Die normale Markdown-Trennlinie `---` ist demgegenüber **kein** Blattwerk-Kontrollmarker, sondern gewöhnliches Markdown: eine sichtbare Linie mit etwas Abstand, ohne Abschnittswechsel.
-- **vspacer**: `-=<css-länge>` (z. B. `-=0.5cm`, `-=20px`) erzeugt vertikalen Abstand in voller Seiten-/Spaltenbreite -- nützlich zum manuellen Feintuning des Layouts.
+- **vspacer**: `-=<css-länge>` (z. B. `-=0.5cm`, `-=2,5mm`, `-=20px`) erzeugt vertikalen Abstand in voller Seiten-/Spaltenbreite -- nützlich zum manuellen Feintuning des Layouts.
 
 ## 8. Geometry im Detail (`:::geometry`)
 

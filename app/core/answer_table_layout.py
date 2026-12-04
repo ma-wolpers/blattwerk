@@ -20,11 +20,11 @@ from __future__ import annotations
 import re
 from dataclasses import dataclass, field
 
+from ..styles.css_length import normalize_css_length
 from .answer_table_content import parse_table_content_payload
 from .blatt_kern_shared import _safe_int
 
 _RATIO_RE = re.compile(r"(\d+(?:\.\d+)?)(?:fr)?")
-_EXPLICIT_RE = re.compile(r"\d+(?:\.\d+)?(%|px|cm|mm|in|pt|em|rem|vh|vw)")
 
 
 @dataclass
@@ -94,8 +94,8 @@ def parse_table_widths(widths_raw, expected_cols) -> list[str]:
             if ratio <= 0:
                 return []
             ratios.append(ratio)
-        elif _EXPLICIT_RE.fullmatch(part):
-            explicit.append(part)
+        elif (length := normalize_css_length(part)) is not None:
+            explicit.append(length)
         else:
             return []
     if ratios and explicit:

@@ -73,6 +73,7 @@ def assert_prose_coverage(catalog: MarkdownConventionCatalog) -> None:
     required_keys.extend(f"inline_mark:{mark.name}" for mark in catalog.inline_marks)
     required_keys.append("presentation:visibility")
     required_keys.append("blocks:closing_rule")
+    required_keys.append("blocks:css_lengths")
 
     missing = [key for key in required_keys if key not in authoring_guide_prose.PROSE_SECTIONS]
 

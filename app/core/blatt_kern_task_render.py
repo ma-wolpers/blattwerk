@@ -9,6 +9,7 @@ from __future__ import annotations
 import re
 from html import escape
 
+from ..styles.css_length import parse_css_length
 from .blatt_kern_shared import (
     HELP_BLOCK_TYPE,
     _new_markdown_converter,
@@ -165,8 +166,7 @@ def _render_block_body(
         return "<div class='ab-pagebreak' aria-hidden='true'></div>"
 
     if block_type == "vspacer":
-        raw_height = (options or {}).get("height") or "1cm"
-        height_value = escape(str(raw_height).strip() or "1cm")
+        height_value = parse_css_length((options or {}).get("height"), "1cm")
         return (
             "<div class='ab-vertical-space' aria-hidden='true' "
             f"style='height:{height_value};'></div>"

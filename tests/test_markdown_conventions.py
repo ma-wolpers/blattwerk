@@ -189,4 +189,4 @@ def test_qrcode_url_and_size_options_are_validated_per_catalog():
         ).diagnostics
     }
     assert "QR002" in codes
-    assert "OP002" in codes
+    assert "OP006" in codes

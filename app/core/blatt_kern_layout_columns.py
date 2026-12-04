@@ -12,6 +12,7 @@ from __future__ import annotations
 import re
 from html import escape
 
+from ..styles.css_length import normalize_css_length
 from .blatt_kern_layout_estimate import auto_columns_template
 from .blatt_kern_task_render import render_block
 from .columns_count import clamp_columns_count, resolve_columns_count
@@ -90,8 +91,13 @@ def parse_columns_template(options, fallback_count):
             css_parts.append(f"{value}fr")
             continue
 
-        if re.fullmatch(r"\d+(\.\d+)?(fr|%|px|cm|mm|em|rem)", value):
+        if re.fullmatch(r"\d+(\.\d+)?fr", value):
             css_parts.append(value)
+            continue
+
+        length = normalize_css_length(value)
+        if length is not None:
+            css_parts.append(length)
 
     if len(css_parts) < 2:
         return None, fallback_count
@@ -100,16 +106,12 @@ def parse_columns_template(options, fallback_count):
 
 
 def parse_columns_gap(options):
-    """Parst optionalen Spaltenabstand (`gap`) als CSS-Laengenwert."""
-    gap_raw = (options or {}).get("gap")
-    if not gap_raw:
-        return None
+    """Parst optionalen Spaltenabstand (`gap`) nach der gemeinsamen CSS-Längen-Regel.
 
-    value = str(gap_raw).strip()
-    if re.fullmatch(r"\d+(\.\d+)?(px|pt|cm|mm|em|rem|%)", value):
-        return value
-
-    return None
+    Returns:
+        Die normalisierte Länge oder ``None`` (fehlend/ungültig; der Validator meldet `OP006`).
+    """
+    return normalize_css_length((options or {}).get("gap"))
 
 
 def render_columns_container(

@@ -5,21 +5,20 @@ Haupt-Striche aus den Block-Optionen bestimmen.
 from __future__ import annotations
 
 import math
+
+from ..styles.css_length import css_length_to_cm, parse_css_length
 from .answer_special_shared import _option_is_enabled
-from .answer_numberline_values import (
-    _css_length_to_mm,
-    _parse_css_size,
-    _parse_numberline_positive_float,
-)
+from .answer_numberline_values import _parse_numberline_positive_float
 
 
 def _resolve_numberline_width(options, config):
     """Resolve final CSS width; derive natural width when no explicit width is provided."""
     max_width_mm = _resolve_max_width_mm(options)
 
-    explicit_width = _parse_css_size(options.get("width"), None)
+    explicit_width = parse_css_length(options.get("width"), None, allow_auto=True)
     if explicit_width:
-        explicit_width_mm = _css_length_to_mm(explicit_width)
+        explicit_width_cm = css_length_to_cm(explicit_width)
+        explicit_width_mm = None if explicit_width_cm is None else explicit_width_cm * 10.0
         if explicit_width_mm is not None and explicit_width_mm > max_width_mm:
             return f"{max_width_mm:.3f}mm"
         return explicit_width

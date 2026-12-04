@@ -12,7 +12,7 @@ diesen Blocktyp erlaubten Menge -> `OP002`") werden generisch aus `BLOCK_OPTION_
 strukturell nicht mehr von ihr abweichen. `show` (eigener Deprecation-
 Zweig `OP003`), `align`/`alignment` (Sonderregel: bei `table`/`matching`
 nicht über diesen generischen Weg geprüft, siehe deren eigene
-Katalogeinträge) und `qrcode`s `url`/Größenoptionen bleiben bewusst
+Katalogeinträge) und `qrcode`s `url` bleiben bewusst
 eigene Sonderlogik -- echte Blockausnahmen, kein sauberer generischer Fall.
 """
 
@@ -20,6 +20,7 @@ from __future__ import annotations
 
 import re
 
+from ..styles.css_length import normalize_css_length
 from .blatt_kern_shared_data import JA_NEIN_BOOLEAN_TOKENS
 from .answer_grid_axis import _resolve_axis_state
 from .answer_grid_frame import parse_geometry_margin
@@ -29,7 +30,6 @@ from .blatt_validator_constants import (
     GEOMETRY_MARGIN_DEFAULT,
     KNOWN_SHOW_VALUES,
     OBJECT_ALIGN_VALUE_HINT,
-    QRCODE_SIZE_OPTION_KEYS,
 )
 from .block_mode_policy import deprecated_ignored_options, deprecated_option_reason
 from .blatt_validator_region import compute_block_region_id
@@ -38,13 +38,11 @@ from .blatt_validator_types import BuildDiagnostic
 from .blatt_validator_value_helpers import (
     _append_invalid_option_value,
     _is_valid_object_align,
-    _is_valid_qrcode_css_size,
     _is_valid_qrcode_url,
     _normalize_value,
     _option_items,
 )
 
-_CSS_LENGTH_RE = re.compile(r"^(?:auto|\d+(?:\.\d+)?(?:%|px|cm|mm|in|pt|em|rem|vh|vw)?)$", re.IGNORECASE)
 _INTEGER_RE = re.compile(r"^-?\d+$")
 _BOOLEAN_VALUES = JA_NEIN_BOOLEAN_TOKENS | {"none"}
 _POSITIVE_INTEGER_OPTIONS = frozenset({"rows", "cols", "lines", "branches", "steps", "maxw", "maxh"})
@@ -79,19 +77,34 @@ def _validate_generic_enum_option(diagnostics, index, block_type, option_key, op
         )
 
 
+def _is_valid_css_length_option(spec, value):
+    """True, wenn `value` nach der gemeinsamen Regel eine Länge ist oder ein für diese Option erlaubtes Wort."""
+    allow_auto = "auto" in (spec.allowed_values or ())
+    return normalize_css_length(value, allow_auto=allow_auto) is not None
+
+
+def _css_length_message(spec, option_key, value):
+    """`OP006`-Text; nennt `auto` nur dort, wo die Option es kennt."""
+    auto_hint = " oder `auto`" if "auto" in (spec.allowed_values or ()) else ""
+    return f"`{option_key}={value}` ist keine CSS-Länge mit Einheit wie `70%`, `3cm` oder `2,5cm`{auto_hint}."
+
+
 def _validate_option_value_form(diagnostics, index, block_type, option_key, option_value, options):
     """Prüft CSS-Längen, Zahlen und Wahrheitswerte aller Blöcke (`OP006`-`OP008`).
 
     Die Renderer fallen bei unlesbaren Werten still auf den Standard zurück. Wer `height=abc`
     schreibt, sähe also nur eine falsche Größe, ohne Hinweis auf die Ursache.
+
+    CSS-Längen prüft dieselbe Funktion, mit der die Renderer lesen (`normalize_css_length`):
+    Einheit Pflicht, Dezimalkomma erlaubt, `auto` nur, wo der Katalog es in `allowed_values` führt.
     """
     spec = _lookup_option_spec(block_type, option_key)
     if spec is None:
         return
     value = str(option_value).strip()
     problem = None
-    if spec.kind == "css_length" and not _CSS_LENGTH_RE.match(value):
-        problem = ("OP006", f"`{option_key}={value}` ist keine CSS-Länge wie `70%` oder `3cm`.")
+    if spec.kind == "css_length" and not _is_valid_css_length_option(spec, value):
+        problem = ("OP006", _css_length_message(spec, option_key, value))
     elif spec.kind == "integer":
         number = _INTEGER_RE.match(value)
         if not number:
@@ -272,22 +285,6 @@ def _validate_block_options(diagnostics, index, block_type, options, allowed_opt
                     anchor=option_key,
                 )
             )
-        elif block_type == "qrcode" and option_key in QRCODE_SIZE_OPTION_KEYS:
-            if not _is_valid_qrcode_css_size(option_value):
-                diagnostics.append(
-                    BuildDiagnostic(
-                        code="OP002",
-                        message=(
-                            "Ungültiger Wert für "
-                            f"`{option_key}` in Block `qrcode`: `{option_value}`. "
-                            "Erlaubt ist eine CSS-Größe wie `3cm`, `120px`, `60%` oder `auto`."
-                        ),
-                        block_index=index,
-                        block_type=block_type,
-                        region_id=compute_block_region_id(block_type, options),
-                        anchor=option_key,
-                    )
-                )
         elif block_type == "qrcode" and option_key == "url":
             qrcode_url_value = str(option_value or "").strip()
             if qrcode_url_value and not _is_valid_qrcode_url(qrcode_url_value):

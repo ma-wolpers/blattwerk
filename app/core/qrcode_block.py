@@ -4,22 +4,10 @@ from __future__ import annotations
 
 import base64
 import io
-import re
 from html import escape
 from urllib.parse import urlparse
 
-
-_CSS_SIZE_PATTERN = re.compile(
-    r"(?:\d+(?:\.\d+)?(?:px|%|cm|mm|in|pt|em|rem|vw|vh|vmin|vmax)?|auto)",
-    flags=re.IGNORECASE,
-)
-
-
-def _is_valid_css_size(value):
-    text = str(value or "").strip()
-    if not text:
-        return False
-    return bool(_CSS_SIZE_PATTERN.fullmatch(text))
+from ..styles.css_length import normalize_css_length
 
 
 def _is_valid_qrcode_url(url):
@@ -49,13 +37,12 @@ def _build_image_title_options(options):
     height = _pick_size_value(options, "h", "height")
     max_width = _pick_size_value(options, "maxw", "max-width")
 
+    # Normalisiert weiterreichen: Der Bild-Titel trennt an Kommas, `2,5cm` muss als `2.5cm` ankommen.
     title_tokens = []
-    if width and _is_valid_css_size(width):
-        title_tokens.append(f"w={width}")
-    if height and _is_valid_css_size(height):
-        title_tokens.append(f"h={height}")
-    if max_width and _is_valid_css_size(max_width):
-        title_tokens.append(f"maxw={max_width}")
+    for key, raw_value in (("w", width), ("h", height), ("maxw", max_width)):
+        value = normalize_css_length(raw_value, allow_auto=True)
+        if value is not None:
+            title_tokens.append(f"{key}={value}")
 
     return " ".join(title_tokens)
 

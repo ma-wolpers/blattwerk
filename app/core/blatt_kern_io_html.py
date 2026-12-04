@@ -6,6 +6,8 @@ import re
 from pathlib import Path
 from urllib.parse import unquote
 
+from ..styles.css_length import normalize_css_length
+
 
 def absolutize_local_image_sources(html, base_dir):
     """Wandelt relative Bildpfade in absolute `file://`-URIs um."""
@@ -51,19 +53,14 @@ def apply_image_size_options(html):
     - `h` / `height`
     - `maxw` / `max-width`
     - `align` / `alignment`
+
+    Größen folgen der gemeinsamen Längenregel (`normalize_css_length`, Einheit Pflicht,
+    `auto` erlaubt). GRENZE: Im Titel trennt das Komma Optionen, `w=2,5cm` zerfällt
+    deshalb; im Bildtitel gilt der Dezimalpunkt (`w=2.5cm`).
     """
     img_pattern = re.compile(r"<img\b[^>]*>", flags=re.IGNORECASE)
     title_pattern = re.compile(r"\btitle\s*=\s*([\"'])(.*?)\1", flags=re.IGNORECASE)
     style_pattern = re.compile(r"\bstyle\s*=\s*([\"'])(.*?)\1", flags=re.IGNORECASE)
-
-    def valid_css_size(value):
-        return bool(
-            re.fullmatch(
-                r"(?:\d+(?:\.\d+)?(?:px|%|cm|mm|in|pt|em|rem|vw|vh|vmin|vmax)?|auto)",
-                value.strip(),
-                flags=re.IGNORECASE,
-            )
-        )
 
     def normalize_alignment(value):
         normalized = str(value or "").strip().lower()
@@ -150,9 +147,10 @@ def apply_image_size_options(html):
                     return None
                 styles.update(alignment_style_map(alignment))
             else:
-                if not valid_css_size(css_value):
+                length = normalize_css_length(css_value, allow_auto=True)
+                if length is None:
                     return None
-                styles[css_key] = css_value
+                styles[css_key] = length
 
         return styles or None
 

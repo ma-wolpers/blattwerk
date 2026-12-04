@@ -56,6 +56,11 @@ class BlockOptionSpec:
     der Code den Wert nur als Rohstring durchreicht bzw. keine spezifischere
     Klassifizierung im Code belegt ist.
 
+    **`allowed_values` bei `kind="css_length"`:** zusätzlich zur Länge erlaubte
+    Schlüsselwörter (heute nur `auto`, und nur, wo der Renderer es versteht).
+    Die Längenregel selbst (Zahl mit Pflichteinheit, Dezimalkomma erlaubt) steht
+    allein in `app/styles/css_length.py`; Validator (`OP006`) und Renderer lesen dort.
+
     **`default`-Sentinel:** `MISSING` = kein dokumentierbarer expliziter
     Default im Code gefunden; ein konkreter Wert = der Code verwendet
     exakt diesen Default; `None` wird nur gesetzt, wenn im Code

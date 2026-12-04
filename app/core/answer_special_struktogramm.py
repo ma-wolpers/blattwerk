@@ -21,9 +21,9 @@ einheitlichen Mindesthöhe. Ergebnis: max(Mindesthöhe, Lösungshöhe).
 
 from __future__ import annotations
 
-import re
 from html import escape
 
+from ..styles.css_length import normalize_css_length
 from .diagram_text import render_cell
 from .struktogramm_parse import Branch, Loop, Statement, Switch, parse_struktogramm
 from .struktogramm_signature import SignatureError, format_signature_html, parse_signature
@@ -34,7 +34,6 @@ _EMPTY_COLUMN = "4.6em"
 """Feste Breite leerer Zweige (Platz für „falsch“/„sonst“, vgl. GO Bsp. 1)."""
 _SIDE_BIAS = 0.65
 """Ab diesem Breitenanteil rückt die Bedingung an die Dreiecksspitze heran."""
-_WIDTH_RE = re.compile(r"^\d+(?:\.\d+)?(?:%|cm|mm|px|em|rem)$")
 
 
 def _cell_div(cell, include_solutions: bool, extra_class: str = "") -> str:
@@ -196,8 +195,8 @@ def render_struktogramm_block(options, content, include_solutions=False) -> str:
     elements, _issues = parse_struktogramm(content)
     if not elements:
         return ""
-    width = str((options or {}).get("width") or "").strip()
-    style = f" style='width:{width};'" if _WIDTH_RE.match(width) else ""
+    width = normalize_css_length((options or {}).get("width"))
+    style = f" style='width:{width};'" if width else ""
     body = "".join(_element(element, include_solutions) for element in elements)
     return f"<div class='stg-block'{style}>{signature_html(options)}<div class='stg'><div class='stg-seq'>{body}</div></div></div>"
 

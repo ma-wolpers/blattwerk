@@ -2,15 +2,17 @@
 
 Ausgelagert aus `blatt_kern_answer_table.py`, damit jene Datei auf die
 Tabellen-spezifische Logik begrenzt bleibt (Datei-Größenlimit). Importiert
-`_render_table_answer`/`_parse_css_size` von dort -- keine Rückimporte, also
-keine zyklische Abhängigkeit. Wachsende Flächen (`lines`, `space`) bauen ihr
-Markup über `answer_area_markup` (Höhenoptionen = Mindestmaße).
+`_render_table_answer` von dort -- keine Rückimporte, also keine zyklische
+Abhängigkeit. Wachsende Flächen (`lines`, `space`) bauen ihr Markup über
+`answer_area_markup` (Höhenoptionen = Mindestmaße); CSS-Längen liest
+`styles.css_length`.
 """
 
 from __future__ import annotations
 
 from html import escape
 
+from ..styles.css_length import parse_css_length
 from .answer_special import (
     render_checkgrid_answer,
     render_crossword_answer,
@@ -32,10 +34,7 @@ from .blatt_kern_answer_choice import (
     _render_cloze_answer,
     _render_multiple_choice_answer,
 )
-from .blatt_kern_answer_table import (
-    _parse_css_size,
-    _render_table_answer,
-)
+from .blatt_kern_answer_table import _render_table_answer
 
 
 def _render_answer_block(block_type, options=None, content=None, include_solutions=False):
@@ -133,7 +132,7 @@ def _render_lines_answer(options, content, include_solutions):
         max(1, _safe_int(options.get("rows", 3), 3)),
         "answer lines",
         stack_html,
-        pitch=_parse_css_size(options.get("height"), ""),
+        pitch=parse_css_length(options.get("height"), ""),
     )
 
 
@@ -155,5 +154,5 @@ def _render_space_answer(options, content, include_solutions):
     text_html = _render_answer_solution_text(content, include_solutions=include_solutions)
     if include_solutions and not text_html:
         return ""
-    min_height = _parse_css_size(options.get("height"), "3cm")
+    min_height = parse_css_length(options.get("height"), "3cm")
     return f"<div class='answer space' style='min-height:{escape(min_height)}'>{flow_text_html(text_html)}</div>"
