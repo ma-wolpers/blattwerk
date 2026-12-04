@@ -98,7 +98,7 @@ class BlattwerkAppEditorMarkersMixin(BlattwerkAppEditorMultiCursorMixin):
             return action.apply(before, selected, after, _is_multiline(first, last))
 
         if self._editor_multicursor_active():
-            return self._apply_marker_to_regions(action.char, resolve, at_caret=at_caret)
+            return self._apply_marker_to_regions(action.marker_char, resolve, at_caret=at_caret)
 
         context = self._editor_marker_context()
         if context is None:

@@ -80,12 +80,10 @@ class BlattwerkAppMenuEditMixin:
         """Taste neben einem Befehl im Menü, oder ``None``.
 
         Kein Hinweis, wenn die Shortcut-Hinweise ausgeschaltet sind (``_menu_hint``)
-        oder die Editor-Tasten in den Einstellungen abgeschaltet und daher nicht
-        gebunden sind (``shortcuts_editor_group_enabled``). Die Tasten der bw-gui-Befehle
-        (``on_key is None``) sind immer gebunden.
+        oder die Taste nicht gebunden ist (``_editor_command_keys_bound``: Editor-Tasten
+        in den Einstellungen abgeschaltet; bw-gui-Befehle sind immer gebunden).
         """
-        preferences = getattr(self, "user_preferences", {})
-        if command.on_key is not None and not bool(preferences.get("shortcuts_editor_group_enabled", True)):
+        if not self._editor_command_keys_bound(command):
             return None
         return self._menu_hint(command.primary_key)
 

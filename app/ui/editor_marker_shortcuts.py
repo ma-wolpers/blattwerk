@@ -370,7 +370,9 @@ class MarkerKeyAction:
 
     Attributes:
         name: Stabiler Name, zugleich Endung der Binding-ID `editor.marker.<name>`.
-        char: Die Taste (aus `MARKER_SPECS` bzw. `_MATH_DELIMITER`).
+        marker_char: Das Markierungszeichen, zugleich die Taste (aus `MARKER_SPECS` bzw.
+            `_MATH_DELIMITER`). Nicht `char`, damit es nie wie das rohe Tk-Feld
+            `event.char` aussieht (Guard `tk_usage_guard`, Regel `event-field`).
         label: Menü- und Übersichtstext; beschreibt die Stufen der Taste.
         apply: `(before, selected, after, is_multiline) -> MarkerEdit`. Leere
             Auswahl (nur Menü) liefert das leere Paar mit dem Cursor in der Mitte;
@@ -378,7 +380,7 @@ class MarkerKeyAction:
     """
 
     name: str
-    char: str
+    marker_char: str
     label: str
     apply: Callable[[str, str, str, bool], MarkerEdit]
 

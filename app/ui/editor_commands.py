@@ -7,6 +7,8 @@ Jede Zeile ist ein ``EditorCommand``. Daraus entstehen
 * das Menü „Bearbeiten“ (``blatt_ui_menu_edit.py``), für jede Zeile mit ``on_menu``,
   gruppiert nach ``menu_group`` in der Reihenfolge von ``EDITOR_MENU_GROUPS``; der
   Hinweis in Klammern ist ``keys[0]``.
+* die Kürzelübersicht im Menü „Shortcuts“ (``editor_overview_entries`` ->
+  ``shortcut_overview.iter_overview_lines``), für jede Zeile mit Text.
 
 Rückgängig, Wiederholen und die Zwischenablage gehören bw-guis Multi-Cursor-Controller
 (``MULTICURSOR_COMMANDS``): Ihre Zeilen haben kein ``on_key`` (bw-gui bindet die Tasten
@@ -29,6 +31,7 @@ from bw_gui.contracts.key_spec import KeySpec
 from bw_gui.contracts.multicursor_commands import MULTICURSOR_COMMANDS
 
 from .editor_marker_shortcuts import COMMENT_KEY, COMMENT_LABEL, MARKER_KEY_ACTIONS
+from .shortcut_overview import OverviewEntry
 
 EDITOR_MENU_BLOCKS = (("history",), ("clipboard",), ("search",), ("comment", "format"), ("insert",))
 """Aufbau des Menüs „Bearbeiten“: Blöcke in dieser Reihenfolge, getrennt durch
@@ -67,6 +70,10 @@ class EditorCommand:
         on_menu: Aktion ohne Event für das Menü; wirkt immer (anders als ``on_key``).
         menu_group: Block im Menü (``EDITOR_MENU_GROUPS``).
         applies_when: Bedingung der Tastenbindung (``WidgetShortcutBinder``).
+        overview_label: Text in der Kürzelübersicht, wenn die Zeile kein ``label`` hat
+            (z. B. Wort löschen); sonst steht dort ``label``.
+        overview_group: ``binding_id`` der Zeile, mit der diese Taste in der Übersicht
+            eine Zeile teilt („Strg+Rücktaste/Entf“); die Folgezeile hat kein Label.
     """
 
     binding_id: str
@@ -76,6 +83,8 @@ class EditorCommand:
     on_menu: Callable[[], object] | None = None
     menu_group: str = ""
     applies_when: Callable[[object], bool] | None = None
+    overview_label: str = ""
+    overview_group: str = ""
 
     def __post_init__(self) -> None:
         """Normalisiert ``keys`` zu einem Tupel und prüft die Menü-Felder auf Vollständigkeit."""
@@ -126,12 +135,24 @@ def build_editor_commands(app) -> tuple[EditorCommand, ...]:
             "completion.reject_newline", (_k("Ctrl+Enter (tolerate: Shift)"), _k("Shift+Enter")),
             app._on_editor_completion_reject_and_newline, applies_when=app._editor_single_cursor_applies,
         ),
-        EditorCommand("delete_word_before", _k("Ctrl+Backspace (tolerate: Shift)"), app._on_editor_delete_word_before),
-        EditorCommand("delete_word_after", _k("Ctrl+Delete (tolerate: Shift)"), app._on_editor_delete_word_after),
+        EditorCommand(
+            "delete_word_before", _k("Ctrl+Backspace (tolerate: Shift)"), app._on_editor_delete_word_before,
+            overview_label="Wort davor / danach löschen",
+        ),
+        EditorCommand(
+            "delete_word_after", _k("Ctrl+Delete (tolerate: Shift)"), app._on_editor_delete_word_after,
+            overview_group="delete_word_before",
+        ),
         EditorCommand("find", _k("Ctrl+F"), app._toggle_editor_find_bar, label="Suchen", on_menu=app._toggle_editor_find_bar, menu_group="search"),
         EditorCommand("replace", _k("Ctrl+H"), app._toggle_editor_replace_bar, label="Ersetzen", on_menu=app._toggle_editor_replace_bar, menu_group="search"),
-        EditorCommand("multicursor.add_above", _k("Ctrl+Alt+Up"), app._on_editor_add_cursor_above),
-        EditorCommand("multicursor.add_below", _k("Ctrl+Alt+Down"), app._on_editor_add_cursor_below),
+        EditorCommand(
+            "multicursor.add_above", _k("Ctrl+Alt+Up"), app._on_editor_add_cursor_above,
+            overview_label="Cursor darüber / darunter hinzufügen",
+        ),
+        EditorCommand(
+            "multicursor.add_below", _k("Ctrl+Alt+Down"), app._on_editor_add_cursor_below,
+            overview_group="multicursor.add_above",
+        ),
         EditorCommand(
             "marker.percent", KeySpec.char(COMMENT_KEY), app._on_editor_percent_key,
             label=COMMENT_LABEL, on_menu=app._on_editor_comment_menu, menu_group="comment",
@@ -140,7 +161,7 @@ def build_editor_commands(app) -> tuple[EditorCommand, ...]:
     ]
     commands += [
         EditorCommand(
-            f"marker.{action.name}", KeySpec.char(action.char),
+            f"marker.{action.name}", KeySpec.char(action.marker_char),
             lambda event, name=action.name: app._on_editor_marker_key(event, name),
             label=action.label, on_menu=lambda name=action.name: app._on_editor_marker_menu(name),
             menu_group="format", applies_when=app._editor_marker_applies,
@@ -148,3 +169,20 @@ def build_editor_commands(app) -> tuple[EditorCommand, ...]:
         for action in MARKER_KEY_ACTIONS
     ]
     return tuple(commands)
+
+
+def editor_overview_entries(commands) -> tuple[OverviewEntry, ...]:
+    """Adapter für die Kürzelübersicht: jede Zeile mit Label, Übersichtslabel oder Übersichtsgruppe.
+
+    Gezeigt werden alle Tasten einer Zeile (Alternativen wie Strg+Y/Strg+Shift+Z).
+    Zeilen ohne Text (Tab, Pfeile, Enter im Vorschlagsfenster, Esc) bleiben draußen:
+    Sie wirken nur in einer Lage, die die Übersicht nicht beschreibt.
+
+    Args:
+        commands: Die Befehle (``build_editor_commands``), ggf. schon gefiltert.
+    """
+    return tuple(
+        OverviewEntry(command.overview_group or command.binding_id, command.keys, command.overview_label or command.label)
+        for command in commands
+        if command.label or command.overview_label or command.overview_group
+    )

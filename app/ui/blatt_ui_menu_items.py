@@ -16,11 +16,15 @@ from bw_gui.shortcuts import compose_menu_label
 
 import dataclasses
 
-from .blatt_shortcuts import iter_menu_labels
+from .editor_commands import editor_overview_entries
+from .shortcut_overview import iter_overview_lines, registry_overview_entries
 from .ui_intents import UiIntent
 
 _MENU_ITEM_FIELDS = frozenset(field.name for field in dataclasses.fields(SharedMenuItem))
 """Erlaubte Schlüssel einer Menü-Dict-Zeile: genau die Felder von bw-guis `MenuItem`."""
+
+EDITOR_OVERVIEW_HEADING = "Schreibbereich (Formatieren/Kommentieren: erst markieren)"
+"""Überschrift der Editor-Tasten im Menü „Shortcuts“; der Zusatz erklärt, warum `*` oder `%` ohne Markierung getippt werden."""
 
 
 class BlattwerkAppMenuItemsMixin:
@@ -54,21 +58,40 @@ class BlattwerkAppMenuItemsMixin:
                 menu_bar.build()
 
     def _menu_shortcuts_items(self):
-            """Builds menu rows for shortcut hints."""
+        """Zeilen des Menüs „Shortcuts“: Fenster-Tasten, dann die Tasten des Schreibbereichs.
 
-            labels = list(self._iter_shortcut_menu_labels() or [])
-            if not labels:
-                return [{"type": "disabled", "label": "(leer)"}]
-            return [{"type": "disabled", "label": label} for label in labels]
+        Beide Teile entstehen aus den Tabellen, die die Tasten binden
+        (``shortcut_overview``). Ein Teil fehlt, wenn seine Tasten nicht gebunden sind
+        (``_window_shortcuts_enabled``; Editor-Tasten über ``_editor_command_keys_bound``,
+        die bw-gui-Tasten Rückgängig/Zwischenablage bleiben). Sind Menü-Hinweise
+        abgeschaltet, ist das Menü leer.
+        """
+        window_lines, editor_lines = [], []
+        if self._menu_hints_visible():
+            if self._window_shortcuts_enabled():
+                window_lines = list(iter_overview_lines(registry_overview_entries(self.keybinding_registry.all())))
+            bound = [command for command in self._editor_commands() if self._editor_command_keys_bound(command)]
+            editor_lines = list(iter_overview_lines(editor_overview_entries(bound)))
+        rows = [{"type": "disabled", "label": line} for line in window_lines]
+        if editor_lines:
+            if rows:
+                rows.append({"type": "separator"})
+            rows.append({"type": "disabled", "label": EDITOR_OVERVIEW_HEADING})
+            rows += [{"type": "disabled", "label": line} for line in editor_lines]
+        return rows or [{"type": "disabled", "label": "(leer)"}]
 
-    def _iter_shortcut_menu_labels(self):
-            """Liefert deduplizierte Shortcut-Hinweise in definierter Reihenfolge."""
+    def _editor_keys_enabled(self) -> bool:
+        """Ob die Tasten des Schreibbereichs gebunden sind (Einstellung „Editor-Kürzel“).
 
-            if not self._menu_hints_visible():
-                return
+        Die eine Prüfung für ``_build_editor_panel`` (bindet sonst nichts) und für
+        Menühinweise und Übersicht (``_editor_command_keys_bound``).
+        """
+        preferences = getattr(self, "user_preferences", {})
+        return bool(preferences.get("shortcuts_editor_group_enabled", True))
 
-            yield from iter_menu_labels(self.keybinding_registry.all())
-
+    def _editor_command_keys_bound(self, command) -> bool:
+        """Ob die Tasten von *command* wirken: bw-gui-Befehle (``on_key is None``) immer, sonst nach ``_editor_keys_enabled``."""
+        return command.on_key is None or self._editor_keys_enabled()
     def _menu_hints_visible(self) -> bool:
         """Ob Menüs Tastenkürzel zeigen (Einstellung „Shortcut-Hinweise im Menü anzeigen“).
 

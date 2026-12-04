@@ -45,7 +45,15 @@ def app(tmp_path_factory):
 def test_start_installs_router_and_window_shortcuts(app):
     assert router_for(app.root).verify() == []
     assert app._window_shortcut_binder.registry.all()
-    assert "Strg+E   Exportieren" in list(app._iter_shortcut_menu_labels())
+
+
+def test_shortcuts_menu_lists_window_and_editor_keys(app):
+    """Menü „Shortcuts“: Fenster-Tasten aus der Registry, dann der Schreibbereich aus der Befehlstabelle."""
+    labels = [item.get("label", "---") for item in app._menu_shortcuts_items()]
+    assert "Strg+E   Exportieren" in labels and "O/Strg+O   Markdown öffnen" in labels
+    heading = labels.index("Schreibbereich (Formatieren/Kommentieren: erst markieren)")
+    assert labels.index("Strg+E   Exportieren") < heading < labels.index("Strg+F   Suchen")
+    assert "Strg+Z   Rückgängig" in labels and "%   Aus-/Einkommentieren" in labels
 
 
 def test_menu_bar_has_bearbeiten_and_greys_editor_menus_without_a_document(app):
