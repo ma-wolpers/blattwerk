@@ -44,10 +44,18 @@ class BlattwerkDocumentTabsMixin:
         """
         input_text = self._clean_path_text(self.input_var.get())
         document_type = self._read_document_type(Path(input_text)) if input_text else None
-        new_mode = next_preview_variant(document_type, self.preview_mode_var.get())
-        if new_mode == self.preview_mode_var.get():
+        self._set_preview_variant(next_preview_variant(document_type, self.preview_mode_var.get()))
+
+    def _set_preview_variant(self, variant: str) -> None:
+        """Zeigt die Vorschau-Ansicht *variant* (Tab-Taste und Menü „Ansicht“).
+
+        Gleiche Ansicht -> nichts tun, sonst setzen und die Vorschau neu aufbauen.
+        Ob der Typ die Ansicht hat, prüfen die Aufrufer (`next_preview_variant`
+        bzw. das Menü, das nur `preview_variants` anbietet).
+        """
+        if variant == self.preview_mode_var.get():
             return
-        self.preview_mode_var.set(new_mode)
+        self.preview_mode_var.set(variant)
         self.refresh_preview()
 
     def _set_preview_black_screen_both(self):
@@ -293,7 +301,15 @@ class BlattwerkDocumentTabsMixin:
             current_index = 0
 
         next_index = (current_index + step) % len(profiles)
-        self.preview_contrast_var.set(profiles[next_index])
+        self._set_contrast_profile(profiles[next_index])
+
+    def _set_contrast_profile(self, profile: str) -> None:
+        """Setzt das Kontrastprofil *profile* und baut die Vorschau neu auf (Taste S und Menü „Ansicht“).
+
+        Args:
+            profile: Ein Schlüssel aus `CONTRAST_PROFILE_ORDER`.
+        """
+        self.preview_contrast_var.set(profile)
         self.refresh_preview()
 
     def _toggle_contrast(self):

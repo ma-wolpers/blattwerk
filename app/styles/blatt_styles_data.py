@@ -318,6 +318,12 @@ WORKSHEET_PAGE_FORMAT_LABELS = {
 }
 DEFAULT_WORKSHEET_PAGE_FORMAT = "a4_portrait"
 PRESENTATION_PAGE_FORMATS = ("presentation_16_9", "presentation_16_10", "presentation_4_3")
+PRESENTATION_PAGE_FORMAT_LABELS = {
+    "presentation_16_9": "16:9",
+    "presentation_16_10": "16:10",
+    "presentation_4_3": "4:3",
+}
+"""Beschriftungen der Folienformate: einzige Quelle für Toolbar-Radios und Menü „Ansicht“."""
 DEFAULT_PRESENTATION_PAGE_FORMAT = "presentation_16_9"
 
 

@@ -18,9 +18,16 @@ from ..styles.blatt_styles import (
     FONT_PROFILE_PRESETS,
     FONT_SIZE_PROFILE_LABELS,
     FONT_SIZE_PROFILE_ORDER,
+    PRESENTATION_PAGE_FORMAT_LABELS,
     PRESENTATION_PAGE_FORMATS,
     WORKSHEET_PAGE_FORMAT_LABELS,
     WORKSHEET_PAGE_FORMATS,
+)
+from ..core.document_type_registry import (
+    PREVIEW_VARIANT_EXPECTATION,
+    PREVIEW_VARIANT_LABELS,
+    PREVIEW_VARIANT_SOLUTION,
+    PREVIEW_VARIANT_WORKSHEET,
 )
 from ..styles.worksheet_design import (
     COLOR_PROFILE_ORDER,
@@ -66,16 +73,16 @@ class BlattwerkPreviewBuildMixin:
         widgets.Label(format_group_main, text="Format:", width=16).pack(side="left")
         self.preview_mode_btn_worksheet = widgets.Radiobutton(
             format_group_main,
-            text="Aufgabe",
-            value="worksheet",
+            text=PREVIEW_VARIANT_LABELS[PREVIEW_VARIANT_WORKSHEET],
+            value=PREVIEW_VARIANT_WORKSHEET,
             variable=self.preview_mode_var,
             command=self.refresh_preview,
         )
         self.preview_mode_btn_worksheet.pack(side="left")
         self.preview_mode_btn_solution = widgets.Radiobutton(
             format_group_main,
-            text="Lösung",
-            value="solution",
+            text=PREVIEW_VARIANT_LABELS[PREVIEW_VARIANT_SOLUTION],
+            value=PREVIEW_VARIANT_SOLUTION,
             variable=self.preview_mode_var,
             command=self.refresh_preview,
         )
@@ -83,8 +90,8 @@ class BlattwerkPreviewBuildMixin:
         # Nur bei Klausuren sichtbar; `_apply_preview_mode_controls` packt es je Dokumenttyp.
         self.preview_mode_btn_expectation = widgets.Radiobutton(
             format_group_main,
-            text="Erwartungshorizont",
-            value="expectation",
+            text=PREVIEW_VARIANT_LABELS[PREVIEW_VARIANT_EXPECTATION],
+            value=PREVIEW_VARIANT_EXPECTATION,
             variable=self.preview_mode_var,
             command=self.refresh_preview,
         )
@@ -98,12 +105,7 @@ class BlattwerkPreviewBuildMixin:
         # Ein Radio je Format aus dem Katalog (`blatt_styles`): Arbeitsblatt-/Klausurformate
         # und Folienformate; welche sichtbar sind, entscheidet `_apply_preview_page_format_controls`.
         self.preview_page_format_buttons = {}
-        page_format_labels = {
-            **WORKSHEET_PAGE_FORMAT_LABELS,
-            "presentation_16_9": "16:9",
-            "presentation_16_10": "16:10",
-            "presentation_4_3": "4:3",
-        }
+        page_format_labels = {**WORKSHEET_PAGE_FORMAT_LABELS, **PRESENTATION_PAGE_FORMAT_LABELS}
         for index, page_format in enumerate((*WORKSHEET_PAGE_FORMATS, *PRESENTATION_PAGE_FORMATS)):
             button = widgets.Radiobutton(
                 format_group_dina,

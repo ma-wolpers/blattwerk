@@ -311,8 +311,7 @@ class BlattwerkAppBase(
     def _bind_shortcuts(self):
         """Registriert globale Tastaturkürzel für Vorschau-Steuerung."""
 
-        preferences = getattr(self, "user_preferences", {})
-        if not bool(preferences.get("shortcuts_preview_group_enabled", True)):
+        if not self._window_shortcuts_enabled():
             return
 
         self._install_window_shortcuts()

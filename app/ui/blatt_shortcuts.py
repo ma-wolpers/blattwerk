@@ -42,6 +42,21 @@ from .ui_constants import (
 
 _k = KeySpec.parse
 
+PAGE_FORMAT_INTENTS = {
+    "a4_portrait": UiIntent.PREVIEW_PAGE_A4,
+    "a4_landscape": UiIntent.PREVIEW_PAGE_A4_LANDSCAPE,
+    "a5_landscape": UiIntent.PREVIEW_PAGE_A5,
+}
+"""Seitenformat -> Intention seiner Taste. Nur die Arbeitsblattformate haben eine Taste
+(4/Q/5); das Menü „Ansicht“ holt den Hinweis je Format hierüber, Folienformate bleiben ohne."""
+
+_PAGE_FORMAT_KEYS = (
+    ("a4_portrait", "preview.page_a4", "4", "4 / Q / 5   Seitenformat A4 / A4 quer / A5"),
+    ("a4_landscape", "preview.page_a4_landscape", "Q", ""),
+    ("a5_landscape", "preview.page_a5", "5", ""),
+)
+"""Die Registry-Zeilen der Formattasten: Format, Binding-ID, Taste, Übersichtstext."""
+
 
 def build_preview_keybinding_registry(app) -> KeybindingRegistry:
     """Build central mode-aware shortcut registry for the main preview UI."""
@@ -55,9 +70,10 @@ def build_preview_keybinding_registry(app) -> KeybindingRegistry:
             KeyBindingDefinition("preview.toggle_contrast", _k("S"), UiIntent.PREVIEW_TOGGLE_CONTRAST, (UI_MODE_PREVIEW,), "S   Kontrast wechseln", handler=app._toggle_contrast),
             KeyBindingDefinition("preview.cycle_design", _k("F"), UiIntent.PREVIEW_CYCLE_DESIGN, (UI_MODE_PREVIEW,), "F   Farbprofil wechseln", handler=lambda: app._cycle_design_color_profile(step=1)),
             KeyBindingDefinition("preview.black_both", _k("K"), UiIntent.PREVIEW_BLACK_BOTH, (UI_MODE_PREVIEW,), "K   Black-Screen beides", handler=app._set_preview_black_screen_both),
-            KeyBindingDefinition("preview.page_a4", _k("4"), UiIntent.PREVIEW_PAGE_A4, (UI_MODE_PREVIEW,), "4 / Q / 5   Seitenformat A4 / A4 quer / A5", handler=lambda: app._set_page_format("a4_portrait")),
-            KeyBindingDefinition("preview.page_a4_landscape", _k("Q"), UiIntent.PREVIEW_PAGE_A4_LANDSCAPE, (UI_MODE_PREVIEW,), handler=lambda: app._set_page_format("a4_landscape")),
-            KeyBindingDefinition("preview.page_a5", _k("5"), UiIntent.PREVIEW_PAGE_A5, (UI_MODE_PREVIEW,), handler=lambda: app._set_page_format("a5_landscape")),
+            *(
+                KeyBindingDefinition(binding_id, _k(key), PAGE_FORMAT_INTENTS[page_format], (UI_MODE_PREVIEW,), description, handler=lambda page_format=page_format: app._set_page_format(page_format))
+                for page_format, binding_id, key, description in _PAGE_FORMAT_KEYS
+            ),
             KeyBindingDefinition("preview.fit_width", _k("0"), UiIntent.PREVIEW_FIT_WIDTH, (UI_MODE_PREVIEW,), "0 / 1   Seitenbreite / ganze Seite", handler=lambda: app.set_view_fit_mode(VIEW_FIT_WIDTH)),
             KeyBindingDefinition("preview.fit_page", _k("1"), UiIntent.PREVIEW_FIT_PAGE, (UI_MODE_PREVIEW,), handler=lambda: app.set_view_fit_mode(VIEW_FIT_PAGE)),
             KeyBindingDefinition("preview.layout_single", _k("E"), UiIntent.PREVIEW_LAYOUT_SINGLE, (UI_MODE_PREVIEW,), "E / N / U   Einzel / neben / untereinander", handler=lambda: app.set_preview_layout_mode(VIEW_LAYOUT_SINGLE)),

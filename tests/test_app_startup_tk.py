@@ -60,6 +60,14 @@ def test_menu_bar_has_bearbeiten_and_greys_editor_menus_without_a_document(app):
     assert edit_items[0].label == "Rückgängig (Strg+Z)"
 
 
+def test_file_menu_ends_with_bw_gui_settings_and_quit(app):
+    """Datei: eigene Einträge mit Hinweisen, dann bw-guis Einstellungen und Beenden (je einmal)."""
+    file_section = next(d for d in app._menu_bar.definitions if d.key == "file")
+    labels = [item.label for item in file_section.items_provider() if item.type != "separator"]
+    assert labels[3] == "Exportieren… (Strg+E)"
+    assert labels[-2:] == ["Einstellungen", "Beenden"] and labels.count("Beenden") == 1
+
+
 def test_ctrl_shift_d_toggles_the_debug_overlay(app):
     before = bool(app.shortcut_debug_enabled_var.get())
     assert press_key(app.root, "D", state=CONTROL | SHIFT) is True

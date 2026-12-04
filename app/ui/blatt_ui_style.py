@@ -6,6 +6,7 @@ from __future__ import annotations
 
 from .blatt_ui_document_font import BlattwerkAppDocumentFontMixin
 from .blatt_ui_menu_edit import BlattwerkAppMenuEditMixin
+from .blatt_ui_menu_view import BlattwerkAppMenuViewMixin
 from .blatt_ui_menu_items import BlattwerkAppMenuItemsMixin
 from .blatt_ui_style_design import BlattwerkAppStyleDesignMixin
 from .blatt_ui_style_theme import BlattwerkAppStyleThemeMixin
@@ -17,6 +18,7 @@ class BlattwerkAppStyleMixin(
     BlattwerkAppStyleDesignMixin,
     BlattwerkAppStyleThemeMixin,
     BlattwerkAppMenuEditMixin,
+    BlattwerkAppMenuViewMixin,
     BlattwerkAppMenuItemsMixin,
     BlattwerkAppStyleViewMixin,
 ):

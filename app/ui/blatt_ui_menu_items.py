@@ -1,8 +1,10 @@
-"""Menümodell der Hauptansicht: Datei-, Ansicht-, Extras- und Kürzel-Einträge (BlattwerkApp-Mixin).
+"""Menümodell der Hauptansicht: Datei-, Extras- und Kürzel-Einträge plus die Registry-Helfer (BlattwerkApp-Mixin).
 
-Aus ``blatt_ui_style.py`` ausgelagert (300-Zeilen-Regel), Methoden unverändert; beim
-Zusammenführen mit der Style-Zerlegung kam ``_iter_shortcut_menu_labels`` (einziger Nutzer:
-``_menu_shortcuts_items``) hierher."""
+Menüzeilen, die eine Fenster-Taste haben, bauen ``_intent_command``/``_intent_radio``:
+Text-Hinweis und Aktion kommen aus derselben Zeile der Registry
+(``blatt_shortcuts.build_preview_keybinding_registry``), die die Taste bindet. Das
+Menü „Ansicht“ steht in ``blatt_ui_menu_view.py``, „Bearbeiten“ in
+``blatt_ui_menu_edit.py``."""
 
 from __future__ import annotations
 
@@ -10,11 +12,12 @@ from bw_libs.shared_gui_core import ensure_bw_gui_on_path
 
 ensure_bw_gui_on_path()
 from bw_gui.menu import MenuItem as SharedMenuItem
+from bw_gui.shortcuts import compose_menu_label
 
 import dataclasses
 
 from .blatt_shortcuts import iter_menu_labels
-from .ui_constants import EDITOR_VIEW_BOTH, EDITOR_VIEW_EDITOR_ONLY, EDITOR_VIEW_PREVIEW_ONLY, VIEW_FIT_PAGE, VIEW_FIT_WIDTH, VIEW_LAYOUT_SINGLE, VIEW_LAYOUT_STACK, VIEW_LAYOUT_STRIP
+from .ui_intents import UiIntent
 
 _MENU_ITEM_FIELDS = frozenset(field.name for field in dataclasses.fields(SharedMenuItem))
 """Erlaubte Schlüssel einer Menü-Dict-Zeile: genau die Felder von bw-guis `MenuItem`."""
@@ -58,126 +61,6 @@ class BlattwerkAppMenuItemsMixin:
                 return [{"type": "disabled", "label": "(leer)"}]
             return [{"type": "disabled", "label": label} for label in labels]
 
-    def _menu_file_items(self):
-            """Builds rows for top menu Datei."""
-
-            recent_items = [
-                {
-                    "type": "command",
-                    "label": file_path,
-                    "command": (lambda p=file_path: self._open_recent_file(p)),
-                }
-                for file_path in self.recent_files
-            ]
-            if not recent_items:
-                recent_items = [{"type": "disabled", "label": "(leer)"}]
-
-            settings_items = [
-                {"type": "command", "label": "Allgemein", "command": lambda: self._open_local_settings_dialog("general")},
-                {"type": "command", "label": "Editor Vervollständigung", "command": lambda: self._open_local_settings_dialog("editor_completion")},
-                {"type": "command", "label": "Editor Diagnostik", "command": lambda: self._open_local_settings_dialog("editor_diagnostics")},
-                {"type": "command", "label": "Ansicht und Layout", "command": lambda: self._open_local_settings_dialog("view_layout")},
-                {"type": "command", "label": "Design und Theme", "command": lambda: self._open_local_settings_dialog("design_theme")},
-                {"type": "command", "label": "Export", "command": lambda: self._open_local_settings_dialog("export")},
-                {"type": "command", "label": "Shortcuts", "command": lambda: self._open_local_settings_dialog("shortcuts")},
-                {"type": "command", "label": "Shortcut-Runtime-Debug", "command": self._toggle_shortcut_debug_overlay},
-                {"type": "command", "label": "Identitaet und Copyright", "command": lambda: self._open_local_settings_dialog("identity")},
-                {"type": "command", "label": "Dokument Defaults", "command": lambda: self._open_local_settings_dialog("document_defaults")},
-                {"type": "command", "label": "Dokumenttypen", "command": lambda: self._open_local_settings_dialog("document_types")},
-                {"type": "command", "label": "Accessibility", "command": lambda: self._open_local_settings_dialog("accessibility")},
-                {"type": "command", "label": "Backup", "command": lambda: self._open_local_settings_dialog("backup")},
-            ]
-
-            return [
-                {"type": "command", "label": "Neues Dokument…", "command": self.create_new_markdown_file},
-                {"type": "command", "label": "Markdown öffnen…", "command": self.pick_input},
-                {"type": "command", "label": "Speichern unter…", "command": self.save_markdown_file_as},
-                {"type": "submenu", "label": "Zuletzt geöffnet", "items": recent_items},
-                {"type": "separator"},
-                {"type": "submenu", "label": "Einstellungen", "items": settings_items},
-                {"type": "separator"},
-                {"type": "command", "label": "Beenden", "command": self.root.destroy},
-            ]
-
-    def _menu_extras_items(self):
-            """Builds rows for top menu Extras."""
-
-            return [
-                {
-                    "type": "command",
-                    "label": "Markdown-Tabellen in Blattwerk-Tabellen umwandeln",
-                    "command": self._convert_markdown_tables_in_active_tab,
-                },
-                {"type": "separator"},
-                {
-                    "type": "command",
-                    "label": "Dokumentation…",
-                    "command": self.open_help_docs_dialog,
-                },
-            ]
-
-    def _menu_view_items(self):
-            """Builds rows for top menu Ansicht including radio-like entries."""
-
-            return [
-                {
-                    "type": "radio",
-                    "label": "Seitenbreite",
-                    "checked": self.preview_fit_mode_var.get() == VIEW_FIT_WIDTH,
-                    "command": lambda: self.set_view_fit_mode(VIEW_FIT_WIDTH),
-                },
-                {
-                    "type": "radio",
-                    "label": "Ganze Seite",
-                    "checked": self.preview_fit_mode_var.get() == VIEW_FIT_PAGE,
-                    "command": lambda: self.set_view_fit_mode(VIEW_FIT_PAGE),
-                },
-                {"type": "separator"},
-                {
-                    "type": "radio",
-                    "label": "Einzelseite",
-                    "checked": self.preview_layout_mode_var.get() == VIEW_LAYOUT_SINGLE,
-                    "command": lambda: self.set_preview_layout_mode(VIEW_LAYOUT_SINGLE),
-                },
-                {
-                    "type": "radio",
-                    "label": "Seiten nebeneinander",
-                    "checked": self.preview_layout_mode_var.get() == VIEW_LAYOUT_STRIP,
-                    "command": lambda: self.set_preview_layout_mode(VIEW_LAYOUT_STRIP),
-                },
-                {
-                    "type": "radio",
-                    "label": "Seiten untereinander",
-                    "checked": self.preview_layout_mode_var.get() == VIEW_LAYOUT_STACK,
-                    "command": lambda: self.set_preview_layout_mode(VIEW_LAYOUT_STACK),
-                },
-                {"type": "separator"},
-                {
-                    "type": "radio",
-                    "label": "Nur Vorschau",
-                    "checked": self.editor_view_mode_var.get() == EDITOR_VIEW_PREVIEW_ONLY,
-                    "command": lambda: self._set_editor_view_mode(EDITOR_VIEW_PREVIEW_ONLY),
-                },
-                {
-                    "type": "radio",
-                    "label": "Vorschau und Schreibbereich",
-                    "checked": self.editor_view_mode_var.get() == EDITOR_VIEW_BOTH,
-                    "command": lambda: self._set_editor_view_mode(EDITOR_VIEW_BOTH),
-                },
-                {
-                    "type": "radio",
-                    "label": "Nur Schreibbereich",
-                    "checked": self.editor_view_mode_var.get() == EDITOR_VIEW_EDITOR_ONLY,
-                    "command": lambda: self._set_editor_view_mode(EDITOR_VIEW_EDITOR_ONLY),
-                },
-                {"type": "separator"},
-                {
-                    "type": "command",
-                    "label": "Lernhilfenansicht",
-                    "command": self.open_help_preview_window,
-                },
-            ]
-
     def _iter_shortcut_menu_labels(self):
             """Liefert deduplizierte Shortcut-Hinweise in definierter Reihenfolge."""
 
@@ -205,3 +88,84 @@ class BlattwerkAppMenuItemsMixin:
             *shortcut* bzw. ``None``; das Ergebnis geht an ``compose_menu_label``.
         """
         return shortcut if self._menu_hints_visible() else None
+
+    def _window_shortcuts_enabled(self) -> bool:
+        """Ob die Fenster-Tasten der Registry gebunden sind (Einstellung „Vorschau-Kürzel“).
+
+        Die eine Prüfung für ``_bind_shortcuts`` (bindet sonst gar nichts) und für die
+        Hinweise in Klammern (``_menu_label``): Ein Menü verspricht keine Taste, die
+        nicht wirkt.
+        """
+        preferences = getattr(self, "user_preferences", {})
+        return bool(preferences.get("shortcuts_preview_group_enabled", True))
+
+    def _menu_label(self, text: str, intent: str) -> str:
+        """Menütext mit der Taste der Registry-Zeile zu *intent* in Klammern („Exportieren… (Strg+E)“).
+
+        Die Taste kommt aus derselben Zeile, die sie bindet
+        (``keybinding_registry.shortcut_for_intent``). Kein Hinweis, wenn die
+        Fenster-Tasten aus sind oder Menü-Hinweise abgeschaltet sind (``_menu_hint``).
+
+        Args:
+            text: Sichtbarer Menütext ohne Taste.
+            intent: ``UiIntent`` der Registry-Zeile.
+        """
+        shortcut = self.keybinding_registry.shortcut_for_intent(intent) if self._window_shortcuts_enabled() else None
+        return compose_menu_label(text, self._menu_hint(shortcut))
+
+    def _intent_handler(self, intent: str):
+        """Die Aktion der Registry-Zeile zu *intent*: Menü und Taste lösen dasselbe aus.
+
+        Raises:
+            KeyError: Keine Zeile mit Aktion für *intent* (Tippfehler im Menü), statt
+                einen Menüpunkt ohne Wirkung zu bauen.
+        """
+        for definition in self.keybinding_registry.bindings_for_intent(intent):
+            if definition.handler is not None:
+                return definition.handler
+        raise KeyError(f"Keine Registry-Aktion für {intent!r}")
+
+    def _intent_command(self, text: str, intent: str) -> dict:
+        """Menüzeile, deren Text-Hinweis und Aktion aus der Registry-Zeile zu *intent* kommen."""
+        return {"type": "command", "label": self._menu_label(text, intent), "command": self._intent_handler(intent)}
+
+    def _intent_radio(self, text: str, intent: str, checked: bool) -> dict:
+        """Radio-Zeile wie ``_intent_command``; *checked* sagt, ob die Option gerade gilt."""
+        return {"type": "radio", "label": self._menu_label(text, intent), "checked": checked, "command": self._intent_handler(intent)}
+
+    def _menu_file_items(self):
+        """Zeilen des Menüs „Datei“.
+
+        „Einstellungen“ und „Beenden“ hängt bw-gui selbst an (``BwBaseWindow``); die
+        einzelnen Seiten der Einstellungen sind Tabs im Dialog.
+        """
+        recent_items = [
+            {"type": "command", "label": file_path, "command": (lambda p=file_path: self._open_recent_file(p))}
+            for file_path in self.recent_files
+        ] or [{"type": "disabled", "label": "(leer)"}]
+        return [
+            self._intent_command("Neues Dokument…", UiIntent.GLOBAL_NEW_FILE),
+            self._intent_command("Markdown öffnen…", UiIntent.GLOBAL_OPEN_FILE_CTRL),
+            self._intent_command("Speichern unter…", UiIntent.GLOBAL_SAVE_AS),
+            self._intent_command("Exportieren…", UiIntent.GLOBAL_EXPORT),
+            {"type": "submenu", "label": "Zuletzt geöffnet", "items": recent_items},
+        ]
+
+    def _menu_extras_items(self):
+        """Zeilen des Menüs „Extras“ (mit dem Debug-Overlay, früher unter Datei › Einstellungen)."""
+        return [
+            {
+                "type": "command",
+                "label": "Markdown-Tabellen in Blattwerk-Tabellen umwandeln",
+                "command": self._convert_markdown_tables_in_active_tab,
+            },
+            {"type": "separator"},
+            {
+                "type": "checkbox",
+                "label": self._menu_label("Shortcut-Debug-Overlay", UiIntent.GLOBAL_DEBUG_OVERLAY),
+                "checked": bool(self.shortcut_debug_enabled_var.get()),
+                "command": self._intent_handler(UiIntent.GLOBAL_DEBUG_OVERLAY),
+            },
+            {"type": "separator"},
+            {"type": "command", "label": "Dokumentation…", "command": self.open_help_docs_dialog},
+        ]
