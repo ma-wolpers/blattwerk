@@ -53,6 +53,7 @@ The format is based on Keep a Changelog.
 
 ### Fixed
 - **Lösungstext läuft nicht mehr über Linien, Kästchen und Punktfelder hinaus.** Bricht ein Lösungssatz auf `:::lines rows=1` auf zwei Zeilen um, bekommt das Feld jetzt eine zweite Linie, statt dass der Text in die nächste Aufgabe läuft. Ebenso wachsen `:::grid` (um ganze Kästchenreihen) und `:::dots`. Arbeitsblätter ohne Lösungstext sehen aus wie bisher.
+- **`:::writebox` wird nicht mehr über einen Seitenumbruch zerschnitten.** Passt die Schreibbox nicht mehr auf die Seite, beginnt sie auf der nächsten, wie die übrigen Antwortfelder.
 - **„Datei“ › „Beenden“ speichert die Ansicht wie das Schließkreuz.** Bisher schloss der Menüeintrag das Fenster direkt und übersprang dabei das Speichern von Fenster- und Ansichtseinstellungen.
 - **Automatische Spaltenbreiten berücksichtigen die echte Größe von Koordinatensystemen.** Steht ein `:::geometry` in `:::columns`, wurde bisher immer mit 20×5 Zellen gerechnet, egal was `width`/`height` sagten; jetzt zählt die tatsächliche Größe samt Randbereich.
 - **Koordinatensysteme: `AN040` meldet keine Punkte mehr, die am rechten oder oberen Rand noch gezeichnet werden.** Mit Achse rechnete die Prüfung die Fläche eine Zelle zu klein. Außerdem prüft sie jetzt auch Blöcke ohne `width`/`height` (Standardgröße 20×5) und liest `col`/`row` genauso wie die Zeichnung. Ein ungültiges `margin` (nicht von 0 bis unter 1) meldet `OP002`.

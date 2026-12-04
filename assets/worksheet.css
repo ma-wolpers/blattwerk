@@ -2646,7 +2646,8 @@ pre,
 .answer.matching-answer,
 .answer.multiple-choice,
 .answer.cloze-answer,
-.answer.wordsearch-answer {
+.answer.wordsearch-answer,
+.writebox-block {
     break-inside: avoid-page;
     page-break-inside: avoid;
 }
