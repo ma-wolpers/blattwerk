@@ -301,12 +301,12 @@ words:
 
 ### `dots`
 
-Punktraster-Schreibfeld (z. B. für Übungen zur Feinmotorik/Schrift).
+Punktraster-Schreibfeld (z. B. für Übungen zur Feinmotorik/Schrift). `height` ist die Mindesthöhe; längerer Text vergrößert das Feld.
 
 | Option | Art | Erlaubte Werte | Geprüft? | Standard | Erklärung |
 |---|---|---|---|---|---|
 | `align` | Enum | `b`, `block`, `blocksatz`, `c`, `center`, `centre`, `j`, `justify`, `l`, `left`, `links`, `linksbuendig`, `linksbundig`, `m`, `middle`, `mitte`, `r`, `rechts`, `rechtsbuendig`, `rechtsbundig`, `right`, `zentriert` | ja | -- | Horizontale Ausrichtung des Blockinhalts: `left`/`links`, `right`/`rechts`, `center`/`mitte`/`zentriert` oder `block`/`blocksatz` (deutsche und englische Schreibweisen gleichwertig). |
-| `height` | CSS-Länge | -- | nein | `4cm` | Höhe des Antwortfelds als CSS-Länge (z. B. `4cm`, `120px`). Der genaue Standardwert hängt vom Blocktyp ab (siehe Tabelle: Spalte "Standard"). |
+| `height` | CSS-Länge | -- | nein | `4cm` | Höhe des Antwortfelds als CSS-Länge (z. B. `4cm`, `120px`). Bei Schreibfeldern ist sie nur die Mindesthöhe: Braucht der Inhalt mehr Platz, wird das Feld größer. Der genaue Standardwert hängt vom Blocktyp ab (siehe Tabelle: Spalte "Standard"). |
 | `mode` | Enum | `solution`, `worksheet` | ja | -- | Blockweite Fassung, Nachfolger von `show`. In Arbeitsblatt und Klausur Sichtbarkeit: `worksheet` blendet den Block nur im Arbeitsblatt ein, `solution` nur in der Lösung; ohne `mode` **und** ohne `show` ist der Block in beiden Ausgaben sichtbar. In Präsentationen ist jeder Block sichtbar; dort wählt `mode` nur an Antwort- und Diagrammblöcken, ob ihre Lösungen eingetragen erscheinen (`solution`) oder leer bleiben (`worksheet`, Standard), und ist an allen anderen Blöcken wirkungslos (`OP004`). |
 | `show` | Enum | `both`, `solution`, `worksheet` | ja | `both` | Steuert die Sichtbarkeit des Blocks: `worksheet` (nur Arbeitsblatt), `solution` (nur Lösung) oder `both` (Standard, in beiden Ausgaben sichtbar). **Veraltet:** Neue Dokumente sollten stattdessen `mode=worksheet|solution` verwenden (`show` löst dafür die Warnung `OP003` aus, bleibt aber weiterhin funktionsfähig). |
 
@@ -433,7 +433,7 @@ Keine Optionen.
 
 ### `geometry`
 
-Koordinatensystem für Punkte, Polylinien, Strecken, Vielecke, Kreise/Bögen und Funktionsgraphen (siehe Geometry-Abschnitt unten für die YAML-Payload-Struktur). `width`/`height` setzen die Größe in Rastereinheiten. `axis=true` aktiviert echte Achsen mit `origin`/`step_x`/`step_y` zur Umrechnung mathematischer Koordinaten in Rasterzellen -- `axis=true` OHNE gültiges `origin` ist ein Fehler (`OP005`) und lässt den gesamten Payload unsichtbar, statt still auf Rasterkoordinaten zurückzufallen; `axis_label_x`/`axis_label_y` beschriften die Achsen (Standard `x`/`y`). Objekte werden in genau der Reihenfolge übereinander gezeichnet, in der ihre Abschnitte (`points`, `pairs`, ...) im YAML-Payload stehen -- die Achse liegt dabei immer ganz unten, alle Beschriftungen immer ganz oben. Um die Fläche liegt ein Randbereich (`margin`, Standard ½ Zelle je Seite), in dem Hintergrund, Achsen und Objekte weiterlaufen, aber keine Ticks mehr stehen; einen Rahmen gibt es nur mit `frame=true`.
+Koordinatensystem für Punkte, Polylinien, Strecken, Vielecke, Kreise/Bögen und Funktionsgraphen (siehe Geometry-Abschnitt unten für die YAML-Payload-Struktur). `width`/`height` setzen die Größe in Rastereinheiten. `axis=true` aktiviert echte Achsen mit `origin`/`step_x`/`step_y` zur Umrechnung mathematischer Koordinaten in Rasterzellen -- `axis=true` OHNE gültiges `origin` ist ein Fehler (`OP005`) und lässt den gesamten Payload unsichtbar, statt still auf Rasterkoordinaten zurückzufallen; `axis_label_x`/`axis_label_y` beschriften die Achsen (Standard `x`/`y`). Objekte werden in genau der Reihenfolge übereinander gezeichnet, in der ihre Abschnitte (`points`, `pairs`, ...) im YAML-Payload stehen -- die Achse liegt dabei immer ganz unten, alle Beschriftungen immer ganz oben. Um die Fläche liegt ein Randbereich (`margin`, Standard ½ Zelle je Seite), in dem Hintergrund, Achsen und Objekte weiterlaufen, aber keine Ticks mehr stehen; einen Rahmen gibt es nur mit `frame=true`. Freier Lösungstext (`solution:`) steht über dem Koordinatensystem, dessen Größe dadurch unverändert bleibt.
 
 | Option | Art | Erlaubte Werte | Geprüft? | Standard | Erklärung |
 |---|---|---|---|---|---|
@@ -489,7 +489,7 @@ A - C: %{7}
 
 ### `grid`
 
-Kästchen-/Schreibfeld mit einem Textraster. `rows`/`cols` setzen die Rastergröße (ohne `cols` wird die Spaltenzahl automatisch aus verfügbarer Breite und `scale` berechnet), `scale=<css-länge>` die Zellgröße (Standard `0.5cm`). `line=solid|dashed` steuert den Linienstil des Rasters. Marker-/Inline-Text wird wie bei `lines` nach Arbeitsblatt/Lösung gefiltert.
+Kästchen-/Schreibfeld mit einem Textraster. `rows`/`cols` setzen die Rastergröße (ohne `cols` wird die Spaltenzahl automatisch aus verfügbarer Breite und `scale` berechnet), `scale=<css-länge>` die Zellgröße (Standard `0.5cm`). `rows` ist eine Mindestanzahl: Braucht der Text mehr Platz, wächst das Raster um ganze Kästchenreihen. `line=solid|dashed` steuert den Linienstil des Rasters. Marker-/Inline-Text wird wie bei `lines` nach Arbeitsblatt/Lösung gefiltert.
 
 | Option | Art | Erlaubte Werte | Geprüft? | Standard | Erklärung |
 |---|---|---|---|---|---|
@@ -550,12 +550,12 @@ Hinweis hier…
 
 ### `lines`
 
-Textbasiertes Antwortfeld mit Linien zum Beschriften. `rows=<n>` setzt die Mindestanzahl sichtbarer Linien (Standard 3); die tatsächliche Anzahl ist `max(rows, sichtbare Inhaltszeilen)`. `height=<css-länge>` steuert die Linienhöhe. Markdown ist im Inhalt erlaubt; `§`/`%`/`&`-Zeilenmarker (bzw. `§{...}`/`%{...}`/`&{...}` inline) steuern, ob eine Zeile nur im Arbeitsblatt, nur in der Lösung oder in beiden erscheint.
+Textbasiertes Antwortfeld mit Linien zum Beschriften. `rows=<n>` setzt die Mindestanzahl sichtbarer Linien (Standard 3); braucht der Inhalt mehr Platz (weitere Zeilen oder ein langer Satz, der umbricht), kommen ganze Linien hinzu, statt dass Text überläuft. `height=<css-länge>` steuert die Linienhöhe. Markdown ist im Inhalt erlaubt; `§`/`%`/`&`-Zeilenmarker (bzw. `§{...}`/`%{...}`/`&{...}` inline) steuern, ob eine Zeile nur im Arbeitsblatt, nur in der Lösung oder in beiden erscheint.
 
 | Option | Art | Erlaubte Werte | Geprüft? | Standard | Erklärung |
 |---|---|---|---|---|---|
 | `align` | Enum | `b`, `block`, `blocksatz`, `c`, `center`, `centre`, `j`, `justify`, `l`, `left`, `links`, `linksbuendig`, `linksbundig`, `m`, `middle`, `mitte`, `r`, `rechts`, `rechtsbuendig`, `rechtsbundig`, `right`, `zentriert` | ja | -- | Horizontale Ausrichtung des Blockinhalts: `left`/`links`, `right`/`rechts`, `center`/`mitte`/`zentriert` oder `block`/`blocksatz` (deutsche und englische Schreibweisen gleichwertig). |
-| `height` | CSS-Länge | -- | nein | -- | Höhe des Antwortfelds als CSS-Länge (z. B. `4cm`, `120px`). Der genaue Standardwert hängt vom Blocktyp ab (siehe Tabelle: Spalte "Standard"). |
+| `height` | CSS-Länge | -- | nein | -- | Höhe des Antwortfelds als CSS-Länge (z. B. `4cm`, `120px`). Bei Schreibfeldern ist sie nur die Mindesthöhe: Braucht der Inhalt mehr Platz, wird das Feld größer. Der genaue Standardwert hängt vom Blocktyp ab (siehe Tabelle: Spalte "Standard"). |
 | `mode` | Enum | `solution`, `worksheet` | ja | -- | Blockweite Fassung, Nachfolger von `show`. In Arbeitsblatt und Klausur Sichtbarkeit: `worksheet` blendet den Block nur im Arbeitsblatt ein, `solution` nur in der Lösung; ohne `mode` **und** ohne `show` ist der Block in beiden Ausgaben sichtbar. In Präsentationen ist jeder Block sichtbar; dort wählt `mode` nur an Antwort- und Diagrammblöcken, ob ihre Lösungen eingetragen erscheinen (`solution`) oder leer bleiben (`worksheet`, Standard), und ist an allen anderen Blöcken wirkungslos (`OP004`). |
 | `rows` | Ganzzahl | -- | nein | `3` | Anzahl Zeilen des Rasters/der Linien. Der genaue Standardwert und ob eine fehlende Angabe automatisch berechnet wird, hängt vom Blocktyp ab (siehe Tabelle: Spalte "Standard"). |
 | `show` | Enum | `both`, `solution`, `worksheet` | ja | `both` | Steuert die Sichtbarkeit des Blocks: `worksheet` (nur Arbeitsblatt), `solution` (nur Lösung) oder `both` (Standard, in beiden Ausgaben sichtbar). **Veraltet:** Neue Dokumente sollten stattdessen `mode=worksheet|solution` verwenden (`show` löst dafür die Warnung `OP003` aus, bleibt aber weiterhin funktionsfähig). |
@@ -752,7 +752,7 @@ Zahlenstrahl-Antwortfeld mit YAML-Payload (`labels`/`answers`/`arcs`/... je Elem
 | `align` | Enum | `b`, `block`, `blocksatz`, `c`, `center`, `centre`, `j`, `justify`, `l`, `left`, `links`, `linksbuendig`, `linksbundig`, `m`, `middle`, `mitte`, `r`, `rechts`, `rechtsbuendig`, `rechtsbundig`, `right`, `zentriert` | ja | -- | Horizontale Ausrichtung des Blockinhalts: `left`/`links`, `right`/`rechts`, `center`/`mitte`/`zentriert` oder `block`/`blocksatz` (deutsche und englische Schreibweisen gleichwertig). |
 | `frame` | Bool | -- | nein | `False` | Zeichnet einen Rahmen um den Block (Standard: ohne Rahmen); die Box ist mit und ohne Rahmen gleich groß. |
 | `full_width` | Bool | -- | nein | -- | Erzwingt volle verfügbare Breite für den Zahlenstrahl. |
-| `height` | CSS-Länge | -- | nein | `2.7cm` | Höhe des Antwortfelds als CSS-Länge (z. B. `4cm`, `120px`). Der genaue Standardwert hängt vom Blocktyp ab (siehe Tabelle: Spalte "Standard"). |
+| `height` | CSS-Länge | -- | nein | `2.7cm` | Höhe des Antwortfelds als CSS-Länge (z. B. `4cm`, `120px`). Bei Schreibfeldern ist sie nur die Mindesthöhe: Braucht der Inhalt mehr Platz, wird das Feld größer. Der genaue Standardwert hängt vom Blocktyp ab (siehe Tabelle: Spalte "Standard"). |
 | `major_every` | Ganzzahl | -- | nein | `0` | Jede n-te Tick-Marke wird als Hauptmarkierung hervorgehoben. |
 | `max` | Zahl | -- | nein | -- | Obere Grenze des dargestellten Zahlenbereichs. |
 | `max_width_cm` | Zahl | -- | nein | -- | Maximale Darstellungsbreite des Zahlenstrahls in Zentimetern. |
@@ -980,12 +980,12 @@ Musterlösung hier…
 
 ### `space`
 
-Freier Leerraum ohne Linien/Raster, z. B. für Zeichnungen.
+Freier Leerraum ohne Linien/Raster, z. B. für Zeichnungen. Text steht im Kasten; `height` ist die Mindesthöhe, längerer Text vergrößert den Kasten.
 
 | Option | Art | Erlaubte Werte | Geprüft? | Standard | Erklärung |
 |---|---|---|---|---|---|
 | `align` | Enum | `b`, `block`, `blocksatz`, `c`, `center`, `centre`, `j`, `justify`, `l`, `left`, `links`, `linksbuendig`, `linksbundig`, `m`, `middle`, `mitte`, `r`, `rechts`, `rechtsbuendig`, `rechtsbundig`, `right`, `zentriert` | ja | -- | Horizontale Ausrichtung des Blockinhalts: `left`/`links`, `right`/`rechts`, `center`/`mitte`/`zentriert` oder `block`/`blocksatz` (deutsche und englische Schreibweisen gleichwertig). |
-| `height` | CSS-Länge | -- | nein | `3cm` | Höhe des Antwortfelds als CSS-Länge (z. B. `4cm`, `120px`). Der genaue Standardwert hängt vom Blocktyp ab (siehe Tabelle: Spalte "Standard"). |
+| `height` | CSS-Länge | -- | nein | `3cm` | Höhe des Antwortfelds als CSS-Länge (z. B. `4cm`, `120px`). Bei Schreibfeldern ist sie nur die Mindesthöhe: Braucht der Inhalt mehr Platz, wird das Feld größer. Der genaue Standardwert hängt vom Blocktyp ab (siehe Tabelle: Spalte "Standard"). |
 | `mode` | Enum | `solution`, `worksheet` | ja | -- | Blockweite Fassung, Nachfolger von `show`. In Arbeitsblatt und Klausur Sichtbarkeit: `worksheet` blendet den Block nur im Arbeitsblatt ein, `solution` nur in der Lösung; ohne `mode` **und** ohne `show` ist der Block in beiden Ausgaben sichtbar. In Präsentationen ist jeder Block sichtbar; dort wählt `mode` nur an Antwort- und Diagrammblöcken, ob ihre Lösungen eingetragen erscheinen (`solution`) oder leer bleiben (`worksheet`, Standard), und ist an allen anderen Blöcken wirkungslos (`OP004`). |
 | `show` | Enum | `both`, `solution`, `worksheet` | ja | `both` | Steuert die Sichtbarkeit des Blocks: `worksheet` (nur Arbeitsblatt), `solution` (nur Lösung) oder `both` (Standard, in beiden Ausgaben sichtbar). **Veraltet:** Neue Dokumente sollten stattdessen `mode=worksheet|solution` verwenden (`show` löst dafür die Warnung `OP003` aus, bleibt aber weiterhin funktionsfähig). |
 
@@ -1214,7 +1214,7 @@ Erzeugt vertikalen Abstand in voller Breite -- siehe Control-Marker `-=`.
 
 | Option | Art | Erlaubte Werte | Geprüft? | Standard | Erklärung |
 |---|---|---|---|---|---|
-| `height` | CSS-Länge | -- | nein | -- | Höhe des Antwortfelds als CSS-Länge (z. B. `4cm`, `120px`). Der genaue Standardwert hängt vom Blocktyp ab (siehe Tabelle: Spalte "Standard"). |
+| `height` | CSS-Länge | -- | nein | -- | Höhe des Antwortfelds als CSS-Länge (z. B. `4cm`, `120px`). Bei Schreibfeldern ist sie nur die Mindesthöhe: Braucht der Inhalt mehr Platz, wird das Feld größer. Der genaue Standardwert hängt vom Blocktyp ab (siehe Tabelle: Spalte "Standard"). |
 
 ### `wordsearch`
 

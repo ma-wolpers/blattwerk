@@ -29,8 +29,9 @@ So vermeiden wir Klebercode und Verwirrung.
   - Hier ist die Oberfläche.
   - Sie nimmt Eingaben an und zeigt Ergebnisse.
   - Sie soll keine Fachregeln erfinden.
-  - KeyBindings liegen zentral in `bw_libs/ui_contract/keybinding.py`.
-  - Pop-up-Verhalten liegt zentral in `bw_libs/ui_contract/popup.py`.
+  - Tasten stehen nur dort, wo sie gebunden werden: Fenster-Tasten in `app/ui/blatt_shortcuts.py`, Tasten des Schreibbereichs in `app/ui/editor_commands.py`, Rückgängig und Zwischenablage in bw-gui. Menütexte mit Taste in Klammern und die Liste im Menü „Shortcuts“ werden daraus erzeugt.
+  - Die Menüs „Bearbeiten“ und „Einfügen“ sind grau, solange der Schreibbereich nicht benutzbar ist (nur Vorschau oder kein Dokument).
+  - Für Pop-ups gibt es einen Vertrag in bw-gui (`bw_libs/ui_contract/popup.py` reicht ihn weiter); die App nutzt ihn derzeit nicht.
   - HSM-Vertragslogik (Intent-Katalog, Escape-Prioritaet, Transition-Regeln) liegt zentral in `bw_libs/ui_contract/hsm.py` und `app/ui/ui_intents.py`.
   - Geoeffnete Markdown-Dateien laufen als Tabs in einer Dokumentleiste; jedes Blatt bleibt als eigener UI-Zustand erhalten.
   - Bereichsauswahl und Tabs sitzen in einer gemeinsamen modernen Steuerleiste; Segment- und Tab-Stile kommen zentral aus `app/ui/ui_theme.py`.

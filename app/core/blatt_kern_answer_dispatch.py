@@ -2,8 +2,9 @@
 
 Ausgelagert aus `blatt_kern_answer_table.py`, damit jene Datei auf die
 Tabellen-spezifische Logik begrenzt bleibt (Datei-Größenlimit). Importiert
-`_render_table_answer`/`_wrap_answer_with_solution`/`_parse_css_size` von dort
--- keine Rückimporte, also keine zyklische Abhängigkeit.
+`_render_table_answer`/`_parse_css_size` von dort -- keine Rückimporte, also
+keine zyklische Abhängigkeit. Wachsende Flächen (`lines`, `space`) bauen ihr
+Markup über `answer_area_markup` (Höhenoptionen = Mindestmaße).
 """
 
 from __future__ import annotations
@@ -24,10 +25,8 @@ from .answer_grid_plot import (
     render_grid_answer,
 )
 from .answer_numberline import render_number_line_answer
-from .answer_line_markers import (
-    count_visible_answer_lines,
-    render_answer_line_rows_html_for_mode,
-)
+from .answer_area_markup import flow_text_html, ruled_lines_html
+from .answer_line_markers import render_answer_line_rows_html_for_mode
 from .blatt_kern_answer_choice import (
     _render_answer_solution_text,
     _render_cloze_answer,
@@ -36,7 +35,6 @@ from .blatt_kern_answer_choice import (
 from .blatt_kern_answer_table import (
     _parse_css_size,
     _render_table_answer,
-    _wrap_answer_with_solution,
 )
 
 
@@ -81,67 +79,7 @@ def _render_answer_block(block_type, options=None, content=None, include_solutio
         return render_checkgrid_answer(options, content, include_solutions)
 
     if normalized_block_type == "lines":
-        base_rows = max(1, _safe_int(options.get("rows", 3), 3))
-        line_pitch = _parse_css_size(options.get("height"), "")
-        lines_style_attr = (
-            f" style='--answer-line-pitch:{escape(line_pitch)}'"
-            if line_pitch
-            else ""
-        )
-
-        if include_solutions:
-            solution_rows_html, _solution_visible_rows = render_answer_line_rows_html_for_mode(
-                content,
-                include_solutions=True,
-                default_show="both",
-                highlight_solution_segments=True,
-            )
-            if solution_rows_html:
-                solution_visible_rows = count_visible_answer_lines(
-                    content,
-                    include_solutions=True,
-                    default_show="both",
-                )
-                solution_rows = max(
-                    1,
-                    max(base_rows, solution_visible_rows),
-                )
-                lines = "".join(
-                    "<div class='line'></div>" for _ in range(solution_rows)
-                )
-                return (
-                    f"<div class='answer lines answer-overlay-container'{lines_style_attr}>"
-                    f"{lines}<div class='answer-overlay-text lines-overlay-text'>"
-                    f"<div class='answer-solution-text lines-row-stack'>{solution_rows_html}</div>"
-                    "</div>"
-                    "</div>"
-                )
-            return ""
-
-        worksheet_visible_rows = count_visible_answer_lines(
-            content,
-            include_solutions=False,
-            default_show="both",
-        )
-        worksheet_rows = max(base_rows, worksheet_visible_rows)
-        lines = "".join("<div class='line'></div>" for _ in range(worksheet_rows))
-
-        worksheet_rows_html, _worksheet_visible_rows = render_answer_line_rows_html_for_mode(
-            content,
-            include_solutions=False,
-            default_show="both",
-            highlight_solution_segments=True,
-        )
-        if worksheet_rows_html:
-            return (
-                f"<div class='answer lines answer-overlay-container'{lines_style_attr}>"
-                f"{lines}<div class='answer-overlay-text lines-overlay-text'>"
-                f"<div class='answer-solution-text lines-row-stack'>{worksheet_rows_html}</div>"
-                "</div>"
-                "</div>"
-            )
-
-        return f"<div class='answer lines'{lines_style_attr}>{lines}</div>"
+        return _render_lines_answer(options, content, include_solutions)
 
     if normalized_block_type == "grid":
         return render_grid_answer(
@@ -160,25 +98,62 @@ def _render_answer_block(block_type, options=None, content=None, include_solutio
         return render_dots_answer(options, content, include_solutions, _render_answer_solution_text)
 
     if normalized_block_type == "space":
-        height = options.get("height", "3cm")
-        base_html = f"<div class='answer space' style='height:{height}'></div>"
-
-        if include_solutions:
-            solution_text = _render_answer_solution_text(
-                content,
-                include_solutions=True,
-            )
-            if not solution_text:
-                return ""
-            return _wrap_answer_with_solution(base_html, solution_text)
-
-        worksheet_text = _render_answer_solution_text(
-            content,
-            include_solutions=False,
-        )
-        if worksheet_text:
-            return _wrap_answer_with_solution(base_html, worksheet_text)
-
-        return base_html
+        return _render_space_answer(options, content, include_solutions)
 
     return ""
+
+
+def _render_lines_answer(options, content, include_solutions):
+    """Rendert `:::lines`: linierte Fläche mit mindestens `rows` Linien, die mit dem Text wächst.
+
+    Beide Modi teilen einen Pfad. Jede sichtbare Quellzeile wird eine Zeile im Fluss mit
+    `line-height` = Linienabstand. Umbrochene Zeilen belegen also ganze weitere Linien,
+    und die Liniatur (Hintergrund von `ruled-lines`) läuft unter ihnen mit. Mehr Zeilen
+    als `rows` zu zählen ist dafür nicht nötig: Der Fluss ergibt max(rows, Inhalt) von selbst.
+
+    Args:
+        options: Blockoptionen (`rows` = Mindestanzahl Linien, `height` = Linienabstand).
+        content: Rohinhalt mit Sichtbarkeitsmarkern (`%`, `§`, `&`).
+        include_solutions: Lösungsmodus.
+
+    Returns:
+        HTML der Fläche. Im Lösungsmodus ``""``, wenn der Block Inhalt hat, aber nichts davon
+        in der Lösung sichtbar ist (bisheriges Verhalten, z. B. nur `§{...}`).
+    """
+    rows_html = render_answer_line_rows_html_for_mode(
+        content,
+        include_solutions=include_solutions,
+        default_show="both",
+        highlight_solution_segments=True,
+    )
+    if include_solutions and not rows_html:
+        return ""
+    stack_html = f"<div class='answer-solution-text lines-row-stack'>{rows_html}</div>" if rows_html else ""
+    return ruled_lines_html(
+        max(1, _safe_int(options.get("rows", 3), 3)),
+        "answer lines",
+        stack_html,
+        pitch=_parse_css_size(options.get("height"), ""),
+    )
+
+
+def _render_space_answer(options, content, include_solutions):
+    """Rendert `:::space`: freier Kasten mit Mindesthöhe `height`, Text steht im Kasten.
+
+    Der Kasten wächst, wenn der Text mehr Platz braucht. Arbeits- und Lösungsblatt sind
+    damit gleich hoch, solange der Text in die Mindesthöhe passt.
+
+    Args:
+        options: Blockoptionen (`height` = Mindesthöhe, Standard 3cm).
+        content: Rohinhalt mit Sichtbarkeitsmarkern.
+        include_solutions: Lösungsmodus.
+
+    Returns:
+        HTML des Kastens. Im Lösungsmodus ``""``, wenn kein Text sichtbar ist (bisheriges
+        Verhalten).
+    """
+    text_html = _render_answer_solution_text(content, include_solutions=include_solutions)
+    if include_solutions and not text_html:
+        return ""
+    min_height = _parse_css_size(options.get("height"), "3cm")
+    return f"<div class='answer space' style='min-height:{escape(min_height)}'>{flow_text_html(text_html)}</div>"

@@ -61,7 +61,8 @@ class BlattwerkAppBase(
     def build_menu(self) -> list:
         return [
             section_spec("file", lambda: self._to_shared_menu_items(self._menu_file_items()), label="Datei", alt="d"),
-            section_spec("insert_block", lambda: self._to_shared_menu_items(self._menu_insert_block_items()), label=INSERT_MENU_LABEL, alt=INSERT_MENU_ALT),
+            section_spec("edit", lambda: self._to_shared_menu_items(self._editor_dependent_menu(self._menu_edit_items()))),
+            section_spec("insert_block", lambda: self._to_shared_menu_items(self._editor_dependent_menu(self._menu_insert_block_items())), label=INSERT_MENU_LABEL, alt=INSERT_MENU_ALT),
             section_spec("view", lambda: self._to_shared_menu_items(self._menu_view_items()), label="Ansicht", alt="a"),
             section_spec("extras", lambda: self._to_shared_menu_items(self._menu_extras_items()), label="Extras", alt="e"),
             section_spec("shortcuts", lambda: self._to_shared_menu_items(self._menu_shortcuts_items()), label="Shortcuts", alt="s"),
@@ -310,8 +311,7 @@ class BlattwerkAppBase(
     def _bind_shortcuts(self):
         """Registriert globale Tastaturkürzel für Vorschau-Steuerung."""
 
-        preferences = getattr(self, "user_preferences", {})
-        if not bool(preferences.get("shortcuts_preview_group_enabled", True)):
+        if not self._window_shortcuts_enabled():
             return
 
         self._install_window_shortcuts()

@@ -1,13 +1,15 @@
 """Framed free-writing block renderer -- open-ended (no answer).
 
-Reuses the `lines` block's ruled-line generation (`<div class='line'></div>`
-repeated `lines` times) inside a decoratively framed box. No worksheet/
+Reuses the `lines` block's ruling (`answer_area_markup.ruled_lines_html`, a
+repeating background with at least `lines` rules) inside a decoratively
+framed box. No worksheet/
 solution divergence, so dispatched directly like `material`/`info` --
 see `answer_special_mindmap.py`'s module docstring for the full rationale.
 """
 
 from __future__ import annotations
 
+from .answer_area_markup import ruled_lines_html
 from .answer_special_shared import _new_markdown_converter, _safe_int, convert_markdown_with_math
 
 _DEFAULT_LINES = 5
@@ -34,12 +36,10 @@ def render_writebox_block(options, content):
         md = _new_markdown_converter()
         prompt_html = f"<div class='writebox-prompt'>{convert_markdown_with_math(md, prompt).strip()}</div>"
 
-    lines_html = "".join("<div class='line'></div>" for _ in range(line_count))
-
     return (
         f"<div class='writebox-block writebox-style-{style}'>"
         f"{prompt_html}"
-        f"<div class='writebox-lines'>{lines_html}</div>"
+        f"{ruled_lines_html(line_count, 'writebox-lines')}"
         "</div>"
     )
 

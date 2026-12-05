@@ -164,16 +164,31 @@ class BlattwerkAppPreviewToolbarMixin:
                 button.pack_forget()
 
 
+    def _visible_page_formats(self, document_type: str | None, preview_variant: str | None = None) -> tuple[str, ...]:
+            """Die Seitenformate, die für Typ und Ansicht wählbar sind -- einzige Quelle für Toolbar und Menü.
+
+            Ohne die Fähigkeit ``show_page_format`` (eigene Pipelines, Erwartungshorizont,
+            kein Dokument) keines; mit Folien-Layout die Folienformate, sonst die
+            Arbeitsblattformate (A4, A4 quer, A5).
+
+            Args:
+                document_type: Kanonischer Typ des aktiven Tabs oder ``None``.
+                preview_variant: Die gewünschte Ansicht (``None`` zählt als `worksheet`).
+
+            Returns:
+                Die Format-Schlüssel in Katalogreihenfolge, ggf. leer.
+            """
+            if not self._preview_toolbar_capabilities(document_type, preview_variant)["show_page_format"]:
+                return ()
+            if has_slide_layout(document_type or ""):
+                return PRESENTATION_PAGE_FORMATS
+            return WORKSHEET_PAGE_FORMATS
+
+
     def _apply_preview_page_format_controls(self, document_type: str | None, preview_variant: str | None = None):
             """Shows only valid page-format options for the active document type and view."""
-            capabilities = self._preview_toolbar_capabilities(document_type, preview_variant)
             buttons = getattr(self, "preview_page_format_buttons", {}) or {}
-            if not capabilities["show_page_format"]:
-                visible_formats = ()
-            elif has_slide_layout(document_type or ""):
-                visible_formats = PRESENTATION_PAGE_FORMATS
-            else:
-                visible_formats = WORKSHEET_PAGE_FORMATS
+            visible_formats = self._visible_page_formats(document_type, preview_variant)
             first_visible = True
             for page_format, button in buttons.items():
                 visible = page_format in visible_formats

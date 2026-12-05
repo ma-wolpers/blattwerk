@@ -31,9 +31,9 @@ Verbindliche Regeln:
 - Nach solchen Aenderungen sind mindestens `pytest-verify` und `guardrails-verify` verpflichtend.
 
 6. Zentrale UI-Steuerung
-- KeyBindings werden zentral in `bw_libs/ui_contract/keybinding.py` verwaltet (inkl. Modus-Sicht auf aktive Bindings).
-- Pop-up-Verhalten wird zentral in `bw_libs/ui_contract/popup.py` verwaltet.
-- Neue Shortcuts und neue Pop-ups werden nicht mehr verteilt implementiert, sondern zuerst in diesen Zentralmodulen registriert und dann angebunden.
+- Tasten stehen nur in den Tabellen, die sie binden: Fenster-Tasten (modusabhaengig) in `app/ui/blatt_shortcuts.py`, Tasten des Schreibbereichs (inkl. Menue „Bearbeiten“) in `app/ui/editor_commands.py`, Rueckgaengig/Wiederholen/Zwischenablage in bw-guis `MULTICURSOR_COMMANDS`. Vertrag: bw-gui `KeyBindingDefinition`/`KeySpec` (Bruecke `bw_libs/ui_contract/keybinding.py`).
+- Neue Shortcuts kommen zuerst in eine dieser Tabellen. Menueeintraege mit Taste entstehen daraus (`_intent_command`/`_intent_radio` bzw. die Befehlstabelle), die Kuerzeluebersicht ueber `app/ui/shortcut_overview.py`; Tastentext wird nie von Hand geschrieben.
+- Pop-ups: bw-gui-Dialogbausteine (Regel 7). Der Pop-up-Vertrag `bw_gui.contracts.popup` (Bruecke `bw_libs/ui_contract/popup.py`) wird derzeit nicht genutzt.
 
 7. Strict bw-gui-only-Policy
 - Keine lokale tkinter/ttk-Widgetimplementierung in Repos.

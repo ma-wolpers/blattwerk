@@ -219,14 +219,16 @@ def _misplaced_ant_diagnostic(phase_builder: _PhaseBuilder, anchor_text: str, *,
     Zeilentext statt an der Zeilennummer, damit ein Abhaken beim Einfügen
     von Zeilen davor erhalten bleibt (wie `KZF161`).
     """
-    return _ackable_line_warning(
-        phase_builder,
-        "KZF154",
-        "ant< steht außerhalb eines A>-Blocks. "
-        "Antizipationen gehören direkt hinter das zugehörige s< (nach A>), "
-        "nicht in die Spalten S> oder U>.",
-        anchor_text,
+    return Diagnostic(
+        code="KZF154",
+        severity="warning",
+        message=(
+            "ant< steht außerhalb eines A>-Blocks. "
+            "Antizipationen gehören direkt hinter das zugehörige s< (nach A>), "
+            "nicht in die Spalten S> oder U>."
+        ),
         line=line,
+        **_ackable_line_fields(phase_builder, anchor_text),
     )
 
 
@@ -238,30 +240,40 @@ def _quoted_ant_diagnostic(phase_builder: _PhaseBuilder, anchor_text: str, *, li
     die Warnung erinnert an die sparsamere Schreibweise. Eine Warnung pro
     `ant<`-Block (siehe `_SegmentBuilder.report_quoted_ant_line`).
     """
-    return _ackable_line_warning(
-        phase_builder,
-        "KZF155",
-        "Antizipationen ohne Anführungszeichen schreiben, Blattwerk setzt sie selbst. "
-        "Vorhandene Anführungszeichen werden beim Rendern ignoriert.",
-        anchor_text,
+    return Diagnostic(
+        code="KZF155",
+        severity="warning",
+        message=(
+            "Antizipationen ohne Anführungszeichen schreiben, Blattwerk setzt sie selbst. "
+            "Vorhandene Anführungszeichen werden beim Rendern ignoriert."
+        ),
         line=line,
+        **_ackable_line_fields(phase_builder, anchor_text),
     )
 
 
-def _ackable_line_warning(
-    phase_builder: _PhaseBuilder, code: str, message: str, anchor_text: str, *, line: int
-) -> Diagnostic:
-    """Abhakbare Zeilen-Warnung: Phasen-Region plus Zeilentext als Anker (`KZF154`/`KZF155`)."""
-    return Diagnostic(
-        code=code,
-        severity="warning",
-        message=message,
-        line=line,
-        region_id=compute_phase_region_id(
+def _ackable_line_fields(phase_builder: _PhaseBuilder, anchor_text: str) -> dict[str, str]:
+    """Zusatzfelder einer abhakbaren Zeilen-Warnung (`KZF154`/`KZF155`).
+
+    Abhakbare Warnungen brauchen die Phasen-Region und ankern am Zeilentext statt an der
+    Zeilennummer. `code=`/`severity=` stehen bewusst literal am Aufruf: Der Guardrail
+    `_check_kurzentwurf_diagnostics_sync` liest Code und Schweregrad textuell aus
+    `Diagnostic(code="KZF…", severity="…")`; ein Code als Funktionsargument wäre für ihn
+    unsichtbar (so war KZF154 aus dem Abgleich mit `docs/nutzer/VALIDATOR.md` gefallen).
+
+    Args:
+        phase_builder: Aktuelle Phase (liefert die Region).
+        anchor_text: Zeilentext als stabiler Anker.
+
+    Returns:
+        ``{"region_id": …, "anchor": …}`` zum Entpacken in `Diagnostic(...)`.
+    """
+    return {
+        "region_id": compute_phase_region_id(
             phase_builder.phase, phase_builder.duration_minutes, phase_builder.start_time
         ),
-        anchor=anchor_text,
-    )
+        "anchor": anchor_text,
+    }
 
 
 def _finalize_segment(

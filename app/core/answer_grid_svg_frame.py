@@ -50,7 +50,9 @@ def _svg_viewport_frame(cols, rows, bleed_units=(0.0, 0.0, 0.0, 0.0), margin=0.0
     return view_box, style
 
 
-def _render_grid_background_svg(cols, rows, bleed_units=(0.0, 0.0, 0.0, 0.0), line_style="solid", margin=0.0):
+def _render_grid_background_svg(
+    cols, rows, bleed_units=(0.0, 0.0, 0.0, 0.0), line_style="solid", margin=0.0, frame_style_override=None
+):
     """Rendert das Karo-Raster als SVG im selben Koordinatensystem wie die Overlays.
 
     `line_style` steuert nur das Aussehen der Rasterlinien selbst
@@ -62,8 +64,15 @@ def _render_grid_background_svg(cols, rows, bleed_units=(0.0, 0.0, 0.0, 0.0), li
     Die Linien liegen auf den ganzzahligen Positionen der Hauptfläche und
     laufen um `margin` in den Randbereich weiter; weil `margin < 1` ist, kommt
     dort keine eigene Linie hinzu.
+
+    `frame_style_override` ersetzt die prozentuale Positionierung aus
+    `_svg_viewport_frame`. Das wachsende `:::grid` nutzt es, um das SVG in festen cm
+    (Zellgröße × `rows`) oben an die Box zu heften: Die Box darf dann höher werden,
+    ohne dass sich die Kästchen strecken, und sie schneidet überschüssige Zeilen ab.
     """
     view_box, frame_style = _svg_viewport_frame(cols, rows, bleed_units, margin)
+    if frame_style_override is not None:
+        frame_style = frame_style_override
     line_classes = "grid-background-line"
     if line_style == "dashed":
         line_classes += " grid-background-line-dashed"

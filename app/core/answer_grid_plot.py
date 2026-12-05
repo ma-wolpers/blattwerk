@@ -15,7 +15,9 @@ from __future__ import annotations
 import math
 import re
 
+from .answer_area_markup import flow_text_html, wrap_answer_with_solution
 from .answer_special_shared import _safe_int
+from .blatt_kern_answer_table import _parse_css_size
 from .answer_yaml_payload import parse_yaml_answer_payload_with_solution
 from .answer_grid_frame import DEFAULT_GEOMETRY_COLS, resolve_geometry_frame
 from .answer_grid_primitives import _render_grid_primitives_svg
@@ -25,6 +27,8 @@ from .blatt_validator_constants import KNOWN_GEOMETRY_BACKGROUND_STYLES, KNOWN_G
 
 _DEFAULT_GEOMETRY_COLS = DEFAULT_GEOMETRY_COLS
 _DEFAULT_PRINTABLE_WIDTH_CM = 18.0
+_GRID_GROW_MAX_HEIGHT_CM = 29.7
+"""Bis zu dieser Höhe (A4) zeichnet das wachsende `:::grid` Kästchen vor; mehr fasst keine Seite."""
 
 
 def _resolve_grid_line_style(options):
@@ -123,20 +127,46 @@ def _estimate_grid_auto_cols(scale_value, printable_width_cm):
 
 
 def render_dots_answer(options, content, include_solutions, render_solution_text):
-    """Rendert ein Punktraster-Antwortfeld mit optionalem eingebetteten Lösungstext-Overlay."""
-    height = options.get("height", "4cm")
-    solution_text_html = render_solution_text(content, include_solutions)
-    if solution_text_html:
-        return (
-            f"<div class='answer dots answer-overlay-container' style='height:{height}'>"
-            f"<div class='answer-overlay-text'>{solution_text_html}</div>"
-            "</div>"
-        )
-    return f"<div class='answer dots' style='height:{height}'></div>"
+    """Rendert ein Punktraster-Antwortfeld mit Mindesthöhe `height`, das mit dem Text wächst.
+
+    Die Punkte sind ein kachelnder Hintergrund und setzen sich deshalb über jede Höhe
+    fort. Der Text liegt im Fluss (`flow_text_html`), siehe `answer_area_markup`.
+
+    Args:
+        options: Blockoptionen (`height` = Mindesthöhe, Standard 4cm).
+        content: Rohinhalt mit Sichtbarkeitsmarkern.
+        include_solutions: Lösungsmodus.
+        render_solution_text: `_render_answer_solution_text` des Dispatchers.
+
+    Returns:
+        HTML des Felds.
+    """
+    min_height = _parse_css_size(options.get("height"), "4cm")
+    text_html = flow_text_html(render_solution_text(content, include_solutions))
+    return f"<div class='answer dots' style='min-height:{min_height}'>{text_html}</div>"
 
 
 def render_grid_answer(options, content, include_solutions, render_solution_text):
-    """Rendert ein Schreibraster mit optionalem Marker-basiertem Overlay-Text."""
+    """Rendert ein Schreibraster mit mindestens `rows` Kästchenreihen, das mit dem Text wächst.
+
+    Das Hintergrund-SVG hat feste Zellmaße und reicht bis `_GRID_GROW_MAX_HEIGHT_CM`
+    (`frame_style_override`). Die Box (`min-height: rows × cell`, CSS) zeigt davon nur so
+    viel, wie sie hoch ist. Der Text liegt im Fluss, und seine `line-height` ist auf
+    ganze Kästchen gerundet. Die Box endet daher auf einer Rasterlinie.
+
+    GRENZE: Blockinhalte mit eigener Höhe (Display-Mathe, Bilder) können die letzte
+    Kästchenreihe anschneiden. Die Box wächst trotzdem ausreichend. Ebenso endet das
+    Raster bei `_GRID_GROW_MAX_HEIGHT_CM`, falls ein Feld je höher als eine Seite wird.
+
+    Args:
+        options: Blockoptionen (`rows` = Mindestreihen, `cols`, `scale`, `line`).
+        content: Rohinhalt mit Sichtbarkeitsmarkern.
+        include_solutions: Lösungsmodus.
+        render_solution_text: `_render_answer_solution_text` des Dispatchers.
+
+    Returns:
+        HTML des Rasters.
+    """
     rows = max(1, _safe_int(options.get("rows", 5), 5))
     scale = _parse_grid_scale(options.get("scale"))
     printable_width_cm = _resolve_runtime_printable_width_cm(options)
@@ -148,25 +178,16 @@ def render_grid_answer(options, content, include_solutions, render_solution_text
         else _estimate_grid_auto_cols(scale, printable_width_cm)
     )
 
-    grid_classes = ["answer", "grid"]
-    style_parts = [f"--rows:{rows}", f"--cell-size:{scale}", f"--cols:{cols}"]
-
-    solution_text_html = render_solution_text(content, include_solutions)
-    grid_svg = _render_grid_background_svg(cols, rows, line_style=_resolve_grid_line_style(options))
-
-    overlay_parts = [grid_svg]
-    if solution_text_html:
-        overlay_parts.append(
-            f"<div class='answer-overlay-text'>{solution_text_html}</div>"
-        )
-
-    classes_html = " ".join(grid_classes)
-    style_html = "; ".join(style_parts)
-    if overlay_parts:
-        classes_html = f"{classes_html} answer-overlay-container"
-        return f"<div class='{classes_html}' style='{style_html}'>{''.join(overlay_parts)}</div>"
-
-    return f"<div class='{classes_html}' style='{style_html}'></div>"
+    svg_rows = max(rows, math.ceil(_GRID_GROW_MAX_HEIGHT_CM / max(0.01, _grid_cell_size_to_cm(scale))))
+    grid_svg = _render_grid_background_svg(
+        cols,
+        svg_rows,
+        line_style=_resolve_grid_line_style(options),
+        frame_style_override=f"left:0; top:0; width:100%; height:calc({svg_rows} * var(--cell-size))",
+    )
+    text_html = flow_text_html(render_solution_text(content, include_solutions))
+    style_html = f"--rows:{rows}; --cell-size:{scale}; --cols:{cols}"
+    return f"<div class='answer grid answer-overlay-container' style='{style_html}'>{grid_svg}{text_html}</div>"
 
 
 def render_geometry_answer(options, content, include_solutions, render_solution_text):
@@ -215,6 +236,8 @@ def render_geometry_answer(options, content, include_solutions, render_solution_
         grid_classes.append("geometry-framed")
     style_parts = [f"--rows:{box_height_units:.4f}", f"--cell-size:{scale}", f"--cols:{box_width_units:.4f}"]
 
+    # Freier Lösungstext steht über der Zeichnung: Ihre Maße sind Teil des
+    # Koordinatensystems, sie wächst also nicht mit (siehe `answer_area_markup`).
     solution_text_html = ""
     if include_solutions and fallback_solution_text.strip():
         solution_text_html = render_solution_text(fallback_solution_text)
@@ -222,33 +245,26 @@ def render_geometry_answer(options, content, include_solutions, render_solution_
     overlay_parts = [grid_background_svg] if grid_background_svg else []
     if primitives_svg:
         overlay_parts.append(primitives_svg)
-    if solution_text_html:
-        overlay_parts.append(
-            f"<div class='answer-overlay-text'>{solution_text_html}</div>"
-        )
 
     classes_html = " ".join(grid_classes)
     style_html = "; ".join(style_parts)
-    if overlay_parts:
-        classes_html = f"{classes_html} answer-overlay-container"
-        grid_html = (
-            f"<div class='{classes_html}' style='{style_html}'>{''.join(overlay_parts)}</div>"
-        )
-        if primitives_svg:
-            bleed_top_cm = bleed_top_units * cell_size_cm
-            bleed_right_cm = bleed_right_units * cell_size_cm
-            bleed_bottom_cm = bleed_bottom_units * cell_size_cm
-            bleed_left_cm = bleed_left_units * cell_size_cm
-            bleed_style = (
-                f"--grid-bleed-top:{bleed_top_cm:.4f}cm;"
-                f"--grid-bleed-right:{bleed_right_cm:.4f}cm;"
-                f"--grid-bleed-bottom:{bleed_bottom_cm:.4f}cm;"
-                f"--grid-bleed-left:{bleed_left_cm:.4f}cm"
-            )
-            return f"<div class='grid-system-bleed' style='{bleed_style}'>{grid_html}</div>"
-        return grid_html
+    if not overlay_parts:
+        return wrap_answer_with_solution(f"<div class='{classes_html}' style='{style_html}'></div>", solution_text_html)
 
-    return f"<div class='{classes_html}' style='{style_html}'></div>"
+    grid_html = f"<div class='{classes_html} answer-overlay-container' style='{style_html}'>{''.join(overlay_parts)}</div>"
+    if primitives_svg:
+        bleed_top_cm = bleed_top_units * cell_size_cm
+        bleed_right_cm = bleed_right_units * cell_size_cm
+        bleed_bottom_cm = bleed_bottom_units * cell_size_cm
+        bleed_left_cm = bleed_left_units * cell_size_cm
+        bleed_style = (
+            f"--grid-bleed-top:{bleed_top_cm:.4f}cm;"
+            f"--grid-bleed-right:{bleed_right_cm:.4f}cm;"
+            f"--grid-bleed-bottom:{bleed_bottom_cm:.4f}cm;"
+            f"--grid-bleed-left:{bleed_left_cm:.4f}cm"
+        )
+        grid_html = f"<div class='grid-system-bleed' style='{bleed_style}'>{grid_html}</div>"
+    return wrap_answer_with_solution(grid_html, solution_text_html)
 
 
 def _parse_grid_payload(content):

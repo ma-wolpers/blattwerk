@@ -756,8 +756,8 @@ def test_render_help_cards_html_prefixes_card_titles_with_global_tag_labels():
 
     html = render_help_cards_html(meta, blocks, include_solutions=False)
 
-    assert "<h2>1A - Erster Schritt</h2>" in html
-    assert "<h2>1B - Zweiter Schritt</h2>" in html
+    assert '<h2 class="help-card-title">1A - Erster Schritt</h2>' in html
+    assert '<h2 class="help-card-title">1B - Zweiter Schritt</h2>' in html
 
 
 def test_render_help_cards_html_uses_local_tag_in_card_title():
@@ -769,8 +769,8 @@ def test_render_help_cards_html_uses_local_tag_in_card_title():
 
     html = render_help_cards_html(meta, blocks, include_solutions=False)
 
-    assert "<h2>LOKAL - Starthilfe</h2>" in html
-    assert "<h2>1 - Weiterdenken</h2>" in html
+    assert '<h2 class="help-card-title">LOKAL - Starthilfe</h2>' in html
+    assert '<h2 class="help-card-title">1 - Weiterdenken</h2>' in html
 
 
 def test_render_help_cards_html_uses_fixed_a6_card_width_regardless_of_page_format():

@@ -82,7 +82,7 @@ Dieser Wert ist nur der Grundwert: Blattwerk setzt `@page` beim Erzeugen passend
 Typische Blöcke:
 - `.material` (Materialkasten)
 - `.task` (Aufgabenblock)
-- `.answer.lines .line` (Linien zum Schreiben)
+- `.ruled-lines` (Linien zum Schreiben, auch in der Schreibbox; Linienabstand über `--answer-line-height`/`--answer-line-gap`)
 - `.answer.grid` (Kästchenraster)
 - `.answer.dots` (Punktfläche)
 - `.answer.numberline` (horizontale Zahlengerade / Zahlenstrahl)
@@ -155,18 +155,18 @@ Suche:
 Suche:
 
 ```css
-.answer.lines .line {
-    height: 1.2em;
-}
+.ruled-lines {
+    --answer-line-height: 1.5em;
 ```
 
 Ändere zu:
 
 ```css
-.answer.lines .line {
-    height: 1.4em;
-}
+.ruled-lines {
+    --answer-line-height: 1.8em;
 ```
+
+Die Linien setzen sich automatisch fort, wenn der Text mehr Platz braucht; sie sind deshalb keine einzelnen Elemente mehr, deren `height` du ändern könntest.
 
 ---
 

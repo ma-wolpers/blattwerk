@@ -47,6 +47,13 @@ PREVIEW_VARIANT_EXPECTATION = "expectation"
 """Ansichten der Vorschau. Dieselben Tokens nutzt der Exportdialog als Inhalts-Modus
 (`export_dialog_worksheet.py`), damit die Vorschau-Ansicht direkt als Vorauswahl taugt."""
 
+PREVIEW_VARIANT_LABELS = {
+    PREVIEW_VARIANT_WORKSHEET: "Aufgabe",
+    PREVIEW_VARIANT_SOLUTION: "Lösung",
+    PREVIEW_VARIANT_EXPECTATION: "Erwartungshorizont",
+}
+"""Beschriftungen der Vorschau-Ansichten: einzige Quelle für Toolbar-Radios und Menü „Ansicht“."""
+
 SOLUTION_DISPLAY_VERSION = "version"
 SOLUTION_DISPLAY_PER_BLOCK = "per_block"
 SOLUTION_DISPLAY_NONE = "none"

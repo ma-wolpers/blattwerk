@@ -176,3 +176,59 @@ class TestBacktickMarker:
     def test_multiline_inserts_fenced_block(self):
         edit = apply_backtick_marker("", "line1\nline2", "", is_multiline=True)
         assert edit.replacement == "```\nline1\nline2\n```"
+
+
+class TestEmptySelection:
+    """Leere Auswahl gibt es nur über das Menü: leeres Paar, Cursor in der Mitte."""
+
+    @staticmethod
+    def _run(action, before="ab ", after=" cd"):
+        """Wendet *action* mit leerer Auswahl an; liefert ``(text, cursor_offset)`` mit dem Cursor als ``|``."""
+        edit = action.apply(before, "", after, False)
+        text = _apply(edit, before, "", after)
+        head = len(before) - edit.strip_left
+        assert edit.select_start == edit.select_end
+        return text[: head + edit.select_start] + "|" + text[head + edit.select_start:]
+
+    def test_every_marker_inserts_its_empty_pair(self):
+        from app.ui.editor_marker_shortcuts import MARKER_KEY_ACTION_BY_NAME
+
+        expected = {
+            "star": "ab *|* cd", "underscore": "ab _|_ cd", "equal": "ab ==|== cd",
+            "bar": "ab ||" + "|" + "|| cd",  # Spoiler `||…||`, dazwischen der Cursor `|`
+            "dollar": "ab $|$ cd", "backtick": "ab `|` cd", "caret": "ab ^{|} cd", "tilde": "ab ~{|} cd",
+        }
+        for name, text in expected.items():
+            assert self._run(MARKER_KEY_ACTION_BY_NAME[name]) == text, name
+
+    @staticmethod
+    def _cycle(name, presses):
+        """Ruft die Aktion *presses*-mal an derselben Stelle auf; liefert den Text nach jedem Aufruf."""
+        from app.ui.editor_marker_shortcuts import MARKER_KEY_ACTION_BY_NAME
+
+        action = MARKER_KEY_ACTION_BY_NAME[name]
+        text, cursor, seen = "x  y", 2, []
+        for _ in range(presses):
+            edit = action.apply(text[:cursor], "", text[cursor:], False)
+            head = cursor - edit.strip_left
+            text = text[:head] + edit.replacement + text[cursor + edit.strip_right:]
+            cursor = head + edit.select_start
+            seen.append(text)
+        return seen
+
+    def test_star_escalates_three_times_then_removes(self):
+        assert self._cycle("star", 4) == ["x ** y", "x **** y", "x ****** y", "x  y"]
+
+    def test_underscore_and_tilde_remove_after_three_calls(self):
+        assert self._cycle("underscore", 3)[-1] == "x  y"
+        assert self._cycle("tilde", 3) == ["x ~{} y", "x ~~~~ y", "x  y"]
+
+    def test_pairs_and_caret_remove_on_the_second_call(self):
+        for name in ("equal", "bar", "dollar", "backtick", "caret"):
+            assert self._cycle(name, 2)[-1] == "x  y", name
+
+    def test_prefix_markers_with_selection_still_select_everything(self):
+        edit = apply_caret_marker("", "abc", "")
+        assert (edit.replacement, edit.select_start, edit.select_end) == ("^{abc}", 0, 6)
+        edit = apply_tilde_marker("", "a", "")
+        assert (edit.replacement, edit.select_start, edit.select_end) == ("~a", 0, 2)

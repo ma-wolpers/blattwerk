@@ -45,7 +45,35 @@ def app(tmp_path_factory):
 def test_start_installs_router_and_window_shortcuts(app):
     assert router_for(app.root).verify() == []
     assert app._window_shortcut_binder.registry.all()
-    assert "Strg+E   Exportieren" in list(app._iter_shortcut_menu_labels())
+
+
+def test_shortcuts_menu_lists_window_and_editor_keys(app):
+    """Menü „Shortcuts“: Fenster-Tasten aus der Registry, dann der Schreibbereich aus der Befehlstabelle."""
+    labels = [item.get("label", "---") for item in app._menu_shortcuts_items()]
+    assert "Strg+E   Exportieren" in labels and "O/Strg+O   Markdown öffnen" in labels
+    heading = labels.index("Schreibbereich (Formatieren/Kommentieren: erst markieren)")
+    assert labels.index("Strg+E   Exportieren") < heading < labels.index("Strg+F   Suchen")
+    assert "Strg+Z   Rückgängig" in labels and "%   Aus-/Einkommentieren" in labels
+
+
+def test_menu_bar_has_bearbeiten_and_greys_editor_menus_without_a_document(app):
+    """Leiste: Datei, Bearbeiten (Alt+B), Ansicht, Einfügen …; ohne Dokument sind Bearbeiten und Einfügen grau."""
+    definitions = app._menu_bar.definitions
+    assert [d.key for d in definitions][:4] == ["file", "edit", "view", "insert_block"]
+    edit = next(d for d in definitions if d.key == "edit")
+    assert (edit.label, edit.alt) == ("Bearbeiten", "b")
+    assert not app._editor_menu_enabled()
+    edit_items = edit.items_provider()
+    assert edit_items and all(item.type in {"disabled", "separator", "submenu"} for item in edit_items)
+    assert edit_items[0].label == "Rückgängig (Strg+Z)"
+
+
+def test_file_menu_ends_with_bw_gui_settings_and_quit(app):
+    """Datei: eigene Einträge mit Hinweisen, dann bw-guis Einstellungen und Beenden (je einmal)."""
+    file_section = next(d for d in app._menu_bar.definitions if d.key == "file")
+    labels = [item.label for item in file_section.items_provider() if item.type != "separator"]
+    assert labels[3] == "Exportieren… (Strg+E)"
+    assert labels[-2:] == ["Einstellungen", "Beenden"] and labels.count("Beenden") == 1
 
 
 def test_ctrl_shift_d_toggles_the_debug_overlay(app):

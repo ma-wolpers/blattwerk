@@ -10,14 +10,23 @@ absichtlich NICHT den vollständigen Dokument-Parser
 ganze Dokumente gedacht, nicht für "was steht direkt links/rechts der
 Selektion".
 
-`blatt_ui_editor.py` liest `before`/`after` als kurzen Zeichen-Kontext
+`blatt_ui_editor_markers.py` liest `before`/`after` als kurzen Zeichen-Kontext
 (z. B. 40 Zeichen) links/rechts der Selektion aus dem Editor-Widget, ruft
 eine der `apply_*_marker`-Funktionen auf und wendet das zurückgelieferte
-`MarkerEdit` an (Text ersetzen, neue Selektion setzen).
+`MarkerEdit` an (Text ersetzen, neue Selektion setzen). `MARKER_KEY_ACTIONS`
+ist die eine Tabelle aus Taste, Menübeschriftung und Regel.
+
+Leere Auswahl gibt es nur über das Menü „Bearbeiten“ (die Taste tippt dann
+das Zeichen): Jede Formatierung fügt ihr leeres Paar mit dem Cursor in der
+Mitte ein (`*|*`, `==|==`, `$|$`, `` `|` ``, `^{|}` …); ein erneuter Aufruf
+an derselben Stelle eskaliert bzw. entfernt wie mit Auswahl.
+Aus-/Einkommentieren ohne Auswahl schaltet die ganze Zeile um
+(`apply_percent_at_caret`).
 """
 
 from __future__ import annotations
 
+from collections.abc import Callable
 from dataclasses import dataclass
 
 from ..core.inline_markup.syntax import marker_spec_by_name
@@ -71,7 +80,7 @@ def selection_crosses_math_boundary(full_text: str, selection_start: int, select
     zerreißen -- das ist die konkrete Umsetzung der vom Nutzer verlangten
     Absicherung gegen Formatierungsfehler durch falsche Reihenfolge: die
     Aktion wird in diesem Fall verweigert statt etwas potenziell Kaputtes
-    einzufügen (siehe `_on_editor_marker_key` in `blatt_ui_editor.py`).
+    einzufügen (siehe `_apply_editor_marker` in `blatt_ui_editor_markers.py`).
     """
     for start, end in find_math_span_ranges(full_text):
         start_inside = start < selection_start < end
@@ -181,7 +190,7 @@ def apply_percent_marker(before: str, selected: str, after: str, is_multiline: b
     ganz ein Kommentar ist (`%%…%%` nach der Einrückung), wird entkommentiert,
     jede andere auskommentiert; Leerzeilen bleiben unverändert, die Einrückung
     bleibt außerhalb des Kommentars. Der Aufrufer übergibt dafür ganze Zeilen
-    (`blatt_ui_editor_keys._on_editor_percent_key` erweitert die Auswahl);
+    (`blatt_ui_editor_markers._toggle_editor_comment` erweitert die Auswahl);
     danach sind alle Zeilen markiert.
 
     Beispiel (mehrzeilig): ``"  a\n%%b%%\n\nc"`` -> ``"  %%a%%\nb\n\n%%c%%"``.
@@ -190,6 +199,59 @@ def apply_percent_marker(before: str, selected: str, after: str, is_multiline: b
         return _toggle_pair(before, selected, after, _COMMENT_DELIMITER)
     replacement = "\n".join(_toggle_comment_line(line) for line in selected.split("\n"))
     return MarkerEdit(strip_left=0, strip_right=0, replacement=replacement, select_start=0, select_end=len(replacement))
+
+
+def apply_percent_at_caret(line_before: str, line_after: str) -> MarkerEdit:
+    """Menü „Aus-/Einkommentieren“ ohne Auswahl: schaltet die ganze Zeile des Cursors um.
+
+    Dieselbe Zeilenregel wie mehrzeilig mit Auswahl (`_toggle_comment_line`):
+    Einrückung und Leerraum am Zeilenende bleiben außerhalb von `%%…%%`, eine
+    Leerzeile bleibt unverändert. Der Cursor bleibt auf demselben Zeichen:
+    beim Auskommentieren rückt er im Inhalt um die zwei `%`, dahinter um vier
+    nach rechts; beim Einkommentieren landet er aus den entfernten `%%` am
+    Rand des Inhalts.
+
+    Args:
+        line_before: Zeilentext links vom Cursor (ab Zeilenanfang).
+        line_after: Zeilentext rechts vom Cursor (bis Zeilenende, ohne Umbruch).
+
+    Returns:
+        Ein `MarkerEdit`, das die ganze Zeile ersetzt (`strip_left`/`strip_right`
+        relativ zum Cursor) und den Cursor ohne Auswahl setzt.
+    """
+    line = line_before + line_after
+    cursor = len(line_before)
+    new_line = _toggle_comment_line(line)
+    indent = len(line) - len(line.lstrip())
+    body_end = len(line.rstrip())
+    length = len(_COMMENT_DELIMITER)
+    if len(new_line) > len(line):
+        if cursor <= indent:
+            new_cursor = cursor
+        elif cursor <= body_end:
+            new_cursor = cursor + length
+        else:
+            new_cursor = cursor + 2 * length
+    elif len(new_line) < len(line):
+        if cursor <= indent:
+            new_cursor = cursor
+        elif cursor < indent + length:
+            new_cursor = indent
+        elif cursor <= body_end - length:
+            new_cursor = cursor - length
+        elif cursor <= body_end:
+            new_cursor = body_end - 2 * length
+        else:
+            new_cursor = cursor - 2 * length
+    else:
+        new_cursor = cursor
+    return MarkerEdit(
+        strip_left=len(line_before),
+        strip_right=len(line_after),
+        replacement=new_line,
+        select_start=new_cursor,
+        select_end=new_cursor,
+    )
 
 
 def _toggle_comment_line(line: str) -> str:
@@ -240,10 +302,23 @@ def apply_tilde_marker(before: str, selected: str, after: str) -> MarkerEdit:
             select_end=len(_STRIKE_DELIMITER) + len(selected),
         )
 
+    return _wrap_prefix(_SUBSCRIPT_CHAR, selected)
+
+
+def _wrap_prefix(char: str, selected: str) -> MarkerEdit:
+    """Erste Stufe der Präfix-Mechanik (`^`/`~`): `^x` für ein Zeichen, sonst `^{…}`.
+
+    Mit Auswahl bleibt die ganze Ersetzung markiert (wie bisher). Leere Auswahl
+    (nur über das Menü, die Taste tippt dann das Zeichen): `^{}` mit dem Cursor
+    zwischen den Klammern; ein erneuter Aufruf dort erkennt `_prefix_wrapped`
+    und eskaliert bzw. entfernt wie mit Auswahl.
+    """
     if len(selected) == 1:
-        replacement = f"{_SUBSCRIPT_CHAR}{selected}"
-    else:
-        replacement = f"{_SUBSCRIPT_CHAR}{{{selected}}}"
+        replacement = f"{char}{selected}"
+        return MarkerEdit(strip_left=0, strip_right=0, replacement=replacement, select_start=0, select_end=len(replacement))
+    replacement = f"{char}{{{selected}}}"
+    if not selected:
+        return MarkerEdit(strip_left=0, strip_right=0, replacement=replacement, select_start=2, select_end=2)
     return MarkerEdit(strip_left=0, strip_right=0, replacement=replacement, select_start=0, select_end=len(replacement))
 
 
@@ -259,11 +334,7 @@ def apply_caret_marker(before: str, selected: str, after: str) -> MarkerEdit:
             select_end=len(selected),
         )
 
-    if len(selected) == 1:
-        replacement = f"{_SUPERSCRIPT_CHAR}{selected}"
-    else:
-        replacement = f"{_SUPERSCRIPT_CHAR}{{{selected}}}"
-    return MarkerEdit(strip_left=0, strip_right=0, replacement=replacement, select_start=0, select_end=len(replacement))
+    return _wrap_prefix(_SUPERSCRIPT_CHAR, selected)
 
 
 def apply_backtick_marker(before: str, selected: str, after: str, is_multiline: bool) -> MarkerEdit:
@@ -288,3 +359,48 @@ def apply_backtick_marker(before: str, selected: str, after: str, is_multiline: 
 
     replacement = f"{_CODE_DELIMITER}{selected}{_CODE_DELIMITER}"
     return MarkerEdit(strip_left=0, strip_right=0, replacement=replacement, select_start=1, select_end=1 + len(selected))
+
+
+@dataclass(frozen=True)
+class MarkerKeyAction:
+    """Eine Marker-Taste: Taste, Menübeschriftung und Regel aus einer Quelle.
+
+    Taste (`editor_commands.build_editor_commands`), Menü „Bearbeiten → Formatieren“
+    und Shortcut-Übersicht lesen nur diese Tabelle.
+
+    Attributes:
+        name: Stabiler Name, zugleich Endung der Binding-ID `editor.marker.<name>`.
+        marker_char: Das Markierungszeichen, zugleich die Taste (aus `MARKER_SPECS` bzw.
+            `_MATH_DELIMITER`). Nicht `char`, damit es nie wie das rohe Tk-Feld
+            `event.char` aussieht (Guard `tk_usage_guard`, Regel `event-field`).
+        label: Menü- und Übersichtstext; beschreibt die Stufen der Taste.
+        apply: `(before, selected, after, is_multiline) -> MarkerEdit`. Leere
+            Auswahl (nur Menü) liefert das leere Paar mit dem Cursor in der Mitte;
+            ein erneuter Aufruf eskaliert bzw. entfernt wie mit Auswahl.
+    """
+
+    name: str
+    marker_char: str
+    label: str
+    apply: Callable[[str, str, str, bool], MarkerEdit]
+
+
+MARKER_KEY_ACTIONS: tuple[MarkerKeyAction, ...] = (
+    MarkerKeyAction("star", _STAR_SPEC.key, "Kursiv / Fett", lambda b, s, a, _m: apply_star_marker(b, s, a)),
+    MarkerKeyAction("underscore", _UNDERSCORE_SPEC.key, "Kursiv / Unterstrichen", lambda b, s, a, _m: apply_underscore_marker(b, s, a)),
+    MarkerKeyAction("equal", _HIGHLIGHT_DELIMITER[0], "Hervorheben", lambda b, s, a, _m: apply_highlight_marker(b, s, a)),
+    MarkerKeyAction("bar", _SPOILER_DELIMITER[0], "Spoiler", lambda b, s, a, _m: apply_pipe_marker(b, s, a)),
+    MarkerKeyAction("dollar", _MATH_DELIMITER, "Formel", lambda b, s, a, _m: apply_dollar_marker(b, s, a)),
+    MarkerKeyAction("backtick", _CODE_DELIMITER, "Code / Codeblock", apply_backtick_marker),
+    MarkerKeyAction("caret", _SUPERSCRIPT_CHAR, "Hochstellen", lambda b, s, a, _m: apply_caret_marker(b, s, a)),
+    MarkerKeyAction("tilde", _SUBSCRIPT_CHAR, "Tiefstellen / Durchstreichen", lambda b, s, a, _m: apply_tilde_marker(b, s, a)),
+)
+"""Alle Formatierungs-Tasten in Menüreihenfolge (`%` steht getrennt: `COMMENT_KEY`)."""
+
+MARKER_KEY_ACTION_BY_NAME = {action.name: action for action in MARKER_KEY_ACTIONS}
+
+COMMENT_KEY = _COMMENT_DELIMITER[0]
+"""Taste für Aus-/Einkommentieren (`%`, aus `MARKER_SPECS`)."""
+
+COMMENT_LABEL = "Aus-/Einkommentieren"
+"""Menü- und Übersichtstext der Kommentar-Taste."""

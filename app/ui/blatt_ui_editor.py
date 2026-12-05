@@ -52,15 +52,14 @@ class BlattwerkAppEditorMixin(BlattwerkAppEditorBlockInsertMixin, BlattwerkAppEd
 
         self._build_editor_search_bar(parent, editor_body)
 
-        preferences = getattr(self, "user_preferences", {})
-        if bool(preferences.get("shortcuts_editor_group_enabled", True)):
+        if self._editor_keys_enabled():
             self._bind_editor_keys()
 
         self._build_editor_diagnostics_panel(parent)
         if hasattr(self, "_build_exam_overview_panel"):
             self._build_exam_overview_panel(parent)
 
-        self._build_editor_outline_panel(parent, preferences)
+        self._build_editor_outline_panel(parent, getattr(self, "user_preferences", {}))
 
         self._configure_editor_diagnostic_tags()
         self._configure_editor_syntax_tags()

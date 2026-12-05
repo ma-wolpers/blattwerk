@@ -504,16 +504,18 @@ PROSE_SECTIONS: dict[str, str] = {
     ),
     "block:lines": (
         "Textbasiertes Antwortfeld mit Linien zum Beschriften. `rows=<n>` setzt die Mindestanzahl "
-        "sichtbarer Linien (Standard 3); die tatsächliche Anzahl ist `max(rows, sichtbare "
-        "Inhaltszeilen)`. `height=<css-länge>` steuert die Linienhöhe. Markdown ist im Inhalt erlaubt; "
+        "sichtbarer Linien (Standard 3); braucht der Inhalt mehr Platz (weitere Zeilen oder ein "
+        "langer Satz, der umbricht), kommen ganze Linien hinzu, statt dass Text überläuft. "
+        "`height=<css-länge>` steuert die Linienhöhe. Markdown ist im Inhalt erlaubt; "
         "`§`/`%`/`&`-Zeilenmarker (bzw. `§{...}`/`%{...}`/`&{...}` inline) steuern, ob eine Zeile nur "
         "im Arbeitsblatt, nur in der Lösung oder in beiden erscheint."
     ),
     "block:grid": (
         "Kästchen-/Schreibfeld mit einem Textraster. `rows`/`cols` setzen die Rastergröße (ohne "
         "`cols` wird die Spaltenzahl automatisch aus verfügbarer Breite und `scale` berechnet), "
-        "`scale=<css-länge>` die Zellgröße (Standard `0.5cm`). `line=solid|dashed` steuert den "
-        "Linienstil des Rasters. Marker-/Inline-Text wird wie bei `lines` nach Arbeitsblatt/Lösung "
+        "`scale=<css-länge>` die Zellgröße (Standard `0.5cm`). `rows` ist eine Mindestanzahl: Braucht "
+        "der Text mehr Platz, wächst das Raster um ganze Kästchenreihen. `line=solid|dashed` steuert "
+        "den Linienstil des Rasters. Marker-/Inline-Text wird wie bei `lines` nach Arbeitsblatt/Lösung "
         "gefiltert."
     ),
     "block:geometry": (
@@ -528,10 +530,17 @@ PROSE_SECTIONS: dict[str, str] = {
         "Achse liegt dabei immer ganz unten, alle Beschriftungen immer ganz oben. Um die Fläche "
         "liegt ein Randbereich (`margin`, Standard ½ Zelle je Seite), in dem Hintergrund, Achsen "
         "und Objekte weiterlaufen, aber keine Ticks mehr stehen; einen Rahmen gibt es nur mit "
-        "`frame=true`."
+        "`frame=true`. Freier Lösungstext (`solution:`) steht über dem Koordinatensystem, dessen "
+        "Größe dadurch unverändert bleibt."
     ),
-    "block:dots": ("Punktraster-Schreibfeld (z. B. für Übungen zur Feinmotorik/Schrift)."),
-    "block:space": ("Freier Leerraum ohne Linien/Raster, z. B. für Zeichnungen."),
+    "block:dots": (
+        "Punktraster-Schreibfeld (z. B. für Übungen zur Feinmotorik/Schrift). `height` ist die "
+        "Mindesthöhe; längerer Text vergrößert das Feld."
+    ),
+    "block:space": (
+        "Freier Leerraum ohne Linien/Raster, z. B. für Zeichnungen. Text steht im Kasten; `height` "
+        "ist die Mindesthöhe, längerer Text vergrößert den Kasten."
+    ),
     "block:table": (
         "Tabellen-Antwortfeld. **Zellinhalte müssen als `cells:`-YAML-Liste-von-Listen im "
         "Blockinhalt stehen** (siehe Beispiel unten) -- eine native Markdown-Tabelle "
@@ -817,8 +826,9 @@ PROSE_SECTIONS: dict[str, str] = {
         "\"Standard\")."
     ),
     "option:height": (
-        "Höhe des Antwortfelds als CSS-Länge (z. B. `4cm`, `120px`). Der genaue Standardwert hängt "
-        "vom Blocktyp ab (siehe Tabelle: Spalte \"Standard\")."
+        "Höhe des Antwortfelds als CSS-Länge (z. B. `4cm`, `120px`). Bei Schreibfeldern ist sie nur "
+        "die Mindesthöhe: Braucht der Inhalt mehr Platz, wird das Feld größer. Der genaue "
+        "Standardwert hängt vom Blocktyp ab (siehe Tabelle: Spalte \"Standard\")."
     ),
     "option:afb": (
         "Anforderungsbereich der Aufgabe bzw. Teilaufgabe (`1`, `2` oder `3`). Rein informativ: wird "

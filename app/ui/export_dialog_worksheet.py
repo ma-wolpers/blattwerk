@@ -10,6 +10,7 @@ from bw_gui.contracts.key_spec import KeySpec
 from bw_gui.runtime import ui, widgets
 from bw_gui.widgets import Checkbox
 
+from ..core.document_type_registry import PREVIEW_VARIANT_EXPECTATION, PREVIEW_VARIANT_LABELS
 from ..core.help_cards_appendix import (
     HELP_APPENDIX_MODES,
     HELP_APPENDIX_NONE,
@@ -103,7 +104,7 @@ class WorksheetExportDialog(_BaseExportDialog):
             widgets.Radiobutton(mode_row, text="Beides", value="both", variable=self.mode_var, command=self._refresh_output_suggestion).pack(side="left", padx=(12, 0))
             if self.allow_expectation_horizon:
                 widgets.Radiobutton(
-                    mode_row, text="Erwartungshorizont", value="expectation", variable=self.mode_var,
+                    mode_row, text=PREVIEW_VARIANT_LABELS[PREVIEW_VARIANT_EXPECTATION], value=PREVIEW_VARIANT_EXPECTATION, variable=self.mode_var,
                     command=self._on_mode_changed,
                 ).pack(side="left", padx=(12, 0))
         else:

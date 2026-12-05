@@ -326,36 +326,29 @@ def render_answer_line_rows_html_for_mode(
     default_show="both",
     highlight_solution_segments=True,
 ):
-    """Render visible answer lines as dedicated row containers for overlays."""
+    """Rendert die sichtbaren Antwortzeilen als je einen Zeilen-Container für `:::lines`.
+
+    Jede sichtbare Quellzeile wird ein `answer-line-row` im Fluss. Das CSS setzt deren
+    `line-height` auf den Linienabstand, also belegt auch eine umbrochene Zeile ganze
+    Linien. Die Zeilen*anzahl* braucht der Aufrufer deshalb nicht mehr: Die Fläche wächst
+    von selbst (siehe `answer_area_markup`).
+
+    Args:
+        content: Rohinhalt mit Sichtbarkeitsmarkern.
+        include_solutions: Lösungsmodus.
+        default_show: Sichtbarkeit unmarkierter Zeilen.
+        highlight_solution_segments: Lösungsanteile farbig markieren.
+
+    Returns:
+        Aneinandergereihte Zeilen-Container oder ``""``, wenn nichts sichtbar ist.
+    """
     html_lines = render_answer_line_html_fragments_for_mode(
         content,
         include_solutions=include_solutions,
         default_show=default_show,
         highlight_solution_segments=highlight_solution_segments,
     )
-    row_markup = "".join(
-        f"<div class='answer-line-row'>{line_html}</div>" for line_html in html_lines
-    )
-    return row_markup, len(html_lines)
-
-
-def count_visible_answer_lines(content, include_solutions, default_show="both"):
-    """Count non-empty visible lines for the selected output mode."""
-    if not (content or ""):
-        return 0
-
-    count = 0
-    for raw_line in str(content).splitlines():
-        parsed = parse_answer_line_visibility(raw_line, default_show=default_show)
-        visible_line = "".join(
-            segment["text"]
-            for segment in _visible_segments_for_line(
-                parsed["segments"], include_solutions
-            )
-        )
-        if visible_line.strip():
-            count += 1
-    return count
+    return "".join(f"<div class='answer-line-row'>{line_html}</div>" for line_html in html_lines)
 
 
 def collect_answer_marker_conflict_lines(content):

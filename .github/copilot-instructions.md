@@ -26,9 +26,9 @@ Pflichtregeln:
 - Nach solchen Aenderungen immer mindestens `pytest-verify` und `guardrails-verify` ausfuehren.
 
 7. Zentrale UI-Module
-- KeyBindings in `bw_libs/ui_contract/keybinding.py` zentral halten und modebasiert dokumentieren.
-- Pop-up-Regeln in `bw_libs/ui_contract/popup.py` zentral halten.
-- Neue Shortcut-/Popup-Features zuerst in den Zentralmodulen definieren, danach in Views anbinden.
+- Tasten nur in den Tabellen, die sie binden: `app/ui/blatt_shortcuts.py` (Fenster), `app/ui/editor_commands.py` (Schreibbereich, Menue „Bearbeiten“), bw-gui `MULTICURSOR_COMMANDS` (Rueckgaengig/Zwischenablage).
+- Menuehinweise und Kuerzeluebersicht daraus ableiten (`_intent_command`/`_intent_radio`, `app/ui/shortcut_overview.py`), nie Tastentext von Hand schreiben.
+- Pop-ups mit bw-gui-Dialogbausteinen bauen; `bw_libs/ui_contract/popup.py` ist derzeit ungenutzt.
 
 8. Strict bw-gui-only-Policy
 - Keine lokale tkinter/ttk-Widgetimplementierung in Repos.
