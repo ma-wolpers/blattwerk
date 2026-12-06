@@ -262,6 +262,9 @@ als Liste zeigen:
   Schritte), nie durch bloßes Umetikettieren oder Umverteilen von Punkten.
 - **Fälle und Namen:** Fallbeispiele erfunden und neu, keine Projekte oder Namen, die es in
   der Lerngruppe tatsächlich gibt; im Zweifel bei der Lehrkraft nachfragen.
+- **Material knapp:** Jede Materialzeile kostet Lesezeit und macht die Aufgabe schwerer.
+  Nur behalten, was für die Lösung gebraucht wird; Kontext, der nur Atmosphäre schafft,
+  streichen.
 - Dazu wie immer: Arbeitszeit, AFB-Verteilung, Kompetenzabdeckung (siehe „Gesamtcheck
   nach jeder Kürzung“).
 
