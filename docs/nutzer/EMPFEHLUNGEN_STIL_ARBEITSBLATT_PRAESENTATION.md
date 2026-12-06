@@ -238,7 +238,8 @@ als Liste zeigen:
   „Welche Angaben fehlen, damit man Problem und Lösung nachvollziehen kann?“ → „Problem und
   Lösung“)? Was nur abgeschrieben werden kann, bekommt höchstens einen kleinen Punktanteil.
   Auch Signalwörter verraten die Antwort: „Sonst sagt sie …“ zeigt direkt auf
-  *falls … dann … sonst*, neutral ist „Wenn nicht, sagt sie …“.
+  *falls … dann … sonst*, neutral ist „Wenn nicht, sagt sie …“. Ebenso verrät „sendet eine
+  Nachricht an alle“ den Block *sende … an alle*; „sendet eine Nachricht“ genügt.
 - **Textbausteine:** Ein Satzanfang oder Etikett im Antwortfeld steht nur dort, wo es der
   Antwort näher bringt: Er steht so auch in der Musterlösung, nimmt nichts vorweg und lässt
   sich direkt ergänzen, z. B. „Es fehlt …“ bei einer Fehlersuche, „Dafür spricht … /
