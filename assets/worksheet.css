@@ -2185,9 +2185,15 @@ pre,
     border-right: 3px solid currentColor;
 }
 
+/* Darstellungsspalten teilen sich den Rest der Blockbreite, die Stellen bleiben schmal. */
 .pv-table .pv-fraction,
 .pv-table .pv-decimal {
     min-width: 4.5em;
+    width: 50%;
+}
+
+.pv-table td.pv-bare-comma {
+    text-align: right;
 }
 
 /* Darstellungsspalten (Kommazahl vorn, Bruch hinten) mit Doppelstrich von der Tafel abgesetzt. */

@@ -141,9 +141,14 @@ def _has_gap(cells: list[tuple[int, Cell | None]]) -> bool:
 
 
 def _fraction_text(value: Fraction, places: int, options) -> str:
-    """Bruchspalte als Formel: Form aus `fraction`, Nenner wie geschrieben oder mit `fraction_reduced` minimal."""
+    """Bruchspalte als Formel: Form aus `fraction`, Nenner wie geschrieben oder mit `fraction_reduced` minimal.
+
+    `\\displaystyle`, weil ein Inline-Bruch Zähler und Nenner auf Indexgröße schrumpft und mehrstellige
+    Werte (30507/100) in der Zelle kaum lesbar wären; die Zeilen sind mit Bruchspalte ohnehin höher.
+    """
     places = minimal_places(value) if option_flag(options, "fraction_reduced") else places
-    return f"${fraction_tex(value, places, _choice(options, 'fraction', _FRACTION_MODES, None) == 'improper')}$"
+    tex = fraction_tex(value, places, _choice(options, "fraction", _FRACTION_MODES, None) == "improper")
+    return f"$\\displaystyle {tex}$"
 
 
 def _derived_cell(kind: str, row: Row | None, columns: Columns, options, gap: bool, include_solutions: bool) -> str:
@@ -182,9 +187,11 @@ def _body_row(index, row, columns, options, include_solutions) -> str:
     decimal, fraction = _derived_kinds(options)
     parts = [_derived_cell("decimal", row, columns, options, gap, include_solutions)] if decimal else []
     for exponent, cell in cells:
+        # Leere Einerzelle mit vorgedrucktem Komma: Komma rechtsbündig, wo es hinter der Ziffer stünde.
+        bare = " pv-bare-comma" if exponent == 0 and cell is None and comma else ""
         cell = _with_comma(cell, comma) if exponent == 0 else cell
         html = render_cell(cell, include_solutions)[0] if cell else ""
-        parts.append(f"<td class='{_column_classes(exponent, colors)}'>{html}</td>")
+        parts.append(f"<td class='{_column_classes(exponent, colors)}{bare}'>{html}</td>")
     if fraction:
         parts.append(_derived_cell("fraction", row, columns, options, gap, include_solutions))
     if style != "none":
