@@ -230,9 +230,15 @@ als Liste zeigen:
   (Namen von Programmbereichen) zählt nicht. Einträge in die Reihenfolge eines fachlichen
   Ablaufs bringen (z. B. Dokumentation: Idee, Planung, Entwicklung, Reflexion) setzt
   dagegen Fachwissen über den Ablauf voraus.
+- **AFB I mit Fachwissen:** Der AFB-I-Anteil allein reicht nicht. Mindestens eine
+  Teilaufgabe fragt Fachwissen direkt ab, statt es nur anwenden zu lassen, z. B. die
+  Fachbegriffe aus Checkliste und Übung am vorhandenen Material: „!!Gib!! zu jedem
+  Fachbegriff ein Beispiel aus dem Skript an.“ (Schleife, Verzweigung, Bedingung, Variable).
 - **Antwort nicht im Aufgabentext:** Steckt die erwartete Antwort schon in der Frage (z. B.
   „Welche Angaben fehlen, damit man Problem und Lösung nachvollziehen kann?“ → „Problem und
   Lösung“)? Was nur abgeschrieben werden kann, bekommt höchstens einen kleinen Punktanteil.
+  Auch Signalwörter verraten die Antwort: „Sonst sagt sie …“ zeigt direkt auf
+  *falls … dann … sonst*, neutral ist „Wenn nicht, sagt sie …“.
 - **Textbausteine:** Ein Satzanfang oder Etikett im Antwortfeld steht nur dort, wo es der
   Antwort näher bringt: Er steht so auch in der Musterlösung, nimmt nichts vorweg und lässt
   sich direkt ergänzen, z. B. „Es fehlt …“ bei einer Fehlersuche, „Dafür spricht … /
@@ -240,15 +246,29 @@ als Liste zeigen:
   Teile gefordert sind. Reine Satzgerüste wie „Wenn …, hilft die Doku, weil …“ nehmen nur
   Platz weg. Kein Baustein verrät einen bepunkteten Teil der Antwort (z. B. die Position
   einer Ergänzung).
+- **Gerüst nur, wo nötig:** Ein starkes Gerüst wie ein Lückenbild der Blöcke (Bedingung und
+  Befehl einsetzen statt frei konstruieren) gehört zu Teilaufgaben, die eigentlich nicht
+  besonders schwer sein sollen, aber an der freien Konstruktion scheitern würden. Wo gerade
+  das Konstruieren geprüft werden soll, bleibt es weg.
 - **Erkennbarer Zweck:** Fragt eine Aufgabe nach dem Nutzen von etwas (Dokumentation,
   Kommentare, Tests), zeigt der Fall einen Moment, in dem es wirklich gebraucht wird, und
   sagt, wobei es hilft. Ein Beispiel, in dem es auch ohne ginge, lässt die Sache überflüssig
   wirken.
 - **Nur Behandeltes:** Kommt jeder Inhalt in den Stunden oder Materialien vor? Was nur in
   einem optionalen Tutorial stand, gilt nicht als behandelt.
+- **Übung und Klausur:** Die Klausur prüft dieselben Kompetenzen wie das Übungsblatt, aber
+  nicht in derselben Aufgabenform (z. B. Übung: Doku-Einträge in die richtige Reihenfolge
+  bringen; Klausur: Notizen nach „gehört hinein / gehört nicht hinein“ zuordnen). Eine 1:1
+  übernommene Übungsaufgabe prüft nur das Gedächtnis.
 - **Hilfsmittel:** Was dürfen die Lernenden nachschlagen (z. B. eine Befehlsliste)? Keine
   Aufgabe verlangt Auswendigwissen, das nicht vorausgesetzt werden kann.
 - **Aussagen:** nur fehlerhafte Aussagen, die richtig anzugeben sind (siehe oben).
+- **Auswahl nach fachlichem Unterschied:** Bei Auswahlaufgaben („Welcher Block passt?“)
+  trennt ein fachlicher Unterschied die Optionen, den man durchdenken muss, z. B. absoluter
+  gegen relativen Block (*wechsle zu Kostüm 2* gegen *wechsle zum nächsten Kostüm*,
+  *gehe zu* gegen *ändere … um*). Sprechende Namen (ein Kostüm „Flügel oben“, das auch in
+  der Situation steht) oder Zusätze, die den Unterschied ausbuchstabieren, machen daraus
+  eine Leseaufgabe.
 - **Beurteilen:** beide Urteilsrichtungen antizipiert, und die Situation trägt das Urteil
   (siehe oben). Das Urteil hat einen Anlass, z. B. „… ob sie das Spiel so veröffentlichen
   können oder vorher etwas ändern sollten“, statt nur „ob das Kriterium erfüllt ist“. Was
@@ -265,6 +285,9 @@ als Liste zeigen:
 - **Material knapp:** Jede Materialzeile kostet Lesezeit und macht die Aufgabe schwerer.
   Nur behalten, was für die Lösung gebraucht wird; Kontext, der nur Atmosphäre schafft,
   streichen.
+- **Abschluss:** Am Ende steht ein Kasten „Was möchtest du mir noch mitteilen?“ (z. B. was
+  man noch weiß oder kann, aber nicht abgefragt wurde, ein Meme zum Thema oder was besonders
+  interessant war) mit Schreibfläche (`:::dots`).
 - Dazu wie immer: Arbeitszeit, AFB-Verteilung, Kompetenzabdeckung (siehe „Gesamtcheck
   nach jeder Kürzung“).
 
