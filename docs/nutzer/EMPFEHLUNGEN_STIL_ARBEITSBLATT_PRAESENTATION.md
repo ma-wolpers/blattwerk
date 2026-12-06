@@ -171,8 +171,11 @@ richtige Angabe bepunkten.
 ## Klausuren: Punkte nach Arbeitszeit
 
 1 Punkt entspricht etwa 1 Minute Arbeitszeit einer durchschnittlichen Schülerin bzw.
-eines durchschnittlichen Schülers; dazu kommen rund 10 Minuten Puffer für Lesen, Trinken
-und Orientierung. Eine 75-Minuten-Klausur hat also etwa 65 Punkte. Auch innerhalb einer
+eines durchschnittlichen Schülers. Die Lesezeit für Materialien, Skripte, Bilder und
+Fallbeschreibungen kommt dazu und wird je Aufgabe geschätzt (oft 1-3 Minuten pro Aufgabe);
+dazu kommen rund 10 Minuten Puffer für Trinken, Orientierung und Durchsehen. Eine
+75-Minuten-Klausur hat also je nach Materialmenge etwa 50-60 Punkte. Bei der Zeitprüfung
+eine Tabelle „Lesen | Bearbeiten | zusammen“ je Aufgabe aufstellen. Auch innerhalb einer
 Teilaufgabe richten sich die Teilpunkte nach dem Aufwand (Ankreuzen 0,5 P, ein
 ausformuliertes Beispiel 1,5 P). Teilaufgaben bekommen ganze Punkte (`points=`), halbe
 Punkte gibt es nur bei einzelnen Erwartungen im `:::expectation`. Die Gewichtung der
