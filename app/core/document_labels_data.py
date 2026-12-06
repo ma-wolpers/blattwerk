@@ -105,5 +105,6 @@ LABELS = {
     "crossword_down": {"de": "Senkrecht", "pt-br": "Verticais"},
     # -- Stellenwerttafel ----------------------------------------------------
     "placevalue_fraction": {"de": "Bruch", "pt-br": "Fração"},
+    "placevalue_decimal": {"de": "Kommazahl", "pt-br": "Número decimal"},
 }
 """Alle festen Ausgabetexte; Zugriff ausschließlich über `document_language`."""

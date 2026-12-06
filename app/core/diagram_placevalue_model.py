@@ -161,6 +161,40 @@ def row_value(row: Row, exponents: tuple[int, ...]) -> tuple[Fraction, int] | No
     return (value, places) if seen else None
 
 
+def minimal_places(value: Fraction) -> int:
+    """Kleinste Zahl von Nachkommastellen, mit der `value` exakt dasteht (Endnullen weg).
+
+    Das ist der Exponent der kleinstmöglichen Zehnerpotenz im Nenner (`fraction_reduced`):
+    2,20 braucht nur eine Stelle (22/10), 0,05 zwei (5/100), 3,0 keine. Tafelwerte sind
+    immer endliche Dezimalbrüche (Summe von Ziffern mal Zehnerpotenzen), die Schleife endet
+    deshalb spätestens bei den Stellen der Tafel.
+
+    Example:
+        >>> minimal_places(Fraction(220, 100)), minimal_places(Fraction(5, 100)), minimal_places(Fraction(3))
+        (1, 2, 0)
+    """
+    places = 0
+    while (value * 10**places).denominator != 1:
+        places += 1
+    return places
+
+
+def decimal_text(value: Fraction, places: int) -> str:
+    """Wert als Kommazahl mit genau `places` Nachkommastellen, deutsches Komma.
+
+    Die Stellenzahl kommt aus `row_value`, also wie in der Tafel geschrieben: ``2,20`` bleibt
+    ``2,20``; eine Zellenzeile mit 13 Zehnteln ergibt den gebündelten Wert (``19,3``). Auch
+    ``Sprache: pt-BR`` schreibt das Dezimalkomma, deshalb keine Sprachweiche.
+
+    Example:
+        >>> decimal_text(Fraction(220, 100), 2), decimal_text(Fraction(193, 10), 1), decimal_text(Fraction(7), 0)
+        ('2,20', '19,3', '7')
+    """
+    scaled = int(value * 10**places)
+    whole, rest = divmod(scaled, 10**places)
+    return f"{whole},{rest:0{places}d}" if places else str(whole)
+
+
 def fraction_tex(value: Fraction, places: int, improper: bool) -> str:
     """Bruch mit Zehnerpotenz-Nenner als TeX: gemischt ``2\\frac{2}{100}`` oder unecht ``\\frac{202}{100}``.
 

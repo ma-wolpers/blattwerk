@@ -8,7 +8,7 @@ from fractions import Fraction
 import pytest
 
 from app.core.diagram_block_dispatch import render_diagram_block, validate_diagram_blocks
-from app.core.diagram_placevalue_model import fraction_tex, parse, resolve_columns, row_value
+from app.core.diagram_placevalue_model import decimal_text, fraction_tex, minimal_places, parse, resolve_columns, row_value
 from app.core.document_language import LANGUAGE_OPTION_KEY
 
 
@@ -174,6 +174,39 @@ def test_ones_column_has_thick_line_and_comma_in_header():
     """Einerspalte: Klasse `pv-ones` und Kopf `E,`."""
     html = render_diagram_block("placevalue", {}, "2,8")
     assert "pv-ones'>E,</th>" in html
+
+
+def test_minimal_places_and_decimal_text():
+    """Kleinste Zehnerpotenz streicht Endnullen; Kommazahl behält die geschriebenen Stellen."""
+    assert minimal_places(Fraction(220, 100)) == 1
+    assert minimal_places(Fraction(5, 100)) == 2
+    assert minimal_places(Fraction(3)) == 0
+    assert decimal_text(Fraction(220, 100), 2) == "2,20"
+    assert decimal_text(Fraction(193, 10), 1) == "19,3"
+    assert decimal_text(Fraction(7), 0) == "7"
+
+
+def test_fraction_reduced_uses_smallest_power_of_ten():
+    """Standard bleibt der Nenner wie geschrieben; `fraction_reduced` kürzt auf die kleinste Zehnerpotenz."""
+    plain = render_diagram_block("placevalue", {"fraction": "improper"}, "2,20")
+    assert "\\frac{220}{100}" in plain
+    reduced = render_diagram_block("placevalue", {"fraction": "improper", "fraction_reduced": "true"}, "2,20")
+    assert "\\frac{22}{10}" in reduced
+    mixed = render_diagram_block("placevalue", {"fraction": "mixed", "fraction_reduced": "true"}, "2,20")
+    assert "2\\frac{2}{10}" in mixed
+
+
+def test_decimal_column_comes_first_and_shares_gap_rule():
+    """Kommazahl-Spalte vorn, mit Kopf, Beschriftung an ihr; offen bei Lücke oder `decimal_gap`."""
+    options = {"decimal": "true", "fraction": "improper", "labels": "letters", "from": "Z", "to": "h"}
+    html = render_diagram_block("placevalue", options, "2,20\n5%{2},3")
+    rows = _rows(html)
+    assert rows[0][0] == "2,20" and rows[1][0] == "?"
+    assert "Kommazahl" in html and html.index("pv-decimal") < html.index("pv-col")
+    assert "<td data-label='a)' class='pv-decimal'>" in html
+    hidden = _rows(render_diagram_block("placevalue", {"decimal": "true", "decimal_gap": "true"}, "2,8"))
+    assert hidden[0][0] == "?"
+    assert "pv-decimal" not in render_diagram_block("placevalue", {}, "2,8")
 
 
 def test_fraction_header_follows_document_language():

@@ -2185,8 +2185,18 @@ pre,
     border-right: 3px solid currentColor;
 }
 
-.pv-table .pv-fraction {
+.pv-table .pv-fraction,
+.pv-table .pv-decimal {
     min-width: 4.5em;
+}
+
+/* Darstellungsspalten (Kommazahl vorn, Bruch hinten) mit Doppelstrich von der Tafel abgesetzt. */
+.pv-table .pv-decimal {
+    border-right: 3px double currentColor;
+}
+
+.pv-table .pv-fraction {
+    border-left: 3px double currentColor;
 }
 
 .pv-table.pv-fractions td {
