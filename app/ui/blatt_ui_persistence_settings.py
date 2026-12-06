@@ -9,6 +9,7 @@ from bw_libs.shared_gui_core import ensure_bw_gui_on_path
 ensure_bw_gui_on_path()
 
 from bw_gui.runtime import BwBaseWindow, widgets
+from bw_gui.theming import set_text_font
 from .blatt_ui_editor_panels import (
     EDITOR_PANELS_SETTINGS_KEY,
     normalize_editor_panels_collapsed,
@@ -99,6 +100,7 @@ class BlattwerkAppPersistenceSettingsMixin:
             self.design_font_size_profile_var.set(normalized["default_font_size_profile"])
             self.preview_contrast_var.set(normalized["default_contrast_profile"])
             self._apply_presentation_preview_defaults(normalized)
+            self._apply_editor_font(normalized)
             self._responsive_controls_wrap_enabled = bool(normalized.get("responsive_controls_wrap", True))
             self._reduce_motion = bool(normalized.get("reduce_motion", False))
             self._ui_density = str(normalized.get("ui_density", "comfort") or "comfort")
@@ -176,6 +178,26 @@ class BlattwerkAppPersistenceSettingsMixin:
                 normalized: Output of `normalize_user_preferences`.
             """
             self.preview_black_screen_var.set(str(normalized["default_black_screen_presentation"]))
+
+    def _apply_editor_font(self, normalized: dict[str, object]) -> None:
+            """Set the font of the Schreibbereich from the user preferences, live.
+
+            The editor is a classic ``Text`` without its own font, so it uses
+            bw-gui's shared text font (``BwTextFont``, default Consolas 10 pt).
+            ``set_text_font`` reconfigures that named font; Tk redraws every
+            field using it at once, so the settings dialog's live apply and its
+            Cancel (which re-applies the last committed preferences) need no
+            widget access here. Blattwerk's other text fields without an own
+            font follow the same choice on purpose (one text font per app).
+
+            Args:
+                normalized: Output of `normalize_user_preferences`; reads
+                    ``editor_font_family`` and ``editor_font_size``.
+            """
+            root = getattr(self, "root", None)
+            if root is None:
+                return
+            set_text_font(root, str(normalized["editor_font_family"]), normalized["editor_font_size"])
 
     def _commit_user_preferences(self, preferences: dict[str, object]):
             normalized = normalize_user_preferences(preferences)
