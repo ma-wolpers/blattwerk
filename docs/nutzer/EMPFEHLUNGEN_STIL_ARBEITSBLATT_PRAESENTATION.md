@@ -247,7 +247,16 @@ als Liste zeigen:
   Aufgabe verlangt Auswendigwissen, das nicht vorausgesetzt werden kann.
 - **Aussagen:** nur fehlerhafte Aussagen, die richtig anzugeben sind (siehe oben).
 - **Beurteilen:** beide Urteilsrichtungen antizipiert, und die Situation trägt das Urteil
-  (siehe oben).
+  (siehe oben). Das Urteil hat einen Anlass, z. B. „… ob sie das Spiel so veröffentlichen
+  können oder vorher etwas ändern sollten“, statt nur „ob das Kriterium erfüllt ist“. Was
+  ein begründetes Urteil schon enthält (z. B. eine nötige Änderung), wird nicht zusätzlich
+  als eigene Teilaufgabe verlangt.
+- **Gleiche Chancen:** keine Differenzierung innerhalb der Klausur, z. B. keine Pflicht,
+  das eigene Expertenthema zu bearbeiten. Eine freie Wahl, die allen offensteht, ist in
+  Ordnung.
+- **AFB-Verteilung in Sek I:** AFB II mindestens 50 %, AFB III der kleinste Bereich. Die
+  Verteilung ändert sich nur über die Aufgaben selbst (Gerüst, Teilaufgaben, weniger
+  Schritte), nie durch bloßes Umetikettieren oder Umverteilen von Punkten.
 - **Fälle und Namen:** Fallbeispiele erfunden und neu, keine Projekte oder Namen, die es in
   der Lerngruppe tatsächlich gibt; im Zweifel bei der Lehrkraft nachfragen.
 - Dazu wie immer: Arbeitszeit, AFB-Verteilung, Kompetenzabdeckung (siehe „Gesamtcheck
