@@ -24,7 +24,7 @@ import time
 from pathlib import Path
 from typing import Protocol
 
-from .chromium_pipe import DevToolsError, PipeConnection
+from .chromium_pipe import DevToolsError, PipeConnection, browser_environment
 
 VIRTUAL_TIME_BUDGET_MS = 5000
 """Virtuelle Wartezeit nach dem Load-Ereignis; läuft ohne offene Abrufe sofort ab."""
@@ -111,6 +111,7 @@ class CommandLinePrinter:
         with tempfile.TemporaryDirectory(prefix="blattwerk-cli-print-", ignore_cleanup_errors=True) as profile_dir:
             result = subprocess.run(
                 self.command(html_uri, out_pdf_path, Path(profile_dir)),
+                env=browser_environment(),
                 capture_output=True,
                 text=True,
                 timeout=PRINT_TIMEOUT_SECONDS,
