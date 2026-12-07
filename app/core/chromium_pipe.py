@@ -36,6 +36,28 @@ def pipe_supported() -> bool:
     return sys.platform == "win32"
 
 
+# Umgebungsvariablen, die der Druckbrowser nicht erben darf.
+_BROWSER_BLOCKED_ENV = ("__COMPAT_LAYER",)
+
+
+def browser_environment() -> dict[str, str]:
+    """Umgebung für den Start des Druckbrowsers: die von Blattwerk ohne ``__COMPAT_LAYER``.
+
+    Ist ``__COMPAT_LAYER`` gesetzt (Windows-Kompatibilitätsschicht, z. B.
+    ``DetectorsAppHealth``, vererbt beim Start aus manchen Terminals), startet sich Edge
+    selbst neu: ``msedge.exe`` endet sofort mit 0 und schreibt das PDF erst danach. Der
+    Dauerbrowser verliert dabei seine Pipe, der Ersatzweg findet kein PDF (Befund
+    2026-12-07, Edge 158). Beide Druckwege starten den Browser deshalb mit dieser
+    Umgebung; sie ist die eine Stelle dafür.
+
+    Returns:
+        Kopie von ``os.environ`` ohne die gesperrten Variablen (Groß-/Kleinschreibung egal,
+        wie unter Windows).
+    """
+    blocked = {name.upper() for name in _BROWSER_BLOCKED_ENV}
+    return {key: value for key, value in os.environ.items() if key.upper() not in blocked}
+
+
 class PipeConnection:
     """Ein laufender Chromium-Prozess mit seiner DevTools-Pipe.
 
@@ -54,7 +76,7 @@ class PipeConnection:
 
     @classmethod
     def launch(cls, browser: str, flags: list[str]) -> "PipeConnection":
-        """Startet ``browser`` mit ``flags`` und verbindet die Pipe.
+        """Startet ``browser`` mit ``flags`` und verbindet die Pipe (Umgebung: `browser_environment`).
 
         Args:
             browser: Pfad der Chromium-Programmdatei.
@@ -80,6 +102,7 @@ class PipeConnection:
         try:
             process = subprocess.Popen(
                 command,
+                env=browser_environment(),
                 startupinfo=startupinfo,
                 close_fds=True,
                 stdin=subprocess.DEVNULL,

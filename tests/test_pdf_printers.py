@@ -90,6 +90,26 @@ def test_closing_ends_the_browser_and_removes_the_profile(tmp_path):
     assert not profile.exists()
 
 
+def test_browser_environment_drops_the_compat_layer(monkeypatch):
+    """``__COMPAT_LAYER`` lässt Edge sich neu starten; der Druckbrowser erbt sie nicht, alles andere schon."""
+    monkeypatch.setenv("__COMPAT_LAYER", "DetectorsAppHealth")
+    monkeypatch.setenv("BLATTWERK_PROBE", "1")
+    environment = pdf_printers.browser_environment()
+    assert "__COMPAT_LAYER" not in {key.upper() for key in environment}
+    assert environment["BLATTWERK_PROBE"] == "1"
+
+
+def test_command_line_print_starts_the_browser_without_compat_layer(tmp_path, monkeypatch):
+    monkeypatch.setenv("__COMPAT_LAYER", "DetectorsAppHealth")
+    seen: list[dict] = []
+    monkeypatch.setattr(
+        pdf_printers.subprocess, "run",
+        lambda command, **kwargs: seen.append(kwargs["env"]) or subprocess.CompletedProcess(command, 0, "", ""),
+    )
+    CommandLinePrinter("browser.exe").print_pdf("file:///probe.html", str(tmp_path / "out.pdf"))
+    assert seen and "__COMPAT_LAYER" not in {key.upper() for key in seen[0]}
+
+
 @pytest.mark.skipif(sys.platform != "win32", reason="nur Windows sperrt geöffnete Dateien gegen Löschen")
 def test_command_line_print_survives_a_locked_profile(tmp_path, monkeypatch):
     """Hält ein Restprozess (Crashpad) eine Profildatei offen, bleibt der Druck trotzdem erfolgreich."""
