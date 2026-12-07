@@ -10,7 +10,7 @@ from validator_doc_support import build_document
 
 def test_matching_new_options_are_allowed_without_op001():
     text = build_document(
-        ":::matching height_mode=uniform align=center scale=0.4cm "
+        ":::matching height_mode=uniform align=center "
         "show_guides=false lane_align=center\n"
         "left:\n"
         "  - A\n"
@@ -25,6 +25,13 @@ def test_matching_new_options_are_allowed_without_op001():
     inspected = inspect_markdown_text(text)
     codes = {diagnostic.code for diagnostic in inspected.diagnostics}
     assert "OP001" not in codes
+
+
+def test_matching_scale_is_unknown_option():
+    """`scale` hatte bei `matching` nie eine Wirkung und ist entfernt; alte Dokumente erfahren es per OP001."""
+    text = build_document(":::matching scale=0.4cm\nleft:\n  - A\nright:\n  - B\nmatches:\n  - '1-1'\n:::")
+    codes = {diagnostic.code for diagnostic in inspect_markdown_text(text).diagnostics}
+    assert "OP001" in codes
 
 
 def test_table_alignment_option_is_allowed_without_op001():

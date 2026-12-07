@@ -881,7 +881,6 @@ PROSE_SECTIONS: dict[str, str] = {
         "Blocktyp-abhängige Bedeutung, siehe Besonderheit unten."
     ),
     # -- Divergente Optionen: block-eigene Erklärungen (block:<block>.<name>) --
-    "block:matching.scale": ("Standard `0.5cm`."),
     "block:matching.align": (
         "Bei `matching` deutlich enger als die generische `align`-Option: einziger unterstützter "
         "Wert ist `center` (Standard) -- zentriert Inhalte in den Zuordnungs-Blöcken horizontal und "

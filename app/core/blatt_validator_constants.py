@@ -510,7 +510,6 @@ BLOCK_OPTION_SPECS: dict[str, tuple[BlockOptionSpec, ...]] = {
     "matching": (
         _OPT_SHOW,
         _OPT_MODE,
-        _OPT_SCALE,
         BlockOptionSpec("layout", "text", None, False, MISSING),
         BlockOptionSpec("orientation", "text", None, False, MISSING),  # Alias von layout
         BlockOptionSpec("left", "text", None, False, MISSING),
