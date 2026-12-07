@@ -209,6 +209,18 @@ def test_decimal_column_comes_first_and_shares_gap_rule():
     assert "pv-decimal" not in render_diagram_block("placevalue", {}, "2,8")
 
 
+def test_bare_comma_is_marked_only_in_empty_ones_cells():
+    """Vorgedrucktes Komma in leeren Einerzellen trägt `pv-bare-comma` (rechtsbündig), Zellen mit Ziffer nicht."""
+    html = render_diagram_block("placevalue", {"from": "Z", "to": "h", "rows": "2"}, "2,8")
+    assert html.count("pv-bare-comma") == 1
+    assert "pv-bare-comma" not in render_diagram_block("placevalue", {"from": "Z", "to": "h", "rows": "1", "comma": "false"}, "")
+
+
+def test_fraction_is_rendered_in_display_size():
+    """Die Bruchspalte setzt `\\displaystyle`, sonst schrumpfen mehrstellige Zähler auf Indexgröße."""
+    assert "\\displaystyle \\frac{3507}{100}" in render_diagram_block("placevalue", {"fraction": "improper"}, "35,07")
+
+
 def test_fraction_header_follows_document_language():
     """Nur der Kopf der Bruchspalte ist übersetzt."""
     html = render_diagram_block("placevalue", {"fraction": "mixed", LANGUAGE_OPTION_KEY: "pt-br"}, "2,8")
