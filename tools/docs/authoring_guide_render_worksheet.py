@@ -88,7 +88,7 @@ def _render_option_table(catalog: MarkdownConventionCatalog, block) -> str:
         explanation = _option_explanation(catalog, block.name, spec)
         lines.append(
             f"| `{spec.name}` | {_kind_label(spec.kind)} | {allowed} | "
-            f"{'ja' if spec.validated else 'nein'} | {_default_label(spec.default)} | {explanation} |"
+            f"{'ja' if spec.checked else 'nein'} | {_default_label(spec.default)} | {explanation} |"
         )
     return "\n".join(lines)
 

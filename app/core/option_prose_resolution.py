@@ -38,7 +38,7 @@ class OptionProseResolution:
 
 def _option_variant_key(spec: BlockOptionSpec) -> tuple:
     """Fakten, die entscheiden, ob zwei Blöcke 'dieselbe' Option meinen (Default zählt nicht mit)."""
-    return (spec.kind, spec.allowed_values, spec.validated)
+    return (spec.kind, spec.allowed_values, spec.checked)
 
 
 def build_majority_variant_map(catalog: MarkdownConventionCatalog) -> Mapping[str, tuple]:

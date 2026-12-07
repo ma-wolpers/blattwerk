@@ -33,6 +33,7 @@ from .blatt_validator_constants import (
 )
 from .block_mode_policy import deprecated_ignored_options, deprecated_option_reason
 from .blatt_validator_region import compute_block_region_id
+from .blatt_validator_specs import FORM_CHECKED_KINDS
 from .diagram_block_catalog import DIAGRAM_BLOCK_NAMES
 from .blatt_validator_types import BuildDiagnostic
 from .blatt_validator_value_helpers import (
@@ -99,7 +100,7 @@ def _validate_option_value_form(diagnostics, index, block_type, option_key, opti
     Einheit Pflicht, Dezimalkomma erlaubt, `auto` nur, wo der Katalog es in `allowed_values` führt.
     """
     spec = _lookup_option_spec(block_type, option_key)
-    if spec is None:
+    if spec is None or spec.kind not in FORM_CHECKED_KINDS:
         return
     value = str(option_value).strip()
     problem = None

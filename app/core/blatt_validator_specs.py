@@ -37,6 +37,11 @@ class FrontmatterFieldSpec:
     validated: bool
 
 
+FORM_CHECKED_KINDS = frozenset({"css_length", "integer", "boolean"})
+"""Optionsarten, deren Format der Validator bei *jeder* Option prüft (`OP006`-`OP008`,
+`blatt_validator_block_options._validate_option_value_form`)."""
+
+
 @dataclass(frozen=True)
 class BlockOptionSpec:
     """Normativer Fakt über eine `:::blocktyp key=value`-Option -- Validator-Eigentum, keine Prosa.
@@ -48,10 +53,10 @@ class BlockOptionSpec:
     "integer"`, unabhängig davon, ob der Validator das prüft). `validated`
     sagt ausschließlich, ob der **Validator** dieses Format/diese Werte
     aktuell durchsetzt (d. h. ein falscher Wert eine Diagnose auslöst).
-    `BlockOptionSpec(name="height", kind="css_length", validated=False)`
-    heißt also präzise: *"wird als CSS-Länge interpretiert, aber der
-    Validator prüft das Format nicht"* -- keine automatische normative
-    Verschärfung. `kind` ∈ {"enum", "boolean", "integer", "number",
+    Für die Arten in `FORM_CHECKED_KINDS` prüft der Validator das Format
+    immer (`OP006`-`OP008`); dort heißt `validated=False` nur "keine
+    zusätzliche Werteprüfung". Ob eine Option überhaupt geprüft wird, sagt
+    deshalb `checked` (abgeleitet, nicht von Hand gepflegt). `kind` ∈ {"enum", "boolean", "integer", "number",
     "css_length", "url", "text"}; `"text"` ist der ehrliche Rückfall, wenn
     der Code den Wert nur als Rohstring durchreicht bzw. keine spezifischere
     Klassifizierung im Code belegt ist.
@@ -77,6 +82,23 @@ class BlockOptionSpec:
     allowed_values: frozenset[str] | None
     validated: bool
     default: object
+
+    @property
+    def checked(self) -> bool:
+        """True, wenn der Validator einen falschen Wert dieser Option meldet.
+
+        Entweder hat die Option eine eigene Werteprüfung (`validated`, z. B. Enums
+        über `OP002`), oder ihre Art gehört zu `FORM_CHECKED_KINDS`. Doku-Tabelle
+        ("Geprüft?") und Prosa-Zuordnung lesen diese Eigenschaft, damit sie nie
+        hinter dem tatsächlichen Validatorverhalten zurückbleiben.
+
+        Example:
+            >>> BlockOptionSpec("height", "css_length", None, False, "3cm").checked
+            True
+            >>> BlockOptionSpec("title", "text", None, False, None).checked
+            False
+        """
+        return self.validated or self.kind in FORM_CHECKED_KINDS
 
 
 @dataclass(frozen=True)
