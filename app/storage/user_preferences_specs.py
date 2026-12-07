@@ -7,17 +7,7 @@ Normalisierung leben in `user_preferences_adapter.py`, das diese Namen re-export
 # line-limit: data-only
 from __future__ import annotations
 
-from bw_libs.shared_gui_core import ensure_bw_gui_on_path
-
-ensure_bw_gui_on_path()
-from bw_gui.theming import (
-    DEFAULT_TEXT_FONT_FAMILY,
-    DEFAULT_TEXT_FONT_SIZE,
-    MAX_TEXT_FONT_SIZE,
-    MIN_TEXT_FONT_SIZE,
-    TEXT_FONT_CHOICES,
-)
-
+from .shared_preference_fields import text_font_preference_entries
 from ..ui.ui_constants import (
     EDITOR_VIEW_BOTH,
     VIEW_FIT_WIDTH,
@@ -257,24 +247,8 @@ PREFERENCE_SPECS = {
         "min": 200,
         "max": 10000,
     },
-    # Schrift des Schreibbereichs (und aller Textfelder ohne eigene Schrift); Liste aus bw-gui
-    "editor_font_family": {
-        "tab": "view_layout",
-        "label": "Editor-Schrift",
-        "type": "enum",
-        "default": DEFAULT_TEXT_FONT_FAMILY,
-        "values": list(TEXT_FONT_CHOICES),
-        "live_apply": True,
-    },
-    "editor_font_size": {
-        "tab": "view_layout",
-        "label": "Editor-Schriftgröße (pt)",
-        "type": "int",
-        "default": DEFAULT_TEXT_FONT_SIZE,
-        "min": MIN_TEXT_FONT_SIZE,
-        "max": MAX_TEXT_FONT_SIZE,
-        "live_apply": True,
-    },
+    # Schrift des Schreibbereichs (und aller Textfelder ohne eigene Schrift): Felder aus bw-gui
+    **text_font_preference_entries(tab="view_layout"),
     "remember_window_geometry": {
         "tab": "view_layout",
         "label": "Fenstergeometrie merken",

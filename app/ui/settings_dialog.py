@@ -67,11 +67,12 @@ def _build_dialog_spec() -> SettingsDialogSpec:
 
 
 class _BlattwerkTabbedSettingsDialog(TabbedSettingsDialog):
-    """Shared dialog wrapper with Blattwerk-specific reset and cancel behavior."""
+    """Shared dialog wrapper with Blattwerk-specific reset buttons.
 
-    def __init__(self, *args, last_committed: dict[str, object], **kwargs):
-        self._last_committed = normalize_user_preferences(last_committed)
-        super().__init__(*args, **kwargs)
+    Apply, Save and Cancel are bw-gui's own: Cancel discards staged fields and
+    keeps live-applied ones, reporting them through ``on_commit``
+    (bw-gui ``docs/TOGGLE_CONTRACT.md``).
+    """
 
     def _build_buttons(self, root) -> None:
         buttons = widgets.Frame(root)
@@ -114,16 +115,6 @@ class _BlattwerkTabbedSettingsDialog(TabbedSettingsDialog):
             else:
                 var.set(str(value))
 
-    def _on_apply(self) -> None:
-        super()._on_apply()
-        if self.result is not None:
-            self._last_committed = normalize_user_preferences(self.result)
-
-    def _on_cancel(self) -> None:
-        if self._on_live_apply is not None:
-            self._on_live_apply(dict(self._last_committed))
-        super()._on_cancel()
-
 
 class SettingsDialog:
     """Compatibility wrapper preserving existing Blattwerk settings callsite API."""
@@ -148,7 +139,6 @@ class SettingsDialog:
             initial_section=initial_tab,
             on_live_apply=on_live_apply,
             on_commit=on_commit,
-            last_committed=normalized_preferences,
         )
         self.parent = parent
         self.result = dialog.result
