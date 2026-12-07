@@ -17,6 +17,7 @@ from app.ui.blatt_ui_persistence_settings import BlattwerkAppPersistenceSettings
 from app.ui.settings_dialog import _BlattwerkTabbedSettingsDialog, _build_dialog_spec
 from bw_gui.dialogs import TEXT_FONT_FAMILY_KEY, TEXT_FONT_SIZE_KEY, text_font_settings_fields
 from bw_gui.runtime import ui
+from bw_gui.testing.tk_root import create_tk_root
 from bw_gui.theming import (
     DEFAULT_TEXT_FONT_FAMILY,
     DEFAULT_TEXT_FONT_SIZE,
@@ -58,17 +59,21 @@ def test_host_without_root_is_a_no_op():
     _Host()._apply_editor_font(normalize_user_preferences({}))
 
 
-@pytest.fixture
-def tk_root():
-    try:
-        root = tk.Tk()
-    except tk.TclError as exc:  # no display
-        pytest.skip(f"Tk not available: {exc}")
+@pytest.fixture(scope="module")
+def _module_root():
+    """Ein unsichtbares Tk-Fenster für das Modul (gemeinsame bw-gui-Hilfe: wiederholt die Tk-Init-Rennbedingung)."""
+    root = create_tk_root()
     root.withdraw()
     configure_ttk_theme(root, "mono_day")
     yield root
-    set_text_font(root, DEFAULT_TEXT_FONT_FAMILY, DEFAULT_TEXT_FONT_SIZE)
     root.destroy()
+
+
+@pytest.fixture
+def tk_root(_module_root):
+    """Das Modulfenster; setzt die Textfeld-Schrift nach jedem Test auf den Standard zurück."""
+    yield _module_root
+    set_text_font(_module_root, DEFAULT_TEXT_FONT_FAMILY, DEFAULT_TEXT_FONT_SIZE)
 
 
 def test_preference_changes_an_existing_editor_live(tk_root):
