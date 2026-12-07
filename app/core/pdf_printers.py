@@ -98,10 +98,17 @@ class CommandLinePrinter:
     def print_pdf(self, html_uri: str, out_pdf_path: str) -> None:
         """Druckt über ``--print-to-pdf``.
 
+        Das Wegwerf-Profil wird danach gelöscht; ein Fehler dabei bricht den Druck nicht
+        ab. Unter Windows hält der Absturzmelder des Browsers (``Crashpad``) Dateien im
+        Profil noch kurz fest, nachdem der Browser beendet ist; ohne
+        ``ignore_cleanup_errors`` scheiterte so jeder Druck über diesen Ersatzweg,
+        obwohl das PDF fertig war. GRENZE: Der Profilordner kann dann im Temp-Ordner
+        liegen bleiben (wie bei ``DevToolsPrinter.close``).
+
         Raises:
             RuntimeError: Der Browser meldet einen Fehler.
         """
-        with tempfile.TemporaryDirectory(prefix="blattwerk-cli-print-") as profile_dir:
+        with tempfile.TemporaryDirectory(prefix="blattwerk-cli-print-", ignore_cleanup_errors=True) as profile_dir:
             result = subprocess.run(
                 self.command(html_uri, out_pdf_path, Path(profile_dir)),
                 capture_output=True,

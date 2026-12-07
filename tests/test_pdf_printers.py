@@ -2,11 +2,14 @@
 
 from __future__ import annotations
 
+import subprocess
+import sys
 import time
 
 import fitz
 import pytest
 
+from app.core import pdf_printers
 from app.core.blatt_kern_io_pdf import find_chromium_executable
 from app.core.chromium_pipe import pipe_supported
 from app.core.mathjax_support import PROFILE_DOCUMENT, mathjax_head, prepare_html_for_print
@@ -85,3 +88,23 @@ def test_closing_ends_the_browser_and_removes_the_profile(tmp_path):
     printer.close()
     assert process.poll() is not None
     assert not profile.exists()
+
+
+@pytest.mark.skipif(sys.platform != "win32", reason="nur Windows sperrt geöffnete Dateien gegen Löschen")
+def test_command_line_print_survives_a_locked_profile(tmp_path, monkeypatch):
+    """Hält ein Restprozess (Crashpad) eine Profildatei offen, bleibt der Druck trotzdem erfolgreich."""
+    held = []
+
+    def fake_run(command, **_kwargs):
+        profile = next(arg.split("=", 1)[1] for arg in command if arg.startswith("--user-data-dir="))
+        locked = open(f"{profile}/Crashpad.lock", "w", encoding="utf-8")  # noqa: SIM115 -- bleibt bewusst offen
+        held.append(locked)
+        return subprocess.CompletedProcess(command, 0, stdout="", stderr="")
+
+    monkeypatch.setattr(pdf_printers.subprocess, "run", fake_run)
+    try:
+        CommandLinePrinter("browser.exe").print_pdf("file:///probe.html", str(tmp_path / "out.pdf"))
+    finally:
+        for handle in held:
+            handle.close()
+    assert held, "der gefälschte Browser wurde nicht aufgerufen"
