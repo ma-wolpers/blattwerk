@@ -12,6 +12,7 @@ from __future__ import annotations
 
 from dataclasses import dataclass
 
+from ..inline_markup.spans import comment_only_line_indices
 from .dsl_frontmatter import _META_RE, _canonical_meta_key, _parse_front_matter, _strip_optional_quotes
 from .dsl_phases import _PhaseBuilder, _build_phase_from_header, _finalize_phase
 from .dsl_segments import (
@@ -37,9 +38,16 @@ class ParsedKurzentwurf:
 
 
 def parse_kurzentwerfer_text(source: str) -> ParsedKurzentwurf:
-    """Parse Kurzentwerfer DSL V2 into raw phase blocks."""
+    """Parse Kurzentwerfer DSL V2 into raw phase blocks.
+
+    Zeilen eines reinen `%%…%%`-Kommentarbereichs (`comment_only_line_indices`)
+    sind nie Struktur (kein `#phase`, kein Marker, kein `---`/`|`). Innerhalb
+    einer Phase hängen sie an die aktive Spalte, deren Zellen sie per
+    `drop_comment_only_lines` wieder entfernen; vor der ersten Phase entfallen sie.
+    """
 
     lines = source.splitlines()
+    commented = comment_only_line_indices(source)
     title = "Kurzentwurf"
     subtitle = ""
     global_start_time = ""
@@ -61,6 +69,12 @@ def parse_kurzentwerfer_text(source: str) -> ParsedKurzentwurf:
     while line_index < len(lines):
         raw_line = lines[line_index]
         stripped = raw_line.strip()
+
+        if line_index in commented:
+            if phase_builder is not None:
+                segment_builder.append_implicit_line(raw_line.rstrip(), line=line_index + 1)
+            line_index += 1
+            continue
 
         if not stripped:
             if phase_builder is not None:

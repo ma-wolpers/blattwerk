@@ -97,6 +97,44 @@ def blank_comment_only_lines(text: str) -> str:
     return _COMMENT_ONLY_LINE_PATTERN.sub(lambda match: "\n" * match.group(0).count("\n"), text)
 
 
+def comment_only_line_indices(text: str) -> frozenset[int]:
+    """0-basierte Indizes aller Zeilen, die zu einem reinen Kommentarbereich gehören.
+
+    Dieselben Zeilen, die `drop_comment_only_lines` entfernt -- auch jede
+    Zeile eines mehrzeiligen Kommentars, der eine eigene Zeile beginnt und
+    beendet. Für Strukturleser (`parse_blocks`, `build_block_index_line_map`,
+    `scan_block_lines`, Kurzentwurf-DSL): Diese Zeilen sind nie Blockkopf,
+    Blockschluss oder Kontrollmarker. Ihr Text bleibt im Inhalt, die
+    Inline-Ebene entfernt ihn später wie bisher.
+
+    Beispiel: ``"a\\n%%x\\n:::\\ny%%\\nb"`` -> ``frozenset({1, 2, 3})``.
+
+    Ein nicht geschlossenes `%%` liefert keinen Treffer (Verhalten wie bei
+    `strip_comments`: als Text belassen, IM001).
+
+    GRENZE: Getrennt wird nur an ``\\n`` (wie `split("\\n")`). `str.splitlines`
+    trennt zusätzlich an seltenen Zeichen wie ``\\x0b`` oder ``\\u2028``; enthält
+    ein Dokument solche, können die Indizes dort abweichen.
+
+    Args:
+        text: Quelltext (ganzes Dokument oder Inhalt hinter dem Frontmatter).
+
+    Returns:
+        Die Zeilenindizes, leer ohne `%%` im Text.
+    """
+    if not text or "%%" not in text:
+        return frozenset()
+    indices: set[int] = set()
+    for match in _COMMENT_ONLY_LINE_PATTERN.finditer(text):
+        first = text.count("\n", 0, match.start())
+        body = match.group(0)
+        if body.endswith("\n"):
+            body = body[:-1]
+            body = body[:-1] if body.endswith("\r") else body
+        indices.update(range(first, first + body.count("\n") + 1))
+    return frozenset(indices)
+
+
 def strip_comments(text: str) -> tuple[str, list[ParseDiagnostic]]:
     """Entfernt jeden `%%...%%`-Kommentar vollständig aus `text`.
 

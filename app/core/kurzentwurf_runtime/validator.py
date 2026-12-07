@@ -3,6 +3,7 @@ from __future__ import annotations
 from collections import Counter, defaultdict
 import re
 
+from ..inline_markup.spans import comment_only_line_indices
 from .dsl import parse_kurzentwerfer_text
 from .math_support import collect_math_diagnostics
 from .phase_order import collect_phase_order_diagnostics
@@ -30,13 +31,23 @@ _COLON_MARKER_RE = re.compile(r"^\s*(S|A|U|ant)\s*:\s*", re.IGNORECASE)
 
 
 def inspect_kurzentwerfer_text(source: str) -> InspectionResult:
-    """Inspect source text and return validated document model plus diagnostics."""
+    """Inspect source text and return validated document model plus diagnostics.
+
+    Die Syntaxprüfungen `KZF010`/`KZF100`/`KZF101` lassen Zeilen eines reinen
+    `%%…%%`-Kommentarbereichs aus (`comment_only_line_indices`): Auskommentierter
+    Text ist keine Struktur.
+    """
 
     parsed = parse_kurzentwerfer_text(source)
     diagnostics: list[Diagnostic] = list(parsed.diagnostics)
 
+    source_lines = source.splitlines()
+    commented = comment_only_line_indices(source)
+    structural_lines = [(number, line) for number, line in enumerate(source_lines, start=1) if number - 1 not in commented]
+    structural_text = "\n".join(line for _number, line in structural_lines)
+
     for marker in FORBIDDEN_BLATTWERK_MARKERS:
-        if marker in source:
+        if marker in structural_text:
             diagnostics.append(
                 Diagnostic(
                     code="KZF010",
@@ -48,10 +59,9 @@ def inspect_kurzentwerfer_text(source: str) -> InspectionResult:
                 )
             )
 
-    source_lines = source.splitlines()
     for marker in LEGACY_ROW_MARKERS:
         marker_prefix = marker.lower()
-        for line_number, line in enumerate(source_lines, start=1):
+        for line_number, line in structural_lines:
             if marker_prefix in line.lower():
                 diagnostics.append(
                     Diagnostic(
@@ -65,7 +75,7 @@ def inspect_kurzentwerfer_text(source: str) -> InspectionResult:
                     )
                 )
 
-    for line_number, line in enumerate(source_lines, start=1):
+    for line_number, line in structural_lines:
         if _COLON_MARKER_RE.match(line):
             diagnostics.append(
                 Diagnostic(

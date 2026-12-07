@@ -13,6 +13,9 @@ Ordnet jeder Quellzeile genau eine `LineKind` zu und fasst Blöcke als
   Schluss (`MALFORMED`, Validator `BL002`).
 - Ein am Dokumentende offener Block hat `close_line=None` (Validator `BL017`;
   der Parser macht daraus Rohtext).
+- Zeilen eines reinen `%%…%%`-Kommentarbereichs (`comment_only_line_indices`)
+  sind nie Kopf, Schluss oder Marker, sondern `CONTENT`/`OUTSIDE` mit
+  `commented=True` -- auch ein auskommentierter ganzer Block.
 
 Nutzer: Validator (Markersyntax), Editor (Hervorhebung, Gliederung,
 Blockpaar, Completion-Kontext, Nutzungszählung), die Tabellenumwandlung und
@@ -32,6 +35,7 @@ from functools import cached_property
 
 from .blatt_kern_shared_parsing import _BLOCK_START_PATTERN, _SELF_CLOSING_BLOCK_PATTERN
 from .frontmatter import frontmatter_bounds
+from .inline_markup.spans import comment_only_line_indices
 
 BLOCK_CLOSE_MARKER = ":::"
 """Die einzige gültige Schlusszeile eines Blocks (nach `strip()`)."""
@@ -67,6 +71,9 @@ class ScannedLine:
         header_options: Optionstext des Kopfes (ohne schließendes `:::`), sonst `""`.
         span: Index in `BlockScan.spans` des Blocks, zu dem die Zeile gehört
             (Kopf, Inhalt, Schluss), sonst `None`.
+        commented: Zeile gehört zu einem reinen `%%…%%`-Kommentarbereich
+            (`comment_only_line_indices`). Sie ist dann immer `CONTENT` bzw.
+            `OUTSIDE`, nie Kopf, Schluss oder Marker.
     """
 
     number: int
@@ -75,6 +82,7 @@ class ScannedLine:
     header_type: str | None = None
     header_options: str = ""
     span: int | None = None
+    commented: bool = False
 
     @property
     def is_header(self) -> bool:
@@ -162,6 +170,7 @@ def scan_block_lines(text: str, *, base_line: int = 1, detect_frontmatter: bool 
     """
     raw_lines = (text or "").split("\n")
     frontmatter_count = _frontmatter_line_count(text) if detect_frontmatter else 0
+    commented = comment_only_line_indices(text or "")
     lines: list[ScannedLine] = []
     spans: list[BlockSpan] = []
     open_index: int | None = None
@@ -172,6 +181,11 @@ def scan_block_lines(text: str, *, base_line: int = 1, detect_frontmatter: bool 
         stripped = raw_line.strip()
         if offset < frontmatter_count:
             lines.append(ScannedLine(number, stripped, LineKind.FRONTMATTER))
+            continue
+        if offset in commented:
+            in_block = open_header is not None
+            kind = LineKind.CONTENT if in_block else LineKind.OUTSIDE
+            lines.append(ScannedLine(number, stripped, kind, span=open_index if in_block else None, commented=True))
             continue
         if open_header is not None:
             kind, header_type, options = _classify_inside(stripped)

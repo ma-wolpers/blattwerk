@@ -44,7 +44,8 @@ def _collect_block_marker_syntax_diagnostics(content_text, base_line=1):
     `BL002` (`:::` mit Text dahinter), `BL003` (`:::` ohne offenen Block),
     `BL004` (Kopf innerhalb eines Blocks), `BL005` (Abschnittstrenner im
     Block), `BL006` (fehlerhafter Marker auf oberster Ebene) und `BL017`
-    (Block am Ende nicht geschlossen).
+    (Block am Ende nicht geschlossen). Auskommentierte Zeilen
+    (`ScannedLine.commented`) lösen keine dieser Meldungen aus.
 
     `base_line` verschiebt gemeldete Zeilennummern auf die Position im
     Gesamtdokument, da `content_text` bereits um das Frontmatter gekürzt ist.
@@ -53,6 +54,8 @@ def _collect_block_marker_syntax_diagnostics(content_text, base_line=1):
     scan = scan_block_lines(content_text or "", base_line=max(1, int(base_line)), detect_frontmatter=False)
 
     for line in scan.lines:
+        if line.commented:
+            continue
         open_type = None
         if line.span is not None and line.kind is not LineKind.OPEN:
             open_type = scan.spans[line.span].block_type

@@ -16,6 +16,7 @@ import re
 import shlex
 
 from .blatt_kern_shared_data import CONTROL_MARKERS, MARKDOWN_EXTENSIONS, SECTION_BREAK_MARKER
+from .inline_markup.spans import comment_only_line_indices
 from .markdown_factory import new_markdown
 from .math_span_protection import convert_markdown_with_math as _convert_markdown_with_math
 
@@ -147,9 +148,17 @@ def format_block_header(block_type, options=(), *, self_closing=False) -> str:
 
 
 def parse_blocks(text):
-    """Parst den Dokumenttext in Block-Tupel (typ, optionen, inhalt)."""
+    """Parst den Dokumenttext in Block-Tupel (typ, optionen, inhalt).
+
+    Zeilen eines reinen `%%…%%`-Kommentarbereichs (`comment_only_line_indices`)
+    sind nie Struktur: kein Blockkopf, kein `:::`-Schluss, kein Kontrollmarker.
+    Sie landen unverändert im aktuellen Puffer (Block- oder Rohtext), und die
+    Inline-Ebene entfernt sie später. So lässt sich auch ein ganzer Block
+    samt `:::`-Zeilen auskommentieren.
+    """
     blocks = []
     lines = text.splitlines(keepends=True)
+    commented = comment_only_line_indices(text)
 
     block_start_pattern = _BLOCK_START_PATTERN
     self_closing_pattern = _SELF_CLOSING_BLOCK_PATTERN
@@ -159,7 +168,10 @@ def parse_blocks(text):
     block_options = {}
     block_buffer = []
 
-    for line in lines:
+    for index, line in enumerate(lines):
+        if index in commented:
+            (raw_buffer if block_type is None else block_buffer).append(line)
+            continue
         if block_type is None:
             stripped_line = line.strip()
             inline_marker_block = _parse_inline_control_marker(stripped_line)
@@ -228,10 +240,15 @@ def parse_blocks(text):
 
 
 def build_block_index_line_map(text):
-    """Liefert 1-basierte Startzeilen pro Blockindex im parse_blocks-Reihenfolge."""
+    """Liefert 1-basierte Startzeilen pro Blockindex im parse_blocks-Reihenfolge.
+
+    Spiegelt `parse_blocks` genau, auch bei Kommentarzeilen: Sie zählen wie
+    Rohtext bzw. Blockinhalt und sind nie Kopf, Schluss oder Marker.
+    """
 
     index_to_line = {}
     lines = text.splitlines(keepends=True)
+    commented = comment_only_line_indices(text)
 
     block_start_pattern = _BLOCK_START_PATTERN
     self_closing_pattern = _SELF_CLOSING_BLOCK_PATTERN
@@ -243,6 +260,10 @@ def build_block_index_line_map(text):
 
     for line_no, raw_line in enumerate(lines, start=1):
         stripped = raw_line.strip()
+        if line_no - 1 in commented:
+            if not in_block and raw_buffer_start_line is None:
+                raw_buffer_start_line = line_no
+            continue
         if not in_block:
             if _parse_inline_control_marker(stripped) is not None:
                 if raw_buffer_start_line is not None:
