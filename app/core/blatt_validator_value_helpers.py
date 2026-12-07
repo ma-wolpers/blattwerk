@@ -15,7 +15,7 @@ from urllib.parse import urlparse
 
 import yaml
 
-from .blatt_validator_constants import KNOWN_ALIGN_VALUES
+from .object_alignment import normalize_object_alignment
 from .frontmatter import content_after_frontmatter
 from .blatt_validator_patterns import (
     _POSIX_ABSOLUTE_PATH_RE,
@@ -158,9 +158,7 @@ def _collect_absolute_image_paths(block_content):
 
 def _is_valid_object_align(value):
     """Prüft einen `align`/`alignment`-Wert gegen die unterstützten deutschen/englischen Schreibweisen."""
-    normalized = _normalize_value(str(value or ""))
-    normalized = normalized.replace("ü", "u").replace("ß", "ss")
-    return normalized in KNOWN_ALIGN_VALUES
+    return bool(normalize_object_alignment(value))
 
 
 def _is_valid_qrcode_url(value):

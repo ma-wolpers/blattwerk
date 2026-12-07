@@ -15,6 +15,7 @@ from __future__ import annotations
 from .blatt_kern_shared_data import CONTROL_MARKERS, JA_NEIN_BOOLEAN_TOKENS
 from .crossword_symbol_presets import SYMBOL_THEME_NAMES
 from .diagram_block_catalog import DIAGRAM_BLOCK_NAMES, DIAGRAM_BLOCKS
+from .object_alignment import OBJECT_ALIGN_ALIASES
 from .document_labels_data import LANGUAGES
 from .document_type_registry import KNOWN_DOCUMENT_TYPES
 from ..styles.blatt_styles_data import FONT_PROFILE_ORDER
@@ -126,32 +127,10 @@ Fläche (`AN040`). `height=13` mit Standardrand ist also 14 Zellen hoch.
 """
 GEOMETRY_MARGIN_LIMIT = 1.0
 """Exklusive Obergrenze für `margin=` -- ab einer ganzen Zelle wäre der Saum eine weitere Rasterzeile."""
-KNOWN_ALIGN_VALUES = {
-    "left",
-    "l",
-    "links",
-    "linksbundig",
-    "linksbuendig",
-    "right",
-    "r",
-    "rechts",
-    "rechtsbundig",
-    "rechtsbuendig",
-    "center",
-    "c",
-    "centre",
-    "middle",
-    "mitte",
-    "m",
-    "zentriert",
-    "justify",
-    "j",
-    "block",
-    "blocksatz",
-    "b",
-}
+KNOWN_ALIGN_VALUES = set(OBJECT_ALIGN_ALIASES)
 """Erlaubte Werte für die Objekt-Ausrichtungsoption `align`/`alignment`
-(deutsche und englische Schreibweisen). Normative Quelle für
+(deutsche und englische Schreibweisen), abgeleitet aus `object_alignment.OBJECT_ALIGN_ALIASES`,
+das auch die Renderer lesen. Normative Quelle für
 `_is_valid_object_align` (`blatt_validator_value_helpers.py`) -- lebt hier
 statt als Inline-Literal, damit `BLOCK_OPTION_SPECS` (unten) dieselbe
 Menge referenzieren kann, ohne sie zu duplizieren. Gilt **nicht** für

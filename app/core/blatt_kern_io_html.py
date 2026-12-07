@@ -7,6 +7,7 @@ from pathlib import Path
 from urllib.parse import unquote
 
 from ..styles.css_length import normalize_css_length
+from .object_alignment import normalize_object_alignment
 
 
 def absolutize_local_image_sources(html, base_dir):
@@ -61,30 +62,6 @@ def apply_image_size_options(html):
     img_pattern = re.compile(r"<img\b[^>]*>", flags=re.IGNORECASE)
     title_pattern = re.compile(r"\btitle\s*=\s*([\"'])(.*?)\1", flags=re.IGNORECASE)
     style_pattern = re.compile(r"\bstyle\s*=\s*([\"'])(.*?)\1", flags=re.IGNORECASE)
-
-    def normalize_alignment(value):
-        normalized = str(value or "").strip().lower()
-        normalized = normalized.replace("\u00fc", "u").replace("\u00df", "ss")
-
-        aliases = {
-            "left": "left",
-            "links": "left",
-            "linksbundig": "left",
-            "linksbuendig": "left",
-            "right": "right",
-            "rechts": "right",
-            "rechtsbundig": "right",
-            "rechtsbuendig": "right",
-            "center": "center",
-            "centre": "center",
-            "middle": "center",
-            "mitte": "center",
-            "zentriert": "center",
-            "justify": "block",
-            "block": "block",
-            "blocksatz": "block",
-        }
-        return aliases.get(normalized, "")
 
     def alignment_style_map(alignment):
         if alignment == "left":
@@ -142,7 +119,7 @@ def apply_image_size_options(html):
                 return None
             css_value = value.strip()
             if css_key == "alignment":
-                alignment = normalize_alignment(css_value)
+                alignment = normalize_object_alignment(css_value)
                 if not alignment:
                     return None
                 styles.update(alignment_style_map(alignment))

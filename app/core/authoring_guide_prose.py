@@ -780,7 +780,7 @@ PROSE_SECTIONS: dict[str, str] = {
     "option:align": (
         "Horizontale Ausrichtung des Blockinhalts: `left`/`links`, `right`/`rechts`, "
         "`center`/`mitte`/`zentriert` oder `block`/`blocksatz` (deutsche und englische "
-        "Schreibweisen gleichwertig)."
+        "Schreibweisen gleichwertig, Kurzformen `l`, `r`, `c`/`m`, `j`/`b`)."
     ),
     "option:width": (
         "Breite des Blocks als CSS-Länge (`70%`, `12cm`, ...); Standard ist die volle Zeilenbreite."

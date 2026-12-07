@@ -10,6 +10,7 @@ import re
 from html import escape
 
 from ..styles.css_length import parse_css_length
+from .object_alignment import normalize_object_alignment
 from .blatt_kern_shared import (
     HELP_BLOCK_TYPE,
     _new_markdown_converter,
@@ -38,35 +39,16 @@ from .qrcode_block import render_qrcode_block
 
 
 def _normalize_object_alignment(block_type, options):
-    """Normalisiert optionale Objekt-Ausrichtung auf left/right/center/block."""
-    options = options or {}
+    """Objekt-Ausrichtung eines Blocks (`align`, bei `qrcode` ersatzweise `alignment`).
 
+    Returns:
+        `left`/`right`/`center`/`block` oder ``""`` (Regel in `object_alignment`).
+    """
+    options = options or {}
     raw_alignment = options.get("align")
     if block_type == "qrcode" and not raw_alignment:
         raw_alignment = options.get("alignment")
-
-    normalized = str(raw_alignment or "").strip().lower()
-    normalized = normalized.replace("\u00fc", "u").replace("\u00df", "ss")
-
-    aliases = {
-        "left": "left",
-        "links": "left",
-        "linksbundig": "left",
-        "linksbuendig": "left",
-        "right": "right",
-        "rechts": "right",
-        "rechtsbundig": "right",
-        "rechtsbuendig": "right",
-        "center": "center",
-        "centre": "center",
-        "middle": "center",
-        "mitte": "center",
-        "zentriert": "center",
-        "justify": "block",
-        "block": "block",
-        "blocksatz": "block",
-    }
-    return aliases.get(normalized, "")
+    return normalize_object_alignment(raw_alignment)
 
 
 def _wrap_with_object_alignment(html, alignment):

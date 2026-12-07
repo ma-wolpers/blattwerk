@@ -17,32 +17,8 @@ from .blatt_kern_layout_estimate import auto_columns_template
 from .blatt_kern_task_render import render_block
 from .columns_count import clamp_columns_count, resolve_columns_count
 from .document_language import DEFAULT_LANGUAGE, LANGUAGE_OPTION_KEY
+from .object_alignment import normalize_object_alignment
 from .operator_legend_blocks import OPERATORS_BLOCK_TYPE, as_own_section
-
-
-def _normalize_object_alignment(raw_value):
-    """Normalisiert align-Werte auf left/right/center/block."""
-    normalized = str(raw_value or "").strip().lower()
-    normalized = normalized.replace("ü", "u").replace("ß", "ss")
-    aliases = {
-        "left": "left",
-        "links": "left",
-        "linksbundig": "left",
-        "linksbuendig": "left",
-        "right": "right",
-        "rechts": "right",
-        "rechtsbundig": "right",
-        "rechtsbuendig": "right",
-        "center": "center",
-        "centre": "center",
-        "middle": "center",
-        "mitte": "center",
-        "zentriert": "center",
-        "justify": "block",
-        "block": "block",
-        "blocksatz": "block",
-    }
-    return aliases.get(normalized, "")
 
 
 def _with_runtime_layout_options(
@@ -149,7 +125,7 @@ def render_columns_container(
         template = " ".join("1fr" for _ in columns_blocks)
 
     column_gap = parse_columns_gap(options)
-    container_alignment = _normalize_object_alignment((options or {}).get("align"))
+    container_alignment = normalize_object_alignment((options or {}).get("align"))
 
     column_html = []
     for column_blocks in columns_blocks:
