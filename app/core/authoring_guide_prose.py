@@ -906,7 +906,10 @@ PROSE_SECTIONS: dict[str, str] = {
         "Alias von `h` -- Höhe des QR-Codes, folgt derselben CSS-Größen-Logik wie Bildgrößen in "
         "Markdown (z. B. `3cm`, `120px`, `60%`, `auto`); ungültige Werte werden als `OP006` gemeldet."
     ),
-    "block:table.width": ("Gesamtbreite der Tabelle als CSS-Länge."),
+    "block:table.width": (
+        "Gesamtbreite der Tabelle als CSS-Länge (z. B. `12cm`, `60%`); ohne Angabe die volle Breite. "
+        "Breiter als die Zeile wird die Tabelle nie, `widths` teilt die Breite auf die Spalten auf."
+    ),
     "block:qrcode.width": ("Alias von `w` -- Breite des QR-Codes, siehe `height`/`w`/`h`/`maxw`."),
     # -- Block-spezifische Optionen ohne geteiltes Konzept ------------------
     "block:info.type": (

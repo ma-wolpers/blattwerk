@@ -2532,7 +2532,9 @@ pre,
 }
 
 .answer-table {
-    width: 100%;
+    /* `:::table width=` setzt --table-width; breiter als die Zeile wird die Tabelle nie. */
+    width: var(--table-width, 100%);
+    max-width: 100%;
     border-collapse: collapse;
     table-layout: fixed;
     border: var(--field-border-width) solid var(--field-border-color);

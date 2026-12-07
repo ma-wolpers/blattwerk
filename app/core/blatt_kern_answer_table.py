@@ -7,7 +7,7 @@ from __future__ import annotations
 
 from html import escape
 
-from ..styles.css_length import parse_css_length
+from ..styles.css_length import normalize_css_length, parse_css_length
 from .blatt_kern_shared import _safe_int
 from .answer_area_markup import wrap_answer_with_solution
 from .answer_table_content import render_solution_marked_cell_text
@@ -62,7 +62,19 @@ def _parse_table_alignment(raw_value, expected_cols):
 
 
 def _render_table_answer(options, content, include_solutions):
-    """Rendert eine ausfüllbare Tabelle mit optionalen Spalten-/Zeilenüberschriften."""
+    """Rendert eine ausfüllbare Tabelle mit optionalen Spalten-/Zeilenüberschriften.
+
+    Args:
+        options: Blockoptionen. Maße: `row_height` (Zeilenhöhe, Standard `1.9cm`), `width`
+            (Gesamtbreite als CSS-Länge; ohne Angabe die volle Zeilenbreite, im CSS auf die
+            Zeilenbreite begrenzt), `widths` (Spaltenanteile innerhalb dieser Breite, Regel in
+            `answer_table_layout`). Ungültige Längen fallen still zurück; `OP006` meldet sie.
+        content: Blockinhalt mit optionalen `cells:` und freiem Lösungstext.
+        include_solutions: Lösungsfassung (Zelllösungen und Zusatztext sichtbar).
+
+    Returns:
+        HTML der Tabelle, mit Lösungstext darüber, falls vorhanden.
+    """
 
     layout = resolve_table_layout(options, content)
     rows, cols = layout.rows, layout.cols
@@ -175,8 +187,13 @@ def _render_table_answer(options, content, include_solutions):
 
         body_rows.append(f"<tr>{''.join(cells)}</tr>")
 
+    # `width` = Gesamtbreite der Tabelle (CSS: höchstens die Zeilenbreite); die Spalten bleiben darin relativ.
+    style_parts = [f"--table-row-height:{row_height}", f"--table-text-align:{table_alignment}"]
+    table_width = normalize_css_length(options.get("width"))
+    if table_width:
+        style_parts.append(f"--table-width:{table_width}")
     table_html = (
-        f"<div class='answer table-answer' style='--table-row-height:{escape(row_height)};--table-text-align:{escape(table_alignment)}'>"
+        f"<div class='answer table-answer' style='{escape(';'.join(style_parts))}'>"
         f"<table class='answer-table'>{colgroup}{thead}<tbody>{''.join(body_rows)}</tbody></table>"
         "</div>"
     )

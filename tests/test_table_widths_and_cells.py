@@ -63,3 +63,14 @@ def test_validator_reports_an020_for_wrong_widths_count():
     right = ':::table cols=2 row_headers="A|B" widths="1 2 3"\n' + CELLS + ":::\n"
     assert "AN020" in [d.code for d in inspect_markdown_text(wrong).diagnostics]
     assert "AN020" not in [d.code for d in inspect_markdown_text(right).diagnostics]
+
+
+def test_table_width_sets_total_width_variable():
+    """`width=` wirkte früher gar nicht; jetzt setzt es `--table-width` (CSS begrenzt auf die Zeile)."""
+    html = _render_table_answer({"cols": "2", "rows": "1", "width": "12,5cm"}, "", include_solutions=False)
+    assert "--table-width:12.5cm" in html
+
+
+def test_table_without_or_with_invalid_width_keeps_full_width():
+    for options in ({"cols": "2"}, {"cols": "2", "width": "12"}):
+        assert "--table-width" not in _render_table_answer(options, "", include_solutions=False)
