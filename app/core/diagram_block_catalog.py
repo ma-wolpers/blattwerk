@@ -276,6 +276,9 @@ DIAGRAM_BLOCKS: tuple[DiagramBlockSpec, ...] = (
             BlockOptionSpec("labels", "enum", frozenset({"none", "numbers", "letters"}), True, "none"),
             BlockOptionSpec("fraction", "enum", frozenset({"mixed", "improper"}), True, None),
             BlockOptionSpec("fraction_gap", "boolean", None, False, False),
+            BlockOptionSpec("fraction_reduced", "boolean", None, False, False),
+            BlockOptionSpec("decimal", "boolean", None, False, False),
+            BlockOptionSpec("decimal_gap", "boolean", None, False, False),
         ),
     ),
     DiagramBlockSpec(

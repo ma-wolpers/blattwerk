@@ -16,7 +16,11 @@ Lehrkraft, 2026-11-22):
   außerhalb der Tafel (Buchstaben gehören sonst eher zu Teilaufgaben).
 * ``fraction`` ``mixed`` | ``improper``: Zusatzspalte mit dem Wert als Bruch mit
   Zehnerpotenz-Nenner. Sie ist im Arbeitsblatt offen, wenn die Zeile eine Lücke hat oder
-  ``fraction_gap`` gesetzt ist (Tafel gegeben, Bruch gesucht).
+  ``fraction_gap`` gesetzt ist (Tafel gegeben, Bruch gesucht). Der Nenner folgt den
+  geschriebenen Stellen (2,20 → 220/100); ``fraction_reduced`` nimmt die kleinste
+  Zehnerpotenz (22/10), Wunsch der Lehrkraft 2026-12-07.
+* ``decimal`` (2026-12-07): erste Spalte mit dem Wert als Kommazahl, gleiche Lückenregel wie
+  die Bruchspalte (``decimal_gap``).
 
 GRENZE: Die Spaltenkürzel sind deutsche Schulbuch-Notation und bleiben auch bei
 ``Sprache: pt-BR`` stehen; nur der Kopf der Bruchspalte folgt der Dokumentsprache.
@@ -24,9 +28,21 @@ GRENZE: Die Spaltenkürzel sind deutsche Schulbuch-Notation und bleiben auch bei
 
 from __future__ import annotations
 
+from fractions import Fraction
 from html import escape
 
-from .diagram_placevalue_model import NAME_OF, Columns, Row, Table, fraction_tex, parse, resolve_columns, row_value
+from .diagram_placevalue_model import (
+    NAME_OF,
+    Columns,
+    Row,
+    Table,
+    decimal_text,
+    fraction_tex,
+    minimal_places,
+    parse,
+    resolve_columns,
+    row_value,
+)
 from .diagram_svg import width_style
 from .diagram_text import Cell, make_cell, option_flag, render_cell
 from .document_language import label, language_from_options
@@ -124,31 +140,62 @@ def _has_gap(cells: list[tuple[int, Cell | None]]) -> bool:
     return any(segment["show"] == "solution" for _e, cell in cells if cell for segment in cell.segments)
 
 
-def _fraction_cell(row: Row | None, columns: Columns, options, gap: bool, include_solutions: bool) -> str:
-    """Zelle der Bruchspalte; offen, wenn die Zeile eine Lücke hat oder `fraction_gap` gilt."""
+def _fraction_text(value: Fraction, places: int, options) -> str:
+    """Bruchspalte als Formel: Form aus `fraction`, Nenner wie geschrieben oder mit `fraction_reduced` minimal.
+
+    `\\displaystyle`, weil ein Inline-Bruch Zähler und Nenner auf Indexgröße schrumpft und mehrstellige
+    Werte (30507/100) in der Zelle kaum lesbar wären; die Zeilen sind mit Bruchspalte ohnehin höher.
+    """
+    places = minimal_places(value) if option_flag(options, "fraction_reduced") else places
+    tex = fraction_tex(value, places, _choice(options, "fraction", _FRACTION_MODES, None) == "improper")
+    return f"$\\displaystyle {tex}$"
+
+
+def _derived_cell(kind: str, row: Row | None, columns: Columns, options, gap: bool, include_solutions: bool) -> str:
+    """`<td>` einer abgeleiteten Darstellungsspalte (`decimal` vorn, `fraction` hinten).
+
+    Beide Spalten zeigen den Zeilenwert aus `row_value` und teilen dieselbe Lückenregel: offen,
+    wenn die Zeile eine Lücke hat (sonst verrieten sie die Antwort) oder `<kind>_gap` gesetzt ist.
+    GRENZE: Eine gegebene Kommazahl mit gesuchter Tafel geht so noch nicht (Neuaufbau mit allen
+    Kombinationen ist mit der Lehrkraft vereinbart, BAUSTELLE in `docs/intern/DEVELOPMENT_LOG.md`).
+
+    Args:
+        kind: ``"decimal"`` oder ``"fraction"``; bestimmt Text, CSS-Klasse und die `_gap`-Option.
+        gap: Ob die Zeile selbst eine Lücke hat (`_has_gap` oder ganze `%`-Zeile).
+    """
     value = row_value(row, columns.exponents) if row is not None else None
-    if value is None:
-        return ""
-    tex = fraction_tex(value[0], value[1], _choice(options, "fraction", _FRACTION_MODES, None) == "improper")
-    show = "solution" if gap or option_flag(options, "fraction_gap") else "both"
-    return render_cell(Cell(({"text": f"${tex}$", "show": show},)), include_solutions)[0]
+    html = ""
+    if value is not None:
+        text = decimal_text(*value) if kind == "decimal" else _fraction_text(*value, options)
+        show = "solution" if gap or option_flag(options, f"{kind}_gap") else "both"
+        html = render_cell(Cell(({"text": text, "show": show},)), include_solutions)[0]
+    return f"<td class='pv-{kind}'>{html}</td>"
+
+
+def _derived_kinds(options) -> tuple[bool, bool]:
+    """Ob Kommazahl- (`decimal`) bzw. Bruchspalte (`fraction`) eingeschaltet sind."""
+    return bool(option_flag(options, "decimal")), _choice(options, "fraction", _FRACTION_MODES, None) is not None
 
 
 def _body_row(index, row, columns, options, include_solutions) -> str:
-    """Eine Tabellenzeile mit Ziffern, Komma, optionaler Beschriftung und Bruch."""
+    """Eine Tabellenzeile: optional Kommazahl, Ziffern mit Komma, optional Bruch; Beschriftung an der ersten Zelle."""
     colors = _choice(options, "colors", _COLOR_MODES, "decimals")
     comma = option_flag(options, "comma") is not False
     style = _choice(options, "labels", _LABEL_STYLES, "none")
     cells = _row_cells(row, columns)
-    parts = []
-    for position, (exponent, cell) in enumerate(cells):
+    gap = _has_gap(cells) or (row is not None and row.show == "solution")
+    decimal, fraction = _derived_kinds(options)
+    parts = [_derived_cell("decimal", row, columns, options, gap, include_solutions)] if decimal else []
+    for exponent, cell in cells:
+        # Leere Einerzelle mit vorgedrucktem Komma: Komma rechtsbündig, wo es hinter der Ziffer stünde.
+        bare = " pv-bare-comma" if exponent == 0 and cell is None and comma else ""
         cell = _with_comma(cell, comma) if exponent == 0 else cell
         html = render_cell(cell, include_solutions)[0] if cell else ""
-        label_attr = f" data-label='{escape(_row_label(index, style))}'" if position == 0 and style != "none" else ""
-        parts.append(f"<td class='{_column_classes(exponent, colors)}'{label_attr}>{html}</td>")
-    if _choice(options, "fraction", _FRACTION_MODES, None):
-        gap = _has_gap(cells) or (row is not None and row.show == "solution")
-        parts.append(f"<td class='pv-fraction'>{_fraction_cell(row, columns, options, gap, include_solutions)}</td>")
+        parts.append(f"<td class='{_column_classes(exponent, colors)}{bare}'>{html}</td>")
+    if fraction:
+        parts.append(_derived_cell("fraction", row, columns, options, gap, include_solutions))
+    if style != "none":
+        parts[0] = parts[0].replace("<td ", f"<td data-label='{escape(_row_label(index, style))}' ", 1)
     return f"<tr>{''.join(parts)}</tr>"
 
 
@@ -160,8 +207,12 @@ def _head(columns: Columns, options) -> str:
         values = any(exponent < 0 for exponent in columns.exponents)
     span = " rowspan='2'" if values else ""
     names = "".join(f"<th class='{_column_classes(e, colors)}'>{escape(NAME_OF[e])}{',' if e == 0 else ''}</th>" for e in columns.exponents)
-    if _choice(options, "fraction", _FRACTION_MODES, None):
-        names += f"<th class='pv-fraction'{span}>{escape(label('placevalue_fraction', language_from_options(options)))}</th>"
+    language = language_from_options(options)
+    decimal, fraction = _derived_kinds(options)
+    if decimal:
+        names = f"<th class='pv-decimal'{span}>{escape(label('placevalue_decimal', language))}</th>{names}"
+    if fraction:
+        names += f"<th class='pv-fraction'{span}>{escape(label('placevalue_fraction', language))}</th>"
     head = f"<tr>{names}</tr>"
     if values:
         cells = "".join(

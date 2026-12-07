@@ -79,6 +79,13 @@ DIAGRAM_PROSE_SECTIONS: dict[str, str] = {
         "`improper` als ein Bruch (202/100). Hat die Zeile eine Lücke, ist auch der Bruch offen."
     ),
     "block:placevalue.fraction_gap": ("`true` lässt die ganze Bruchspalte im Arbeitsblatt offen (Tafel gegeben, Bruch gesucht)."),
+    "block:placevalue.fraction_reduced": (
+        "`true` nimmt im Nenner die kleinstmögliche Zehnerpotenz (2,20 als 22/10 statt 220/100)."
+    ),
+    "block:placevalue.decimal": (
+        "Erste Spalte mit dem Wert als Kommazahl (`true`). Hat die Zeile eine Lücke, ist auch die Kommazahl offen."
+    ),
+    "block:placevalue.decimal_gap": ("`true` lässt die ganze Kommazahl-Spalte im Arbeitsblatt offen."),
     "block:memorydiagram": (
         "Speicherbild, um Code nachzuvollziehen: `reihung r: 3, 5, 7` mit Indizes, `variable x: 5`, "
         "`referenz p -> r` (auch `-> null`), `stapel s: 1, 2` mit dem letzten Wert oben und `schlange q: 1, 2`. "

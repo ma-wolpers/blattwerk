@@ -7,6 +7,7 @@ Normalisierung leben in `user_preferences_adapter.py`, das diese Namen re-export
 # line-limit: data-only
 from __future__ import annotations
 
+from .shared_preference_fields import text_font_preference_entries
 from ..ui.ui_constants import (
     EDITOR_VIEW_BOTH,
     VIEW_FIT_WIDTH,
@@ -246,6 +247,8 @@ PREFERENCE_SPECS = {
         "min": 200,
         "max": 10000,
     },
+    # Schrift des Schreibbereichs (und aller Textfelder ohne eigene Schrift): Felder aus bw-gui
+    **text_font_preference_entries(tab="view_layout"),
     "remember_window_geometry": {
         "tab": "view_layout",
         "label": "Fenstergeometrie merken",

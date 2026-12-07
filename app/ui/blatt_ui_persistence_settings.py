@@ -9,6 +9,7 @@ from bw_libs.shared_gui_core import ensure_bw_gui_on_path
 ensure_bw_gui_on_path()
 
 from bw_gui.runtime import BwBaseWindow, widgets
+from bw_gui.dialogs import apply_text_font_settings
 from .blatt_ui_editor_panels import (
     EDITOR_PANELS_SETTINGS_KEY,
     normalize_editor_panels_collapsed,
@@ -99,6 +100,7 @@ class BlattwerkAppPersistenceSettingsMixin:
             self.design_font_size_profile_var.set(normalized["default_font_size_profile"])
             self.preview_contrast_var.set(normalized["default_contrast_profile"])
             self._apply_presentation_preview_defaults(normalized)
+            self._apply_editor_font(normalized)
             self._responsive_controls_wrap_enabled = bool(normalized.get("responsive_controls_wrap", True))
             self._reduce_motion = bool(normalized.get("reduce_motion", False))
             self._ui_density = str(normalized.get("ui_density", "comfort") or "comfort")
@@ -176,6 +178,27 @@ class BlattwerkAppPersistenceSettingsMixin:
                 normalized: Output of `normalize_user_preferences`.
             """
             self.preview_black_screen_var.set(str(normalized["default_black_screen_presentation"]))
+
+    def _apply_editor_font(self, normalized: dict[str, object]) -> None:
+            """Set the font of the Schreibbereich from the user preferences, live.
+
+            The editor is a classic ``Text`` without its own font, so it uses
+            bw-gui's shared text font (``BwTextFont``, default Consolas 10 pt).
+            ``apply_text_font_settings`` reconfigures that named font; Tk redraws
+            every field using it at once, so start, the settings dialog's live
+            apply and its commit (also the one Cancel sends after a live change,
+            bw-gui ``TOGGLE_CONTRACT.md``) need no widget access here. Blattwerk's
+            other text fields without an own font follow the same choice on
+            purpose (one text font per app).
+
+            Args:
+                normalized: Output of `normalize_user_preferences`; reads the
+                    bw-gui keys ``text_font_family`` and ``text_font_size``.
+            """
+            root = getattr(self, "root", None)
+            if root is None:
+                return
+            apply_text_font_settings(root, normalized)
 
     def _commit_user_preferences(self, preferences: dict[str, object]):
             normalized = normalize_user_preferences(preferences)
