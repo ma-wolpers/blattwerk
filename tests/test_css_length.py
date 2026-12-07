@@ -59,10 +59,17 @@ def _codes(block):
         (":::numberline min=0 max=10 height=auto\n:::", False),
         (":::qrcode url=https://example.org w=auto maxw=2,5cm\n:::", False),
         (":::columns gap=1\n:::", True),
+        (":::numberline min=0 max=10 width=12\n:::", True),
+        (":::numberline min=0 max=10 width=12cm\n:::", False),
     ],
 )
 def test_validator_uses_the_shared_rule(block, has_op006):
     assert ("OP006" in _codes(block)) is has_op006
+
+
+def test_numberline_width_is_a_known_option():
+    """`width` wirkt im Zahlenstrahl-Renderer, also kennt der Katalog sie auch (kein OP001)."""
+    assert "OP001" not in _codes(":::numberline min=0 max=10 width=auto\n:::")
 
 
 def test_space_renders_decimal_comma_as_point():

@@ -770,6 +770,7 @@ Zahlenstrahl-Antwortfeld mit YAML-Payload (`labels`/`answers`/`arcs`/... je Elem
 | `tick_spacing_mm` | Zahl | -- | nein | -- | Physischer Abstand zwischen Tick-Marken in Millimetern. |
 | `tick_step` | Zahl | -- | nein | -- | Abstand zwischen zwei Tick-Marken in Zahlenraum-Einheiten. |
 | `ticks` | Text | -- | nein | -- | Explizite Liste anzuzeigender Tick-Werte. |
+| `width` | CSS-Länge | `auto` | nein | -- | Breite des Zahlenstrahl-Felds als CSS-Länge (z. B. `12cm`, `80%`) oder `auto`; höchstens `max_width_mm`/`max_width_cm`. Ohne Angabe nimmt der Zahlenstrahl die volle Breite (`full_width`) bzw. mit `full_width=false` die Breite, die seine Striche brauchen. |
 
 **Beispiel** (identisch mit dem Menü "Einfügen" (Alt+I, dann N) im Editor):
 

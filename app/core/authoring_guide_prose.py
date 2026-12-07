@@ -1140,6 +1140,11 @@ PROSE_SECTIONS: dict[str, str] = {
     "block:numberline.height": (
         "Höhe des Zahlenstrahl-Felds als CSS-Länge (Standard `2.7cm`) oder `auto` (Höhe nach Inhalt)."
     ),
+    "block:numberline.width": (
+        "Breite des Zahlenstrahl-Felds als CSS-Länge (z. B. `12cm`, `80%`) oder `auto`; höchstens "
+        "`max_width_mm`/`max_width_cm`. Ohne Angabe nimmt der Zahlenstrahl die volle Breite "
+        "(`full_width`) bzw. mit `full_width=false` die Breite, die seine Striche brauchen."
+    ),
     "block:numberline.min": ("Untere Grenze des dargestellten Zahlenbereichs."),
     "block:numberline.max": ("Obere Grenze des dargestellten Zahlenbereichs."),
     "block:numberline.minimum": ("Alias von `min`."),

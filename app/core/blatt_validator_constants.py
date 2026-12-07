@@ -466,6 +466,7 @@ BLOCK_OPTION_SPECS: dict[str, tuple[BlockOptionSpec, ...]] = {
         _OPT_SHOW,
         _OPT_MODE,
         BlockOptionSpec("height", "css_length", _CSS_AUTO, False, "2.7cm"),
+        BlockOptionSpec("width", "css_length", _CSS_AUTO, False, MISSING),  # ohne Angabe: full_width bzw. natürliche Breite
         BlockOptionSpec("min", "number", None, False, MISSING),
         BlockOptionSpec("max", "number", None, False, MISSING),
         BlockOptionSpec("minimum", "number", None, False, MISSING),  # Alias von min
