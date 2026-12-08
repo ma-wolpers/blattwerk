@@ -128,12 +128,29 @@ class BlattwerkAppPreviewToolbarMixin:
                 capability: A key of `_preview_toolbar_capabilities`, e.g.
                     ``"show_black_screen"``.
             """
-            document_type = getattr(self, "_current_preview_document_type", None)
+            document_type, variant = self._active_preview_context()
             if not document_type:
                 return False
+            return bool(self._preview_toolbar_capabilities(document_type, variant).get(capability, False))
+
+    def _active_preview_context(self) -> tuple[str | None, str | None]:
+            """Typ und Ansicht des Dokuments in der Vorschau: die eine Lesestelle für Tasten und Menü.
+
+            Typ aus dem letzten Aufbau (`_current_preview_document_type`), Ansicht aus
+            `preview_mode_var`; beides ``None``, solange es fehlt (kein Dokument,
+            schlanke Test-Hosts).
+            """
             preview_mode_var = getattr(self, "preview_mode_var", None)
             variant = preview_mode_var.get() if preview_mode_var is not None else None
-            return bool(self._preview_toolbar_capabilities(document_type, variant).get(capability, False))
+            return getattr(self, "_current_preview_document_type", None), variant
+
+    def _page_format_selectable(self, page_format: str) -> bool:
+            """Ob *page_format* für das Dokument in der Vorschau wählbar ist (``_visible_page_formats``).
+
+            Strenger als die Fähigkeit ``show_page_format``: Bei Präsentationen sind nur
+            die Folienformate wählbar, die Tasten 4/Q/5 (A4/A4 quer/A5) also wirkungslos.
+            """
+            return page_format in self._visible_page_formats(*self._active_preview_context())
 
 
     def _effective_help_appendix(self) -> str:

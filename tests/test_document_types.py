@@ -435,6 +435,17 @@ def test_page_format_shortcut_only_acts_where_page_format_is_shown(document_type
     assert host.preview_page_format_var.get() == ("a5_landscape" if applies else "a4_portrait")
 
 
+def test_page_format_keys_do_nothing_on_presentations_but_slide_formats_apply():
+    """4/Q/5 setzen bei Präsentationen kein A4/A5 (Toolbar zeigt nur Folienformate); ein Folienformat wirkt."""
+    host = _gate_host(DOCUMENT_TYPE_PRESENTATION)
+    for page_format in ("a4_portrait", "a4_landscape", "a5_landscape"):
+        host.preview_page_format_var.set("presentation_16_9")
+        host._set_page_format(page_format)
+        assert host.preview_page_format_var.get() == "presentation_16_9"
+    host._set_page_format("presentation_4_3")
+    assert host.preview_page_format_var.get() == "presentation_4_3" and host.refresh_count == 1
+
+
 # Vorschau-Ansichten je Dokumenttyp (einzige Quelle: `preview_variants`).
 _PREVIEW_VARIANTS = {
     DOCUMENT_TYPE_WORKSHEET: ("worksheet", "solution"),

@@ -117,11 +117,11 @@ class BlattwerkAppMenuViewMixin:
         Der Hinweis „(Tab)“ steht am Untermenü, weil die Taste durchschaltet statt
         eine Ansicht zu wählen.
         """
-        document_type = getattr(self, "_current_preview_document_type", None)
+        document_type, variant_now = self._active_preview_context()
         variants = preview_variants(document_type)
         if len(variants) < 2:
             return []
-        current = coerce_preview_variant(document_type, self.preview_mode_var.get())
+        current = coerce_preview_variant(document_type, variant_now)
         return [
             {
                 "type": "radio",
@@ -134,10 +134,9 @@ class BlattwerkAppMenuViewMixin:
 
     def _menu_page_format_rows(self) -> list[dict]:
         """Radios der wählbaren Seitenformate (``_visible_page_formats``), mit Taste, wo es eine gibt."""
-        document_type = getattr(self, "_current_preview_document_type", None)
         current = self.preview_page_format_var.get()
         rows = []
-        for page_format in self._visible_page_formats(document_type, self.preview_mode_var.get()):
+        for page_format in self._visible_page_formats(*self._active_preview_context()):
             intent = PAGE_FORMAT_INTENTS.get(page_format)
             label = PAGE_FORMAT_LABELS[page_format]
             rows.append({

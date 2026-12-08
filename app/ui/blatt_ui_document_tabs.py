@@ -22,12 +22,14 @@ class BlattwerkDocumentTabsMixin:
     """Document tab state, preview mode and option cycling (BlattwerkAppBase mixin)."""
 
     def _set_page_format(self, page_format):
-        """Set the preview page format (keyboard 4/5 and toolbar).
+        """Set the preview page format (keyboard 4/Q/5 and menu „Ansicht“).
 
-        Ignored when the active document type has no page-format choice (e.g.
-        Kurzentwurf, Schild, Markdown), so a shortcut never sets a hidden option.
+        Ignored unless the format is offered for the active document and view
+        (`_page_format_selectable`, same source as toolbar and menu): no choice at
+        all for Kurzentwurf, Schild, Markdown and the expectation horizon, and
+        only slide formats for presentations -- so 4/Q/5 never set a hidden option.
         """
-        if not self._preview_capability_active("show_page_format"):
+        if not self._page_format_selectable(page_format):
             return
         if self.preview_page_format_var.get() == page_format:
             return

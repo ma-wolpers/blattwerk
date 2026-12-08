@@ -104,7 +104,7 @@ Alle Tasten stehen auch im Menü „Shortcuts“. Die Vorschau-Tasten gibt es zu
 - `↑ / ↓`: Scrollen
 - `S`: Kontrast wechseln (Normal / Hoch)
 - `F`: Farbprofil wechseln
-- `4 / Q / 5`: DIN A4 / A4 quer / DIN A5
+- `4 / Q / 5`: DIN A4 / A4 quer / DIN A5 (nicht bei Präsentationen: dort nur die Folienformate über die Vorschau-Optionen oder das Menü „Ansicht“)
 - `K`: Black-Screen vorher und nachher (nur Präsentationen)
 - `0 / 1`: Seitenbreite / ganze Seite
 - `E / N / U`: Einzel / nebeneinander / untereinander
