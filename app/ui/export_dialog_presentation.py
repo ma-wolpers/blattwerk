@@ -11,9 +11,16 @@ from bw_gui.runtime import ui, widgets
 from bw_gui.widgets import Checkbox
 
 from ..core.blatt_kern_pptx_export_editable import is_editable_pptx_available
+from ..core.presentation_handout import HANDOUT_OFF, HANDOUT_OPTIONS, handout_active
 from .dialog_services import filedialog, messagebox
 from .ui_theme import get_theme
 from .export_dialog_base import CANCEL_KEY, EXPORT_KEY, _BaseExportDialog, _build_shortcuts_help_text
+
+_HANDOUT_HINT_OFF = "Jede Folie auf eigener Seite im Folienformat."
+_HANDOUT_HINT_ACTIVE = (
+    "A4 hoch, Folien mit Rahmen und Nummer. Ohne Black-Screens, "
+    "schrittweise Folien (-+) zusammengefasst."
+)
 
 
 class PresentationExportDialog(_BaseExportDialog):
@@ -33,6 +40,7 @@ class PresentationExportDialog(_BaseExportDialog):
         self.black_screen_var = ui.StringVar(value=black_screen_default)
         self.ignore_framebreaks_var = ui.BooleanVar(value=False)
         self.editable_pptx_var = ui.BooleanVar(value=False)
+        self.handout_var = ui.StringVar(value=str(HANDOUT_OFF))
         self._editable_pptx_available = is_editable_pptx_available()
 
         self.window.title("Praesentation exportieren")
@@ -58,21 +66,38 @@ class PresentationExportDialog(_BaseExportDialog):
         widgets.Radiobutton(fmt_row, text="PNG (ZIP)", value="pngzip", variable=self.format_var, command=self._refresh_output_suggestion).pack(side="left", padx=(12, 0))
         widgets.Radiobutton(fmt_row, text="HTML", value="html", variable=self.format_var, command=self._refresh_output_suggestion).pack(side="left", padx=(12, 0))
 
+        self.handout_row = widgets.Frame(outer)
+        handout_line = widgets.Frame(self.handout_row)
+        handout_line.pack(fill="x")
+        widgets.Label(handout_line, text="Folien pro Seite:", width=15).pack(side="left")
+        for index, per_page in enumerate(HANDOUT_OPTIONS):
+            widgets.Radiobutton(
+                handout_line, text=str(per_page), value=str(per_page),
+                variable=self.handout_var, command=self._sync_handout_row,
+            ).pack(side="left", padx=(0 if index == 0 else 12, 0))
+        self.handout_hint_label = widgets.Label(self.handout_row, style="Muted.TLabel", justify="left")
+        self.handout_hint_label.pack(fill="x", pady=(2, 0))
+
         black_row = widgets.Frame(outer)
+        self._handout_row_anchor = black_row
         black_row.pack(fill="x", pady=(4, 4))
         widgets.Label(black_row, text="Black-Screen:", width=15).pack(side="left")
-        widgets.Radiobutton(black_row, text="Aus", value="none", variable=self.black_screen_var).pack(side="left")
-        widgets.Radiobutton(black_row, text="Vorher", value="before", variable=self.black_screen_var).pack(side="left", padx=(12, 0))
-        widgets.Radiobutton(black_row, text="Nachher", value="after", variable=self.black_screen_var).pack(side="left", padx=(12, 0))
-        widgets.Radiobutton(black_row, text="Beides", value="both", variable=self.black_screen_var).pack(side="left", padx=(12, 0))
+        self._handout_locked_widgets = [
+            widgets.Radiobutton(black_row, text=text, value=value, variable=self.black_screen_var)
+            for text, value in (("Aus", "none"), ("Vorher", "before"), ("Nachher", "after"), ("Beides", "both"))
+        ]
+        for index, radio in enumerate(self._handout_locked_widgets):
+            radio.pack(side="left", padx=(0 if index == 0 else 12, 0))
 
         framebreak_row = widgets.Frame(outer)
         framebreak_row.pack(fill="x", pady=(4, 4))
-        Checkbox(
+        framebreak_checkbox = Checkbox(
             framebreak_row,
             text="Schrittweise Folien (-+) zu einer Folie zusammenfassen",
             variable=self.ignore_framebreaks_var,
-        ).pack(side="left")
+        )
+        framebreak_checkbox.pack(side="left")
+        self._handout_locked_widgets.append(framebreak_checkbox)
 
         self.editable_pptx_row = widgets.Frame(outer)
         self.editable_pptx_checkbutton = Checkbox(
@@ -97,6 +122,7 @@ class PresentationExportDialog(_BaseExportDialog):
         widgets.Entry(out_row, textvariable=self.output_var).pack(side="left", fill="x", expand=True, padx=(0, 8))
         widgets.Button(out_row, text="Durchsuchen…", style="SecondaryAction.TButton", command=self._pick_output).pack(side="left")
         self._sync_editable_pptx_row_visibility()
+        self._sync_handout_row()
 
         actions = widgets.Frame(outer)
         actions.pack(fill="x", pady=(12, 0))
@@ -152,6 +178,7 @@ class PresentationExportDialog(_BaseExportDialog):
     def _refresh_output_suggestion(self, force=False):
         current = self.output_var.get().strip()
         self._sync_editable_pptx_row_visibility()
+        self._sync_handout_row()
         if current and not force:
             return
 
@@ -175,6 +202,33 @@ class PresentationExportDialog(_BaseExportDialog):
             self.editable_pptx_row.pack(fill="x", pady=(4, 4), before=self._editable_pptx_row_anchor)
         else:
             self.editable_pptx_row.pack_forget()
+
+    def _selected_handout(self) -> int:
+        """Gewählte Folien pro Seite; außerhalb von PDF immer `HANDOUT_OFF`.
+
+        Der Wert liegt als Text in `handout_var` (bw-gui hat kein `IntVar`).
+        """
+        if self.format_var.get() != "pdf":
+            return HANDOUT_OFF
+        return int(self.handout_var.get())
+
+    def _sync_handout_row(self):
+        """Zeigt „Folien pro Seite“ nur bei PDF und sperrt, was das Handout erzwingt.
+
+        Sichtbarkeit nach dem Muster von `_sync_editable_pptx_row_visibility`
+        (Zeile bleibt bestehen, `before=` hält ihren Platz über „Black-Screen“).
+        Bei aktivem Handout sind Black-Screen-Radios und die -+-Checkbox
+        ausgegraut, weil `presentation_handout.handout_render_options` sie
+        ohnehin überschreibt; der Hinweis beschreibt nur die gewählte Stufe.
+        """
+        if self.format_var.get() == "pdf":
+            self.handout_row.pack(fill="x", pady=(4, 4), before=self._handout_row_anchor)
+        else:
+            self.handout_row.pack_forget()
+        active = handout_active(self._selected_handout())
+        for widget in self._handout_locked_widgets:
+            widget.configure(state="disabled" if active else "normal")
+        self.handout_hint_label.configure(text=_HANDOUT_HINT_ACTIVE if active else _HANDOUT_HINT_OFF)
 
     def _pick_output(self):
         ext = self._extension()
@@ -214,6 +268,7 @@ class PresentationExportDialog(_BaseExportDialog):
             "black_screen": self.black_screen_var.get(),
             "ignore_framebreaks": bool(self.ignore_framebreaks_var.get()),
             "editable_pptx": bool(self.editable_pptx_var.get()),
+            "presentation_handout": self._selected_handout(),
             "output_path": out_path,
         }
         self.window.destroy()

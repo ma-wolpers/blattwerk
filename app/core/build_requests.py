@@ -9,6 +9,7 @@ from .blatt_kern_io_build import build_help_cards, build_worksheet
 from .block_computation_cache import BlockComputationCache
 from .export_path_guardrails import ExportTargetPolicy
 from .help_cards_appendix import HELP_APPENDIX_NONE
+from .presentation_handout import HANDOUT_OFF
 
 
 @dataclass(frozen=True)
@@ -57,6 +58,8 @@ class WorksheetBuildRequest:
     """Umgang mit gesperrter Zieldatei; gilt fuer alle Pipelines in `document_export_build`."""
     help_appendix: str = HELP_APPENDIX_NONE
     """Lernhilfen-Anhang (`help_cards_appendix.HELP_APPENDIX_*`), nur bei PDF; siehe `build_worksheet`."""
+    presentation_handout: int = HANDOUT_OFF
+    """Folien pro A4-Seite (`presentation_handout.HANDOUT_OPTIONS`), nur Präsentation + PDF."""
 
 
 @dataclass(frozen=True)
@@ -101,6 +104,7 @@ def build_worksheet_from_request(request: WorksheetBuildRequest):
         document_type=request.document_type,
         target_policy=request.target_policy,
         help_appendix=request.help_appendix,
+        presentation_handout=request.presentation_handout,
         **request.design.as_kwargs(),
     )
 

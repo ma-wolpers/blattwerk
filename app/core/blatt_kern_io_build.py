@@ -14,7 +14,15 @@ from .export_staging import staged_export
 from .operator_legend_placement import write_pdf_with_bottom_legends
 from .pdf_running_elements import annotate_pdf_running_elements
 from .render_job import stage
-from .render_stages import STAGE_APPENDIX, STAGE_HTML, STAGE_STAMP, STAGE_VALIDATE, STAGE_WORD_NOTES
+from .render_stages import (
+    STAGE_APPENDIX,
+    STAGE_HANDOUT,
+    STAGE_HTML,
+    STAGE_STAMP,
+    STAGE_VALIDATE,
+    STAGE_WORD_NOTES,
+)
+from .presentation_handout import HANDOUT_OFF, ensure_handout_request, handout_render_options, impose_handout
 from .blatt_kern_help_render import collect_help_blocks
 from .help_card_pages import render_help_cards_print_html
 from .help_cards_appendix import HELP_APPENDIX_NONE, append_help_cards_appendix, ensure_help_appendix_request
@@ -126,8 +134,16 @@ def build_worksheet(
     document_type="worksheet",
     target_policy=None,
     help_appendix=HELP_APPENDIX_NONE,
+    presentation_handout=HANDOUT_OFF,
 ):
     """Erstellt aus einer Markdown-Datei eine HTML- oder PDF-Ausgabe.
+
+    `presentation_handout` (`presentation_handout.HANDOUT_OPTIONS`): mehr als 1
+    setzt die gedruckten Folien auf der Staging-Arbeitsdatei zu 2/4/6 pro
+    A4-Hochformat-Seite zusammen (`impose_handout`). Black-Screens und
+    schrittweise Folien werden dafür unabhängig von `black_screen_mode` /
+    `presentation_ignore_framebreaks` bereinigt (`handout_render_options`).
+    Nur Präsentationen und PDF; sonst `ValueError` vor jedem Rendering.
 
     `help_appendix` (`help_cards_appendix.HELP_APPENDIX_*`): hängt die
     sichtbaren Lernhilfen hinter die Arbeitsblattseiten -- auf der
@@ -158,6 +174,10 @@ def build_worksheet(
         target_policy=target_policy,
     )
     ensure_help_appendix_request(help_appendix, document_type=document_type, output_suffix=out_file.suffix)
+    ensure_handout_request(presentation_handout, document_type=document_type, output_suffix=out_file.suffix)
+    black_screen_mode, presentation_ignore_framebreaks = handout_render_options(
+        presentation_handout, black_screen_mode, presentation_ignore_framebreaks
+    )
     md_file = Path(md_path)
     text = md_file.read_text(encoding="utf-8")
     with stage(STAGE_VALIDATE):
@@ -212,6 +232,8 @@ def build_worksheet(
                     html=html,
                     pdf_path=pdf_file,
                 )
+                with stage(STAGE_HANDOUT):
+                    impose_handout(pdf_file, presentation_handout)
             else:
                 # Operatorenliste ans Seitenende (best-effort, vor Kopf-/Fußzeile; ohne Liste ein Druck).
                 write_pdf_with_bottom_legends(

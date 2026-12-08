@@ -5,6 +5,7 @@ from __future__ import annotations
 
 from pathlib import Path
 from ..core.help_cards_appendix import HELP_APPENDIX_NONE
+from ..core.presentation_handout import HANDOUT_OFF
 from ..core.document_export_build import export_document_html, export_document_pdf
 from ..core.kurzentwurf_settings import (
     kurzentwurf_runtime_options_from_preferences,
@@ -25,12 +26,14 @@ class BlattwerkAppExportDocumentsMixin:
         presentation_ignore_framebreaks: bool = False,
         compile_diagnostics=None,
         help_appendix: str = HELP_APPENDIX_NONE,
+        presentation_handout: int = HANDOUT_OFF,
     ):
         """Exportiert ein Dokument (bzw. Aufgaben- und Lösungsfassung) als PDF.
 
         `help_appendix` hängt die Lernhilfen hinter die Seiten jeder Fassung
-        (`help_cards_appendix`); die für alle Fassungen gleichen
-        Request-Optionen stehen einmal in `request_options`.
+        (`help_cards_appendix`); `presentation_handout` setzt Präsentationsfolien
+        zu 2/4/6 pro A4-Seite (`presentation_handout`). Die für alle Fassungen
+        gleichen Request-Optionen stehen einmal in `request_options`.
         """
         document_type = self._detect_document_type(input_path)
         request_options = dict(
@@ -40,6 +43,7 @@ class BlattwerkAppExportDocumentsMixin:
             presentation_ignore_framebreaks=presentation_ignore_framebreaks,
             diagnostics_out=compile_diagnostics,
             help_appendix=help_appendix,
+            presentation_handout=presentation_handout,
         )
         preferences = getattr(self, "user_preferences", {})
         kurzentwurf_options = kurzentwurf_runtime_options_from_preferences(preferences)

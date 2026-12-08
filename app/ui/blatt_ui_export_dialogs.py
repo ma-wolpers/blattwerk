@@ -9,6 +9,7 @@ from .export_dialog import PresentationExportDialog, WorksheetExportDialog
 from ..core.exam_expectation_horizon import build_expectation_horizon
 from ..core.document_type_registry import coerce_preview_variant, spec_for_type
 from ..core.help_cards_appendix import HELP_APPENDIX_NONE, help_appendix_supported
+from ..core.presentation_handout import HANDOUT_OFF
 from .export_defaults import (
     _ALLOWED_EXPORT_MODES,
     _ALLOWED_BLACK_SCREEN_MODES,
@@ -236,6 +237,7 @@ class BlattwerkAppExportDialogsMixin:
                     black_screen_mode=black_screen_mode,
                     presentation_ignore_framebreaks=ignore_framebreaks,
                     compile_diagnostics=compile_diagnostics,
+                    presentation_handout=int(dialog.result.get("presentation_handout", HANDOUT_OFF)),
                 )
             elif fmt == "html":
                 out_files = self._export_html(
