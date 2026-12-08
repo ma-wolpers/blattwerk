@@ -2679,3 +2679,16 @@ pre,
     break-after: avoid-page;
     page-break-after: avoid;
 }
+
+/* ... aber nur bis zum Ende der Aufgabe: Ist der Kopf das letzte Element seines Abschnitts
+   (kein Antwortfeld, Lösung ausgeblendet, z. B. Jahrgang 11 mit Heft) oder beginnt danach
+   eine neue Aufgabe bzw. Überschrift, darf dort umbrochen werden. Sonst reicht Chromium das
+   `avoid` weiter, und alle Aufgaben bis zur nächsten großen Grafik kleben zu einer Kette,
+   die geschlossen auf die nächste Seite rutscht (Test: test_layout_task_break_chain). */
+.task:last-child,
+.subtask:last-child,
+.task:has(+ .task, + h1, + h2, + h3, + h4),
+.subtask:has(+ .task, + h1, + h2, + h3, + h4) {
+    break-after: auto;
+    page-break-after: auto;
+}
