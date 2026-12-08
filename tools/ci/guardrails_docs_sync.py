@@ -64,6 +64,9 @@ def _check_authoring_guides_sync(errors: list[str]) -> None:
 
 
 _KZF_CODE_SEVERITY_RE = re.compile(r'code="(KZF\d+)",\s+severity="(\w+)"')
+# Jedes `"KZF…"`-Literal der Runtime muss in einem `code=…, severity=…`-Paar stehen; sonst
+# (z. B. Code als Argument einer Hilfsfunktion) wuerde der Abgleich ihn still uebersehen.
+_KZF_LITERAL_RE = re.compile(r'"(KZF\d+)"')
 # Schweregrad direkt nach der Klammer, Zusätze wie `(warning, abhakbar)` erlaubt.
 _KZF_DOC_ENTRY_RE = re.compile(r'`(KZF\d+)`\s*\((\w+)[,)]')
 
@@ -76,6 +79,11 @@ def _extract_kzf_codes_from_runtime_source(errors: list[str]) -> dict[str, str]:
     an verschiedenen Fundstellen mit unterschiedlichem Schweregrad auftaucht
     (aktuell nicht der Fall, aber wuerde eine Ein-Zeile-pro-Code-Doku im
     Kurzentwurf-Abschnitt von docs/nutzer/VALIDATOR.md unmoeglich machen).
+
+    Meldet ausserdem jedes `"KZF…"`-Literal, das in keinem solchen Paar steht
+    (`_KZF_LITERAL_RE`): Baut eine Hilfsfunktion den Code zusammen, fiele er sonst
+    ungeprueft durch (so geschehen bei `KZF154`/`KZF155`, behoben in `f424085`).
+    Ausnahme per Zeilenkommentar `# kzf-guard: <Grund>` (z. B. Code in einer Abfrage).
     """
     codes: dict[str, str] = {}
     root_dir = ROOT / INTEGRATED_KURZENTWURF_RUNTIME_ROOT
@@ -84,6 +92,14 @@ def _extract_kzf_codes_from_runtime_source(errors: list[str]) -> dict[str, str]:
     for file_path in sorted(root_dir.glob("*.py")):
         rel_path = file_path.relative_to(ROOT).as_posix()
         text = _read(rel_path)
+        paired = {match.start(1) - 1 for match in _KZF_CODE_SEVERITY_RE.finditer(text)}
+        for literal in _KZF_LITERAL_RE.finditer(text):
+            line_no = text.count("\n", 0, literal.start()) + 1
+            if literal.start() not in paired and "# kzf-guard:" not in text.splitlines()[line_no - 1]:
+                errors.append(
+                    f"{rel_path}:{line_no}: {literal.group(1)} steht nicht als `code=\"…\", severity=\"…\"` in "
+                    "einem Diagnostic(...) -- der Abgleich mit docs/nutzer/VALIDATOR.md wuerde ihn uebersehen"
+                )
         for match in _KZF_CODE_SEVERITY_RE.finditer(text):
             code, severity = match.group(1), match.group(2)
             existing = codes.get(code)
