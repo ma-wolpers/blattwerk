@@ -402,8 +402,18 @@ h1 {
 .solution table:not(.answer-table) th,
 .solution table:not(.answer-table) td {
     border: var(--field-border-width) solid var(--field-border-color);
-    padding: 0.24em 0.36em;
+    padding: 0.35em 0.6em;
     vertical-align: top;
+}
+
+/* Weiße Zellen: In getönten Kästen (Material, Info, Lösung) hebt sich sonst der
+   getönte Tabellenkopf (gemeinsame Regel bei `.answer-table th`) kaum ab. */
+.material table:not(.answer-table) td,
+.task table:not(.answer-table) td,
+.subtask-content table:not(.answer-table) td,
+.info table:not(.answer-table) td,
+.solution table:not(.answer-table) td {
+    background: white;
 }
 
 .columns {
@@ -1872,17 +1882,27 @@ h1 {
     margin-bottom: 0.45em;
 }
 
+/* Zeilen mit Luft: Aussage, Skala und Verweisspalte mit deutlichem Abstand.
+   Mit Erklärung ist eine Zeile mehrzeilig; sie bleibt auf einer Seite. */
 .selfcheck-row {
     display: flex;
     align-items: center;
     justify-content: space-between;
-    gap: 0.6em;
-    padding: 0.25em 0;
+    gap: 1em;
+    padding: 0.55em 0.5em;
     border-bottom: var(--field-border-width) solid var(--field-border-color);
+    break-inside: avoid-page;
+    page-break-inside: avoid;
 }
 
 .selfcheck-row:last-child {
     border-bottom: 0;
+}
+
+/* Jede zweite Zeile leicht getönt (folgt „Flächen tönen“), damit das Auge von der
+   Aussage zur Skala und zu den Aufgaben derselben Zeile findet. */
+.selfcheck-row:nth-child(even of .selfcheck-row) {
+    background: color-mix(in srgb, var(--theme-accent-secondary-soft, #f3f3f3) calc(45% * var(--tint, 1)), white);
 }
 
 .selfcheck-statement p {
@@ -1891,7 +1911,7 @@ h1 {
 
 .selfcheck-scale {
     display: flex;
-    gap: 0.35em;
+    gap: 0.45em;
     flex: 0 0 auto;
 }
 
@@ -1916,12 +1936,14 @@ h1 {
     border-right: var(--field-border-width) solid var(--field-border-color);
 }
 
+/* Kopfzeile: Fläche aus der gemeinsamen Tabellenkopf-Regel (`.answer-table th, …`). */
 .selfcheck-header-row {
     display: flex;
     align-items: center;
     justify-content: space-between;
-    gap: 0.6em;
-    padding: 0 0 0.2em 0;
+    gap: 1em;
+    padding: 0.3em 0.5em;
+    border-bottom: var(--field-border-width) solid var(--field-border-color);
 }
 
 .selfcheck-scale-label {
@@ -1936,23 +1958,17 @@ h1 {
    Sprache etwas kleiner (selfcheck_items.parse_selfcheck_items). */
 .selfcheck-statement {
     flex: 1 1 auto;
+    line-height: 1.35;
 }
 
 .selfcheck-explanation {
     display: block;
-    margin-top: 0.15em;
+    margin-top: 0.3em;
     font-size: 0.85em;
 }
 
 .selfcheck-explanation p {
     margin: 0;
-}
-
-/* Mit Erklärung ist eine Zeile mehrzeilig: Aussage, Erklärung und Skala
-   bleiben auf derselben Seite. */
-.selfcheck-row {
-    break-inside: avoid-page;
-    page-break-inside: avoid;
 }
 
 /* Verweisspalte „Aufgaben“ (aufgelöste task-/subtask-ids). Feste Breite, damit
@@ -2067,6 +2083,12 @@ mark,
 code,
 pre,
 .answer-table th,
+.material table:not(.answer-table) th,
+.task table:not(.answer-table) th,
+.subtask-content table:not(.answer-table) th,
+.info table:not(.answer-table) th,
+.solution table:not(.answer-table) th,
+.selfcheck-header-row,
 .diagram-table th,
 .evaluation-table th,
 .ws-hit-0, .ws-hit-1, .ws-hit-2, .ws-hit-3, .ws-hit-4, .ws-hit-5, .ws-hit-6, .ws-hit-7,
@@ -2591,7 +2613,15 @@ pre,
     text-align: var(--table-text-align, left);
 }
 
-.answer-table th {
+/* Ein Tabellenkopf-Ton für alle Tabellen: Antwort-Tabellen, gewöhnliche Markdown-Tabellen
+   in Material/Aufgabe/Info/Lösung und die Kopfzeile der Selbsteinschätzung. */
+.answer-table th,
+.material table:not(.answer-table) th,
+.task table:not(.answer-table) th,
+.subtask-content table:not(.answer-table) th,
+.info table:not(.answer-table) th,
+.solution table:not(.answer-table) th,
+.selfcheck-header-row {
     background: color-mix(in srgb, var(--theme-accent-secondary-soft, #f3f3f3) calc(100% * var(--tint, 1)), white);
     font-weight: 600;
 }
