@@ -17,7 +17,6 @@ Druckdialog skaliert oder auf das eingelegte Papier gedruckt.
 
 from __future__ import annotations
 
-import os
 from pathlib import Path
 
 import fitz
@@ -30,6 +29,7 @@ from .help_card_pages import (
     print_html_to_document,
     render_help_cards_print_html,
 )
+from .pdf_text_stamp_adapter import replacing_pdf
 
 HELP_APPENDIX_NONE = "none"
 HELP_APPENDIX_SHEET = "sheet"
@@ -155,13 +155,12 @@ def append_help_cards_appendix(
 def _append_document(pdf_path: Path, appendix) -> int:
     """Hängt `appendix` an `pdf_path` an und ersetzt die Datei atomar.
 
-    PyMuPDF kann eine geöffnete Datei nicht nicht-inkrementell auf sich selbst
-    speichern; deshalb Geschwisterdatei + `os.replace` (die Arbeitsdatei liegt
-    im privaten Staging-Ordner, siehe `export_staging`).
+    Speichern über `pdf_text_stamp_adapter.replacing_pdf` (Geschwisterdatei +
+    `os.replace`; die Arbeitsdatei liegt im privaten Staging-Ordner, siehe
+    `export_staging`).
     """
-    temp_path = pdf_path.with_name(pdf_path.stem + ".appendix.pdf")
-    with fitz.open(pdf_path) as document:
-        document.insert_pdf(appendix)
-        document.save(temp_path, garbage=3, deflate=True)
-    os.replace(temp_path, pdf_path)
+    with replacing_pdf(pdf_path) as save:
+        with fitz.open(pdf_path) as document:
+            document.insert_pdf(appendix)
+            save(document)
     return appendix.page_count

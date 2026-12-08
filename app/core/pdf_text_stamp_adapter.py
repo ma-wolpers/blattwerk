@@ -3,7 +3,8 @@
 Einzige Stelle, die fuer die Laufelemente PyMuPDF-APIs benennt (`fitz.open`,
 `Font.text_length`/`has_glyph`, `insert_textbox`, `insert_text`, `draw_rect`, `save`).
 `pdf_running_elements.py` kennt nur diese Funktionen; aendert sich das Verhalten einer
-PyMuPDF-Version, ist nur diese Datei betroffen.
+PyMuPDF-Version, ist nur diese Datei betroffen. `replacing_pdf` ist ausserdem die
+gemeinsame Speicherstelle aller PDF-Nachbearbeitungen (Lernhilfen-Anhang, Handout).
 
 Verifizierte PyMuPDF-Eigenheiten (1.27), auf denen die Funktionen hier aufbauen:
 
@@ -180,23 +181,57 @@ def open_pdf_pages(pdf_path):
         StampError: Die PDF hat keine Seiten.
     """
     pdf_path = Path(pdf_path)
-    with fitz.open(pdf_path) as doc:
-        if doc.page_count <= 0:
-            raise StampError("PDF enthält noch keine Seiten.")
-        yield [(page, (page.rect.width, page.rect.height)) for page in doc]
-        fd, temp_name = tempfile.mkstemp(suffix=".pdf", dir=pdf_path.parent)
-        os.close(fd)
-        temp_output = Path(temp_name)
-        try:
-            doc.save(temp_output, garbage=4, deflate=True)
-        except Exception:
-            temp_output.unlink(missing_ok=True)
-            raise
+    with replacing_pdf(pdf_path) as save:
+        with fitz.open(pdf_path) as doc:
+            if doc.page_count <= 0:
+                raise StampError("PDF enthält noch keine Seiten.")
+            yield [(page, (page.rect.width, page.rect.height)) for page in doc]
+            save(doc)
+
+
+@contextmanager
+def replacing_pdf(pdf_path):
+    """Ersetzt ``pdf_path`` atomar durch ein im Block gespeichertes PyMuPDF-Dokument.
+
+    Einzige Stelle fuer "PDF-Nachbearbeitung in-place speichern" (Laufelemente,
+    Lernhilfen-Anhang, Handout). PyMuPDF kann eine geoeffnete Datei nicht
+    nicht-inkrementell ueber sich selbst schreiben, und unter Windows haelt ein
+    offenes Dokument die Quelldatei gesperrt. Deshalb:
+
+    1. ``save(doc)`` schreibt ``doc`` in eine Geschwisterdatei (``garbage=4``,
+       ``deflate``) -- das Quelldokument darf dabei noch offen sein.
+    2. Erst beim Verlassen des Blocks -- die Aufrufer schliessen ihre Dokumente
+       *innerhalb* des Blocks -- ersetzt ``os.replace`` das Ziel.
+
+    Wird ``save`` nicht aufgerufen oder wirft der Block, bleibt ``pdf_path``
+    unveraendert und die Geschwisterdatei wird geloescht.
+
+    Example:
+        >>> with replacing_pdf(path) as save:  # doctest: +SKIP
+        ...     with fitz.open(path) as doc:
+        ...         doc.insert_pdf(other)
+        ...         save(doc)
+
+    Yields:
+        ``save(doc)``: speichert ``doc`` als kuenftigen Inhalt von ``pdf_path``.
+    """
+    pdf_path = Path(pdf_path)
+    fd, temp_name = tempfile.mkstemp(suffix=".pdf", dir=pdf_path.parent)
+    os.close(fd)
+    temp_output = Path(temp_name)
+    saved = False
+
+    def save(doc) -> None:
+        nonlocal saved
+        doc.save(temp_output, garbage=4, deflate=True)
+        saved = True
+
     try:
-        temp_output.replace(pdf_path)
-    except OSError:
+        yield save
+        if saved:
+            temp_output.replace(pdf_path)
+    finally:
         temp_output.unlink(missing_ok=True)
-        raise
 
 
 def _font_alias(font_file: str) -> str:
