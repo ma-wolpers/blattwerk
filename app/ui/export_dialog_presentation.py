@@ -11,16 +11,26 @@ from bw_gui.runtime import ui, widgets
 from bw_gui.widgets import Checkbox
 
 from ..core.blatt_kern_pptx_export_editable import is_editable_pptx_available
-from ..core.presentation_handout import HANDOUT_OFF, HANDOUT_OPTIONS, handout_active
+from ..core.presentation_handout import HANDOUT_OFF, HANDOUT_OPTIONS, handout_active, handout_stage_description
 from .dialog_services import filedialog, messagebox
 from .ui_theme import get_theme
 from .export_dialog_base import CANCEL_KEY, EXPORT_KEY, _BaseExportDialog, _build_shortcuts_help_text
 
-_HANDOUT_HINT_OFF = "Jede Folie auf eigener Seite im Folienformat."
-_HANDOUT_HINT_ACTIVE = (
-    "A4 hoch, Folien mit Rahmen und Nummer. Ohne Black-Screens, "
-    "schrittweise Folien (-+) zusammengefasst."
-)
+
+def _handout_hint(per_page: int) -> str:
+    """Hinweis zur gewählten Stufe „Folien pro Seite“ (nur diese, volle Zeilenbreite).
+
+    Die Stufenbeschreibung kommt aus `handout_stage_description`; bei aktivem
+    Handout kommt dazu, was es mit den Folien macht.
+
+    Example:
+        >>> _handout_hint(4)
+        '4 Folien auf A4 quer, mit Rahmen und Nummer. Ohne Black-Screens.'
+    """
+    description = handout_stage_description(per_page)
+    if not handout_active(per_page):
+        return description[:1].upper() + description[1:] + "."
+    return f"{description}, mit Rahmen und Nummer. Ohne Black-Screens."
 
 
 class PresentationExportDialog(_BaseExportDialog):
@@ -34,13 +44,16 @@ class PresentationExportDialog(_BaseExportDialog):
         black_screen_default: str,
         theme_key: str,
         initial_output_dir: str | None = None,
+        handout_default: int = HANDOUT_OFF,
     ):
+        """Baut den Dialog; ``handout_default`` ist die Vorauswahl „Folien pro Seite“
+        (Einstellung `default_presentation_handout`, `_resolve_export_default_handout`)."""
         super().__init__(parent, input_path, theme_key, initial_output_dir=initial_output_dir)
         self.format_var = ui.StringVar(value=default_format)
         self.black_screen_var = ui.StringVar(value=black_screen_default)
         self.ignore_framebreaks_var = ui.BooleanVar(value=False)
         self.editable_pptx_var = ui.BooleanVar(value=False)
-        self.handout_var = ui.StringVar(value=str(HANDOUT_OFF))
+        self.handout_var = ui.StringVar(value=str(handout_default))
         self._editable_pptx_available = is_editable_pptx_available()
 
         self.window.title("Praesentation exportieren")
@@ -97,7 +110,6 @@ class PresentationExportDialog(_BaseExportDialog):
             variable=self.ignore_framebreaks_var,
         )
         framebreak_checkbox.pack(side="left")
-        self._handout_locked_widgets.append(framebreak_checkbox)
 
         self.editable_pptx_row = widgets.Frame(outer)
         self.editable_pptx_checkbutton = Checkbox(
@@ -217,18 +229,20 @@ class PresentationExportDialog(_BaseExportDialog):
 
         Sichtbarkeit nach dem Muster von `_sync_editable_pptx_row_visibility`
         (Zeile bleibt bestehen, `before=` hält ihren Platz über „Black-Screen“).
-        Bei aktivem Handout sind Black-Screen-Radios und die -+-Checkbox
-        ausgegraut, weil `presentation_handout.handout_render_options` sie
-        ohnehin überschreibt; der Hinweis beschreibt nur die gewählte Stufe.
+        Bei aktivem Handout sind nur die Black-Screen-Radios ausgegraut, weil
+        `presentation_handout.handout_black_screen_mode` sie ohnehin
+        überschreibt; die -+-Checkbox bleibt wählbar. Der Hinweis beschreibt
+        nur die gewählte Stufe (`_handout_hint`).
         """
         if self.format_var.get() == "pdf":
             self.handout_row.pack(fill="x", pady=(4, 4), before=self._handout_row_anchor)
         else:
             self.handout_row.pack_forget()
-        active = handout_active(self._selected_handout())
+        selected = self._selected_handout()
+        active = handout_active(selected)
         for widget in self._handout_locked_widgets:
             widget.configure(state="disabled" if active else "normal")
-        self.handout_hint_label.configure(text=_HANDOUT_HINT_ACTIVE if active else _HANDOUT_HINT_OFF)
+        self.handout_hint_label.configure(text=_handout_hint(selected))
 
     def _pick_output(self):
         ext = self._extension()

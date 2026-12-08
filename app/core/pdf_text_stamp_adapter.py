@@ -161,9 +161,24 @@ def stamp_text_at(page, x, y, text, *, font_file, size, color) -> None:
     )
 
 
-def draw_box(page, box, *, stroke, fill, width) -> None:
-    """Zeichnet ein gefuelltes Rechteck ``(x0, y0, x1, y1)`` (Loesungs-Badge)."""
-    page.draw_rect(fitz.Rect(*box), color=stroke, fill=fill, width=width)
+def draw_box(page, box, *, stroke, fill, width, radius_pt=None) -> None:
+    """Zeichnet ein Rechteck ``(x0, y0, x1, y1)`` (Loesungs-Badge, Handout-Rahmen).
+
+    Args:
+        stroke: Linienfarbe als RGB-Tupel (0-1) oder ``None``.
+        fill: Fuellfarbe oder ``None`` (nur Rahmen).
+        width: Linienstaerke in pt.
+        radius_pt: optionaler Eckenradius in pt. PyMuPDF erwartet den Radius
+            als Anteil der Seitenlaengen; hier wird er pro Achse umgerechnet
+            (``(r/Breite, r/Hoehe)``), damit die Ecken auch an breiten
+            Rechtecken kreisrund sind. Hoechstens die halbe kuerzere Seite.
+    """
+    rect = fitz.Rect(*box)
+    radius = None
+    if radius_pt and rect.width > 0 and rect.height > 0:
+        radius_pt = min(radius_pt, rect.width / 2, rect.height / 2)
+        radius = (radius_pt / rect.width, radius_pt / rect.height)
+    page.draw_rect(rect, color=stroke, fill=fill, width=width, radius=radius)
 
 
 @contextmanager

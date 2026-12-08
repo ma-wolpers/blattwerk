@@ -134,3 +134,25 @@ def test_normalize_user_preferences_coerces_option_value_show_abbreviations():
     normalized = normalize_user_preferences({"option_value_show_abbreviations": "true"})
 
     assert normalized["option_value_show_abbreviations"] is True
+
+
+def test_handout_preference_defaults_to_one_and_offers_every_stage():
+    from app.core.presentation_handout import HANDOUT_OFF, HANDOUT_OPTIONS
+    from app.storage.user_preferences_specs import PREFERENCE_SPECS
+
+    spec = PREFERENCE_SPECS["default_presentation_handout"]
+
+    assert spec["values"] == [str(option) for option in HANDOUT_OPTIONS]
+    assert spec["default"] == str(HANDOUT_OFF)
+    assert normalize_user_preferences({})["default_presentation_handout"] == "1"
+    assert normalize_user_preferences({"default_presentation_handout": "2"})["default_presentation_handout"] == "2"
+    assert normalize_user_preferences({"default_presentation_handout": "3"})["default_presentation_handout"] == "1"
+
+
+def test_resolve_export_default_handout_reads_preference_and_falls_back():
+    from app.ui.export_defaults import _resolve_export_default_handout
+
+    assert _resolve_export_default_handout({"default_presentation_handout": "2"}) == 2
+    assert _resolve_export_default_handout({"default_presentation_handout": "4"}) == 4
+    assert _resolve_export_default_handout({"default_presentation_handout": "5"}) == 1
+    assert _resolve_export_default_handout({}) == 1

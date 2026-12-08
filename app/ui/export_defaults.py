@@ -12,6 +12,7 @@ from ..styles.blatt_styles import (
     PRESENTATION_PAGE_FORMATS,
     WORKSHEET_PAGE_FORMATS,
 )
+from ..core.presentation_handout import HANDOUT_OFF, HANDOUT_OPTIONS
 from ..core.document_type_registry import (
     DOCUMENT_TYPE_PRESENTATION,
     DOCUMENT_TYPE_WORKSHEET,
@@ -54,6 +55,24 @@ def _resolve_export_default_format(preferences, layout_family):
         preferences.get("default_export_format", "pdf"),
     )
     return _normalize_choice(preferred, _ALLOWED_WORKSHEET_EXPORT_FORMATS, "pdf")
+
+
+def _resolve_export_default_handout(preferences) -> int:
+    """Vorauswahl „Folien pro Seite“ im Präsentations-Export aus den Einstellungen.
+
+    Die Einstellung `default_presentation_handout` speichert die Stufe als
+    Text (Enum-Werte sind Strings); unbekannte Werte fallen auf
+    `HANDOUT_OFF` zurück, damit eine alte oder handbearbeitete Konfiguration
+    nie einen ungültigen Export auslöst.
+
+    Example:
+        >>> _resolve_export_default_handout({"default_presentation_handout": "2"})
+        2
+        >>> _resolve_export_default_handout({})
+        1
+    """
+    allowed = {str(option) for option in HANDOUT_OPTIONS}
+    return int(_normalize_choice(preferences.get("default_presentation_handout"), allowed, str(HANDOUT_OFF)))
 
 
 def _resolve_export_default_page_format(preferences, layout_family):

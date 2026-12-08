@@ -22,7 +22,7 @@ from .render_stages import (
     STAGE_VALIDATE,
     STAGE_WORD_NOTES,
 )
-from .presentation_handout import HANDOUT_OFF, ensure_handout_request, handout_render_options, impose_handout
+from .presentation_handout import HANDOUT_OFF, ensure_handout_request, handout_black_screen_mode, impose_handout
 from .blatt_kern_help_render import collect_help_blocks
 from .help_card_pages import render_help_cards_print_html
 from .help_cards_appendix import HELP_APPENDIX_NONE, append_help_cards_appendix, ensure_help_appendix_request
@@ -146,9 +146,10 @@ def build_worksheet(
 
     `presentation_handout` (`presentation_handout.HANDOUT_OPTIONS`): mehr als 1
     setzt die gedruckten Folien auf der Staging-Arbeitsdatei zu 2/4/6 pro
-    A4-Hochformat-Seite zusammen (`impose_handout`). Black-Screens und
-    schrittweise Folien werden dafür unabhängig von `black_screen_mode` /
-    `presentation_ignore_framebreaks` bereinigt (`handout_render_options`).
+    A4-Seite zusammen (`impose_handout`, Ausrichtung je Stufe aus
+    `HANDOUT_LAYOUTS`). Black-Screens entfallen dafür unabhängig von
+    `black_screen_mode` (`handout_black_screen_mode`); schrittweise Folien
+    folgen weiter `presentation_ignore_framebreaks`.
     Nur Präsentationen und PDF; sonst `ValueError` vor jedem Rendering.
 
     `help_appendix` (`help_cards_appendix.HELP_APPENDIX_*`): hängt die
@@ -181,9 +182,7 @@ def build_worksheet(
     )
     ensure_help_appendix_request(help_appendix, document_type=document_type, output_suffix=out_file.suffix)
     ensure_handout_request(presentation_handout, document_type=document_type, output_suffix=out_file.suffix)
-    black_screen_mode, presentation_ignore_framebreaks = handout_render_options(
-        presentation_handout, black_screen_mode, presentation_ignore_framebreaks
-    )
+    black_screen_mode = handout_black_screen_mode(presentation_handout, black_screen_mode)
     md_file = Path(md_path)
     text = md_file.read_text(encoding="utf-8")
     with stage(STAGE_VALIDATE):

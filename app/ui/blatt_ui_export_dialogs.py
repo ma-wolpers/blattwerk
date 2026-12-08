@@ -17,6 +17,7 @@ from .export_defaults import (
     _ALLOWED_PRESENTATION_PAGE_FORMATS,
     _normalize_choice,
     _resolve_export_default_format,
+    _resolve_export_default_handout,
     _resolve_export_default_page_format,
 )
 
@@ -200,6 +201,7 @@ class BlattwerkAppExportDialogsMixin:
             black_screen_default=default_black_screen,
             theme_key=self.theme_var.get(),
             initial_output_dir=self._get_initial_dialog_dir("export_output"),
+            handout_default=_resolve_export_default_handout(preferences),
         )
         if not dialog.result:
             return

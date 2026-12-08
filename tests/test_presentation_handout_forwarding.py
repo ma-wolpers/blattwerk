@@ -64,7 +64,8 @@ def test_build_request_forwards_handout_to_build_worksheet(monkeypatch):
     assert captured["presentation_handout"] == 4
 
 
-def test_build_worksheet_forces_clean_slides_for_handout(monkeypatch, tmp_path):
+@pytest.mark.parametrize("ignore_framebreaks", [False, True])
+def test_build_worksheet_drops_black_screens_but_keeps_framebreak_choice(monkeypatch, tmp_path, ignore_framebreaks):
     source = tmp_path / "praesentation.pbw"
     source.write_text("# Folie\n", encoding="utf-8")
     captured = {}
@@ -83,11 +84,11 @@ def test_build_worksheet_forces_clean_slides_for_handout(monkeypatch, tmp_path):
     with pytest.raises(_StopAfterCall):
         blatt_kern_io_build.build_worksheet(
             source, tmp_path / "out.pdf", document_type="presentation",
-            black_screen_mode="both", presentation_ignore_framebreaks=False, presentation_handout=2,
+            black_screen_mode="both", presentation_ignore_framebreaks=ignore_framebreaks, presentation_handout=2,
         )
 
     assert captured["black_screen_mode"] == "none"
-    assert captured["presentation_ignore_framebreaks"] is True
+    assert captured["presentation_ignore_framebreaks"] is ignore_framebreaks
 
 
 def test_build_worksheet_rejects_handout_for_worksheets_before_rendering(tmp_path):

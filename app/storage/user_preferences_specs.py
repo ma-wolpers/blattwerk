@@ -30,6 +30,7 @@ from ..styles.worksheet_design import (
     COLOR_PROFILE_ORDER,
 )
 from ..core.export_path_guardrails import LOCK_POLICIES, LOCK_POLICY_ERROR
+from ..core.presentation_handout import HANDOUT_OFF, HANDOUT_OPTIONS, handout_stage_description
 from ..core.kurzentwurf_runtime.column_widths import DEFAULT_COLUMN_WEIGHTS_TEXT
 from ..core.kurzentwurf_runtime.render_html import (
     DEFAULT_ANT_MARKER_LABEL,
@@ -332,6 +333,15 @@ PREFERENCE_SPECS = {
         "default": "both",
         "values": ["none", "before", "after", "both"],
         "live_apply": True,
+    },
+    "default_presentation_handout": {
+        "tab": "export",
+        "label": "Folien pro Seite (Präsentations-PDF)",
+        "hint": "; ".join(f"{option} = {handout_stage_description(option)}" for option in HANDOUT_OPTIONS)
+        + ". Vorauswahl im Exportdialog, dort je Export änderbar.",
+        "type": "enum",
+        "default": str(HANDOUT_OFF),
+        "values": [str(option) for option in HANDOUT_OPTIONS],
     },
     "default_export_format_worksheet": {
         "tab": "export",

@@ -147,9 +147,10 @@ def test_handout_row_only_visible_for_pdf(tk_root, monkeypatch):
     dialog.window.destroy()
 
 
-def test_active_handout_greys_out_black_screen_and_framebreaks(tk_root, monkeypatch):
+def test_active_handout_greys_out_only_black_screen(tk_root, monkeypatch):
     dialog = _build_dialog(tk_root, editable_pptx_available=True, monkeypatch=monkeypatch)
     assert _locked_states(dialog) == {"normal"}
+    assert len(dialog._handout_locked_widgets) == 4  # nur die Black-Screen-Radios, nicht -+
     off_hint = str(dialog.handout_hint_label["text"])
 
     dialog.handout_var.set("4")
@@ -157,6 +158,7 @@ def test_active_handout_greys_out_black_screen_and_framebreaks(tk_root, monkeypa
 
     assert _locked_states(dialog) == {"disabled"}
     assert str(dialog.handout_hint_label["text"]) != off_hint
+    assert "A4 quer" in str(dialog.handout_hint_label["text"])
 
     # Format ohne Handout: Optionen wieder frei, auch wenn die Stufe stehen bleibt.
     _set_format(dialog, "pptx")
