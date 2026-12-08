@@ -14,7 +14,7 @@ from app.core.blatt_kern_pptx_export_editable_convert import (
     merge_nearby_grid_edges,
 )
 
-# A 16:9 slide's EMU size, matching `_PAGE_SIZE_CM["presentation_16_9"]`.
+# A 16:9 slide's EMU size, matching `page_size_cm("presentation_16_9")` (33.867 x 19.05 cm).
 _SLIDE_WIDTH_EMU = 12_192_120
 _SLIDE_HEIGHT_EMU = 6_858_000
 

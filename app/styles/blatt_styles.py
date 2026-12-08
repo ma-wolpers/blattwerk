@@ -202,8 +202,21 @@ def _css_length_to_cm(raw_value, default_cm):
     return default_cm if centimeters is None else centimeters
 
 
-def _layout_page_width_cm(layout):
-    """Resolve physical page width in centimeters from a layout preset."""
+def layout_page_size_cm(layout) -> tuple[float, float]:
+    """Physische Seitengröße ``(Breite, Höhe)`` in cm aus dem ``page_size_css`` eines Layouts.
+
+    Einzige Stelle, die ``page_size_css`` in Maße übersetzt (`PAGE_LAYOUTS`
+    bleibt die einzige Quelle der Seitengrößen): explizite Größen
+    (``"33.867cm 19.05cm"``) direkt, Papiernamen (``"A4 landscape"``) über
+    `_PAGE_DIMENSIONS_CM` -- quer = längere Kante als Breite. Fehlt die
+    Angabe oder ist der Papiername unbekannt, gilt A4.
+
+    Example:
+        >>> layout_page_size_cm({"page_size_css": "A4 landscape"})
+        (29.7, 21.0)
+        >>> layout_page_size_cm({"page_size_css": "25.4cm 19.05cm"})
+        (25.4, 19.05)
+    """
     size_text = str((layout or {}).get("page_size_css", "A4 portrait") or "").strip().lower()
 
     custom_size_match = re.fullmatch(
@@ -211,16 +224,32 @@ def _layout_page_width_cm(layout):
         size_text,
     )
     if custom_size_match:
-        width = float(custom_size_match.group(1))
-        return width
+        return float(custom_size_match.group(1)), float(custom_size_match.group(2))
 
     parts = [part for part in size_text.split() if part]
     paper_key = parts[0] if parts else "a4"
-    paper_dimensions = _PAGE_DIMENSIONS_CM.get(paper_key, _PAGE_DIMENSIONS_CM["a4"])
+    short_side, long_side = sorted(_PAGE_DIMENSIONS_CM.get(paper_key, _PAGE_DIMENSIONS_CM["a4"]))
 
     if "landscape" in parts:
-        return max(paper_dimensions)
-    return min(paper_dimensions)
+        return long_side, short_side
+    return short_side, long_side
+
+
+def page_size_cm(page_format: str) -> tuple[float, float]:
+    """Seitengröße ``(Breite, Höhe)`` in cm eines bekannten Formats aus `PAGE_LAYOUTS`.
+
+    Anders als die `resolve_printable_*`-Funktionen ohne A4-Fallback: Ein
+    unbekanntes Format wirft, damit z. B. der PPTX-Export nie still mit
+    falscher Größe exportiert.
+
+    Raises:
+        ValueError: ``page_format`` steht nicht in `PAGE_LAYOUTS`.
+    """
+    try:
+        layout = PAGE_LAYOUTS[page_format]
+    except KeyError:
+        raise ValueError(f"Unbekanntes Seitenformat: {page_format!r}") from None
+    return layout_page_size_cm(layout)
 
 
 def resolve_page_side_margins_cm(page_format, hole_punch_enabled=False):
@@ -244,34 +273,9 @@ def resolve_page_side_margins_cm(page_format, hole_punch_enabled=False):
 def resolve_printable_width_cm(page_format, hole_punch_enabled=False):
     """Resolve printable content width from page format and active margins."""
     layout = PAGE_LAYOUTS.get(page_format, PAGE_LAYOUTS["a4_portrait"])
-    page_width_cm = _layout_page_width_cm(layout)
+    page_width_cm = layout_page_size_cm(layout)[0]
     margin_left_cm, margin_right_cm = resolve_page_side_margins_cm(page_format, hole_punch_enabled)
     return max(0.5, page_width_cm - margin_left_cm - margin_right_cm)
-
-
-def _layout_page_height_cm(layout):
-    """Resolve physical page height in centimeters from a layout preset.
-
-    Mirrors `_layout_page_width_cm` exactly, but picks the *other* paper
-    dimension: landscape's height is the shorter side, portrait's height
-    is the longer side (the reverse of width's landscape/portrait pick).
-    """
-    size_text = str((layout or {}).get("page_size_css", "A4 portrait") or "").strip().lower()
-
-    custom_size_match = re.fullmatch(
-        r"(\d+(?:\.\d+)?)cm\s+(\d+(?:\.\d+)?)cm",
-        size_text,
-    )
-    if custom_size_match:
-        return float(custom_size_match.group(2))
-
-    parts = [part for part in size_text.split() if part]
-    paper_key = parts[0] if parts else "a4"
-    paper_dimensions = _PAGE_DIMENSIONS_CM.get(paper_key, _PAGE_DIMENSIONS_CM["a4"])
-
-    if "landscape" in parts:
-        return min(paper_dimensions)
-    return max(paper_dimensions)
 
 
 def resolve_printable_height_cm(page_format, hole_punch_enabled=False):
@@ -284,7 +288,7 @@ def resolve_printable_height_cm(page_format, hole_punch_enabled=False):
     it isn't an oversight.
     """
     layout = PAGE_LAYOUTS.get(page_format, PAGE_LAYOUTS["a4_portrait"])
-    page_height_cm = _layout_page_height_cm(layout)
+    page_height_cm = layout_page_size_cm(layout)[1]
 
     margin_top_cm = _css_length_to_cm(layout["page_margin_top_css"], 1.5)
     margin_bottom_cm = _css_length_to_cm(layout["page_margin_bottom_css"], 1.5)

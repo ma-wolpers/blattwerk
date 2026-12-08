@@ -34,6 +34,7 @@ import io
 import tempfile
 from pathlib import Path
 
+from ..styles.blatt_styles import page_size_cm
 from .blatt_kern_pptx_export_editable import EditableExportUnavailable, extract_slide_elements
 from .blatt_validator_types import BuildDiagnostic
 from .pptx_font_hint import bundled_font_hint
@@ -41,16 +42,6 @@ from .build_requests import WorksheetBuildRequest, build_worksheet_from_request
 from .document_type_registry import DOCUMENT_TYPE_PRESENTATION
 from .pdf_raster import rasterize_pdf, temp_pdf_path
 
-
-# Slide dimensions in cm for each page format
-_PAGE_SIZE_CM = {
-    "presentation_16_9":  (33.867, 19.05),
-    "presentation_16_10": (30.48,  19.05),
-    "presentation_4_3":   (25.4,   19.05),
-    "a4_portrait":        (21.0,   29.7),
-    "a4_landscape":       (29.7,   21.0),
-    "a5_landscape":       (21.0,   14.8),
-}
 
 # 1 cm = 360000 EMU (English Metric Units, the unit python-pptx uses)
 _CM_TO_EMU = 360_000
@@ -63,13 +54,11 @@ def _cm_to_emu(value_cm: float) -> int:
 def _slide_size_emu(page_format: str) -> tuple[int, int]:
     """Return the slide size in EMU for a known page format.
 
-    An unknown format raises instead of silently falling back to 16:9, so a new
-    format that was forgotten here can never export with the wrong size.
+    The size comes from `PAGE_LAYOUTS` via `blatt_styles.page_size_cm` -- the
+    same source as the printed PDF, so PPTX and PDF can never disagree. An
+    unknown format raises (`ValueError`) instead of silently falling back.
     """
-    try:
-        width_cm, height_cm = _PAGE_SIZE_CM[page_format]
-    except KeyError:
-        raise ValueError(f"Unbekanntes Seitenformat für PPTX: {page_format!r}") from None
+    width_cm, height_cm = page_size_cm(page_format)
     return _cm_to_emu(width_cm), _cm_to_emu(height_cm)
 
 

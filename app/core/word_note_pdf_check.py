@@ -30,7 +30,7 @@ import fitz
 from ..styles.blatt_styles import (
     PAGE_LAYOUTS,
     _css_length_to_cm,
-    _layout_page_width_cm,
+    layout_page_size_cm,
     resolve_page_side_margins_cm,
 )
 from ..styles.page_geometry import WORD_NOTE_GUTTER_CM
@@ -95,7 +95,7 @@ def append_word_note_placement_warnings(
     layout = PAGE_LAYOUTS.get(page_format, PAGE_LAYOUTS["a4_portrait"])
     _left_cm, right_cm = resolve_page_side_margins_cm(page_format, hole_punch_enabled)
     gutter_x0_pt = (
-        _layout_page_width_cm(layout) - right_cm - WORD_NOTE_GUTTER_CM + _GUTTER_EDGE_TOLERANCE_CM
+        layout_page_size_cm(layout)[0] - right_cm - WORD_NOTE_GUTTER_CM + _GUTTER_EDGE_TOLERANCE_CM
     ) * _POINTS_PER_CM
     top_pt = _css_length_to_cm(layout["page_margin_top_css"], 2.0) * _POINTS_PER_CM
     bottom_pt = _css_length_to_cm(layout["page_margin_bottom_css"], 1.5) * _POINTS_PER_CM

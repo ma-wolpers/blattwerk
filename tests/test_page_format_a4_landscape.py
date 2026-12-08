@@ -13,7 +13,7 @@ import pytest
 
 import app.ui.blatt_ui_export_dialogs as dialogs_module
 from app.core.answer_numberline_scale import _resolve_max_width_mm
-from app.core.blatt_kern_pptx_export import _PAGE_SIZE_CM, _slide_size_emu
+from app.core.blatt_kern_pptx_export import _slide_size_emu
 from app.core.pdf_running_elements import is_large_running_layout
 from app.storage.user_preferences_adapter import PREFERENCE_SPECS
 from app.styles.blatt_styles import (
@@ -22,6 +22,7 @@ from app.styles.blatt_styles import (
     WORKSHEET_PAGE_FORMAT_LABELS,
     WORKSHEET_PAGE_FORMATS,
     build_page_layout_css,
+    page_size_cm,
     resolve_printable_height_cm,
     resolve_printable_width_cm,
 )
@@ -44,8 +45,30 @@ def test_catalog_is_the_single_source_for_all_format_lists():
     assert PREFERENCE_SPECS["default_export_page_format_presentation"]["values"] == list(PRESENTATION_PAGE_FORMATS)
     for page_format in (*WORKSHEET_PAGE_FORMATS, *PRESENTATION_PAGE_FORMATS):
         assert page_format in PAGE_LAYOUTS
-        assert page_format in _PAGE_SIZE_CM
+        width_cm, height_cm = page_size_cm(page_format)  # PPTX-Größe aus derselben Quelle
+        assert width_cm > 0 and height_cm > 0
     assert set(WORKSHEET_PAGE_FORMAT_LABELS) == set(WORKSHEET_PAGE_FORMATS)
+
+
+@pytest.mark.parametrize(
+    ("page_format", "expected_cm"),
+    [
+        # Werte der früheren PPTX-Tabelle `_PAGE_SIZE_CM` -- die Zusammenführung ändert nichts.
+        ("presentation_16_9", (33.867, 19.05)),
+        ("presentation_16_10", (30.48, 19.05)),
+        ("presentation_4_3", (25.4, 19.05)),
+        ("a4_portrait", (21.0, 29.7)),
+        ("a4_landscape", (29.7, 21.0)),
+        ("a5_landscape", (21.0, 14.8)),
+    ],
+)
+def test_page_size_cm_matches_former_pptx_sizes(page_format, expected_cm):
+    assert page_size_cm(page_format) == pytest.approx(expected_cm)
+
+
+def test_page_size_cm_rejects_unknown_format():
+    with pytest.raises(ValueError):
+        page_size_cm("letter")
 
 
 def test_a4_landscape_page_css_and_printable_area():
