@@ -9,7 +9,8 @@ from __future__ import annotations
 import re
 
 from .answer_special_mindmap import BRANCH_LIMITS, SUBBRANCH_LIMITS
-from .answer_special_shared import _safe_int, parse_bullet_list_lines
+from .answer_special_shared import _safe_int
+from .selfcheck_items import parse_selfcheck_items
 from .answer_table_layout import width_tokens
 from .blatt_validator_region import compute_block_region_id
 from .blatt_validator_types import BuildDiagnostic
@@ -20,7 +21,7 @@ _HELP_LEVELS = (1, 99)
 
 def check_selfcheck(collect, options, content) -> None:
     """Selbsteinschätzung: Aussagen vorhanden, Spaltennamen nur mit `dual` (`AN050`, `AN051`)."""
-    if not parse_bullet_list_lines(content):
+    if not parse_selfcheck_items(content):
         collect.add("AN050", "Der Block enthält keine Aussagen.")
     dual = str(options.get("dual") or "").strip().lower() in {"1", "true", "yes", "on"}
     if (options.get("label1") or options.get("label2")) and not dual:

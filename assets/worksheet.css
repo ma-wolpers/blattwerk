@@ -1932,6 +1932,49 @@ h1 {
     color: var(--header-color);
 }
 
+/* Aussage mit Erklärung: Aussage normal, darunter die Erklärung in einfacher
+   Sprache etwas kleiner (selfcheck_items.parse_selfcheck_items). */
+.selfcheck-statement {
+    flex: 1 1 auto;
+}
+
+.selfcheck-explanation {
+    display: block;
+    margin-top: 0.15em;
+    font-size: 0.85em;
+}
+
+.selfcheck-explanation p {
+    margin: 0;
+}
+
+/* Mit Erklärung ist eine Zeile mehrzeilig: Aussage, Erklärung und Skala
+   bleiben auf derselben Seite. */
+.selfcheck-row {
+    break-inside: avoid-page;
+    page-break-inside: avoid;
+}
+
+/* Verweisspalte „Aufgaben“ (aufgelöste task-/subtask-ids). Feste Breite, damit
+   Kopf und Zeilen untereinander stehen. */
+.selfcheck-refs {
+    flex: 0 0 5.5em;
+    text-align: center;
+    font-size: 0.9em;
+}
+
+.selfcheck-header-row .selfcheck-refs {
+    font-size: 0.8em;
+    font-weight: 600;
+    color: var(--header-color);
+}
+
+/* Unsichtbare Kopie der Skala im Kopf: hält deren Breite frei. */
+.selfcheck-scale-spacer {
+    visibility: hidden;
+    flex: 0 0 auto;
+}
+
 .writebox-block {
     box-sizing: border-box;
     border: var(--field-border-width) solid var(--field-border-color);

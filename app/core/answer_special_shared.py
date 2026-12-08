@@ -169,8 +169,8 @@ def parse_svg_thickness(raw_value):
 def parse_bullet_list_lines(content):
     """Parses simple `- item`/`* item`/`+ item` (or bare) lines into a plain
     list of item strings, in source order. Shared by any block whose content
-    is just a list of statements/items with no further structure (`ordering`,
-    `selfcheck`) -- not `wordsearch`'s tokenizing variant, which additionally
+    is just a list of items with no further structure (`ordering`; `selfcheck`
+    reads explanations and task refs via `selfcheck_items`) -- not `wordsearch`'s tokenizing variant, which additionally
     splits on `,;|` and normalizes to uppercase letters."""
     items = []
     for raw_line in (content or "").splitlines():

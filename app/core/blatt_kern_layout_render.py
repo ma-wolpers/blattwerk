@@ -57,6 +57,7 @@ from .student_header import render_student_header
 from .exam_part_render import annotate_exam_parts, attach_part_headers, document_header_owner, tag_student_header
 from .document_type_registry import has_slide_layout
 from .mathjax_support import PROFILE_DOCUMENT, mathjax_head
+from .selfcheck_items import annotate_selfcheck_task_references
 
 
 def render_html(
@@ -154,6 +155,7 @@ def render_html(
         document_type=document_type,
         language=language,
     )
+    enriched_blocks = annotate_selfcheck_task_references(enriched_blocks, language)
     hole_punch_enabled = is_hole_punch_layout_enabled(meta)
     gutter_left_cm, gutter_right_cm = resolve_gutter_widths_cm(reserve_gutters=True)
     printable_width_cm = max(

@@ -328,6 +328,8 @@ _OPT_LINE = BlockOptionSpec("line", "enum", frozenset(KNOWN_GRID_LINE_STYLES), T
 _OPT_TITLE = BlockOptionSpec("title", "text", None, False, MISSING)
 _OPT_AFB = BlockOptionSpec("afb", "enum", frozenset({"1", "2", "3"}), True, MISSING)
 _OPT_BONUS = BlockOptionSpec("bonus", "boolean", None, False, False)
+_OPT_ID = BlockOptionSpec("id", "text", None, False, MISSING)
+"""Name einer Aufgabe/Teilaufgabe für Verweise aus `:::selfcheck` (`selfcheck_items`)."""
 _OPT_WIDTHS = BlockOptionSpec("widths", "text", None, False, MISSING)
 _CSS_AUTO = frozenset({"auto"})
 """`allowed_values` einer `css_length`-Option = zusätzlich erlaubte Schlüsselwörter (nur dort, wo der Renderer `auto` versteht)."""
@@ -361,6 +363,7 @@ BLOCK_OPTION_SPECS: dict[str, tuple[BlockOptionSpec, ...]] = {
         _OPT_SHOW,
         _OPT_MODE,
         _OPT_TITLE,
+        _OPT_ID,
         _OPT_ALIGN,
     ),
     "subtask": (
@@ -372,6 +375,7 @@ BLOCK_OPTION_SPECS: dict[str, tuple[BlockOptionSpec, ...]] = {
         _OPT_ACTION,
         _OPT_SHOW,
         _OPT_MODE,
+        _OPT_ID,
         _OPT_ALIGN,
     ),
     "lines": (

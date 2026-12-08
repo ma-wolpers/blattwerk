@@ -7,6 +7,13 @@ Regel:
 - Bugfix-Only-Changes koennen ohne Eintrag erfolgen.
 
 ## [Unreleased]
+- **Selfcheck: Erklärung + Aufgabenverweise über `id=` (2026-12-08, Nutzerwunsch Lernzettel-Übersicht „Stundenziel – Erklärung – Selbsteinschätzung – Aufgaben“).**
+  - Neues Modul `app/core/selfcheck_items.py` als einzige Quelle: `parse_selfcheck_items` (`SelfcheckItem(statement, explanation, task_ids)`; eingerückte Nicht-Listen-Zeile = Erklärung, letztes ` -> ` trennt die ids; Altbestand ohne Aufzählungszeichen bleibt Aussage), `task_reference_labels` (id -> `_auto_number` bzw. Nummer+`_subtask_letter`, also dieselbe Nummerierung wie die Aufgabenköpfe) und `annotate_selfcheck_task_references` (setzt `_task_ref_labels`/`_task_ref_header`; Blöcke ohne Verweis bleiben unverändert).
+  - Aufruf in beiden Render-Pfaden direkt nach `annotate_task_help_references` (`blatt_kern_layout_render.render_html`, `blatt_kern_layout_presentation._render_presentation_html`); der Renderer `answer_special_selfcheck` bleibt sprach- und dokumentblind.
+  - Option `id` (`_OPT_ID`) an `task`/`subtask`; Prosa `option:id`, Label `selfcheck_task_refs` (de/pt-BR), VS-Code-Grammatik ergänzt.
+  - Validator `blatt_validator_task_references.validate_task_references`: `TR001` unbekannte id, `TR002` doppelte id (beide Fehler); `AN050` liest über `parse_selfcheck_items`.
+  - CSS: `.selfcheck-explanation` (0,85em), `.selfcheck-refs` (feste 5,5em-Spalte), unsichtbare `.selfcheck-scale-spacer` im Kopf; `.selfcheck-row` jetzt `break-inside: avoid-page`.
+  - Tests: `tests/test_selfcheck_task_refs.py`.
 - **Handout: 4 quer, `-+` frei wählbar, abgerundeter Rahmen, Vorauswahl aus den Einstellungen (2026-12-08, Nutzerentscheide; ursprünglicher Wunsch „2 übereinander hoch, 4 als 2×2 quer, Standard in den Einstellungen änderbar, allgemein 1“).**
   - `HANDOUT_GRIDS` -> `HANDOUT_LAYOUTS` mit `HandoutLayout(columns, rows, landscape)`: Ausrichtung ist Eigenschaft der Stufe (4 = `a4-l`), `HANDOUT_PAPER` entfällt; `handout_stage_description` liefert den Stufentext für Dialog-Hinweis (`_handout_hint`, ersetzt die zwei festen Hinweistexte) und Einstellungs-Hinweis.
   - `handout_render_options` -> `handout_black_screen_mode`: erzwungen wird nur noch Black-Screen `none`; die `-+`-Checkbox ist nicht mehr in `_handout_locked_widgets`.

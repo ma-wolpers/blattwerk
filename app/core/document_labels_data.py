@@ -73,6 +73,8 @@ LABELS = {
     "help_level": {"de": "Stufe {level}", "pt-br": "Nível {level}"},
     "help_reference": {"de": "→ Lernhilfe", "pt-br": "→ Ajuda"},
     "help_references": {"de": "→ Lernhilfen", "pt-br": "→ Ajudas"},
+    # -- Selbsteinschätzung ------------------------------------------------------
+    "selfcheck_task_refs": {"de": "Aufgaben", "pt-br": "Questões"},
     # -- Klausurteile ----------------------------------------------------------
     "part_a_short": {"de": "Teil A", "pt-br": "Parte A"},
     "part_b_short": {"de": "Teil B", "pt-br": "Parte B"},

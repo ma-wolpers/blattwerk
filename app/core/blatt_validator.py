@@ -57,6 +57,7 @@ from .block_availability import validate_block_availability
 from .blatt_validator_geometry_labels import validate_geometry_labels
 from .blatt_validator_tables import validate_tables
 from .blatt_validator_answers import validate_block_contents
+from .blatt_validator_task_references import validate_task_references
 from .diagram_block_dispatch import validate_diagram_blocks
 from .blatt_validator_operator_legend import validate_operator_legend
 from .blatt_validator_points import validate_points
@@ -185,6 +186,7 @@ def _collect_document_diagnostics(meta, blocks, content_text, content_base_line=
     diagnostics.extend(validate_tables(blocks))
     diagnostics.extend(validate_diagram_blocks(blocks))
     diagnostics.extend(validate_block_contents(blocks))
+    diagnostics.extend(validate_task_references(blocks))
     return _collapse_mj001_diagnostics(diagnostics)
 
 

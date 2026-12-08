@@ -16,8 +16,8 @@ from .answer_special_shared import (
     _option_is_enabled,
     _safe_int,
     convert_markdown_with_math,
-    parse_bullet_list_lines,
 )
+from .selfcheck_items import TASK_REF_HEADER_OPTION, TASK_REF_LABELS_OPTION, parse_selfcheck_items
 
 _MIN_STEPS, _MAX_STEPS, _DEFAULT_STEPS = 2, 7, 3
 AMPEL_SCALE = "ampel"
@@ -66,6 +66,47 @@ def _resolve_scale_glyphs(scale, steps):
     return [str(step) for step in range(1, steps + 1)]
 
 
+def _render_statement_cell(md, item):
+    """Aussage plus optionale Erklärung (kleiner, eigene Zeile) als eine Zelle."""
+    statement_html = convert_markdown_with_math(md, item.statement).strip()
+    if not item.explanation:
+        return f"<span class='selfcheck-statement'>{statement_html}</span>"
+    explanation_html = convert_markdown_with_math(md, item.explanation).strip()
+    return (
+        "<span class='selfcheck-statement'>"
+        f"<span class='selfcheck-statement-text'>{statement_html}</span>"
+        f"<span class='selfcheck-explanation'>{explanation_html}</span>"
+        "</span>"
+    )
+
+
+def _render_header_row(scale_html, scale_labels, refs_header):
+    """Kopfzeile über den Spalten, oder ``""``, wenn es nichts zu beschriften gibt.
+
+    `scale_labels` sind die `label1`/`label2`-Texte (nur bei `dual=true`, sonst
+    ``None``). Ohne Skalenbeschriftung, aber mit Verweisspalte, hält eine
+    unsichtbare Kopie der Skala deren Breite frei, damit „Aufgaben“ genau über
+    den Verweisen steht.
+    """
+    if not scale_labels and refs_header is None:
+        return ""
+    if scale_labels:
+        scale_header = (
+            "<span class='selfcheck-scale-group'>"
+            + "".join(f"<span class='selfcheck-scale-label'>{escape(text)}</span>" for text in scale_labels)
+            + "</span>"
+        )
+    else:
+        scale_header = f"<span class='selfcheck-scale-spacer' aria-hidden='true'>{scale_html}</span>"
+    refs_cell = "" if refs_header is None else f"<span class='selfcheck-refs'>{escape(refs_header)}</span>"
+    return (
+        "<div class='selfcheck-header-row'>"
+        "<span class='selfcheck-statement'></span>"
+        f"{scale_header}{refs_cell}"
+        "</div>"
+    )
+
+
 def render_selfcheck_block(options, content):
     """Renders a `:::selfcheck` block: one row per statement, each with a
     `steps`-wide scale of selectable symbols and no marked "correct" one.
@@ -76,9 +117,15 @@ def render_selfcheck_block(options, content):
     requested for) instead of picking one fixed pair of labels. `label1`/
     `label2` optionally caption the two columns via a header row; without
     either set (the default), the two columns render unlabeled.
+
+    Einträge kommen aus `selfcheck_items.parse_selfcheck_items`: eine
+    eingerückte Erklärung erscheint kleiner unter der Aussage. Hat
+    `annotate_selfcheck_task_references` Verweistexte gesetzt
+    (`TASK_REF_LABELS_OPTION`), folgt rechts eine Spalte „Aufgaben“ mit den
+    aufgelösten Nummern; sonst sieht der Block aus wie bisher.
     """
-    statements = parse_bullet_list_lines(content)
-    if not statements:
+    items = parse_selfcheck_items(content)
+    if not items:
         return ""
 
     options = options or {}
@@ -94,29 +141,28 @@ def render_selfcheck_block(options, content):
     else:
         scale_html = single_scale_html
 
-    header_html = ""
+    scale_labels = None
     if dual:
         label1 = str(options.get("label1") or "").strip()
         label2 = str(options.get("label2") or "").strip()
         if label1 or label2:
-            header_html = (
-                "<div class='selfcheck-header-row'>"
-                "<span class='selfcheck-statement'></span>"
-                "<span class='selfcheck-scale-group'>"
-                f"<span class='selfcheck-scale-label'>{escape(label1)}</span>"
-                f"<span class='selfcheck-scale-label'>{escape(label2)}</span>"
-                "</span>"
-                "</div>"
-            )
+            scale_labels = (label1, label2)
+
+    ref_texts = options.get(TASK_REF_LABELS_OPTION)
+    refs_header = options.get(TASK_REF_HEADER_OPTION) if ref_texts else None
+    header_html = _render_header_row(scale_html, scale_labels, refs_header)
 
     md = _new_markdown_converter()
     rows = []
-    for statement in statements:
-        statement_html = convert_markdown_with_math(md, statement).strip()
+    for index, item in enumerate(items):
+        refs_html = ""
+        if ref_texts:
+            ref_text = ref_texts[index] if index < len(ref_texts) else ""
+            refs_html = f"<span class='selfcheck-refs'>{escape(ref_text)}</span>"
         rows.append(
             "<div class='selfcheck-row'>"
-            f"<span class='selfcheck-statement'>{statement_html}</span>"
-            f"{scale_html}"
+            f"{_render_statement_cell(md, item)}"
+            f"{scale_html}{refs_html}"
             "</div>"
         )
 

@@ -636,7 +636,14 @@ PROSE_SECTIONS: dict[str, str] = {
         "(eine pro Zeile), jede mit einer `steps`-stufigen Symbol-Skala ohne markierte \"richtige\" "
         "Antwort. Optional (`dual=true`, Standard aus) zwei unabhängige Skalen-Spalten pro Aussage "
         "(z. B. Selbst-/Fremdeinschätzung oder früher/später), über `label1=`/`label2=` beschriftbar "
-        "(Standard: keine Beschriftung). Kein Arbeitsblatt-/Lösungs-Unterschied."
+        "(Standard: keine Beschriftung). Kein Arbeitsblatt-/Lösungs-Unterschied.\n\n"
+        "Eine eingerückte Zeile ohne Aufzählungszeichen direkt unter einer Aussage ist deren Erklärung "
+        "in einfacher Sprache und erscheint etwas kleiner darunter. `-> id1, id2` am Ende einer "
+        "Aussage verweist auf Aufgaben mit dieser `id=` (`:::task`/`:::subtask`): Rechts erscheint dann "
+        "eine Spalte \"Aufgaben\" mit deren aktuellen Nummern (z. B. `2, 4b`), passend zum Motto „Wenn "
+        "du diese Aufgaben kannst, kannst du das“. Eine unbekannte `id` ist ein Fehler (`TR001`) und "
+        "erscheint als `?`. Beispiel einer Zeile: `- Graphen zuordnen. -> zuordnen, steckbrief`, "
+        "darunter eingerückt `  Du erkennst am Exponenten, wie der Graph aussieht.`"
     ),
     "block:writebox": (
         "Offener Rahmen für freies Schreiben ohne feste Lösung: der Blockinhalt ist ein optionaler "
@@ -861,6 +868,12 @@ PROSE_SECTIONS: dict[str, str] = {
         "erscheinen einheitlich als `0,5 P` bzw. `1,5 P`. Sind alle Teilaufgaben bepunktet, ergibt ihre Summe die Punktzahl "
         "der Aufgabe; ein zusätzlich gesetztes `points` an der Aufgabe muss genau dieser Summe "
         "entsprechen (`PK001`). Nur einen Teil der Teilaufgaben zu bepunkten ist ein Fehler (`PK004`)."
+    ),
+    "option:id": (
+        "Name der Aufgabe bzw. Teilaufgabe für Verweise aus einer Selbsteinschätzung (`:::selfcheck`, "
+        "`-> id` am Ende einer Aussage). Wird nicht angezeigt; dort erscheint stattdessen die aktuelle "
+        "Nummer (`4`, `4b`), auch nach dem Umsortieren. Jede `id` darf im Dokument nur einmal "
+        "vorkommen (`TR002`)."
     ),
     "option:time": (
         "Geschätzte Bearbeitungszeit, wird als `X min` ausgegeben. Freier Textwert -- üblich, aber "
