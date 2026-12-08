@@ -140,6 +140,48 @@ def test_build_presentation_template_uses_pagebreak_not_framebreak_between_disti
     assert "-+" not in content
 
 
+@pytest.mark.parametrize(
+    "document_type",
+    [DOCUMENT_TYPE_WORKSHEET, DOCUMENT_TYPE_PRESENTATION, DOCUMENT_TYPE_EXAM, DOCUMENT_TYPE_KURZENTWURF],
+)
+def test_templates_with_comment_syntax_show_an_example_comment(document_type):
+    """Jede Vorlage, deren Format `%%`-Kommentare kennt, zeigt eine eigene Kommentarzeile."""
+    from app.core.inline_markup.spans import COMMENT_PATTERN, comment_only_line_indices
+
+    content = build_new_document_content(document_type, {})
+
+    assert COMMENT_PATTERN.search(content)
+    assert comment_only_line_indices(content)
+
+
+def test_presentation_template_comment_is_a_speaker_note_on_the_first_slide():
+    content = build_new_document_content(DOCUMENT_TYPE_PRESENTATION, {})
+    first_slide = content.split("\n--!\n")[0]
+
+    assert "%% Sprechernotiz:" in first_slide
+
+
+def test_markdown_template_uses_html_comment_and_schild_keeps_frontmatter_comments():
+    """Schlichtes Markdown kennt kein `%%` (dort ``<!-- -->``); Schilder haben nur YAML-`#`."""
+    markdown = build_new_document_content(DOCUMENT_TYPE_MARKDOWN, {})
+    schild = build_new_document_content(DOCUMENT_TYPE_SCHILD, {})
+
+    assert "<!--" in markdown and "-->" in markdown
+    assert "%%" not in markdown
+    assert "# hoch | quer" in schild
+    assert "%%" not in schild
+
+
+@pytest.mark.parametrize("document_type", [DOCUMENT_TYPE_WORKSHEET, DOCUMENT_TYPE_PRESENTATION])
+def test_worksheet_and_presentation_templates_validate_without_errors(document_type):
+    from app.core.blatt_validator import inspect_markdown_text
+
+    content = build_new_document_content(document_type, {})
+    inspected = inspect_markdown_text(content, document_type=document_type)
+
+    assert [d.code for d in inspected.diagnostics if d.severity == "error"] == []
+
+
 def test_build_kurzentwurf_template_contains_yaml_identity_keys():
     content = build_new_document_content(DOCUMENT_TYPE_KURZENTWURF, {"default_subject": "Informatik"})
 

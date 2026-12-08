@@ -1231,7 +1231,10 @@ PROSE_SECTIONS: dict[str, str] = {
     "inline_mark:comment": (
         "`%%Text%%` markiert einen Autor:innen-Kommentar: der eingeschlossene Text erscheint in "
         "**keiner** Ausgabe (weder Vorschau noch PDF) und darf beliebiges Markup oder Formeln "
-        "enthalten, ohne dass diese ausgewertet werden. Steht in einer Zeile nur ein Kommentar (auch "
+        "enthalten, ohne dass diese ausgewertet werden. Einzige Ausnahme: Im PPTX-Export einer "
+        "Präsentation werden alle Kommentare einer Folie zu ihren **Sprechernotizen** (im "
+        "Präsentatormodus sichtbar), auch bei Bild-Folien; jede Schrittfolie (`-+`) zeigt die Notizen der "
+        "ganzen Folie. Steht in einer Zeile nur ein Kommentar (auch "
         "ein mehrzeiliger), zählt diese Zeile gar nicht: Sie trennt keinen Absatz und hinterlässt keine "
         "Leerzeile -- auch nicht im Kurzentwurf. Solche Zeilen sind auch nie Struktur: Ein "
         "mehrzeiliger Kommentar darf ganze Blöcke samt `:::`-Zeilen, Kontrollmarker wie `-+` "

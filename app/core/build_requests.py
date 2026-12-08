@@ -60,6 +60,8 @@ class WorksheetBuildRequest:
     """Lernhilfen-Anhang (`help_cards_appendix.HELP_APPENDIX_*`), nur bei PDF; siehe `build_worksheet`."""
     presentation_handout: int = HANDOUT_OFF
     """Folien pro A4-Seite (`presentation_handout.HANDOUT_OPTIONS`), nur Präsentation + PDF."""
+    slide_notes_out: list | None = None
+    """Ausgabeliste für Sprechernotizen je Folie (siehe `build_worksheet`), z. B. für PPTX."""
 
 
 @dataclass(frozen=True)
@@ -105,6 +107,7 @@ def build_worksheet_from_request(request: WorksheetBuildRequest):
         target_policy=request.target_policy,
         help_appendix=request.help_appendix,
         presentation_handout=request.presentation_handout,
+        slide_notes_out=request.slide_notes_out,
         **request.design.as_kwargs(),
     )
 

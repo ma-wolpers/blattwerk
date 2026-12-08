@@ -24,6 +24,7 @@ Dauer: 90 Minuten
 Hilfsmittel: Hilfsmittel eintragen
 ---
 
+%% Kommentar: nur im Quelltext sichtbar, erscheint nicht im Export. %%
 :::task points=4 afb=1
 Formuliere hier die erste Aufgabe.
 :::

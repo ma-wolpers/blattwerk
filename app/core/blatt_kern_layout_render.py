@@ -76,8 +76,13 @@ def render_html(
     cache=None,
     word_notes_out=None,
     document_type="worksheet",
+    slide_notes_out=None,
 ):
     """Baut das vollständige HTML-Dokument inklusive Styles und Header/Footer.
+
+    `slide_notes_out` (nur Folien-Layouts): optionale Ausgabeliste, die pro
+    ``.ab-slide``-Section die Sprechernotiz aufnimmt (`_render_presentation_html`,
+    `presentation_slide_notes`); bei Arbeitsblättern bleibt sie unberührt.
 
     `word_notes_out` ist eine optionale, mutable Ausgabeliste (Muster wie
     `diagnostics_out` in `build_worksheet`): jede beim Rendern des Bodys
@@ -126,6 +131,7 @@ def render_html(
             presentation_section_separator=presentation_section_separator,
             presentation_hide_future_sections=presentation_hide_future_sections,
             presentation_ignore_framebreaks=presentation_ignore_framebreaks,
+            slide_notes_out=slide_notes_out,
         ))
 
     # Einmal aufgelöst, danach sichtbar weitergegeben (Labels, `<html lang>`, Datumsformat).

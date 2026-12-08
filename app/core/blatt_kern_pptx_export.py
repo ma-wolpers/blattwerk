@@ -38,6 +38,7 @@ from ..styles.blatt_styles import page_size_cm
 from .blatt_kern_pptx_export_editable import EditableExportUnavailable, extract_slide_elements
 from .blatt_validator_types import BuildDiagnostic
 from .pptx_font_hint import bundled_font_hint
+from .pptx_speaker_notes import apply_speaker_notes
 from .build_requests import WorksheetBuildRequest, build_worksheet_from_request
 from .document_type_registry import DOCUMENT_TYPE_PRESENTATION
 from .pdf_raster import rasterize_pdf, temp_pdf_path
@@ -126,27 +127,48 @@ def build_presentation_pptx(
     )
 
 
-def _build_presentation_pptx_editable(
-    *,
-    input_path: Path,
-    output_path: Path,
-    page_format: str,
-    print_profile: str,
-    design,
-    include_solutions: bool,
-    black_screen_mode: str,
-    presentation_section_separator: str,
-    presentation_hide_future_sections: bool,
-    presentation_ignore_framebreaks: bool,
-    metadata_defaults: dict | None,
-    copyright_text_override: str | None,
-    diagnostics_out,
-) -> None:
+def _render_presentation_source(output_path: Path, diagnostics_out, build_kwargs: dict) -> list[str]:
+    """Rendert die Präsentation über die normale Pipeline nach ``output_path`` (HTML oder PDF).
+
+    Die eine Stelle, an der beide PPTX-Wege ihren `WorksheetBuildRequest`
+    bauen; sie unterscheiden sich nur im Zwischenformat (editierbar: HTML,
+    Raster: PDF).
+
+    Args:
+        output_path: temporäre ``.html``- oder ``.pdf``-Datei.
+        diagnostics_out: Diagnoseliste des Exports (wird weitergereicht).
+        build_kwargs: die Render-Optionen aus `build_presentation_pptx`
+            (Feldnamen von `WorksheetBuildRequest`).
+
+    Returns:
+        Sprechernotizen je gerenderter Folie (``slide_notes_out``,
+        `presentation_slide_notes`), für `apply_speaker_notes`.
+    """
+    slide_notes: list[str] = []
+    request_kwargs = {**build_kwargs, "metadata_defaults": build_kwargs.get("metadata_defaults") or {}}
+    build_worksheet_from_request(
+        WorksheetBuildRequest(
+            output_path=output_path,
+            diagnostics_out=diagnostics_out,
+            slide_notes_out=slide_notes,
+            document_type=DOCUMENT_TYPE_PRESENTATION,
+            **request_kwargs,
+        )
+    )
+    return slide_notes
+
+
+def _build_presentation_pptx_editable(*, output_path: Path, diagnostics_out, **build_kwargs) -> None:
     """Stage A/B: real text-box/image-shape export via
     `blatt_kern_pptx_export_editable.py`. Raises
     `EditableExportUnavailable` (Stage C trigger) if the pipeline can't
     even start -- callers handle that by falling back to the raster path,
     this function itself never does.
+
+    `build_kwargs` sind die Render-Optionen aus `build_presentation_pptx`
+    (siehe `_render_presentation_source`). Jede PPTX-Folie entspricht genau
+    einer ``.ab-slide``-Section, die Sprechernotizen passen also immer
+    (`apply_speaker_notes`).
     """
 
     try:
@@ -157,31 +179,13 @@ def _build_presentation_pptx_editable(
             "python-pptx ist nicht installiert. Installiere es mit: pip install python-pptx"
         ) from exc
 
-    slide_width_emu, slide_height_emu = _slide_size_emu(page_format)
+    slide_width_emu, slide_height_emu = _slide_size_emu(build_kwargs["page_format"])
 
     with tempfile.NamedTemporaryFile(suffix=".html", delete=False) as tmp:
         temp_html_path = Path(tmp.name)
 
     try:
-        build_worksheet_from_request(
-            WorksheetBuildRequest(
-                input_path=input_path,
-                output_path=temp_html_path,
-                include_solutions=include_solutions,
-                page_format=page_format,
-                print_profile=print_profile,
-                design=design,
-                metadata_defaults=metadata_defaults or {},
-                copyright_text_override=copyright_text_override,
-                black_screen_mode=black_screen_mode,
-                diagnostics_out=diagnostics_out,
-                presentation_section_separator=presentation_section_separator,
-                presentation_hide_future_sections=presentation_hide_future_sections,
-                presentation_ignore_framebreaks=presentation_ignore_framebreaks,
-                document_type=DOCUMENT_TYPE_PRESENTATION,
-            )
-        )
-
+        slide_notes = _render_presentation_source(temp_html_path, diagnostics_out, build_kwargs)
         results = extract_slide_elements(temp_html_path, slide_width_emu, slide_height_emu)
     finally:
         try:
@@ -222,6 +226,7 @@ def _build_presentation_pptx_editable(
                 )
             )
 
+    apply_speaker_notes(prs.slides, slide_notes, diagnostics_out)
     font_hint = bundled_font_hint(results)
     if font_hint is not None and diagnostics_out is not None:
         diagnostics_out.append(font_hint)
@@ -339,29 +344,16 @@ def build_editable_slide(slide, elements) -> None:
                 run.font.name = text_run.font_name
 
 
-def _build_presentation_pptx_raster(
-    *,
-    input_path: Path,
-    output_path: Path,
-    page_format: str,
-    print_profile: str,
-    design,
-    include_solutions: bool,
-    black_screen_mode: str,
-    presentation_section_separator: str,
-    presentation_hide_future_sections: bool,
-    presentation_ignore_framebreaks: bool,
-    metadata_defaults: dict | None,
-    copyright_text_override: str | None,
-    diagnostics_out,
-    render_dpi: int,
-) -> None:
+def _build_presentation_pptx_raster(*, output_path: Path, diagnostics_out, render_dpi: int, **build_kwargs) -> None:
     """Stage C / default path: render every page of the document to an
     image and write a .pptx file. Each rendered page becomes one slide --
     the slide dimensions match the chosen page_format so the images fill
-    the slides exactly without borders. Unchanged from before the
-    experimental editable export existed; this is what `editable=False`
+    the slides exactly without borders. This is what `editable=False`
     (the default) always runs, and what `editable=True` falls back to.
+
+    `build_kwargs` sind die Render-Optionen aus `build_presentation_pptx`
+    (siehe `_render_presentation_source`). Sprechernotizen kommen dazu, solange
+    PDF-Seiten und Folien 1:1 passen (`apply_speaker_notes`, sonst `PPTX004`).
     """
 
     try:
@@ -375,24 +367,7 @@ def _build_presentation_pptx_raster(
 
     # 1. Render to a temporary PDF via the normal pipeline
     with temp_pdf_path() as pdf_path:
-        build_worksheet_from_request(
-            WorksheetBuildRequest(
-                input_path=input_path,
-                output_path=pdf_path,
-                include_solutions=include_solutions,
-                page_format=page_format,
-                print_profile=print_profile,
-                design=design,
-                metadata_defaults=metadata_defaults or {},
-                copyright_text_override=copyright_text_override,
-                black_screen_mode=black_screen_mode,
-                diagnostics_out=diagnostics_out,
-                presentation_section_separator=presentation_section_separator,
-                presentation_hide_future_sections=presentation_hide_future_sections,
-                presentation_ignore_framebreaks=presentation_ignore_framebreaks,
-                document_type=DOCUMENT_TYPE_PRESENTATION,
-            )
-        )
+        slide_notes = _render_presentation_source(pdf_path, diagnostics_out, build_kwargs)
 
         # 2. Convert each PDF page to a PIL image
         slide_images = rasterize_pdf(pdf_path, render_dpi)
@@ -401,7 +376,7 @@ def _build_presentation_pptx_raster(
         raise ValueError("Das Dokument hat keine Seiten – PPTX kann nicht erstellt werden.")
 
     # 3. Build the PPTX
-    slide_width_emu, slide_height_emu = _slide_size_emu(page_format)
+    slide_width_emu, slide_height_emu = _slide_size_emu(build_kwargs["page_format"])
 
     prs = Presentation()
     prs.slide_width = Emu(slide_width_emu)
@@ -426,5 +401,6 @@ def _build_presentation_pptx_raster(
             height=Emu(slide_height_emu),
         )
 
+    apply_speaker_notes(prs.slides, slide_notes, diagnostics_out)
     output_path.parent.mkdir(parents=True, exist_ok=True)
     prs.save(str(output_path))

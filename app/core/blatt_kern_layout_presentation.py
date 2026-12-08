@@ -15,6 +15,7 @@ from .inline_markup.style_spans import collect_inline_style_fonts
 from .blatt_kern_layout_columns import render_body_with_columns
 from .document_language import DEFAULT_LANGUAGE, html_lang, resolve_document_language
 from .mathjax_support import PROFILE_DOCUMENT, mathjax_head
+from .presentation_slide_notes import share_notes_within_logical_slides, slide_notes_text
 from .blatt_kern_shared import (
     annotate_standalone_subtasks,
     annotate_task_help_references,
@@ -22,6 +23,10 @@ from .blatt_kern_shared import (
     format_meta_line,
     is_hole_punch_layout_enabled,
 )
+
+
+_BLACK_SLIDE_HTML = "<section class='ab-slide ab-slide-black'></section>"
+"""Leere schwarze Folie (`black_screen_mode` before/after/both), ohne Notiz."""
 
 
 def _is_layout_control_block(block_type):
@@ -39,6 +44,10 @@ def _build_presentation_slides(
     """Build slide payloads from block stream, including frame-duplication markers.
 
     `language` is the resolved document language, passed on to every block.
+
+    Jede Folie trägt unter ``"notes"`` ihre Sprechernotizen (`%%Kommentare%%`,
+    `presentation_slide_notes`); Schrittfolien teilen die Notizen ihrer
+    ganzen logischen Folie.
 
     `ignore_framebreaks=True` treats `-+`-Marker (framebreak) als reines
     No-Op statt eine neue, den bisherigen Inhalt behaltende Folie zu
@@ -91,6 +100,7 @@ def _build_presentation_slides(
                 "body": body_html,
                 "logical_slide_number": logical_slide_number,
                 "hide_slide_chrome": bool(current_hide_slide_chrome),
+                "notes": slide_notes_text(current_blocks),
             }
         )
         current_hide_slide_chrome = False
@@ -121,6 +131,7 @@ def _build_presentation_slides(
         _append_slide_block(block_type, options, content)
 
     _flush_slide(clear_blocks=True)
+    share_notes_within_logical_slides(slides)
     return slides
 
 
@@ -138,7 +149,15 @@ def _render_presentation_html(
     presentation_section_separator,
     presentation_hide_future_sections,
     presentation_ignore_framebreaks=False,
+    slide_notes_out=None,
 ):
+    """Rendert das vollständige Präsentations-HTML, eine ``.ab-slide``-Section pro Folie.
+
+    `slide_notes_out` ist eine optionale, mutable Ausgabeliste (Muster wie
+    ``word_notes_out``): pro ausgegebener Section genau ein Notiztext in
+    DOM-Reihenfolge, Black-Screens mit ``""``. Index *i* gehört damit zur
+    *i*-ten Folie in PDF/PPTX (siehe `presentation_slide_notes`).
+    """
     hole_punch_enabled = is_hole_punch_layout_enabled(meta)
     printable_width_cm = resolve_printable_width_cm(
         page_format,
@@ -199,10 +218,16 @@ def _render_presentation_html(
         for slide in slides
     )
     slide_html_parts = []
+    section_notes = []
+
+    def _add_section(section_html, notes=""):
+        slide_html_parts.append(section_html)
+        section_notes.append(notes)
+
     black_screen_mode = str(black_screen_mode or "none").strip().lower()
 
     if black_screen_mode in {"before", "both"}:
-        slide_html_parts.append("<section class='ab-slide ab-slide-black'></section>")
+        _add_section(_BLACK_SLIDE_HTML)
 
     for index, slide in enumerate(slides, start=1):
         current_section_index = slide_section_indices[index - 1]
@@ -278,16 +303,19 @@ def _render_presentation_html(
         bottom_chrome_html = (
             f"<div data-block-type='chrome'>{bottom_chrome_source}</div>" if bottom_chrome_source else ""
         )
-        slide_html_parts.append(
+        _add_section(
             "<section class='ab-slide'>"
             f"{top_chrome_html}"
             f"<div class='ab-slide-body'>{slide.get('body', '')}</div>"
             f"{bottom_chrome_html}"
-            "</section>"
+            "</section>",
+            slide.get("notes", ""),
         )
 
     if black_screen_mode in {"after", "both"}:
-        slide_html_parts.append("<section class='ab-slide ab-slide-black'></section>")
+        _add_section(_BLACK_SLIDE_HTML)
+    if slide_notes_out is not None:
+        slide_notes_out.extend(section_notes)
 
     stylesheet = build_stylesheet(
         page_format,

@@ -135,8 +135,14 @@ def build_worksheet(
     target_policy=None,
     help_appendix=HELP_APPENDIX_NONE,
     presentation_handout=HANDOUT_OFF,
+    slide_notes_out=None,
 ):
     """Erstellt aus einer Markdown-Datei eine HTML- oder PDF-Ausgabe.
+
+    `slide_notes_out`: optionale Ausgabeliste für Präsentationen, die pro
+    gerenderter Folie (DOM-Reihenfolge, Black-Screens ``""``) die
+    Sprechernotiz aus den `%%Kommentaren%%` aufnimmt -- genutzt vom
+    PPTX-Export (`pptx_speaker_notes`). Ändert die Ausgabe selbst nicht.
 
     `presentation_handout` (`presentation_handout.HANDOUT_OPTIONS`): mehr als 1
     setzt die gedruckten Folien auf der Staging-Arbeitsdatei zu 2/4/6 pro
@@ -209,6 +215,7 @@ def build_worksheet(
             cache=computation_cache,
             word_notes_out=word_notes,
             document_type=document_type,
+            slide_notes_out=slide_notes_out,
         )
         html = absolutize_local_image_sources(html, md_file.parent)
         html = apply_image_size_options(html)

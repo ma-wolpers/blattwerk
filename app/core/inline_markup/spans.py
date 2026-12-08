@@ -135,6 +135,35 @@ def comment_only_line_indices(text: str) -> frozenset[int]:
     return frozenset(indices)
 
 
+def comment_texts(text: str) -> list[str]:
+    """Inhalte aller geschlossenen `%%…%%`-Kommentare in Textreihenfolge.
+
+    Dieselben Fundstellen, die `strip_comments` entfernt (`COMMENT_PATTERN`,
+    escape-bewusst; ein nicht geschlossenes `%%` liefert nichts). Jede Zeile
+    eines mehrzeiligen Kommentars wird links und rechts getrimmt, leere
+    Kommentare entfallen. Genutzt für Sprechernotizen im PPTX-Export
+    (`presentation_slide_notes`).
+
+    Example:
+        >>> comment_texts("a %% erste %% b\\n%%  zweite\\n  Zeile %%\\n%%%%")
+        ['erste', 'zweite\\nZeile']
+
+    Args:
+        text: Rohtext eines Blocks (Kommentare noch enthalten).
+
+    Returns:
+        Kommentarinhalte ohne Begrenzer, leer ohne `%%`.
+    """
+    if not text or "%%" not in text:
+        return []
+    notes = []
+    for match in COMMENT_PATTERN.finditer(text):
+        note = "\n".join(line.strip() for line in match.group(1).splitlines()).strip()
+        if note:
+            notes.append(note)
+    return notes
+
+
 def strip_comments(text: str) -> tuple[str, list[ParseDiagnostic]]:
     """Entfernt jeden `%%...%%`-Kommentar vollständig aus `text`.
 

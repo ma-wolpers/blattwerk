@@ -19,6 +19,29 @@ from .document_type_registry import (
     DOCUMENT_TYPE_WORKSHEET,
     spec_for_type,
 )
+from .inline_markup.syntax import marker_spec_by_name
+
+_COMMENT_DELIMITER = marker_spec_by_name("comment").levels[0].delimiter
+"""`%%` aus der Inline-Syntax-Registry (eine Quelle mit Parser und Editor-Taste)."""
+
+_EXPORT_HIDDEN_NOTE = "Kommentar: nur im Quelltext sichtbar, erscheint nicht im Export."
+"""Beispielkommentar der Vorlagen, deren Kommentare nirgends ausgegeben werden."""
+
+
+def _comment_line(text: str) -> str:
+    """Eine eigenständige Kommentarzeile im Blattwerk-Dialekt (``%% text %%`` + Zeilenumbruch).
+
+    Jede Vorlage, deren Format `%%`-Kommentare kennt, zeigt so ein Beispiel
+    (Arbeitsblatt, Präsentation, Klausur, Kurzentwurf). Eine Zeile, die nur
+    aus einem Kommentar besteht, verschwindet beim Rendern spurlos
+    (`drop_comment_only_lines`) und ist nie Struktur
+    (`comment_only_line_indices`), darf also überall stehen.
+
+    Example:
+        >>> _comment_line("Notiz")
+        '%% Notiz %%\\n'
+    """
+    return f"{_COMMENT_DELIMITER} {text} {_COMMENT_DELIMITER}\n"
 
 
 def get_new_document_title(document_type: str, preferences: Mapping[str, object] | None = None) -> str:
@@ -78,6 +101,7 @@ def _build_worksheet_template(preferences: Mapping[str, object]) -> str:
     return (
         "\n".join(metadata_lines)
         + "\n\n"
+        + _comment_line(_EXPORT_HIDDEN_NOTE)
         + ":::material title=\"Hinweis\"\n"
         + "Arbeite sauber und lies jede Aufgabe genau.\n"
         + ":::\n\n"
@@ -97,7 +121,9 @@ def _build_presentation_template(preferences: Mapping[str, object]) -> str:
         + "--# Einstieg\n"
         + ":::task title=\"Einstieg\"\n"
         + "Starte hier mit der ersten Folie.\n"
-        + ":::\n\n"
+        + ":::\n"
+        + _comment_line("Sprechernotiz: steht im PPTX-Export als Notiz dieser Folie (Präsentatormodus).")
+        + "\n"
         + "--!\n"
         + ":::task title=\"Weiterführung\"\n"
         + "Führe hier den nächsten Gedanken aus.\n"
@@ -123,6 +149,7 @@ def _build_exam_template(preferences: Mapping[str, object]) -> str:
     return (
         "\n".join(metadata_lines)
         + "\n\n"
+        + _comment_line(_EXPORT_HIDDEN_NOTE)
         + ":::task points=4 afb=1\n"
         + "Formuliere hier die erste Aufgabe.\n"
         + ":::\n\n"
@@ -172,6 +199,7 @@ def _build_kurzentwurf_template(preferences: Mapping[str, object]) -> str:
         + "U> LSG; Tafel\n\n"
         + "#erarbeitung t=20\n"
         + "S> Fachlichen Lernschritt eintragen\n"
+        + _comment_line(_EXPORT_HIDDEN_NOTE)
         + "A>\n"
         + "s< bearbeiten die Leitfrage mithilfe des Materials.\n"
         + "U> GA; Arbeitsblatt eintragen\n\n"
@@ -206,7 +234,15 @@ def _build_schild_template(preferences: Mapping[str, object]) -> str:
 
 
 def _build_markdown_template(preferences: Mapping[str, object]) -> str:
-    return f"# {get_new_document_title(DOCUMENT_TYPE_MARKDOWN, preferences)}\n\nText eintragen.\n"
+    """Neues schlichtes Markdown: Überschrift, HTML-Kommentar als Beispiel, Platzhaltertext.
+
+    Schlichtes Markdown rendert ohne Blattwerk-Inline-Markup
+    (`plain_markdown_render`), `%%` wäre dort sichtbarer Text. Der
+    Markdown-eigene Kommentar ist ``<!-- … -->``; er wird als rohes HTML
+    durchgereicht und bleibt unsichtbar.
+    """
+    title = get_new_document_title(DOCUMENT_TYPE_MARKDOWN, preferences)
+    return f"# {title}\n\n<!-- {_EXPORT_HIDDEN_NOTE} -->\nText eintragen.\n"
 
 
 TEMPLATE_BUILDERS: dict[str, Callable[[Mapping[str, object]], str]] = {
