@@ -37,6 +37,7 @@ statt ihn mit einem generischeren Block nachzubauen. Zum Beispiel:
 - Multiple-Choice-/Wahr-Falsch-Fragen → `:::mc`, nicht `:::task` mit handgeschriebener Liste.
 - Zuordnungsaufgaben → `:::matching`, nicht `:::table` mit zwei Spalten.
 - Lückentexte → `:::cloze`, nicht `:::task` mit Freitext-Lücken.
+- Ankreuzlisten mit gemeinsamen Spalten (auch Bewertungskriterien mit „nicht/teilweise/voll“) → `:::checkgrid`, nicht eine Markdown-Tabelle mit ☐-Zeichen. Ohne `correct` bleibt eine Zeile ungewertet; die Textspalte hat keinen Kopf, eine Einleitung wie „In eurer Präsentation …“ steht deshalb als fette Zeile darüber.
 - Mehrteilige a)/b)/c)-Aufgaben → mehrere `:::subtask`-Blöcke direkt nach dem `:::task` (werden automatisch gelettert), nicht eine handgeschriebene Liste (`- a) ... b) ...`) innerhalb eines einzelnen `:::task`-Blocks.
 
 Die dedizierten Blocktypen bringen automatisches Layout, konsistente Lösungsdarstellung
