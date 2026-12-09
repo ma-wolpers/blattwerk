@@ -206,8 +206,8 @@ class BlattwerkAppEditorMarkersMixin(BlattwerkAppEditorMultiCursorMixin):
         1. `replace_start`/`replace_end` werden VOR jeder Mutation zu
            konkreten `"zeile.spalte"`-Strings aufgelöst -- sie beziehen
            sich auf die ALTE Selektion, deren Zeilenlänge sich durch das
-           gleich folgende `delete()` ändert.
-        2. `select_from`/`select_to` werden dagegen ERST NACH `insert()`
+           gleich folgende Ersetzen ändert.
+        2. `select_from`/`select_to` werden dagegen ERST NACH dem Ersetzen
            aufgelöst -- sie beziehen sich auf `edit.replacement`, dessen
            Länge von der alten Selektion abweichen kann (z. B.
            `*Welt*` -> `**Welt**`); vor dem Einfügen existiert dieser
@@ -216,6 +216,10 @@ class BlattwerkAppEditorMarkersMixin(BlattwerkAppEditorMultiCursorMixin):
         mit einem echten Tk-`Text`-Widget als reale Bugs gefunden.
         Ist die neue Auswahl leer (`select_start == select_end`), steht danach
         nur der Cursor dort.
+
+        Die Änderung ist genau ein Rückgängig-Schritt (Taste wie Menü): ein
+        `replace` zwischen zwei Trennmarken. Früher liefen `delete` und `insert`
+        getrennt, ein Strg+Z ließ dann den Text ohne Auswahl und ohne Marker stehen.
         """
         replace_start = self.editor_widget.index(
             f"{sel_first} -{edit.strip_left}c" if edit.strip_left else sel_first
@@ -224,8 +228,12 @@ class BlattwerkAppEditorMarkersMixin(BlattwerkAppEditorMultiCursorMixin):
             f"{sel_last} +{edit.strip_right}c" if edit.strip_right else sel_last
         )
 
-        self.editor_widget.delete(replace_start, replace_end)
-        self.editor_widget.insert(replace_start, edit.replacement)
+        # Ein Rückgängig-Schritt: `replace` statt delete+insert (Tk trennt sonst beide),
+        # Trennmarken davor/danach, damit ein reines Einfügen (leere Auswahl) nicht mit
+        # gerade Getipptem verschmilzt.
+        self.editor_widget.edit_separator()
+        self.editor_widget.replace(replace_start, replace_end, edit.replacement)
+        self.editor_widget.edit_separator()
 
         select_from = self.editor_widget.index(f"{replace_start} +{edit.select_start}c")
         select_to = self.editor_widget.index(f"{replace_start} +{edit.select_end}c")

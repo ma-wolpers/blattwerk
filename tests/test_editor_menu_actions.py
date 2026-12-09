@@ -138,3 +138,35 @@ def test_every_key_row_is_bound_on_the_editor(tmp_path, tk_root):
     app = _open(tk_root, tmp_path, "a\n")
     bound = {entry[0].binding_id for entry in app._editor_keys._entries}
     assert bound == {f"editor.{command.binding_id}" for command in app._editor_commands() if command.on_key is not None}
+
+
+def test_one_undo_step_reverts_a_marker_key_and_a_menu_action(tmp_path, tk_root):
+    """Ein Strg+Z nimmt Formatieren und Kommentieren mit einem Cursor ganz zurück (Taste und Menü)."""
+    app = _open(tk_root, tmp_path, "ab cd\n")
+    app.editor_widget.tag_add("sel", "1.0", "1.2")
+    press_key(app.editor_widget, "asterisk", char="*")
+    assert _value(app) == "*ab* cd\n"
+    press_key(app.editor_widget, "z", state=CTRL)
+    assert _value(app) == "ab cd\n"
+
+    app.editor_widget.mark_set("insert", "1.3")
+    app._on_editor_marker_menu("caret")
+    assert _value(app) == "ab ^{}cd\n"
+    press_key(app.editor_widget, "z", state=CTRL)
+    assert _value(app) == "ab cd\n"
+
+    app._on_editor_comment_menu()
+    assert _value(app) == "%%ab cd%%\n"
+    press_key(app.editor_widget, "z", state=CTRL)
+    assert _value(app) == "ab cd\n"
+
+
+def test_menu_pair_after_typing_is_its_own_undo_step(tmp_path, tk_root):
+    """Ein leeres Paar direkt nach dem Tippen verschmilzt nicht mit dem Getippten."""
+    app = _open(tk_root, tmp_path, "ab\n")
+    app.editor_widget.mark_set("insert", "1.2")
+    app.editor_widget.insert("insert", "x")  # wie Tks Klassenbindung beim Tippen
+    app._on_editor_marker_menu("star")
+    assert _value(app) == "abx**\n"
+    press_key(app.editor_widget, "z", state=CTRL)
+    assert _value(app) == "abx\n"
