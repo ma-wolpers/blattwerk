@@ -33,7 +33,7 @@ Verbindliche Regeln:
 6. Zentrale UI-Steuerung
 - Tasten stehen nur in den Tabellen, die sie binden: Fenster-Tasten (modusabhaengig) in `app/ui/blatt_shortcuts.py`, Tasten des Schreibbereichs (inkl. Menue „Bearbeiten“) in `app/ui/editor_commands.py`, Rueckgaengig/Wiederholen/Zwischenablage in bw-guis `MULTICURSOR_COMMANDS`. Vertrag: bw-gui `KeyBindingDefinition`/`KeySpec` (Bruecke `bw_libs/ui_contract/keybinding.py`).
 - Neue Shortcuts kommen zuerst in eine dieser Tabellen. Menueeintraege mit Taste entstehen daraus (`_intent_command`/`_intent_radio` bzw. die Befehlstabelle), die Kuerzeluebersicht ueber `app/ui/shortcut_overview.py`; Tastentext wird nie von Hand geschrieben.
-- Pop-ups: bw-gui-Dialogbausteine (Regel 7). Der Pop-up-Vertrag `bw_gui.contracts.popup` (Bruecke `bw_libs/ui_contract/popup.py`) wird derzeit nicht genutzt.
+- Pop-ups: bw-gui-Dialogbausteine (Regel 7); eine eigene Pop-up-Policy gibt es in Blattwerk nicht.
 
 7. Strict bw-gui-only-Policy
 - Keine lokale tkinter/ttk-Widgetimplementierung in Repos.

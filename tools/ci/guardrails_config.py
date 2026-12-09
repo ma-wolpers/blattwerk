@@ -77,7 +77,6 @@ GUARDRAIL_RELEVANT_PATHS = {
     "app/ui/blatt_ui_style.py",
     "app/ui/export_dialog.py",
     "bw_libs/ui_contract/keybinding.py",
-    "bw_libs/ui_contract/popup.py",
     "bw_libs/ui_contract/hsm.py",
     "bw_libs/ui_contract/laufkern.py",
     "bw_libs/app_paths.py",
