@@ -57,11 +57,16 @@ def render_schild_guide(catalog: MarkdownConventionCatalog) -> str:
         "der Text steht – mittig und so groß wie möglich. Typisch: Begriffe für eine Sortier- oder "
         "Zuordnungsaufgabe, Stationsschilder, Tafelüberschriften.",
         "## 1. Schnellstart\n\n" + _fenced(example),
-        "## 2. Schilder trennen\n\n"
+        "## 2. Schilder trennen und formatieren\n\n"
         f"Schilder werden durch eine Zeile getrennt, die nur `{SEPARATOR}` enthält. Leerzeilen um "
         "den Trenner sind egal. Ein Zeilenumbruch *innerhalb* eines Schilds bleibt als Umbruch "
-        "erhalten; sonst bricht Blattwerk nur zwischen Wörtern um – Wörter werden nie getrennt. "
-        "Der Text wird nicht als Markdown gelesen: `**`, `#` usw. erscheinen wörtlich.",
+        "erhalten; sonst bricht Blattwerk nur zwischen Wörtern um – Wörter werden nie getrennt.\n\n"
+        "Der Text kennt dieselbe Formatierung wie eine Kurzentwurf-Zelle: `**fett**`, `*kursiv*`, "
+        "`==markiert==` usw., eine Zeile mit `- ` am Anfang ist ein Aufzählungspunkt, `1.` oder `a)` "
+        "beginnen eine nummerierte Liste, eine Leerzeile beginnt einen neuen Absatz mit Abstand, "
+        "`%% … %%` ist ein Kommentar, der nicht gedruckt wird. Reiner Text steht mittig; ein Schild "
+        "mit Liste steht linksbündig als Block in der Mitte. Formeln (`$…$`) werden in Schildern "
+        "nicht gesetzt und erscheinen wörtlich.",
         "## 3. Optionen im Frontmatter\n\n" + _options_table() + "\n\n"
         "Ungültige Werte gelten als Standardwert und werden gemeldet (`SBW003`).",
         "## 4. Wie die Schriftgröße bestimmt wird\n\n"

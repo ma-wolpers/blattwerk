@@ -6,8 +6,14 @@ Semantik (Dokumenttyp `schild`, Pipeline `PIPELINE_SCHILD`):
   die (nach `strip()`) exakt `---` ist. Jedes nicht-leere Stück ist ein
   Schild. Ein Zeilenumbruch *innerhalb* eines Schilds bleibt als erzwungener
   Umbruch erhalten (`<br>`); sonst bricht der Browser nur zwischen Wörtern um.
-* **Kein Markdown:** Der Schildtext wird nur HTML-escaped, nicht als Markdown
-  gerendert. Ein Schild ist ein Begriff oder Satz, keine formatierte Seite.
+* **Formatierung:** Der Schildtext läuft durch denselben Kurztext-Renderer wie
+  Kurzentwurf-Zellen (`text_block_html.render_cell_text`): Inline-Markup aus
+  dem zentralen `inline_markup` (`**fett**`, `*kursiv*`, `==…==` …),
+  `-`/`1.`/`a)`-Listen, Leerzeile = Absatz mit Abstand, `%%`-Kommentare.
+  Ein Schild mit Liste steht als linksbündiger Block mittig im Schild
+  (Klasse `schild-text--block`), reiner Text bleibt zentriert.
+  `GRENZE(schild-formeln)`: `$…$` bleibt wörtlicher Text -- Schilder laden
+  kein MathJax, und das Fit-Script liefe vor dem Formelsatz.
 * **Frontmatter** (Standardwert in Klammern, ungültige Werte fallen still auf
   den Standard zurück -- der Validator `schild_validator.py` meldet sie):
   `ausrichtung: hoch|quer` (hoch), `fett: ja|nein` (ja), `rand: <mm>` (15),
@@ -42,6 +48,7 @@ from .blatt_kern_io_pdf import write_pdf_from_html
 from .export_staging import write_document_output
 from .export_path_guardrails import validate_export_output_path
 from .frontmatter import frontmatter_bounds, load_frontmatter_yaml
+from .text_block_html import CELL_GAP_CLASS, render_cell_text
 
 ORIENTATIONS = ("hoch", "quer")
 FONT_SIZE_MODES = ("einheitlich", "maximal")
@@ -67,6 +74,11 @@ html, body {{ margin: 0; padding: 0; background: #fff; }}
     font-family: Arial, "Segoe UI", sans-serif; font-weight: {weight};
     line-height: 1.2; overflow-wrap: normal; word-break: keep-all; hyphens: none;
 }}
+.schild-text--block {{ width: auto; max-width: 100%; text-align: left; }}
+.schild-text p, .schild-text ul, .schild-text ol {{ margin: 0.25em 0 0 0; }}
+.schild-text > :first-child {{ margin-top: 0; }}
+.schild-text ul, .schild-text ol {{ padding-left: 1.2em; }}
+.schild-text .{gap_class} {{ margin-top: 1.2em; }}
 """
 
 # Binärsuche je Schild; danach im Modus "einheitlich" das Minimum für alle.
@@ -75,9 +87,16 @@ _FIT_SCRIPT = """<script>
 (function () {
   var uniform = %s;
   var texts = Array.prototype.slice.call(document.querySelectorAll('.schild-text'));
+  function contentBox(box) {
+    var cs = window.getComputedStyle(box);
+    return {
+      w: box.clientWidth - parseFloat(cs.paddingLeft) - parseFloat(cs.paddingRight),
+      h: box.clientHeight - parseFloat(cs.paddingTop) - parseFloat(cs.paddingBottom)
+    };
+  }
   function fits(el) {
-    var box = el.parentNode;
-    return el.scrollWidth <= el.clientWidth && el.scrollHeight <= box.clientHeight;
+    var inner = contentBox(el.parentNode);
+    return el.scrollWidth <= el.clientWidth && el.offsetWidth <= inner.w && el.scrollHeight <= inner.h;
   }
   var sizes = texts.map(function (el) {
     var lo = 4, hi = 2000;
@@ -250,9 +269,23 @@ def parse_schild(text: str) -> ParsedSchildDocument:
 
 
 def _schild_html(schild: Schild) -> str:
-    """Ein Schild als `<section>`; Zeilenumbrüche werden zu `<br>`."""
-    inner = "<br>".join(escape(line) for line in schild.text.split("\n"))
-    return f'<section class="schild"><div class="schild-text">{inner}</div></section>'
+    """Ein Schild als `<section>` mit formatiertem Text.
+
+    Der Text geht durch `render_cell_text` (Absätze, `<br>`, Listen,
+    Inline-Markup; Escaping übernimmt `inline_markup` pro Run). Enthält das
+    Ergebnis eine Liste, bekommt der Textcontainer `schild-text--block` und
+    steht dadurch linksbündig, als Block mittig im Schild.
+
+    Args:
+        schild: Das zu rendernde Schild.
+
+    Returns:
+        HTML eines `section.schild` mit genau einem `div.schild-text`.
+    """
+    inner = render_cell_text(schild.text)
+    has_list = "<ul" in inner or "<ol" in inner
+    classes = "schild-text schild-text--block" if has_list else "schild-text"
+    return f'<section class="schild"><div class="{classes}">{inner}</div></section>'
 
 
 def render_schild_html(text: str) -> str:
@@ -270,6 +303,7 @@ def render_schild_html(text: str) -> str:
         height=height,
         margin=f"{options.rand_mm:g}",
         weight="bold" if options.fett else "normal",
+        gap_class=CELL_GAP_CLASS,
     )
     raw_title = parsed.meta.get("Titel")
     title = raw_title if isinstance(raw_title, str) and raw_title.strip() else "Schilder"

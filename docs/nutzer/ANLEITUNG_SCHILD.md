@@ -29,9 +29,11 @@ Erstes Schild
 Zweites Schild
 ```
 
-## 2. Schilder trennen
+## 2. Schilder trennen und formatieren
 
-Schilder werden durch eine Zeile getrennt, die nur `---` enthält. Leerzeilen um den Trenner sind egal. Ein Zeilenumbruch *innerhalb* eines Schilds bleibt als Umbruch erhalten; sonst bricht Blattwerk nur zwischen Wörtern um – Wörter werden nie getrennt. Der Text wird nicht als Markdown gelesen: `**`, `#` usw. erscheinen wörtlich.
+Schilder werden durch eine Zeile getrennt, die nur `---` enthält. Leerzeilen um den Trenner sind egal. Ein Zeilenumbruch *innerhalb* eines Schilds bleibt als Umbruch erhalten; sonst bricht Blattwerk nur zwischen Wörtern um – Wörter werden nie getrennt.
+
+Der Text kennt dieselbe Formatierung wie eine Kurzentwurf-Zelle: `**fett**`, `*kursiv*`, `==markiert==` usw., eine Zeile mit `- ` am Anfang ist ein Aufzählungspunkt, `1.` oder `a)` beginnen eine nummerierte Liste, eine Leerzeile beginnt einen neuen Absatz mit Abstand, `%% … %%` ist ein Kommentar, der nicht gedruckt wird. Reiner Text steht mittig; ein Schild mit Liste steht linksbündig als Block in der Mitte. Formeln (`$…$`) werden in Schildern nicht gesetzt und erscheinen wörtlich.
 
 ## 3. Optionen im Frontmatter
 

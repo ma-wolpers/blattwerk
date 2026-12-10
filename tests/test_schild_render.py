@@ -65,6 +65,21 @@ def test_html_has_one_section_per_sign_and_escapes_text():
     assert "Zwei<br>Zeilen" in html
 
 
+def test_html_formats_text_with_shared_short_text_renderer():
+    html = render_schild_html(_doc("**Wer** bin ich?\n- Auf **Zehntel**\n- zwei\n\na) eins\nb) zwei\n---\nNur Text\n"))
+    assert "<strong>Wer</strong> bin ich?" in html
+    assert '<ul class="cell-list"><li>Auf <strong>Zehntel</strong></li><li>zwei</li></ul>' in html
+    assert '<ol type="a" class="cell-list cell-gap">' in html
+    assert html.count('class="schild-text schild-text--block"') == 1  # nur das Schild mit Liste
+    assert '<div class="schild-text"><p class="cell-paragraph">Nur Text</p></div>' in html
+
+
+def test_formulas_stay_literal_text():
+    # GRENZE(schild-formeln): kein MathJax in Schildern.
+    html = render_schild_html(_doc("$x^2$\n"))
+    assert "$x^2$" in html and "MathJax" not in html
+
+
 def test_html_page_geometry_and_weight_follow_options():
     portrait = render_schild_html(_doc("A"))
     landscape = render_schild_html(_doc("A", "ausrichtung: quer\nfett: nein\nrand: 20\n"))
@@ -188,6 +203,22 @@ def test_uniform_signs_share_one_size_and_stay_inside_margins(tmp_path):
     # Das breiteste Wort bestimmt die Größe und füllt die Nutzbreite fast ganz.
     widest = _span_sizes(doc[1])[0][1].width
     assert widest >= 0.85 * (595 - 30 * MM)
+
+
+@needs_chromium
+def test_multiline_formatted_sign_stays_inside_margins(tmp_path):
+    # Viele kurze Zeilen: die Höhe begrenzt, nicht das breiteste Wort. Das Fit
+    # muss gegen die Inhaltsbox (ohne Rand) messen.
+    lines = "\n".join(f"- Punkt {n}" for n in range(1, 15))
+    source = tmp_path / "m.sbw"
+    source.write_text(_doc(f"**Liste**\n{lines}\n"), encoding="utf-8")
+    page = fitz.open(build_schild(source, tmp_path / "m.pdf"))[0]
+    usable = fitz.Rect(15 * MM, 15 * MM, page.rect.width - 15 * MM, page.rect.height - 15 * MM)
+    spans = _span_sizes(page)
+    # Span-Boxen enthalten die volle Ober-/Unterlänge der Schrift, die bei
+    # line-height 1.2 über die Zeilenbox hinausragt: Toleranz wächst mit der Größe.
+    assert spans and all(usable + (-0.1 * s, -0.1 * s, 0.1 * s, 0.1 * s) & box == box for s, box in spans)
+    assert max(box.y1 for _s, box in spans) >= usable.y1 - 0.15 * usable.height  # füllt die Höhe fast ganz
 
 
 @needs_chromium
