@@ -2,7 +2,7 @@
 
 End-to-end über `render_html_from_source` bzw. `inspect_kurzentwerfer_text`,
 damit Parser (`dsl_segments`), Label-Logik (`cell_text`), Zellen-HTML
-(`cell_html`, `activity_cell`) und Renderer (`render_html`) gemeinsam
+(`text_block_html`, `activity_cell`) und Renderer (`render_html`) gemeinsam
 geprüft werden.
 """
 
@@ -11,7 +11,8 @@ import re
 from app.core.diagnostic_identity import compute_diagnostic_identity
 from app.core.kurzentwurf_runtime.build import render_html_from_source
 from app.core.kurzentwurf_runtime.activity_cell import Utterance, line_has_quotes, split_utterance
-from app.core.kurzentwurf_runtime.cell_text import label_entries, strip_hard_break
+from app.core.kurzentwurf_runtime.cell_text import label_entries
+from app.core.text_block_html import strip_hard_break
 from app.core.kurzentwurf_runtime.validator import inspect_kurzentwerfer_text
 
 

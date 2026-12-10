@@ -19,8 +19,8 @@ from dataclasses import dataclass
 
 from ..inline_markup import render_inline_markup
 from ..inline_markup.spans import drop_comment_only_lines
-from .cell_html import extract_bullet_text, render_cell_text
-from .cell_text import label_entries, strip_hard_break
+from ..text_block_html import extract_bullet_text, render_cell_text, strip_hard_break
+from .cell_text import label_entries
 from .model import ACTIVITY_KIND_ANTICIPATION, ActivityEntry
 
 OPEN_QUOTE = "„"

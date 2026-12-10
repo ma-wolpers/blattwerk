@@ -1,19 +1,24 @@
-"""Kurzentwurf: Zelleninhalt (Text mit Absätzen, Listen, Leerzeilen) als HTML.
+"""Kurztext mit Absätzen, Listen und Leerzeilen als HTML (Kurzentwurf-Zellen, Schilder).
 
-Einziger Renderpfad für den Text jeder Tabellenzelle (Vorschau und PDF
-nutzen dasselbe HTML). Konvention wie im Arbeitsblatt:
+Einziger Renderpfad für kurze, zeilenorientierte Texte außerhalb des
+`:::`-Blockdialekts: jede Kurzentwurf-Tabellenzelle (`kurzentwurf_runtime`)
+und jedes Schild (`schild_render`). Vorschau und PDF nutzen dasselbe HTML.
+Konvention wie im Arbeitsblatt:
 
 - einfacher Zeilenumbruch = `<br>` im selben Absatz,
 - `- `/`* `/`• `/`1.`/`a)` am Zeilenanfang = Listenpunkt,
 - Leerzeile = neuer Absatz **mit sichtbarer Leerzeile** davor: der folgende
-  Block trägt die Klasse `cell-gap` (Abstand einer Zeile, CSS in
-  `render_html`). Ein Listenwechsel ohne Leerzeile setzt nur den kleinen
-  Blockabstand.
+  Block trägt die Klasse `cell-gap` (Abstand einer Zeile, CSS beim
+  jeweiligen Aufrufer). Ein Listenwechsel ohne Leerzeile setzt nur den
+  kleinen Blockabstand.
+- ein einzelnes abschließendes `\\` ist ein harter Umbruch und wird nie
+  sichtbar ausgegeben (`strip_hard_break`); ein doppeltes `\\\\` bleibt Text.
 
 Reine Kommentarzeilen (`%%...%%`) zählen gar nicht. Wie die Inline-Inhalte
 einer Zeile dargestellt werden, lässt sich per `line_renderer` ersetzen --
-z. B. setzt `activity_cell.render_utterance` Antizipationen in
-Anführungszeichen.
+z. B. setzt `kurzentwurf_runtime.activity_cell.render_utterance`
+Antizipationen in Anführungszeichen. Inline-Formatierung kommt
+ausschließlich aus dem zentralen `inline_markup`-Paket.
 """
 
 from __future__ import annotations
@@ -21,15 +26,50 @@ from __future__ import annotations
 import re
 from collections.abc import Callable
 
-from ..inline_markup import render_inline_markup
-from ..inline_markup.spans import drop_comment_only_lines
-from .cell_text import strip_hard_break
+from .inline_markup import render_inline_markup
+from .inline_markup.spans import drop_comment_only_lines
 
 _ORDERED_DIGIT_RE = re.compile(r"^\d+[.)]\s+(.+)$")
 _ORDERED_ALPHA_RE = re.compile(r"^([a-zA-Z])[.)]\s+(.+)$")
 
 CELL_GAP_CLASS = "cell-gap"
 """CSS-Klasse für einen Block, vor dem in der Quelle eine Leerzeile stand."""
+
+HARD_BREAK_SUFFIX = "\\"
+
+
+def ends_with_hard_break(line: str) -> bool:
+    """Prüft, ob `line` mit genau einem `\\` endet (harter Umbruch).
+
+    Ein doppeltes `\\\\` am Zeilenende zählt bewusst **nicht** als Umbruch,
+    sondern bleibt als wörtlicher Text stehen (Escape eines Backslashs).
+
+    Args:
+        line: Eine Quellzeile; Leerzeichen am Ende werden ignoriert.
+
+    Returns:
+        `True`, wenn die Zeile mit genau einem Backslash endet.
+    """
+    text = line.rstrip()
+    return text.endswith(HARD_BREAK_SUFFIX) and not text.endswith(HARD_BREAK_SUFFIX * 2)
+
+
+def strip_hard_break(line: str) -> str:
+    """Entfernt einen einzelnen abschließenden `\\` (harter Umbruch) von `line`.
+
+    Wird beim Rendern jeder Absatz-/Listenzeile angewandt, damit das
+    Umbruchzeichen nie sichtbar in der Ausgabe landet.
+
+    Args:
+        line: Eine Quellzeile.
+
+    Returns:
+        Die rechts getrimmte Zeile ohne einzelnen Schluss-Backslash.
+    """
+    text = line.rstrip()
+    if ends_with_hard_break(text):
+        return text[: -len(HARD_BREAK_SUFFIX)].rstrip()
+    return text
 
 
 def render_inline_line(line: str) -> str:

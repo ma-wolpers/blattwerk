@@ -7,6 +7,7 @@ Regel:
 - Bugfix-Only-Changes koennen ohne Eintrag erfolgen.
 
 ## [Unreleased]
+- [intern] **Kurztext-Renderer neutral (2026-12-10, Schilder-Plan Schritt 1, Verhalten unverändert).** `kurzentwurf_runtime/cell_html.py` → `app/core/text_block_html.py` (per `git mv`), dazu `ends_with_hard_break`/`strip_hard_break`/`HARD_BREAK_SUFFIX` aus `kurzentwurf_runtime/cell_text.py`; dort bleibt nur das Kurzentwurf-Label `label_entries`. Grund: Schilder (`.sbw`) bekommen Formatierung und sollen denselben Absatz-/Listen-Renderer nutzen statt quer aus `kurzentwurf_runtime` zu importieren oder ihn nachzubauen. Aufrufer (`activity_cell`, `render_html`, `cell_text`, `tests/test_kurzentwurf_cell_text.py`) direkt umgestellt, kein Re-Export. Kein CHANGELOG-Eintrag (rein intern).
 - [intern] **Charakterisierung `fs_ops` (2026-12-10, bw-gui-Plan Schritt 4.0, Commit 0c).** Die Primitiven werden die Basis von `bw_gui.files._platform_ops`. `tests/test_fs_ops_characterization.py` hält ihr heutiges Verhalten fest:
   - `rename_no_replace` überschreibt nie und lässt bei `FileExistsError` beide Dateien unverändert;
   - `write_new_file` legt exklusiv an;

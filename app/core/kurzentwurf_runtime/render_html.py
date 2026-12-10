@@ -3,7 +3,7 @@
 from html import escape
 
 from .activity_cell import ANT_NOTE_CLASS, activity_cell_html
-from .cell_html import CELL_GAP_CLASS, render_cell_text
+from ..text_block_html import CELL_GAP_CLASS, render_cell_text
 from .math_support import MATHJAX_INLINE_HEAD_HTML
 from .model import KurzentwurfDocument, KurzentwurfPhaseBlock, KurzentwurfSegment
 

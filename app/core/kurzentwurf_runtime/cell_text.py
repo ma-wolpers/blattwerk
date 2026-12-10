@@ -9,36 +9,15 @@ Konvention (analog Arbeitsblatt/`nl2br`):
   Folgezeile als eigener "S:innen"-Eintrag gilt; in allen anderen Spalten
   wird das `\\` einfach entfernt.
 
-`cell_html`/`activity_cell` rufen diese Helfer auf; die eigentliche
-Absatz-/Listen-Erzeugung liegt in `cell_html.render_cell_text`, das Label
-eines `ant<`-Blocks setzt `activity_cell`.
+Hier liegt nur die Kurzentwurf-eigene Label-Logik. Der harte Umbruch
+(`ends_with_hard_break`/`strip_hard_break`) und die Absatz-/Listen-Erzeugung
+(`render_cell_text`) liegen im neutralen `app/core/text_block_html.py`, das
+auch Schilder nutzen; das Label eines `ant<`-Blocks setzt `activity_cell`.
 """
 
 from __future__ import annotations
 
-HARD_BREAK_SUFFIX = "\\"
-
-
-def ends_with_hard_break(line: str) -> bool:
-    """Prüft, ob `line` mit genau einem `\\` endet (harter Umbruch).
-
-    Ein doppeltes `\\\\` am Zeilenende zählt bewusst **nicht** als Umbruch,
-    sondern bleibt als wörtlicher Text stehen (Escape eines Backslashs).
-    """
-    text = line.rstrip()
-    return text.endswith(HARD_BREAK_SUFFIX) and not text.endswith(HARD_BREAK_SUFFIX * 2)
-
-
-def strip_hard_break(line: str) -> str:
-    """Entfernt einen einzelnen abschließenden `\\` (harter Umbruch) von `line`.
-
-    Wird beim Rendern jeder Absatz-/Listenzeile angewandt, damit das
-    Umbruchzeichen nie sichtbar in der Ausgabe landet.
-    """
-    text = line.rstrip()
-    if ends_with_hard_break(text):
-        return text[: -len(HARD_BREAK_SUFFIX)].rstrip()
-    return text
+from ..text_block_html import ends_with_hard_break
 
 
 def label_entries(text: str, marker_label: str) -> str:
