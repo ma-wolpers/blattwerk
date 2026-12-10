@@ -7,6 +7,14 @@ Regel:
 - Bugfix-Only-Changes koennen ohne Eintrag erfolgen.
 
 ## [Unreleased]
+- [intern] **Charakterisierung `export_staging` (2026-12-10, bw-gui-Plan Schritt 4.0, Commit 0b).** Vor dem Umzug nach `bw_gui.files.export` hält `tests/test_export_staging.py` (+11 Tests) das Veröffentlichen fest:
+  - Retry nur bei Sperrfehlern (`PermissionError` oder WinError 5/32/33), genau `PUBLISH_ATTEMPTS` Versuche; andere `OSError` gehen beim ersten Versuch weiter;
+  - Policy „alternate_name“ auch beim Publish;
+  - die Zwischendatei `.~blattwerk-{pid}-{name}` liegt im Zielordner und bleibt nie liegen;
+  - `RuntimeError` ohne Arbeitsdatei; fehlende Zielordner werden angelegt;
+  - `.html` geht am Staging vorbei.
+
+  Die Sperre wird per Ersatz für `os.replace` simuliert und greift so auf jedem System.
 - **Marker-Bearbeitung als ein Rückgängig-Schritt (2026-12-09, Fund aus dem Menü-„Bearbeiten“-Plan, geprüft und bestätigt).** `_apply_editor_marker_edit` (`blatt_ui_editor_markers.py`) lief als `delete` + `insert`; Tk trennt beides im Undo-Stapel, ein Strg+Z ließ den Text ohne Auswahl stehen. Jetzt ein `replace` zwischen zwei `edit_separator()` (sonst verschmölze ein leeres Paar ohne Markierung mit gerade Getipptem). Mehrere Cursor liefen schon über bw-guis `transact`. Tests: `test_one_undo_step_reverts_a_marker_key_and_a_menu_action`, `test_menu_pair_after_typing_is_its_own_undo_step` (`tests/test_editor_menu_actions.py`).
 - [intern] **Ungenutzte Pop-up-Brücke entfernt (2026-12-09, Nutzerentscheidung).** `bw_libs/ui_contract/popup.py` reichte bw-guis `PopupPolicy`/`PopupPolicyRegistry` weiter, genutzt hat sie seit dem Abbau der `PopupPolicyRegistry` (2026-10-15, siehe `tests/test_overlay_gating_tk.py`) niemand mehr. Entfernt samt Re-Export in `bw_libs/ui_contract/__init__.py` und den Guardrail-Einträgen (`check_ai_guardrails.py`, `guardrails_config.py`, `guardrails_gui_contracts._check_ui_contract_bridge_decommission`); bw-gui behält den Vertrag. AGENTS.md Regel 6, Copilot-Hinweise und Architektur-Docs angepasst. Kein CHANGELOG-Eintrag.
 - **Seitenformat-Tasten nur für wählbare Formate (2026-12-09, Fund aus dem Menü-„Bearbeiten“-Plan).** `_set_page_format` prüfte nur die Fähigkeit `show_page_format`, bei Präsentationen setzten 4/Q/5 daher verdeckte A4/A5-Formate. Neu im Toolbar-Mixin: `_active_preview_context()` (einzige Lesestelle für Typ + Ansicht; nutzen `_preview_capability_active` und das Menü „Ansicht“) und `_page_format_selectable(format)` über `_visible_page_formats`. Test: `test_page_format_keys_do_nothing_on_presentations_but_slide_formats_apply` (`tests/test_document_types.py`).
