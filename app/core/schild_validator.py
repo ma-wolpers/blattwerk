@@ -8,7 +8,7 @@ Optionen fallen still auf den Standard zurück, leere Stücke werden
 * ``SBW002`` (Warnung): Auf einen `---`-Trenner folgt ein leeres Stück
   (z. B. doppeltes `---` oder `---` am Ende) -- vermutlich ein Tippfehler.
 * ``SBW003`` (Warnung): Unbekannter Wert für `ausrichtung`, `fett`,
-  `schriftgroesse` oder ein `rand` außerhalb von 0-80 mm.
+  `schriftgroesse`, `pro_seite`, `kopien` oder ein `rand` außerhalb von 0-80 mm.
 
 Die Marker-Diagnosen (`document_type`, FM008-FM010) kommen wie bei allen
 Typen zusätzlich aus `document_semantics.marker_diagnostics`.
@@ -19,10 +19,14 @@ from __future__ import annotations
 from .blatt_validator_types import BuildDiagnostic
 from .schild_render import (
     FONT_SIZE_MODES,
+    MAX_COPIES,
     MAX_MARGIN_MM,
     ORIENTATIONS,
+    PER_PAGE_CHOICES,
     parse_bool_option,
+    parse_copies_option,
     parse_margin_option,
+    parse_per_page_option,
     parse_schild,
 )
 
@@ -72,6 +76,11 @@ def _option_diagnostics(meta: dict) -> list[BuildDiagnostic]:
         problems.append(f"fett: '{meta['fett']}' (erlaubt: ja, nein)")
     if "rand" in meta and parse_margin_option(meta["rand"]) is None:
         problems.append(f"rand: '{meta['rand']}' (erlaubt: Zahl in mm von 0 bis {MAX_MARGIN_MM:g})")
+    if "pro_seite" in meta and parse_per_page_option(meta["pro_seite"]) is None:
+        allowed = ", ".join(str(count) for count in PER_PAGE_CHOICES)
+        problems.append(f"pro_seite: '{meta['pro_seite']}' (erlaubt: {allowed})")
+    if "kopien" in meta and parse_copies_option(meta["kopien"]) is None:
+        problems.append(f"kopien: '{meta['kopien']}' (erlaubt: ganze Zahl von 1 bis {MAX_COPIES})")
     return [
         BuildDiagnostic(
             code="SBW003",

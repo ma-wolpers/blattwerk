@@ -58,11 +58,47 @@ def test_invalid_options_fall_back_to_defaults():
 # -- HTML --------------------------------------------------------------------------
 
 
-def test_html_has_one_section_per_sign_and_escapes_text():
+def test_html_has_one_page_per_sign_by_default_and_escapes_text():
     html = render_schild_html(_doc("a < b\n---\nZwei\nZeilen\n"))
-    assert html.count('<section class="schild">') == 2
+    assert html.count('<section class="bogen">') == 2
+    assert html.count('<div class="schild">') == 2
+    assert "repeat(1, 210mm)" in html and "repeat(1, 297mm)" in html
+    assert "dashed" not in html  # keine Schnittlinien bei einem Schild pro Seite
     assert "a &lt; b" in html
     assert "Zwei<br>Zeilen" in html
+
+
+def test_copies_fill_grid_pages_and_last_page_may_be_partial():
+    html = render_schild_html(_doc("A\n---\nB\n", "pro_seite: 4\nkopien: 7\n"))
+    assert html.count('<div class="schild">') == 14
+    assert html.count('<section class="bogen">') == 4  # 14 Zellen / 4 je Seite
+    first_page = html.split('<section class="bogen">')[1]
+    assert first_page.count(">A</p>") == 4  # Kopien stehen direkt hintereinander
+
+
+@pytest.mark.parametrize(
+    ("extra", "columns", "rows"),
+    [("pro_seite: 12\n", "repeat(3, 70mm)", "repeat(4, 74.25mm)"),
+     ("pro_seite: 12\nausrichtung: quer\n", "repeat(4, 74.25mm)", "repeat(3, 70mm)"),
+     ("pro_seite: 2\n", "repeat(1, 210mm)", "repeat(2, 148.5mm)")],
+)
+def test_grid_shape_follows_per_page_and_orientation(extra, columns, rows):
+    html = render_schild_html(_doc("A", extra))
+    assert f"grid-template-columns: {columns}; grid-template-rows: {rows}" in html
+
+
+def test_cut_lines_only_on_inner_cell_edges():
+    html = render_schild_html(_doc("A", "pro_seite: 12\n"))
+    assert ".schild { border-right: 0.3mm dashed #888; border-bottom: 0.3mm dashed #888; }" in html
+    assert ".schild:nth-child(3n) { border-right: none; }" in html
+    assert ".schild:nth-child(n+10) { border-bottom: none; }" in html  # letzte Zeile: Zellen 10-12
+
+
+def test_margin_default_depends_on_grid_and_explicit_value_wins():
+    assert parse_schild(_doc("A")).options.rand_mm == 15.0
+    assert parse_schild(_doc("A", "pro_seite: 12\n")).options.rand_mm == 5.0
+    assert parse_schild(_doc("A", "pro_seite: 12\nrand: 8\n")).options.rand_mm == 8.0
+    assert parse_schild(_doc("A", "pro_seite: 12\nrand: 999\n")).options.rand_mm == 5.0
 
 
 def test_html_formats_text_with_shared_short_text_renderer():
@@ -104,6 +140,11 @@ def test_validator_codes():
     assert [(d.code, d.line_number) for d in empty] == [("SBW002", 5)]
     bad = inspect_schild_text(_doc("A", "ausrichtung: schräg\nrand: x\n"))
     assert [d.code for d in bad] == ["SBW003", "SBW003"]
+    grid = inspect_schild_text(_doc("A", "pro_seite: 5\nkopien: 0\n"))
+    assert [d.code for d in grid] == ["SBW003", "SBW003"]
+    assert "pro_seite: '5' (erlaubt: 1, 2, 4, 6, 8, 9, 12, 16)" in grid[0].message
+    options = parse_schild(_doc("A", "pro_seite: 5\nkopien: ja\n")).options
+    assert (options.pro_seite, options.kopien) == (1, 1)
 
 
 def test_document_diagnostics_dispatches_to_schild_validator():
@@ -219,6 +260,25 @@ def test_multiline_formatted_sign_stays_inside_margins(tmp_path):
     # line-height 1.2 über die Zeilenbox hinausragt: Toleranz wächst mit der Größe.
     assert spans and all(usable + (-0.1 * s, -0.1 * s, 0.1 * s, 0.1 * s) & box == box for s, box in spans)
     assert max(box.y1 for _s, box in spans) >= usable.y1 - 0.15 * usable.height  # füllt die Höhe fast ganz
+
+
+@needs_chromium
+def test_twelve_copies_fill_one_page_and_stay_inside_their_cells(tmp_path):
+    source = tmp_path / "k.sbw"
+    source.write_text(_doc("**Wer bin ich?**\n- Auf **Zehntel** 3,5\n- Auf Ganze 4\n\na) Findet alle.\n",
+                           "pro_seite: 12\nkopien: 12\nfett: nein\n"), encoding="utf-8")
+    doc = fitz.open(build_schild(source, tmp_path / "k.pdf"))
+    assert len(doc) == 1
+    spans = _span_sizes(doc[0])
+    cell_w, cell_h = 70 * MM, 74.25 * MM
+    cells = {}
+    for size, box in spans:
+        col, row = int(box.x0 // cell_w), int(box.y0 // cell_h)
+        cells.setdefault((col, row), []).append(box)
+        tol = 0.1 * size
+        inner = fitz.Rect(col * cell_w + 5 * MM, row * cell_h + 5 * MM, (col + 1) * cell_w - 5 * MM, (row + 1) * cell_h - 5 * MM)
+        assert inner + (-tol, -tol, tol, tol) & box == box
+    assert len(cells) == 12 and len({round(s, 1) for s, _box in spans}) == 1
 
 
 @needs_chromium

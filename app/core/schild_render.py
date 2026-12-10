@@ -1,4 +1,9 @@
-"""Schilder (`.sbw`): eine Seite pro Schild, Text so groß wie möglich und mittig.
+"""Schilder (`.sbw`): ein oder mehrere Schilder pro A4-Seite, Text so groß wie möglich.
+
+* **Raster:** `pro_seite` (1, 2, 4, …, 16) teilt eine Seite in gleich große
+  Zellen (`grid_shape`), ab zwei mit gestrichelten Schnittlinien innen;
+  `kopien` wiederholt jedes Schild (`expand_copies`). Standard 1/1 = eine
+  Seite pro Schild wie früher.
 
 Semantik (Dokumenttyp `schild`, Pipeline `PIPELINE_SCHILD`):
 
@@ -16,9 +21,10 @@ Semantik (Dokumenttyp `schild`, Pipeline `PIPELINE_SCHILD`):
   kein MathJax, und das Fit-Script liefe vor dem Formelsatz.
 * **Frontmatter** (Standardwert in Klammern, ungültige Werte fallen still auf
   den Standard zurück -- der Validator `schild_validator.py` meldet sie):
-  `ausrichtung: hoch|quer` (hoch), `fett: ja|nein` (ja), `rand: <mm>` (15),
-  `schriftgroesse: einheitlich|maximal` (einheitlich). `Titel` wird nur
-  HTML-Titel und nie gedruckt.
+  `ausrichtung: hoch|quer` (hoch), `fett: ja|nein` (ja), `rand: <mm>` (15,
+  bei mehreren pro Seite 5), `schriftgroesse: einheitlich|maximal`
+  (einheitlich), `pro_seite` (1), `kopien` (1). `Titel` wird nur HTML-Titel
+  und nie gedruckt.
 
 **Warum das Auto-Fit im Browser läuft und nicht in Python:** Die größte
 passende Schriftgröße hängt davon ab, wo der Browser umbricht. Eine
@@ -55,20 +61,30 @@ FONT_SIZE_MODES = ("einheitlich", "maximal")
 BOOL_TRUE = ("ja", "true", "1", "an")
 BOOL_FALSE = ("nein", "false", "0", "aus")
 DEFAULT_MARGIN_MM = 15.0
+DEFAULT_GRID_MARGIN_MM = 5.0
 MAX_MARGIN_MM = 80.0
 SEPARATOR = "---"
+PER_PAGE_CHOICES = (1, 2, 4, 6, 8, 9, 12, 16)
+MAX_COPIES = 100
 
 _PAGE_MM = {"hoch": (210, 297), "quer": (297, 210)}
+# Raster (Spalten, Zeilen) je Anzahl für hochkant; quer vertauscht beides.
+_PORTRAIT_GRID = {1: (1, 1), 2: (1, 2), 4: (2, 2), 6: (2, 3), 8: (2, 4), 9: (3, 3), 12: (3, 4), 16: (4, 4)}
+_CUT_LINE = "0.3mm dashed #888"
 
 _STYLESHEET = """
 @page {{ size: A4 {page_orientation}; margin: 0; }}
 html, body {{ margin: 0; padding: 0; background: #fff; }}
-.schild {{
-    width: {width}mm; height: {height}mm; box-sizing: border-box; padding: {margin}mm;
-    display: flex; align-items: center; justify-content: center;
-    overflow: hidden; break-after: page; page-break-after: always;
+.bogen {{
+    width: {width}mm; height: {height}mm; overflow: hidden; display: grid;
+    grid-template-columns: repeat({cols}, {cell_width}mm); grid-template-rows: repeat({rows}, {cell_height}mm);
+    break-after: page; page-break-after: always;
 }}
-.schild:last-child {{ break-after: auto; page-break-after: auto; }}
+.bogen:last-child {{ break-after: auto; page-break-after: auto; }}
+.schild {{
+    box-sizing: border-box; padding: {margin}mm; overflow: hidden;
+    display: flex; align-items: center; justify-content: center;
+}}{cut_lines}
 .schild-text {{
     width: 100%; text-align: center; color: #000;
     font-family: Arial, "Segoe UI", sans-serif; font-weight: {weight};
@@ -120,16 +136,25 @@ class SchildOptions:
     Attributes:
         ausrichtung: `"hoch"` (A4 hochkant) oder `"quer"` (A4 quer).
         fett: Ob der Schildtext fett gesetzt wird.
-        rand_mm: Seitenrand in Millimetern auf allen vier Seiten.
+        rand_mm: Abstand zwischen Text und Schildrand in Millimetern, auf
+            allen vier Seiten. Bei einem Schild pro Seite ist das der
+            Seitenrand. Ohne Angabe im Frontmatter: `DEFAULT_MARGIN_MM`
+            bei einem, `DEFAULT_GRID_MARGIN_MM` bei mehreren Schildern pro
+            Seite (siehe `resolve_options`).
         schriftgroesse: `"einheitlich"` -- alle Schilder bekommen dieselbe
             Größe (die größte, bei der *jedes* Schild passt) -- oder
             `"maximal"` -- jedes Schild wird für sich so groß wie möglich.
+        pro_seite: Schilder pro A4-Seite, einer der Werte aus
+            `PER_PAGE_CHOICES`; das Raster ergibt sich aus `grid_shape`.
+        kopien: Wie oft jedes Schild hintereinander gedruckt wird (1..`MAX_COPIES`).
     """
 
     ausrichtung: str = "hoch"
     fett: bool = True
     rand_mm: float = DEFAULT_MARGIN_MM
     schriftgroesse: str = "einheitlich"
+    pro_seite: int = 1
+    kopien: int = 1
 
 
 @dataclass(frozen=True)
@@ -193,23 +218,66 @@ def parse_margin_option(value: object) -> float | None:
     return margin if 0 <= margin <= MAX_MARGIN_MM else None
 
 
+def parse_per_page_option(value: object) -> int | None:
+    """Liest `pro_seite`; `None`, wenn der Wert keiner aus `PER_PAGE_CHOICES` ist."""
+    count = _parse_int(value)
+    return count if count in PER_PAGE_CHOICES else None
+
+
+def parse_copies_option(value: object) -> int | None:
+    """Liest `kopien`; `None` bei Nicht-Ganzzahl oder außerhalb 1..`MAX_COPIES`."""
+    count = _parse_int(value)
+    return count if count is not None and 1 <= count <= MAX_COPIES else None
+
+
+def _parse_int(value: object) -> int | None:
+    """Ganzzahl aus YAML-Wert oder Text; `bool` und Kommazahlen zählen nicht."""
+    if isinstance(value, bool):
+        return None
+    try:
+        return int(str(value).strip())
+    except ValueError:
+        return None
+
+
 def resolve_options(meta: dict) -> SchildOptions:
     """Baut `SchildOptions` aus dem Frontmatter; Unbekanntes wird Standard.
 
+    Der Standard für `rand` hängt vom Raster ab: Ohne gültiges `rand` gilt
+    bei einem Schild pro Seite `DEFAULT_MARGIN_MM`, bei mehreren
+    `DEFAULT_GRID_MARGIN_MM` -- sonst würden kleine Karten winzig.
+
     Args:
         meta: Frontmatter-Mapping; fehlende Keys ergeben den Standardwert.
+
+    Returns:
+        Vollständig aufgelöste, gültige Optionen.
     """
     defaults = SchildOptions()
     orientation = str(meta.get("ausrichtung", defaults.ausrichtung)).strip().lower()
     size_mode = str(meta.get("schriftgroesse", defaults.schriftgroesse)).strip().lower()
     bold = parse_bool_option(meta.get("fett", defaults.fett))
-    margin = parse_margin_option(meta.get("rand", defaults.rand_mm))
+    per_page = parse_per_page_option(meta.get("pro_seite", defaults.pro_seite)) or defaults.pro_seite
+    copies = parse_copies_option(meta.get("kopien", defaults.kopien)) or defaults.kopien
+    margin = parse_margin_option(meta["rand"]) if "rand" in meta else None
+    default_margin = DEFAULT_MARGIN_MM if per_page == 1 else DEFAULT_GRID_MARGIN_MM
     return SchildOptions(
         ausrichtung=orientation if orientation in ORIENTATIONS else defaults.ausrichtung,
         fett=defaults.fett if bold is None else bold,
-        rand_mm=defaults.rand_mm if margin is None else margin,
+        rand_mm=default_margin if margin is None else margin,
         schriftgroesse=size_mode if size_mode in FONT_SIZE_MODES else defaults.schriftgroesse,
+        pro_seite=per_page,
+        kopien=copies,
     )
+
+
+def grid_shape(options: SchildOptions) -> tuple[int, int]:
+    """Raster `(Spalten, Zeilen)` einer Seite; quer vertauscht das Hochkant-Raster.
+
+    Beispiel: 12 pro Seite hochkant = 3 Spalten × 4 Zeilen, quer = 4 × 3.
+    """
+    cols, rows = _PORTRAIT_GRID[options.pro_seite]
+    return (cols, rows) if options.ausrichtung == "hoch" else (rows, cols)
 
 
 def split_schild_frontmatter(text: str) -> tuple[dict, str, int]:
@@ -280,34 +348,88 @@ def _schild_html(schild: Schild) -> str:
         schild: Das zu rendernde Schild.
 
     Returns:
-        HTML eines `section.schild` mit genau einem `div.schild-text`.
+        HTML eines `div.schild` (eine Rasterzelle) mit genau einem `div.schild-text`.
     """
     inner = render_cell_text(schild.text)
     has_list = "<ul" in inner or "<ol" in inner
     classes = "schild-text schild-text--block" if has_list else "schild-text"
-    return f'<section class="schild"><div class="{classes}">{inner}</div></section>'
+    return f'<div class="schild"><div class="{classes}">{inner}</div></div>'
+
+
+def expand_copies(parsed: ParsedSchildDocument) -> tuple[Schild, ...]:
+    """Alle zu druckenden Schilder: jedes `kopien`-mal direkt hintereinander.
+
+    Kopien entstehen erst hier (nicht im Parser), damit Diagnosen weiter auf
+    genau eine Quellstelle je Schild zeigen.
+    """
+    return tuple(schild for schild in parsed.schilder for _copy in range(parsed.options.kopien))
+
+
+def _cut_line_css(options: SchildOptions) -> str:
+    """CSS für gestrichelte Schnittlinien auf den inneren Zellgrenzen.
+
+    Ab zwei Schildern pro Seite bekommt jede Zelle eine Linie rechts und
+    unten -- außer in der letzten Spalte bzw. Zeile, weil dort der Blattrand
+    liegt. Die Linie liegt in der Zelle (`border-box`); das Fit misst gegen
+    die Inhaltsbox und bleibt dadurch korrekt.
+
+    Returns:
+        Leerer String bei einem Schild pro Seite, sonst die CSS-Regeln.
+    """
+    if options.pro_seite == 1:
+        return ""
+    cols, rows = grid_shape(options)
+    return (
+        f"\n.schild {{ border-right: {_CUT_LINE}; border-bottom: {_CUT_LINE}; }}"
+        f"\n.schild:nth-child({cols}n) {{ border-right: none; }}"
+        f"\n.schild:nth-child(n+{(rows - 1) * cols + 1}) {{ border-bottom: none; }}"
+    )
+
+
+def _pages_html(schilder: tuple[Schild, ...], per_page: int) -> str:
+    """Verteilt die Schilder auf `section.bogen`-Seiten zu je `per_page` Zellen.
+
+    Die letzte Seite darf unvollständig sein; leere Zellen werden gar nicht
+    erst ausgegeben (kein Rahmen, keine Schnittlinie).
+    """
+    pages = (schilder[start : start + per_page] for start in range(0, len(schilder), per_page))
+    return "\n".join(
+        '<section class="bogen">' + "".join(_schild_html(schild) for schild in page) + "</section>"
+        for page in pages
+    )
 
 
 def render_schild_html(text: str) -> str:
     """Rendert ein `.sbw`-Dokument zu einem vollständigen HTML-Dokument.
 
-    Die Seitengeometrie steckt im CSS (eine `section` = eine A4-Seite), die
-    Schriftgröße setzt erst das eingebettete Fit-Script.
+    Die Seitengeometrie steckt im CSS: eine `section.bogen` = eine A4-Seite
+    als Raster aus `pro_seite` Zellen (`div.schild`, feste mm-Maße), bei
+    `pro_seite: 1` genau ein Schild über die ganze Seite wie bisher. Die
+    Schriftgröße setzt erst das eingebettete Fit-Script je Zelle.
+
+    `GRENZE(schild-druckrand)`: Viele Drucker drucken die äußersten ~4 mm
+    nicht; bei kleinem `rand` können äußere Karten dort angeschnitten werden.
     """
     parsed = parse_schild(text)
     options = parsed.options
     width, height = _PAGE_MM[options.ausrichtung]
+    cols, rows = grid_shape(options)
     stylesheet = _STYLESHEET.format(
         page_orientation="portrait" if options.ausrichtung == "hoch" else "landscape",
         width=width,
         height=height,
+        cols=cols,
+        rows=rows,
+        cell_width=f"{width / cols:g}",
+        cell_height=f"{height / rows:g}",
         margin=f"{options.rand_mm:g}",
+        cut_lines=_cut_line_css(options),
         weight="bold" if options.fett else "normal",
         gap_class=CELL_GAP_CLASS,
     )
     raw_title = parsed.meta.get("Titel")
     title = raw_title if isinstance(raw_title, str) and raw_title.strip() else "Schilder"
-    sections = "\n".join(_schild_html(schild) for schild in parsed.schilder)
+    sections = _pages_html(expand_copies(parsed), options.pro_seite)
     script = _FIT_SCRIPT % ("true" if options.schriftgroesse == "einheitlich" else "false")
     return (
         "<!DOCTYPE html>\n<html lang=\"de\">\n<head>\n<meta charset=\"utf-8\">\n"

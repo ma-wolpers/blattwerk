@@ -1,0 +1,15 @@
+---
+document_type: schild
+Titel: Beispiel Kartenbogen
+fett: nein
+pro_seite: 12
+kopien: 12
+---
+
+**Wer bin ich?**
+Ich bin eine Zahl mit **zwei Nachkommastellen**.
+- Auf **Zehntel** gerundet bin ich **3,5**.
+- Auf **Ganze** gerundet bin ich **4**.
+
+a) **Findet** alle Zahlen, die ich sein kann.
+b) Jetzt bin ich auf Ganze gerundet **3**. **Findet** wieder alle Zahlen.

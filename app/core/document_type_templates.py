@@ -20,6 +20,7 @@ from .document_type_registry import (
     spec_for_type,
 )
 from .inline_markup.syntax import marker_spec_by_name
+from .schild_render import DEFAULT_GRID_MARGIN_MM, DEFAULT_MARGIN_MM, PER_PAGE_CHOICES
 
 _COMMENT_DELIMITER = marker_spec_by_name("comment").levels[0].delimiter
 """`%%` aus der Inline-Syntax-Registry (eine Quelle mit Parser und Editor-Taste)."""
@@ -215,17 +216,24 @@ def _build_kurzentwurf_template(preferences: Mapping[str, object]) -> str:
 def _build_schild_template(preferences: Mapping[str, object]) -> str:
     """Neues Schilder-Dokument: Marker, alle Gestaltungsoptionen, zwei Schilder.
 
-    Alle vier Optionen stehen mit ihren Standardwerten drin, damit man sie
-    ohne Nachschlagen findet; die erlaubten Werte zeigt der Kommentar.
+    Alle Optionen stehen mit ihren Standardwerten drin, damit man sie ohne
+    Nachschlagen findet; die erlaubten Werte zeigt der Kommentar. `rand`
+    steht nur als Kommentar da: Sein Standard hängt von `pro_seite` ab
+    (`schild_render.resolve_options`), ein fest eingetragenes `rand: 15`
+    würde kleine Karten nach dem Umstellen von `pro_seite` winzig machen.
     """
+    per_page = " | ".join(str(count) for count in PER_PAGE_CHOICES)
     return (
         "---\n"
         f"document_type: {DOCUMENT_TYPE_SCHILD}\n"
         f"Titel: {get_new_document_title(DOCUMENT_TYPE_SCHILD, preferences)}\n"
         "ausrichtung: hoch          # hoch | quer\n"
         "fett: ja                   # ja | nein\n"
-        "rand: 15                   # Seitenrand in mm\n"
         "schriftgroesse: einheitlich  # einheitlich | maximal\n"
+        f"pro_seite: 1               # Schilder pro Seite: {per_page}\n"
+        "kopien: 1                  # wie oft jedes Schild gedruckt wird\n"
+        f"# rand: {DEFAULT_MARGIN_MM:g}                # Abstand Text–Schildrand in mm; ohne Angabe "
+        f"{DEFAULT_MARGIN_MM:g}, bei mehreren pro Seite {DEFAULT_GRID_MARGIN_MM:g}\n"
         "---\n\n"
         "Erstes Schild\n\n"
         "---\n\n"
