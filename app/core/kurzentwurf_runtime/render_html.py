@@ -20,6 +20,12 @@ DEFAULT_PHASE_ROW_SPACING_PX = 10
 DEFAULT_S_MARKER_LABEL = "S:innen"
 DEFAULT_ANT_MARKER_LABEL = "Antizipiert:"
 
+KEEP_WITH_NEXT_ROW_CLASS = "phase-segment-row-keep-next"
+"""Zeilenklasse: nach dieser Segmentzeile darf keine Seite umbrechen."""
+
+KEEP_TOGETHER_ROW_CLASS = "phase-segment-row-keep-together"
+"""Zeilenklasse: innerhalb dieser Segmentzeile darf keine Seite umbrechen."""
+
 
 def render_document_html(
     document: KurzentwurfDocument,
@@ -178,6 +184,21 @@ def render_document_html(
             break-inside: auto;
             page-break-inside: auto;
         }}
+
+    /* Chromium bricht eine über Segmente gespannte Zelle (rowspan) nicht
+       verlässlich um: ihr Rest läuft unter der Tabelle in den Seitenrand.
+       Darum bleiben solche Zeilengruppen zusammen (siehe
+       `_page_break_guards`). */
+    table.kurzentwurf tr.{KEEP_WITH_NEXT_ROW_CLASS} {{
+      break-after: avoid;
+      page-break-after: avoid;
+    }}
+
+    table.kurzentwurf tr.{KEEP_TOGETHER_ROW_CLASS},
+    table.kurzentwurf tr.{KEEP_TOGETHER_ROW_CLASS} td {{
+      break-inside: avoid;
+      page-break-inside: avoid;
+    }}
 
     th.lernumgebung-head {{
       line-height: 1.2;
@@ -393,6 +414,10 @@ def _render_phase_rows(
         full_row_indices=full_row_indices,
     )
 
+    keep_with_next, keep_together = _page_break_guards(
+        len(segments), (schritte_map, aktivitaeten_map, umgebung_map)
+    )
+
     rows: list[str] = []
     for index in range(len(segments)):
         row_classes = ["phase-segment-row"]
@@ -400,6 +425,10 @@ def _render_phase_rows(
             row_classes.append("phase-segment-row-followup")
         if index < len(segments) - 1:
             row_classes.append("phase-segment-row-nonlast")
+        if index in keep_with_next:
+            row_classes.append(KEEP_WITH_NEXT_ROW_CLASS)
+        if index in keep_together:
+            row_classes.append(KEEP_TOGETHER_ROW_CLASS)
 
         if index in full_row_indices:
             text = render_cell_text(segments[index].schritte or "")
@@ -487,6 +516,56 @@ def _build_group_map(
 
     groups[start_index] = (len(segments) - start_index, text_getter(segments[start_index]))
     return groups
+
+
+def _page_break_guards(
+    segment_count: int,
+    group_maps: tuple[dict[int, tuple[int, str]], ...],
+) -> tuple[set[int], set[int]]:
+    """Segmentzeilen einer Phase, nach bzw. in denen keine Seite umbrechen darf.
+
+    Hintergrund: Chromium (PDF und Vorschau) bricht eine Zelle mit `rowspan`
+    nicht verlässlich um. Fällt der Seitenumbruch zwischen zwei ihrer Zeilen,
+    wird der Inhalt, der nicht in die erste Zeile passt, nicht auf der
+    nächsten Seite fortgesetzt; fällt er in ihre letzte Zeile, wird die
+    Fortsetzung zu kurz bemessen. Beide Male läuft Text unter der Tabelle in
+    den Seitenrand (z. B. eine lange Lernschritt-Liste, die ein leeres `S>`
+    im Folgesegment über beide Segmente spannt).
+
+    Darum rückt jede gespannte Inhaltsgruppe (Lernschritte/Lernaktivitäten/
+    Lernumgebung aus `group_maps`, rowspan > 1) als Ganzes auf die nächste
+    Seite: ihre Zeilen kommen in `keep_together`, alle außer der letzten in
+    `keep_with_next`. Zusätzlich bleibt bei mehreren Segmenten die erste
+    Zeile mit der zweiten verbunden, weil der Inhalt der über die ganze Phase
+    gespannten Phasenzelle (Name + Zeit) oben steht und höher sein kann als
+    eine knappe erste Zeile. Spätere Grenzen der Phasenzelle bleiben frei,
+    damit lange Phasen weiter umbrechen dürfen.
+
+    Args:
+        segment_count: Anzahl der Segmentzeilen der Phase.
+        group_maps: Je Spalte `{Gruppenanfang: (rowspan, html)}` aus
+            `_build_group_map`.
+
+    Returns:
+        `(keep_with_next, keep_together)`: Zeilenindizes für die Klassen
+        `KEEP_WITH_NEXT_ROW_CLASS` und `KEEP_TOGETHER_ROW_CLASS`.
+
+    GRENZE(kurzentwurf-rowspan-umbruch): Ist eine gekoppelte Zeilengruppe
+    höher als eine Seite, muss Chromium trotzdem darin umbrechen; dann kann
+    der Überlauf wieder auftreten. Abhilfe im Dokument: das Folgesegment mit
+    eigenem Inhalt statt leerem Marker beginnen.
+    """
+    keep_with_next: set[int] = set()
+    keep_together: set[int] = set()
+    if segment_count < 2:
+        return keep_with_next, keep_together
+    keep_with_next.add(0)
+    for group_map in group_maps:
+        for start, (rowspan, _html) in group_map.items():
+            if rowspan > 1:
+                keep_together.update(range(start, start + rowspan))
+                keep_with_next.update(range(start, start + rowspan - 1))
+    return keep_with_next, keep_together
 
 
 def _segment_cell_classes(rowspan: int, *extra_classes: str) -> str:
