@@ -7,6 +7,15 @@ Regel:
 - Bugfix-Only-Changes koennen ohne Eintrag erfolgen.
 
 ## [Unreleased]
+- [intern] **Charakterisierung `fs_ops` (2026-12-10, bw-gui-Plan Schritt 4.0, Commit 0c).** Die Primitiven werden die Basis von `bw_gui.files._platform_ops`. `tests/test_fs_ops_characterization.py` hält ihr heutiges Verhalten fest:
+  - `rename_no_replace` überschreibt nie und lässt bei `FileExistsError` beide Dateien unverändert;
+  - `write_new_file` legt exklusiv an;
+  - `set_times` und `set_creation_time` sind auf NTFS auf 100 ns genau (gemessen: kleinere Anteile werden abgeschnitten);
+  - Schreibschutz hin und zurück;
+  - Hidden-Attribut ohne Schreibschutz-Nebenwirkung;
+  - `same_inode` unterscheidet Hardlink und Kopie.
+
+  `FileIdentity`, `read_with_identity` und `ChangedDuringRead` bleiben in der Migration.
 - [intern] **Charakterisierung `export_staging` (2026-12-10, bw-gui-Plan Schritt 4.0, Commit 0b).** Vor dem Umzug nach `bw_gui.files.export` hält `tests/test_export_staging.py` (+11 Tests) das Veröffentlichen fest:
   - Retry nur bei Sperrfehlern (`PermissionError` oder WinError 5/32/33), genau `PUBLISH_ATTEMPTS` Versuche; andere `OSError` gehen beim ersten Versuch weiter;
   - Policy „alternate_name“ auch beim Publish;
