@@ -18,6 +18,26 @@ class TestEscalation:
         assert render_inline_markup("_kursiv_") == "<em>kursiv</em>"
         assert render_inline_markup("__unterstrichen__") == "<u>unterstrichen</u>"
 
+    @pytest.mark.parametrize(
+        ("source", "expected"),
+        [
+            ("bin ich **4**.", "bin ich <strong>4</strong>."),
+            ("**3,5**, dann", "<strong>3,5</strong>, dann"),
+            ("*Regel*: alles", "<em>Regel</em>: alles"),
+            ("Achtung **jetzt**!", "Achtung <strong>jetzt</strong>!"),
+            ("(**a**)", "(<strong>a</strong>)"),
+            ("__u__.", "<u>u</u>."),
+        ],
+    )
+    def test_closing_run_before_punctuation_closes(self, source, expected):
+        # Altfund 2026-12-10: Lauf mit Buchstabe davor und Satzzeichen danach
+        # wurde als Öffnung gewertet, die Sterne blieben wörtlich stehen.
+        assert render_inline_markup(source) == expected
+
+    @pytest.mark.parametrize("source", ["5*3*2", "a**b**c", "x * y * z"])
+    def test_runs_between_letters_or_spaces_stay_literal(self, source):
+        assert render_inline_markup(source) == source
+
     def test_staggered_star_nesting_bold_wraps_italic(self):
         html = render_inline_markup("**so*etwas***")
         assert "<strong>" in html and "<em>etwas</em>" in html

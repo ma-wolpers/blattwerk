@@ -24,6 +24,7 @@ Modul bleibt auf den eigentlichen Marker-Erkennungsalgorithmus fokussiert.
 from __future__ import annotations
 
 import re
+import unicodedata
 
 from .escaping import protect_escapes
 from .placeholders import expand_placeholders
@@ -38,12 +39,41 @@ def _underscore_flags_for_level(level: int) -> tuple[str, ...]:
     return {1: ("italic",), 2: ("underline",)}[level]
 
 
+def _is_punctuation(char: str) -> bool:
+    """Satz- oder Sonderzeichen im Sinne von CommonMark (Unicode-Kategorien P*/S*)."""
+    return unicodedata.category(char)[0] in "PS"
+
+
+def _flanking(prev_char: str | None, next_char: str | None) -> tuple[bool, bool]:
+    """Ob ein Trennzeichenlauf öffnen bzw. schließen kann (CommonMark-Flanking).
+
+    Öffnen ("left-flanking"): danach kein Leerraum, und steht danach ein
+    Satzzeichen, dann muss davor Leerraum, ein Satzzeichen oder der
+    Textanfang stehen. Schließen ("right-flanking") spiegelbildlich. So
+    schließt `**4**.` vor dem Punkt (davor Buchstabe, danach Satzzeichen =
+    nur schließen), während `**so*etwas***` unverändert bleibt (der mittlere
+    Stern steht zwischen Buchstaben und kann beides).
+
+    Args:
+        prev_char: Zeichen direkt vor dem Lauf, `None` am Textanfang.
+        next_char: Zeichen direkt nach dem Lauf, `None` am Textende.
+
+    Returns:
+        `(can_open, can_close)`.
+    """
+    prev_open = prev_char is None or prev_char.isspace() or _is_punctuation(prev_char)
+    next_open = next_char is None or next_char.isspace() or _is_punctuation(next_char)
+    can_open = next_char is not None and not next_char.isspace() and (not _is_punctuation(next_char) or prev_open)
+    can_close = prev_char is not None and not prev_char.isspace() and (not _is_punctuation(prev_char) or next_open)
+    return can_open, can_close
+
+
 def _apply_delimiter_stack(text: str, char: str, max_level: int, flags_for_level) -> list[Run]:
     """Parst `char`-Eskalation (z. B. `*`/`**`/`***`) mit gestaffelter Teil-Schließung.
 
-    CommonMark-lite: ein Trennzeichenlauf "kann öffnen" (nicht von
-    Leerraum gefolgt) und/oder "kann schließen" (nicht von Leerraum
-    vorangegangen). Ist beides zugleich möglich, wird IMMER geöffnet
+    CommonMark-lite: ob ein Trennzeichenlauf öffnen und/oder schließen kann,
+    entscheidet `_flanking` (Leerraum- und Satzzeichen-Regel, z. B. schließt
+    `**4**.` vor dem Punkt). Ist beides zugleich möglich, wird IMMER geöffnet
     (neuer Stack-Frame) -- das ist die Regel, die `**so*etwas***` korrekt
     als `<strong>so<em>etwas</em></strong>` auflöst: der mittlere
     Einzelstern kann sowohl öffnen als auch schließen, wird hier aber als
@@ -100,8 +130,7 @@ def _apply_delimiter_stack(text: str, char: str, max_level: int, flags_for_level
         prev_char = plain[-1] if plain else None
         next_plain = tokens[index + 1] if index + 1 < len(tokens) else ""
         next_char = next_plain[0] if next_plain else None
-        can_open = next_char is not None and not next_char.isspace()
-        can_close = prev_char is not None and not prev_char.isspace()
+        can_open, can_close = _flanking(prev_char, next_char)
 
         effective_len = min(run_len, max_level)
         leftover_literal = char * (run_len - effective_len)
