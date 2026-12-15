@@ -77,6 +77,43 @@ def test_sequence_renders_lifelines_labels_and_gaps():
     assert "SQ002" in _codes("sequencediagram", "nur text")
 
 
+_TEMPLATE = (
+    "% teilnehmer Client\n% teilnehmer Heim-Router\n% teilnehmer DNS-Server\n"
+    "% Client -> Heim-Router: Anfrage\n% Heim-Router -> DNS-Server: Welche IP?\n% DNS-Server --> Heim-Router: IP-Adresse"
+)
+
+
+def test_sequence_template_hides_names_and_messages_in_worksheet():
+    """Vorlage zum Selbstzeichnen: leere, gleich breite Kästen, keine Pfeile, Zeilen bleiben frei."""
+    model, issues = parse_sequence(_TEMPLATE)
+    assert not issues
+    assert model.hidden == {"Client", "Heim-Router", "DNS-Server"}
+    assert all(m.gap for m in model.messages)
+    assert len({model.head_width(name) for name in model.participants}) == 1
+    worksheet = render_diagram_block("sequencediagram", {}, _TEMPLATE, include_solutions=False)
+    solution = render_diagram_block("sequencediagram", {}, _TEMPLATE, include_solutions=True)
+    assert "Anfrage" not in worksheet and "Welche IP?" not in worksheet
+    assert worksheet.count("<rect") == solution.count("<rect")  # Kästen in beiden Fassungen
+    assert worksheet.count("diagram-dashed") < solution.count("diagram-dashed")  # Rückgabe fehlt
+    assert "Anfrage" in solution and "Welche IP?" in solution
+    with_messages = render_diagram_block("sequencediagram", {}, _TEMPLATE.replace("% Client", "Client"), include_solutions=False)
+    assert _svg_height(worksheet) == _svg_height(with_messages)  # Platz zum Zeichnen bleibt
+
+
+def _svg_height(html: str) -> str:
+    """Höhe der Zeichenfläche aus dem `viewBox` des Diagramms."""
+    import re
+
+    return re.search(r"viewBox='0 0 [\d.]+ ([\d.]+)'", html).group(1)
+
+
+def test_sequence_visible_names_stay_plain_text():
+    """Sichtbare Teilnehmer bleiben reiner Text: `%` im Namen ist kein Marker."""
+    model, _issues = parse_sequence("teilnehmer 100%-Server\nA -> 100%-Server: x")
+    assert model.head_cell("100%-Server").text == "100%-Server"
+    assert "100%-Server" not in model.hidden
+
+
 def test_syntax_parses_all_constructs_and_reports_errors():
     """Alle Konstrukte werden gelesen; falsche Klammern sind Fehler."""
     rules, issues = parse_syntax('Zahl = Ziffer { Ziffer }\nVz = [ "+" | "-" ] ( a | b ) "c"')

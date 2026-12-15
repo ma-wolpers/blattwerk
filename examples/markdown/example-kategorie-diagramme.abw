@@ -192,6 +192,15 @@ Server -> Server: pruefen()
 Server --> Client: %{antwort}
 :::
 
+Vorlage zum Selbstzeichnen: leere Kästen, Pfeile nur in der Lösung, ihre Zeilen bleiben frei:
+
+:::sequencediagram
+% teilnehmer Client
+% teilnehmer Server
+% Client -> Server: anfrage(id)
+% Server --> Client: antwort
+:::
+
 --
 
 # Informatik: Abläufe

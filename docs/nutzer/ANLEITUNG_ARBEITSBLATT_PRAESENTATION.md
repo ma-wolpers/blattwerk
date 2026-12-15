@@ -946,7 +946,7 @@ Eine eingerückte Zeile ohne Aufzählungszeichen direkt unter einer Aussage ist 
 
 ### `sequencediagram`
 
-Sequenzdiagramm aus kurzen Zeilen: `A -> B: Nachricht` für einen Aufruf, `A --> B: Antwort` für die gestrichelte Rückgabe, `A -> A: Text` an sich selbst. Die Teilnehmer erscheinen in der Reihenfolge ihres Auftretens, `teilnehmer B` am Anfang legt sie fest. Lücken: `%{Nachricht}`.
+Sequenzdiagramm aus kurzen Zeilen: `A -> B: Nachricht` für einen Aufruf, `A --> B: Antwort` für die gestrichelte Rückgabe, `A -> A: Text` an sich selbst. Die Teilnehmer erscheinen in der Reihenfolge ihres Auftretens, `teilnehmer B` am Anfang legt sie fest. Lücken: `%{Nachricht}`. Vorlage zum Selbstzeichnen: `% teilnehmer B` lässt den Kasten im Arbeitsblatt leer (alle leeren Kästen gleich breit), `% A -> B: Nachricht` zeigt die ganze Nachricht samt Pfeil nur in der Lösung; ihre Zeile bleibt als Platz frei.
 
 | Option | Art | Erlaubte Werte | Geprüft? | Standard | Erklärung |
 |---|---|---|---|---|---|

@@ -4,6 +4,12 @@ Syntax: `A -> B: Nachricht` (Aufruf), `A --> B: Antwort` (gestrichelte Rückgabe
 `A -> A: Text` (an sich selbst), `teilnehmer A` legt die Reihenfolge fest. Ohne Angabe
 gilt die Reihenfolge des ersten Auftretens.
 
+Vorlagen zum Selbstzeichnen (wie `%`-Zeilen in `:::arrowdiagram` bzw. Knoten in `:::graph`):
+`% A -> B: Nachricht` ist eine ganze Nachricht nur der Lösung; im Arbeitsblatt fehlen Pfeil
+und Beschriftung, ihre Zeile bleibt als Platz frei. `% teilnehmer A` zeigt den Kasten im
+Arbeitsblatt leer; alle so versteckten Kästen sind gleich breit, damit die Breite den Namen
+nicht verrät. `%{…}` in einer Beschriftung bleibt die Lücke nur im Text.
+
 GRENZE(v1): keine `alt`-/`loop`-Rahmen und keine Aktivierungsbalken; die Wunschliste
 verlangt nur die einfache Schreibweise.
 """
@@ -15,7 +21,7 @@ from dataclasses import dataclass, field
 
 from .diagram_edges import parse_edge_line
 from .diagram_svg import LINE_HEIGHT, Canvas, text_width
-from .diagram_text import Cell, ParseIssue, iter_source_lines, make_cell
+from .diagram_text import Cell, ParseIssue, iter_source_lines, make_cell, plain_cell
 
 _PARTICIPANT_RE = re.compile(r"^teilnehmer\s+(.+)$", re.IGNORECASE)
 _MIN_COLUMN = 90.0
@@ -28,29 +34,58 @@ _MARGIN = 12.0
 
 @dataclass(frozen=True)
 class Message:
-    """Eine Nachricht; `reply` ist die gestrichelte Rückgabe `-->`."""
+    """Eine Nachricht; `reply` ist die gestrichelte Rückgabe `-->`.
+
+    `gap` heißt: ganze Nachricht nur in der Lösung (Zeile mit `%`). Im Arbeitsblatt
+    fehlen dann Pfeil und Beschriftung, die Zeile bleibt als Platz zum Zeichnen.
+    """
 
     source: str
     target: str
     reply: bool
     label: Cell | None
+    gap: bool = False
 
 
 @dataclass
 class SequenceModel:
-    """Teilnehmer in Reihenfolge und Nachrichten."""
+    """Teilnehmer in Reihenfolge, Nachrichten und die Teilnehmer mit leerem Kasten."""
 
     participants: list[str] = field(default_factory=list)
     messages: list[Message] = field(default_factory=list)
+    hidden: set[str] = field(default_factory=set)
 
     def __bool__(self) -> bool:
         """Leer heißt: keine Teilnehmer."""
         return bool(self.participants)
 
-    def add_participant(self, name: str) -> None:
-        """Merkt sich einen Teilnehmer beim ersten Auftreten."""
+    def add_participant(self, name: str, hidden: bool = False) -> None:
+        """Merkt sich einen Teilnehmer beim ersten Auftreten.
+
+        Args:
+            name: Name, über den Nachrichten den Teilnehmer ansprechen.
+            hidden: Kasten im Arbeitsblatt leer (`% teilnehmer A`). Gilt auch, wenn
+                der Name schon vorher in einer Nachricht vorkam.
+        """
         if name not in self.participants:
             self.participants.append(name)
+        if hidden:
+            self.hidden.add(name)
+
+    def head_cell(self, name: str) -> Cell:
+        """Beschriftung des Kastens: versteckte Namen als Lücke (nur in der Lösung).
+
+        Der Name ist immer reiner Text (keine Marker-Auswertung), wie vor den Vorlagen.
+        """
+        if name in self.hidden:
+            return Cell(({"text": name, "show": "solution"},))
+        return plain_cell(name)
+
+    def head_width(self, name: str) -> float:
+        """Kastenbreite; alle versteckten Kästen so breit wie der breiteste von ihnen."""
+        if name in self.hidden:
+            return max(text_width(other) for other in self.hidden) + 18
+        return text_width(name) + 18
 
 
 def parse(content) -> tuple[SequenceModel, list[ParseIssue]]:
@@ -60,7 +95,7 @@ def parse(content) -> tuple[SequenceModel, list[ParseIssue]]:
     for source in iter_source_lines(content):
         participant = _PARTICIPANT_RE.match(source.text)
         if participant:
-            model.add_participant(participant.group(1).strip())
+            model.add_participant(participant.group(1).strip(), hidden=source.show == "solution")
             continue
         edge = parse_edge_line(source.text, ("-->", "->"))
         if edge is None or len(edge.names) != 2:
@@ -69,7 +104,7 @@ def parse(content) -> tuple[SequenceModel, list[ParseIssue]]:
         model.add_participant(edge.names[0])
         model.add_participant(edge.names[1])
         label = make_cell(edge.label, source.show) if edge.label else None
-        model.messages.append(Message(edge.names[0], edge.names[1], edge.operators[0] == "-->", label))
+        model.messages.append(Message(edge.names[0], edge.names[1], edge.operators[0] == "-->", label, source.show == "solution"))
     return model, issues
 
 
@@ -97,7 +132,7 @@ def _column_centers(model: SequenceModel) -> dict[str, float]:
     names = model.participants
     gaps = [_MIN_COLUMN] * max(0, len(names) - 1)
     for index, name in enumerate(names[:-1]):
-        gaps[index] = max(gaps[index], (text_width(name) + text_width(names[index + 1])) / 2 + 34)
+        gaps[index] = max(gaps[index], (model.head_width(name) + model.head_width(names[index + 1])) / 2 + 16)
     for message in model.messages:
         if message.label is None:
             continue
@@ -111,7 +146,7 @@ def _column_centers(model: SequenceModel) -> dict[str, float]:
         for index in range(first, second):
             gaps[index] = max(gaps[index], share)
     centers: dict[str, float] = {}
-    cursor = _MARGIN + (text_width(names[0]) + 18) / 2
+    cursor = _MARGIN + model.head_width(names[0]) / 2
     for index, name in enumerate(names):
         centers[name] = cursor
         if index < len(gaps):
@@ -153,12 +188,14 @@ def render(options, content, include_solutions=False) -> str:
     for name, x in centers.items():
         canvas.line(x, _MARGIN + _HEAD_HEIGHT, x, bottom, dashed=True)
     for message, y in zip(model.messages, rows):
+        if message.gap and not include_solutions:
+            continue  # Zeile bleibt frei: Platz zum Selbstzeichnen
         _draw_message(canvas, message, centers, y)
     widest_right = 0.0
     for name, x in centers.items():
-        head_width = text_width(name) + 18
+        head_width = model.head_width(name)
         canvas.rect(x, _MARGIN + _HEAD_HEIGHT / 2, head_width, _HEAD_HEIGHT, css="diagram-tone-3")
-        canvas.label(name, x, _MARGIN + _HEAD_HEIGHT / 2, head_width)
+        canvas.label(model.head_cell(name), x, _MARGIN + _HEAD_HEIGHT / 2, head_width)
         widest_right = max(widest_right, x + head_width / 2)
     for message in model.messages:
         if message.source == message.target:
