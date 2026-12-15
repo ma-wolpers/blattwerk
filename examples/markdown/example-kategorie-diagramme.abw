@@ -576,7 +576,7 @@ Streudiagramm, ein Punkt fehlt im Arbeitsblatt:
 
 --
 
-Punktdiagramm mit Lagemaßen (Mittelwert und Median rechnet Blattwerk aus den Daten):
+Punktdiagramm mit Lagemaßen (arithmetisches Mittel und Median rechnet Blattwerk aus den Daten):
 
 :::chart type=dot measures=location
 5, 7, 8, 10, 10, 10, 13, 13, 13, 14, 14, 15, 15, 16, 20, 20, 22, 22, 25, 28

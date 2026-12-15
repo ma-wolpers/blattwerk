@@ -1,4 +1,4 @@
-"""Zahlen in Diagrammblöcken: lesen, anzeigen, Achsen, Quartile, Mittelwert und σ.
+"""Zahlen in Diagrammblöcken: lesen, anzeigen, Achsen, Quartile, arithmetisches Mittel und σ.
 
 Einzige Quelle für die Schreibweisen `3,5`, `3.5`, `1/3` und `50%`. Gerechnet wird mit
 `Fraction`, damit Lösungen exakt bleiben und `1/3 + 2/3` wirklich 1 ist.

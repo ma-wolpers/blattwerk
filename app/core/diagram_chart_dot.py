@@ -8,7 +8,7 @@ einer gemeinsamen Achse (wie beim Boxplot).
 (`diagram_numbers.mean`, `five_numbers`, `population_sd`). Sie werden nie von Hand
 eingetragen, damit Bild und Daten nicht auseinanderlaufen können:
 
-* `location` (Lagemaße): Mittelwert x̄ gestrichelt, Median durchgezogen.
+* `location` (Lagemaße): arithmetisches Mittel x̄ gestrichelt, Median durchgezogen.
 * `spread` (Streumaße): x̄ gestrichelt und σ als Pfeile von x̄ nach x̄ − σ und x̄ + σ.
 * `all`: beides; `none` (Standard): nur die Punkte.
 """
@@ -47,7 +47,7 @@ class Measures:
 
 
 def measures_of(values) -> Measures:
-    """Rechnet Mittelwert, Median (Schulmethode aus `five_numbers`) und σ (Teiler n)."""
+    """Rechnet arithmetisches Mittel, Median (Schulmethode aus `five_numbers`) und σ (Teiler n)."""
     data = sorted(values)
     return Measures(mean(data), five_numbers(data)[2], population_sd(data))
 
@@ -107,7 +107,7 @@ class _Frame:
 def _side_label(canvas: Canvas, frame: _Frame, cell: Cell, plain: str, x: float, y: float, side: str) -> None:
     """Beschriftung neben einer senkrechten Linie: `left` endet links davon, `right` beginnt rechts.
 
-    So überdecken sich die Beschriftungen von Mittelwert und Median nicht, auch wenn die
+    So überdecken sich die Beschriftungen von arithmetischem Mittel und Median nicht, auch wenn die
     beiden Werte dicht beieinanderliegen: Die linke Linie bekommt ihre Beschriftung links,
     die rechte rechts. Am Rand wird die Beschriftung in die Zeichenfläche geschoben.
     """

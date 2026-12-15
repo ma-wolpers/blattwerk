@@ -25,7 +25,7 @@ DIAGRAM_PROSE_SECTIONS: dict[str, str] = {
     "block:chart": (
         "Statistikdiagramme aus kurzen Datenzeilen. `%` am Zeilenanfang lässt einen Wert im Arbeitsblatt "
         "weg. Beim Boxplot sind die Quartile die Mediane der unteren und oberen Hälfte ohne den Median, "
-        "die übliche Schulmethode. Beim Punktdiagramm rechnet Blattwerk Mittelwert, Median und die "
+        "die übliche Schulmethode. Beim Punktdiagramm rechnet Blattwerk arithmetisches Mittel, Median und die "
         "empirische Standardabweichung σ (Teiler n, wie `stDevPop` am GTR) selbst aus den Daten."
     ),
     "block:chart.type": (
@@ -35,7 +35,7 @@ DIAGRAM_PROSE_SECTIONS: dict[str, str] = {
     ),
     "block:chart.gaps": ("`values` blendet nur die Zahlen aus, Balken und Sektoren bleiben stehen."),
     "block:chart.measures": (
-        "Nur bei `type=dot`: `location` zeichnet die Lagemaße ein (Mittelwert x̄ gestrichelt, Median "
+        "Nur bei `type=dot`: `location` zeichnet die Lagemaße ein (arithmetisches Mittel x̄ gestrichelt, Median "
         "durchgezogen), `spread` die Streumaße (x̄ und σ als Pfeile von x̄ − σ bis x̄ + σ), `all` beides. "
         "Werte, die nicht aufgehen, stehen gerundet mit ≈. Mit `gaps=values` bleiben die Zahlen offen."
     ),
