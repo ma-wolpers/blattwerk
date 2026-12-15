@@ -39,6 +39,11 @@ DIAGRAM_PROSE_SECTIONS: dict[str, str] = {
         "durchgezogen), `spread` die Streumaße (x̄ und σ als Pfeile von x̄ − σ bis x̄ + σ), `all` beides. "
         "Werte, die nicht aufgehen, stehen gerundet mit ≈. Mit `gaps=values` bleiben die Zahlen offen."
     ),
+    "block:chart.orientation": (
+        "Nur bei `type=bar`: `vertical` stellt die Balken als Säulen auf, `horizontal` legt sie quer "
+        "(Beschriftungen links, Zahlenachse unten), wie der GTR, wenn die Spalte an der senkrechten "
+        "Achse hinzugefügt wird."
+    ),
     "block:venn": (
         "Venn-Diagramm für 2 oder 3 Mengen, eine Zeile pro Bereich: `A: 2, 4`, `A B: 6`, `rest: 9` außerhalb "
         "aller Mengen. Blattwerk prüft, dass jedes Element nur in einem Bereich steht. Lücken: `%{6}` oder "

@@ -2,7 +2,7 @@
 
 `type=` wählt die Darstellung:
 
-* `bar`: `Äpfel: 12`
+* `bar`: `Äpfel: 12` (`orientation=horizontal`: waagerechte Balken, siehe `diagram_chart_bars`)
 * `pie`: `Äpfel: 12` (Anteile werden berechnet)
 * `box`: `Klasse 8a: 3, 5, 7, 9, 12` (Rohdaten; Quartile siehe `five_numbers`)
 * `histogram`: `0-10: 4` (aneinandergrenzende Klassen)
@@ -21,10 +21,11 @@ import re
 from dataclasses import dataclass
 from fractions import Fraction
 
+from .diagram_chart_bars import orientation_of, render_horizontal_bars, value_cell
 from .diagram_chart_dot import render_dot
 from .diagram_numbers import five_numbers, format_number, nice_ticks, parse_number, split_numbers
 from .diagram_svg import DATA_TONES, LINE_HEIGHT, Canvas, text_width
-from .diagram_text import Cell, ParseIssue, iter_source_lines, make_cell, plain_cell
+from .diagram_text import ParseIssue, iter_source_lines, make_cell
 
 _INTERVAL_RE = re.compile(r"^(-?\d+(?:[.,]\d+)?)\s*-\s*(-?\d+(?:[.,]\d+)?)$")
 _PLOT_W, _PLOT_H = 360.0, 200.0
@@ -69,7 +70,7 @@ def _chart_type(options) -> str:
 
 
 def check(collect, options, rows: list[Row]) -> None:
-    """Prüft die Zeilen gegen `type` (`CH003`-`CH010`) und `measures` gegen `type` (`CH011`)."""
+    """Prüft die Zeilen gegen `type` (`CH003`-`CH010`), `measures` (`CH011`) und `orientation` (`CH012`) gegen `type`."""
     kind = _chart_type(options)
     if kind in ("bar", "pie", "histogram"):
         for row in rows:
@@ -92,6 +93,8 @@ def check(collect, options, rows: list[Row]) -> None:
     measures = str((options or {}).get("measures") or "none").lower()
     if measures != "none" and kind != "dot":
         collect.add("CH011", f"`measures={measures}` zeichnet Lage- und Streumaße nur bei `type=dot` ein, nicht bei `type={kind}`.")
+    if orientation_of(options) == "horizontal" and kind != "bar":
+        collect.add("CH012", f"`orientation=horizontal` legt nur bei `type=bar` die Balken quer, nicht bei `type={kind}`.")
     if kind == "box":
         for row in rows:
             if len(row.values) < _BOX_MIN_VALUES:
@@ -123,12 +126,6 @@ def _check_intervals(collect, rows: list[Row]) -> None:
             collect.add("CH006", f"Die Klassen schließen nicht lückenlos an: {earlier[1]:g} und {later[0]:g}.", anchor=f"CH006:{later[0]}")
 
 
-def _value_cell(value: Fraction, row: Row, hide: bool) -> Cell:
-    """Zahl über dem Balken; als Lücke, wenn `gaps=values` oder die Zeile es verlangt."""
-    text = format_number(value)
-    return make_cell(f"%{{{text}}}") if hide or row.gap else plain_cell(text)
-
-
 def _axes(canvas: Canvas, ticks: list[float], x0: float, y0: float, width: float, height: float) -> None:
     """Senkrechte Achse mit Marken und waagerechte Grundlinie."""
     low, high = ticks[0], ticks[-1]
@@ -155,7 +152,7 @@ def _render_bars(canvas: Canvas, rows: list[Row], options, adjacent: bool) -> tu
             tone = DATA_TONES[0 if adjacent else index % len(DATA_TONES)]
             canvas.standing_offset(cx, y0 - height, bar, y0, tone)
             canvas.rect(cx, y0 - height / 2, bar, height, css=f"diagram-bar {tone} diagram-flat")
-        canvas.label(_value_cell(row.values[0], row, hide), cx, y0 - height - LINE_HEIGHT / 2 - 1, slot)
+        canvas.label(value_cell(row.values[0], row, hide), cx, y0 - height - LINE_HEIGHT / 2 - 1, slot)
         if not adjacent:
             canvas.label(row.label, cx, y0 + LINE_HEIGHT / 2 + 3, slot, LINE_HEIGHT * 2, wrap=True)
     if adjacent:
@@ -276,6 +273,8 @@ def render(options, content, include_solutions=False) -> str:
         width, height = _render_scatter(canvas, usable)
     elif kind == "dot":
         width, height = render_dot(canvas, usable, options or {})
+    elif kind == "bar" and orientation_of(options) == "horizontal":
+        width, height = render_horizontal_bars(canvas, usable, options or {})
     else:
         width, height = _render_bars(canvas, usable, options or {}, adjacent=kind == "histogram")
     if not width:

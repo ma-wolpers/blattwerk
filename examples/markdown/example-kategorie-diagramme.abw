@@ -576,6 +576,17 @@ Streudiagramm, ein Punkt fehlt im Arbeitsblatt:
 
 --
 
+Waagerechte Balken, ein Wert als Lücke:
+
+:::chart type=bar orientation=horizontal
+Bus: 8
+Rad: 6
+% zu Fuß: 4
+Auto: 2
+:::
+
+--
+
 Punktdiagramm mit Lagemaßen (arithmetisches Mittel und Median rechnet Blattwerk aus den Daten):
 
 :::chart type=dot measures=location

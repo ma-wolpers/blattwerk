@@ -2,6 +2,7 @@
 
 from __future__ import annotations
 
+import re
 from fractions import Fraction
 
 import pytest
@@ -150,6 +151,31 @@ def test_chart_validator_checks_rows_against_type():
         assert isinstance(render_diagram_block("chart", {"type": kind}, "A: -1\n1; 2; 3"), str)
     assert "CH011" in _codes("chart", "A: 1", "type=bar measures=location")
     assert "CH011" not in _codes("chart", "1, 2, 3", "type=dot measures=all")
+    assert "CH012" in _codes("chart", "A: 1", "type=histogram orientation=horizontal")
+    assert "CH012" not in _codes("chart", "A: 1", "type=bar orientation=horizontal")
+
+
+def test_horizontal_bars_lie_across_with_labels_left_and_values_right():
+    """Waagerechte Balken: gleich hoch, Länge nach Wert, Beschriftung vor der Achse."""
+    html = render_diagram_block("chart", {"type": "bar", "orientation": "horizontal"}, "Bus: 8\nRad: 6\nAuto: 2")
+    bars = re.findall(r"<rect class='diagram-bar[^']*' x='([\d.]+)' y='[\d.]+' width='([\d.]+)' height='([\d.]+)'", html)
+    assert len(bars) == 3
+    assert len({height for _x, _w, height in bars}) == 1
+    assert len({x for x, _w, _h in bars}) == 1
+    widths = [float(width) for _x, width, _h in bars]
+    assert widths[0] > widths[1] > widths[2]
+    assert abs(widths[0] / widths[2] - 4) < 0.01
+    assert "Bus" in html and ">8<" in html
+
+
+def test_horizontal_bar_gap_hides_bar_but_keeps_label():
+    """`%` lässt im Arbeitsblatt den Balken weg, die Lösung zeigt ihn."""
+    content = "Bus: 8\n% Rad: 6"
+    sheet = render_diagram_block("chart", {"type": "bar", "orientation": "horizontal"}, content)
+    solution = render_diagram_block("chart", {"type": "bar", "orientation": "horizontal"}, content, include_solutions=True)
+    assert len(re.findall(r"<rect class='diagram-bar", sheet)) == 1
+    assert len(re.findall(r"<rect class='diagram-bar", solution)) == 2
+    assert "Rad" in sheet
 
 
 SCHULWEG = "5, 7, 8, 10, 10, 10, 13, 13, 13, 14, 14, 15, 15, 16, 20, 20, 22, 22, 25, 28"

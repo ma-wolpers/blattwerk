@@ -131,6 +131,7 @@ def test_sensible_input_stays_quiet(body):
         ("CH009", "A: 50%\nB: 20%", "chart", "type=pie"),
         ("CH010", "0-10: 1\n10-30: 2", "chart", "type=histogram"),
         ("CH011", "A: 1", "chart", "type=bar measures=location"),
+        ("CH012", "A: 1", "chart", "type=pie orientation=horizontal"),
         ("VN002", "rest A: 1\nA: 2\nB: 3", "venn", ""),
         ("FR004", "1000/2", "fractions", ""),
         ("MM006", "reihung r:", "memorydiagram", ""),
