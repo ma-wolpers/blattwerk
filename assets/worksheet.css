@@ -583,7 +583,7 @@ h1 {
 .task-points.points-entry {
     display: inline-flex;
     align-items: baseline;
-    border: 1px solid #111111;
+    border: 1px solid #9a9a9a;
     padding: 0.2em 0.45em 0.2em 0;
 }
 

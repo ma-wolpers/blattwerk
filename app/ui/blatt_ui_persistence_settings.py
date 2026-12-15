@@ -32,6 +32,7 @@ from ..styles.ui_profile_adapter import (
     resolve_persisted_design_profiles,
 )
 from ..styles.worksheet_design import COLOR_PROFILE_ORDER
+from .design_defaults import design_preference_keys, design_vars_document_type, stored_design, writes_general_design
 from .settings_dialog import SettingsDialog
 
 
@@ -58,8 +59,14 @@ class BlattwerkAppPersistenceSettingsMixin:
             payload["max_recent_files"] = int(str(getattr(self, "max_recent_files", payload.get("max_recent_files", 5))))
             payload["default_theme_key"] = self.theme_var.get()
             payload["default_contrast_profile"] = self.preview_contrast_var.get()
-            payload["default_color_profile"] = self.design_color_profile_var.get()
-            payload["default_tint"] = bool(self.design_tint_var.get())
+            # Die Regler zeigen die Gestaltung ihrer Gruppe (allgemein/Klausur); nur die gehört
+            # in deren Schlüssel, die andere Gruppe behält ihren gespeicherten Wert.
+            vars_type = design_vars_document_type(self)
+            if not writes_general_design(vars_type):
+                payload["default_color_profile"], payload["default_tint"] = stored_design(None, payload, self.ui_settings)
+            color_key, tint_key = design_preference_keys(vars_type)
+            payload[color_key] = self.design_color_profile_var.get()
+            payload[tint_key] = bool(self.design_tint_var.get())
             payload["default_font_profile"] = self.design_font_profile_var.get()
             payload["default_font_size_profile"] = self.design_font_size_profile_var.get()
             payload["startup_fit_mode"] = self.preview_fit_mode_var.get()
@@ -94,8 +101,9 @@ class BlattwerkAppPersistenceSettingsMixin:
             # sync the shell itself (shell theme storage + menu-bar radio refresh +
             # window chrome) — otherwise self.theme_key silently drifts from theme_var.
             BwBaseWindow.apply_theme(self, self.theme_var.get())
-            self.design_color_profile_var.set(normalized["default_color_profile"])
-            self.design_tint_var.set(bool(normalized["default_tint"]))
+            color_key, tint_key = design_preference_keys(design_vars_document_type(self))
+            self.design_color_profile_var.set(normalized[color_key])
+            self.design_tint_var.set(bool(normalized[tint_key]))
             self.design_font_profile_var.set(normalized["default_font_profile"])
             self.design_font_size_profile_var.set(normalized["default_font_size_profile"])
             self.preview_contrast_var.set(normalized["default_contrast_profile"])
@@ -292,11 +300,17 @@ class BlattwerkAppPersistenceSettingsMixin:
             self.ui_settings[EDITOR_PANELS_SETTINGS_KEY] = normalize_editor_panels_collapsed(
                 self.ui_settings.get(EDITOR_PANELS_SETTINGS_KEY)
             )
+            # Klausur-Reglerstellungen schreiben die allgemeine Gestaltung nicht fort.
+            general_color, general_tint = (
+                (self.design_color_profile_var.get(), self.design_tint_var.get())
+                if writes_general_design(design_vars_document_type(self))
+                else stored_design(None, {}, self.ui_settings)
+            )
             self.ui_settings.update(
                 normalize_design_profiles_for_persistence(
                     worksheet_contrast=self.preview_contrast_var.get(),
-                    worksheet_color_profile=self.design_color_profile_var.get(),
-                    worksheet_tint=self.design_tint_var.get(),
+                    worksheet_color_profile=general_color,
+                    worksheet_tint=general_tint,
                     worksheet_font_profile=self.design_font_profile_var.get(),
                     worksheet_font_size_profile=self.design_font_size_profile_var.get(),
                 )

@@ -12,6 +12,7 @@ class _Design:
     color_profile = "indigo"
     font_profile = "segoe"
     font_size_profile = "normal"
+    tint = True
 
 
 def _fake_pages(*_args, **_kwargs):
@@ -46,3 +47,31 @@ def test_no_cards_gives_no_images(monkeypatch, tmp_path):
     assert images_module.render_help_card_images(
         source, include_solutions=False, contrast_profile="standard", design=_Design(), dpi=72
     ) == []
+
+
+def test_design_tint_reaches_card_pages(monkeypatch, tmp_path):
+    """Die Tönung der Ansicht gilt auch für Kartenbilder.
+
+    Vorher fiel ``tint`` hier weg und die Karten waren immer getönt, auch wenn
+    die Klausur-Voreinstellung (``default_tint_exam``) sie abschaltet.
+    """
+    source = tmp_path / "blatt.kbw"
+    source.write_text("---\nTitel: T\n---\n:::help\nx\n:::\n", encoding="utf-8")
+    seen = {}
+
+    def _capture(*args, **kwargs):
+        seen.update(kwargs)
+        return _fake_pages()
+
+    monkeypatch.setattr(images_module, "build_help_card_single_pages", _capture)
+
+    class _Untinted(_Design):
+        color_profile = "bw"
+        tint = False
+
+    images_module.render_help_card_images(
+        source, include_solutions=False, contrast_profile="standard", design=_Untinted(), dpi=72
+    )
+
+    assert seen["tint"] is False
+    assert seen["color_profile"] == "bw"

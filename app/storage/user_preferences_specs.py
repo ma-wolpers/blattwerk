@@ -280,6 +280,22 @@ PREFERENCE_SPECS = {
         "default": True,
         "live_apply": True,
     },
+    # Klausuren werden meist schwarz-weiß gedruckt (siehe app/ui/design_defaults.py).
+    "default_color_profile_exam": {
+        "tab": "design_theme",
+        "label": "Farbprofil für Klausuren",
+        "type": "enum",
+        "default": "bw",
+        "values": list(COLOR_PROFILE_ORDER),
+        "live_apply": True,
+    },
+    "default_tint_exam": {
+        "tab": "design_theme",
+        "label": "Flächen tönen in Klausuren",
+        "type": "bool",
+        "default": False,
+        "live_apply": True,
+    },
     "default_font_profile": {
         "tab": "design_theme",
         "label": "Schriftprofil",

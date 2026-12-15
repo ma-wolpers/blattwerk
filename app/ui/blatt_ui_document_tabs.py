@@ -11,6 +11,7 @@ from bw_gui.runtime import ui
 
 from pathlib import Path
 
+from .design_defaults import DESIGN_VARS_SOURCE_ATTR, design_vars_document_type, initial_tab_design
 from .ui_constants import EDITOR_DOCUMENT_LOADED
 from ..core.help_cards_appendix import coerce_help_appendix
 from ..core.document_type_registry import coerce_preview_variant, next_preview_variant
@@ -96,6 +97,13 @@ class BlattwerkDocumentTabsMixin:
         document_type = self._read_document_type(input_path)
 
         preview_mode = coerce_preview_variant(document_type, self.preview_mode_var.get())
+        color_profile, tint = initial_tab_design(
+            document_type,
+            design_vars_document_type(self),
+            (self.design_color_profile_var.get(), bool(self.design_tint_var.get())),
+            normalize_user_preferences(getattr(self, "user_preferences", {})),
+            getattr(self, "ui_settings", {}),
+        )
 
         tab_state = {
             "path": normalized_path,
@@ -106,8 +114,8 @@ class BlattwerkDocumentTabsMixin:
             "hide_future_sections": bool(self.preview_hide_future_sections_var.get()),
             "contrast": self.preview_contrast_var.get(),
             "help_appendix": self.preview_help_appendix_var.get(),
-            "color_profile": self.design_color_profile_var.get(),
-            "tint": bool(self.design_tint_var.get()),
+            "color_profile": color_profile,
+            "tint": tint,
             "font_profile": self.design_font_profile_var.get(),
             "fit_mode": self.preview_fit_mode_var.get(),
             "layout_mode": self.preview_layout_mode_var.get(),
@@ -224,6 +232,7 @@ class BlattwerkDocumentTabsMixin:
             self.preview_help_appendix_var.set(coerce_help_appendix(tab_state.get("help_appendix")))
             self.design_color_profile_var.set(tab_state.get("color_profile", self.design_color_profile_var.get()))
             self.design_tint_var.set(bool(tab_state.get("tint", self.design_tint_var.get())))
+            setattr(self, DESIGN_VARS_SOURCE_ATTR, tab_state.get("document_type"))
             self.design_font_profile_var.set(tab_state.get("font_profile", self.design_font_profile_var.get()))
             if self._font_size_profile_is_per_tab():
                 self.design_font_size_profile_var.set(

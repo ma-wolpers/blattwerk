@@ -60,6 +60,7 @@ def render_help_card_images(
         color_profile=design.color_profile,
         font_profile=design.font_profile,
         font_size_profile=design.font_size_profile,
+        tint=design.tint,
     )
     if pages is None:
         return []

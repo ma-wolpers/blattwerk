@@ -20,6 +20,8 @@ Typbedingtes Verhalten, das früher am Frontmatter-Feld `mode` hing
   Lernhilfen, Bewertungstabelle, Operatorentabelle bzw. Punkte/Erwartungen
   gibt. Welche Blöcke davon abhängen, steht in `block_availability`.
 * `points_entry` -- ob Punkte in einem Kasten mit Schreibfeld stehen (Klausur).
+* `design_defaults` -- welche Gestaltungs-Voreinstellungen (Farbprofil, Tönung)
+  ein Tab dieses Typs bekommt: `general` oder eigene für `exam` (meist s/w gedruckt).
 
 `export_formats` beschreibt nur, welche Formate ein Typ unterstützt, in
 UI-Reihenfolge. Das ist ausdrücklich **keine** Export-Format-Registry: die
@@ -61,6 +63,10 @@ SOLUTION_DISPLAY_NONE = "none"
 """Werte von `DocumentTypeSpec.solution_display`: eigene Lösungsfassung (Umschalter in
 Vorschau/Export), Lösungen pro Block nach `mode` (ohne Umschalter) oder keine Lösungen."""
 
+DESIGN_DEFAULTS_GENERAL = "general"
+DESIGN_DEFAULTS_EXAM = "exam"
+"""Werte von `DocumentTypeSpec.design_defaults`: allgemeine oder Klausur-Voreinstellungen."""
+
 
 @dataclass(frozen=True)
 class DocumentTypeSpec:
@@ -97,6 +103,10 @@ class DocumentTypeSpec:
             Kasten mit Schreibfeld stehen (`  / 2 P`), damit die Lehrkraft die
             erreichten Punkte direkt davor einträgt. Nur in Klausuren; im
             Arbeitsblatt bleibt die schlichte Angabe.
+        design_defaults: Gruppe der Gestaltungs-Voreinstellungen
+            (`DESIGN_DEFAULTS_*`). Klausuren haben eigene (Standard schwarz-weiß
+            ohne Tönung), weil sie meist gedruckt werden; die Zuordnung zu den
+            Einstellungsschlüsseln steht in `app/ui/design_defaults.py`.
     """
 
     id: str
@@ -120,6 +130,7 @@ class DocumentTypeSpec:
     help_cards: bool = False
     points: bool = False
     points_entry: bool = False
+    design_defaults: str = DESIGN_DEFAULTS_GENERAL
 
 
 DOCUMENT_TYPE_SPECS: tuple[DocumentTypeSpec, ...] = (
@@ -174,6 +185,7 @@ DOCUMENT_TYPE_SPECS: tuple[DocumentTypeSpec, ...] = (
         help_cards=True,
         points=True,
         points_entry=True,
+        design_defaults=DESIGN_DEFAULTS_EXAM,
         slide_layout=False,
         work_hints=False,
         aid_split=True,
@@ -290,6 +302,12 @@ def shows_work_hints(document_type: str) -> bool:
     """Ob Sozialform-Icons gerendert werden (unbekannte Typen: ja, wie Arbeitsblatt)."""
     spec = _SPECS_BY_ID.get(document_type)
     return True if spec is None else spec.work_hints
+
+
+def design_defaults_group(document_type: str | None) -> str:
+    """Gruppe der Gestaltungs-Voreinstellungen eines Typs (unbekannt/``None``: allgemein)."""
+    spec = _SPECS_BY_ID.get(document_type)
+    return DESIGN_DEFAULTS_GENERAL if spec is None else spec.design_defaults
 
 
 def shows_points_entry(document_type: str | None) -> bool:
