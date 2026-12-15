@@ -257,7 +257,16 @@ als Liste zeigen:
   sagt, wobei es hilft. Ein Beispiel, in dem es auch ohne ginge, lässt die Sache überflüssig
   wirken.
 - **Nur Behandeltes:** Kommt jeder Inhalt in den Stunden oder Materialien vor? Was nur in
-  einem optionalen Tutorial stand, gilt nicht als behandelt.
+  einem optionalen Tutorial stand, gilt nicht als behandelt. Zwei Begriffe gegeneinander
+  abfragen (z. B. „AGB oder Datenschutzrichtlinie?“) nur, wenn ihre Unterscheidung im
+  Unterricht vorkam. Dass beide im Kompetenzhorizont oder auf dem Übungsblatt stehen,
+  reicht nicht.
+- **Besondere Formate höchstens einmal:** Ein besonderes Aufgabenformat (z. B. fehlerhafte
+  Aussagen richtig angeben, Zuordnung, Skala) kommt in einer Klausur höchstens einmal vor.
+  Braucht es weitere Teile im AFB I, ein anderes Format wählen. Textaufgaben (Beschreiben,
+  Begründen, Erläutern …) dürfen mehrfach vorkommen.
+- **Teilaufgaben verraten sich nicht:** Fragt eine Teilaufgabe die Erklärung eines Begriffs
+  ab, stehen in einer Zuordnung zu diesem Begriff nur Fall-Beispiele, keine Definitionen.
 - **Übung und Klausur:** Die Klausur prüft dieselben Kompetenzen wie das Übungsblatt, aber
   nicht in derselben Aufgabenform (z. B. Übung: Doku-Einträge in die richtige Reihenfolge
   bringen; Klausur: Notizen nach „gehört hinein / gehört nicht hinein“ zuordnen). Eine 1:1
