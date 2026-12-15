@@ -74,6 +74,14 @@ Die Extension ruft den Validator ueber Python auf:
 python -m app.cli.blatt_diagnostics_cli --file <datei.md>
 ```
 
+### Python-Bridge fuer den Korrektor
+
+Der Korrektor liest Aufgaben, Punkte und Erwartungen einer Klausur als JSON (Vertrag in `app/core/exam_manifest.py`):
+
+```powershell
+python -m app.cli.exam_manifest_cli --file <klausur.kbw> --pretty
+```
+
 Empfohlene VS Code Setting in diesem Repo:
 
 - `blattwerk.diagnostics.pythonCommand = a:/7thCloud/.venv/Scripts/python.exe`

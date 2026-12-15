@@ -232,24 +232,27 @@ def _collapse_mj001_diagnostics(diagnostics):
     return collapsed
 
 
+def blocking_diagnostics(diagnostics):
+    """The diagnostics that block an export: every ``error`` and every code in `CRITICAL_DIAGNOSTIC_CODES`.
+
+    The one definition of "blocking"; `has_blocking_diagnostics`,
+    `summarize_blocking_diagnostics` and the exam manifest (`exam_manifest`) use it.
+    """
+    return [
+        diagnostic
+        for diagnostic in (diagnostics or [])
+        if diagnostic.severity == "error" or diagnostic.code in CRITICAL_DIAGNOSTIC_CODES
+    ]
+
+
 def has_blocking_diagnostics(diagnostics):
     """Return true when diagnostics contain critical errors."""
-    for diagnostic in diagnostics or []:
-        if diagnostic.severity == "error":
-            return True
-        if diagnostic.code in CRITICAL_DIAGNOSTIC_CODES:
-            return True
-    return False
+    return bool(blocking_diagnostics(diagnostics))
 
 
 def summarize_blocking_diagnostics(diagnostics):
     """Create compact error summary text for blocking diagnostics."""
-    blocking = [
-        diagnostic
-        for diagnostic in (diagnostics or [])
-        if diagnostic.severity == "error"
-        or diagnostic.code in CRITICAL_DIAGNOSTIC_CODES
-    ]
+    blocking = blocking_diagnostics(diagnostics)
     if not blocking:
         return ""
 
