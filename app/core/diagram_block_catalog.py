@@ -224,8 +224,9 @@ DIAGRAM_BLOCKS: tuple[DiagramBlockSpec, ...] = (
         snippet=":::chart type=bar\nÄpfel: 12\nBirnen: 7\n% Kirschen: 3[[CURSOR]]\n:::\n",
         empty_code="CH001",
         options=(
-            BlockOptionSpec("type", "enum", frozenset({"bar", "pie", "box", "histogram", "scatter"}), True, "bar"),
+            BlockOptionSpec("type", "enum", frozenset({"bar", "pie", "box", "histogram", "scatter", "dot"}), True, "bar"),
             BlockOptionSpec("gaps", "enum", frozenset({"none", "values"}), True, "none"),
+            BlockOptionSpec("measures", "enum", frozenset({"none", "location", "spread", "all"}), True, "none"),
         ),
     ),
     DiagramBlockSpec(

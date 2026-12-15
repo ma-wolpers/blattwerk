@@ -297,7 +297,7 @@ Regel:
 - Bruchdarstellung: `diagram_fractions.py`.
 - Pfeildiagramm: `diagram_arrow.py`.
 - Venn: `diagram_venn.py`.
-- Statistik: `diagram_chart.py`; Quartile nach Schulmethode in `five_numbers`.
+- Statistik: `diagram_chart.py`; Quartile nach Schulmethode in `five_numbers`. Punktdiagramm (`type=dot`) in `diagram_chart_dot.py`: `render_dot` zeichnet Reihen untereinander auf gemeinsamer Achse; `measures=` (`location`/`spread`/`all`) rechnet Kennwerte nur aus den Zeilen (`diagram_numbers.mean`, `five_numbers`-Median, `population_sd` mit Teiler n, exakt als `Fraction`, wenn die Wurzel aufgeht), nie aus Autoreneingaben. `display_value` rundet nur Periodisches/Irrationales auf 2 Stellen (Anzeige mit ≈). Beschriftungen von x̄ und Median stehen auf abgewandten Seiten der Linien (`_side_label`), damit nahe Werte nicht kollidieren; reicht eine Pfeilhälfte nicht für `σ = …`, steht die Beschriftung rechts neben der Spitze. `CH011`: `measures` ohne `type=dot`.
 - Zeitstrahl: `diagram_timeline.py`.
 - Rechenbaum: Parser aus `diagram_expression.py`, gespiegeltes `tree_layout`.
 - **Wellen C und D (Diagramm-Plan, 2026-11-02).** `diagram_numbers.py` ist die einzige Quelle für Zahlschreibweisen (exakt mit `Fraction`), Achsen und Quartile. Module `diagram_probability`, `diagram_term`, `diagram_timeline`, `diagram_chart`, `diagram_venn`, `diagram_arrow`, `diagram_fractions`, `diagram_memory`. `examples/markdown/example-kategorie-*.abw` zeigen die Bandbreite je Kategorie.

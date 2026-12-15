@@ -108,5 +108,7 @@ LABELS = {
     # -- Stellenwerttafel ----------------------------------------------------
     "placevalue_fraction": {"de": "Bruch", "pt-br": "Fração"},
     "placevalue_decimal": {"de": "Kommazahl", "pt-br": "Número decimal"},
+    # -- Punktdiagramm (`:::chart type=dot measures=…`) ---------------------
+    "chart_median": {"de": "Median", "pt-br": "Mediana"},
 }
 """Alle festen Ausgabetexte; Zugriff ausschließlich über `document_language`."""

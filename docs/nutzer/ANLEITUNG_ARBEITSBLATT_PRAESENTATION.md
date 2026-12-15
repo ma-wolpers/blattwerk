@@ -143,15 +143,16 @@ Pfeildiagramm für Relationen, Zuordnungen und Funktionen: `1 -> 2`. `3 -> _` ze
 
 ### `chart`
 
-Statistikdiagramme aus kurzen Datenzeilen. `%` am Zeilenanfang lässt einen Wert im Arbeitsblatt weg. Beim Boxplot sind die Quartile die Mediane der unteren und oberen Hälfte ohne den Median, die übliche Schulmethode.
+Statistikdiagramme aus kurzen Datenzeilen. `%` am Zeilenanfang lässt einen Wert im Arbeitsblatt weg. Beim Boxplot sind die Quartile die Mediane der unteren und oberen Hälfte ohne den Median, die übliche Schulmethode. Beim Punktdiagramm rechnet Blattwerk Mittelwert, Median und die empirische Standardabweichung σ (Teiler n, wie `stDevPop` am GTR) selbst aus den Daten.
 
 | Option | Art | Erlaubte Werte | Geprüft? | Standard | Erklärung |
 |---|---|---|---|---|---|
 | `align` | Enum | `b`, `block`, `blocksatz`, `c`, `center`, `centre`, `j`, `justify`, `l`, `left`, `links`, `linksbuendig`, `linksbundig`, `m`, `middle`, `mitte`, `r`, `rechts`, `rechtsbuendig`, `rechtsbundig`, `right`, `zentriert` | ja | -- | Horizontale Ausrichtung des Blockinhalts: `left`/`links`, `right`/`rechts`, `center`/`mitte`/`zentriert` oder `block`/`blocksatz` (deutsche und englische Schreibweisen gleichwertig, Kurzformen `l`, `r`, `c`/`m`, `j`/`b`). |
 | `gaps` | Enum | `none`, `values` | ja | `none` | `values` blendet nur die Zahlen aus, Balken und Sektoren bleiben stehen. |
+| `measures` | Enum | `all`, `location`, `none`, `spread` | ja | `none` | Nur bei `type=dot`: `location` zeichnet die Lagemaße ein (Mittelwert x̄ gestrichelt, Median durchgezogen), `spread` die Streumaße (x̄ und σ als Pfeile von x̄ − σ bis x̄ + σ), `all` beides. Werte, die nicht aufgehen, stehen gerundet mit ≈. Mit `gaps=values` bleiben die Zahlen offen. |
 | `mode` | Enum | `solution`, `worksheet` | ja | -- | Blockweite Fassung, Nachfolger von `show`. In Arbeitsblatt und Klausur Sichtbarkeit: `worksheet` blendet den Block nur im Arbeitsblatt ein, `solution` nur in der Lösung; ohne `mode` **und** ohne `show` ist der Block in beiden Ausgaben sichtbar. In Präsentationen ist jeder Block sichtbar; dort wählt `mode` nur an Antwort- und Diagrammblöcken, ob ihre Lösungen eingetragen erscheinen (`solution`) oder leer bleiben (`worksheet`, Standard), und ist an allen anderen Blöcken wirkungslos (`OP004`). |
 | `show` | Enum | `both`, `solution`, `worksheet` | ja | `both` | Steuert die Sichtbarkeit des Blocks: `worksheet` (nur Arbeitsblatt), `solution` (nur Lösung) oder `both` (Standard, in beiden Ausgaben sichtbar). **Veraltet:** Neue Dokumente sollten stattdessen `mode=worksheet|solution` verwenden (`show` löst dafür die Warnung `OP003` aus, bleibt aber weiterhin funktionsfähig). |
-| `type` | Enum | `bar`, `box`, `histogram`, `pie`, `scatter` | ja | `bar` | `bar` (`Äpfel: 12`), `pie` (`Äpfel: 12`, Anteile werden berechnet), `box` (`8a: 3, 5, 7`, Rohdaten), `histogram` (`0-10: 4`) oder `scatter` (`1,5; 3`). |
+| `type` | Enum | `bar`, `box`, `dot`, `histogram`, `pie`, `scatter` | ja | `bar` | `bar` (`Äpfel: 12`), `pie` (`Äpfel: 12`, Anteile werden berechnet), `box` (`8a: 3, 5, 7`, Rohdaten), `histogram` (`0-10: 4`), `scatter` (`1,5; 3`) oder `dot` (`schulweg: 5, 7, 7`, Rohdaten, gleiche Werte stapeln sich wie im Punktdiagramm des GTR). |
 | `width` | CSS-Länge | -- | ja | `100%` | Breite des Blocks als CSS-Länge (`70%`, `12cm`, ...); Standard ist die volle Zeilenbreite. |
 
 **Beispiel** (identisch mit dem Menü "Einfügen" (Alt+I) im Editor):

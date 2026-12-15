@@ -7,6 +7,7 @@
 * `box`: `Klasse 8a: 3, 5, 7, 9, 12` (Rohdaten; Quartile siehe `five_numbers`)
 * `histogram`: `0-10: 4` (aneinandergrenzende Klassen)
 * `scatter`: `1,5; 3` (x; y)
+* `dot`: `schulweg: 5, 7, 7` (Rohdaten, Punktdiagramm; `measures=` siehe `diagram_chart_dot`)
 
 `%` am Zeilenanfang macht einen Wert zur Lücke: Der Balken oder Punkt fehlt im
 Arbeitsblatt, die Beschriftung bleibt. `gaps=values` blendet nur die Zahlen aus.
@@ -20,6 +21,7 @@ import re
 from dataclasses import dataclass
 from fractions import Fraction
 
+from .diagram_chart_dot import render_dot
 from .diagram_numbers import five_numbers, format_number, nice_ticks, parse_number, split_numbers
 from .diagram_svg import DATA_TONES, LINE_HEIGHT, Canvas, text_width
 from .diagram_text import Cell, ParseIssue, iter_source_lines, make_cell, plain_cell
@@ -67,7 +69,7 @@ def _chart_type(options) -> str:
 
 
 def check(collect, options, rows: list[Row]) -> None:
-    """Prüft die Zeilen gegen `type` (`CH003`-`CH006`)."""
+    """Prüft die Zeilen gegen `type` (`CH003`-`CH010`) und `measures` gegen `type` (`CH011`)."""
     kind = _chart_type(options)
     if kind in ("bar", "pie", "histogram"):
         for row in rows:
@@ -83,10 +85,13 @@ def check(collect, options, rows: list[Row]) -> None:
         collect.add("CH004", "Im Kreisdiagramm ist die Summe 0.", severity="error")
     if kind == "histogram":
         _check_intervals(collect, rows)
-    if kind in ("bar", "pie", "box", "histogram"):
+    if kind in ("bar", "pie", "box", "histogram", "dot"):
         labels = [row.label for row in rows]
         for label in {name for name in labels if name and labels.count(name) > 1}:
             collect.add("CH007", f"`{label}` steht doppelt.", anchor=f"CH007:{label}")
+    measures = str((options or {}).get("measures") or "none").lower()
+    if measures != "none" and kind != "dot":
+        collect.add("CH011", f"`measures={measures}` zeichnet Lage- und Streumaße nur bei `type=dot` ein, nicht bei `type={kind}`.")
     if kind == "box":
         for row in rows:
             if len(row.values) < _BOX_MIN_VALUES:
@@ -269,6 +274,8 @@ def render(options, content, include_solutions=False) -> str:
         width, height = _render_box(canvas, usable)
     elif kind == "scatter":
         width, height = _render_scatter(canvas, usable)
+    elif kind == "dot":
+        width, height = render_dot(canvas, usable, options or {})
     else:
         width, height = _render_bars(canvas, usable, options or {}, adjacent=kind == "histogram")
     if not width:

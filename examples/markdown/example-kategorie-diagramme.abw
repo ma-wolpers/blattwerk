@@ -576,6 +576,22 @@ Streudiagramm, ein Punkt fehlt im Arbeitsblatt:
 
 --
 
+Punktdiagramm mit Lagemaßen (Mittelwert und Median rechnet Blattwerk aus den Daten):
+
+:::chart type=dot measures=location
+5, 7, 8, 10, 10, 10, 13, 13, 13, 14, 14, 15, 15, 16, 20, 20, 22, 22, 25, 28
+:::
+
+--
+
+Punktdiagramm mit Streumaßen, die Zahlen bleiben offen:
+
+:::chart type=dot measures=spread gaps=values
+5, 7, 8, 10, 10, 10, 13, 13, 13, 14, 14, 15, 15, 16, 20, 20, 22, 22, 25, 28
+:::
+
+--
+
 # Geschichte und Fächerübergreifendes
 
 ## Zeitstrahl `:::timeline`

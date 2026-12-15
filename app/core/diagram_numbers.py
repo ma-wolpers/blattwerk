@@ -1,4 +1,4 @@
-"""Zahlen in Diagrammblöcken: lesen, anzeigen, Achsen und Quartile.
+"""Zahlen in Diagrammblöcken: lesen, anzeigen, Achsen, Quartile, Mittelwert und σ.
 
 Einzige Quelle für die Schreibweisen `3,5`, `3.5`, `1/3` und `50%`. Gerechnet wird mit
 `Fraction`, damit Lösungen exakt bleiben und `1/3 + 2/3` wirklich 1 ist.
@@ -76,6 +76,28 @@ def median(values: list[Fraction]) -> Fraction:
     if len(values) % 2:
         return values[middle]
     return (values[middle - 1] + values[middle]) / 2
+
+
+def mean(values: list[Fraction]) -> Fraction:
+    """Arithmetisches Mittel einer nicht leeren Liste, exakt als `Fraction`."""
+    return sum(values, Fraction(0)) / len(values)
+
+
+def population_sd(values: list[Fraction]) -> Fraction | float:
+    """Empirische Standardabweichung σ (Teiler n, nicht n − 1) einer nicht leeren Liste.
+
+    Teiler n, weil die Schule die empirische Standardabweichung der erhobenen Daten
+    beschreibt (GTR: `stDevPop`/`σx`), nicht die Schätzung für eine Grundgesamtheit.
+    Geht die Wurzel aus der exakten Varianz rational auf, bleibt das Ergebnis eine
+    `Fraction` (dann zeigt `format_number` es ohne Rundung); sonst ist es ein `float`,
+    den der Aufrufer gerundet und als Näherung kennzeichnen muss.
+    """
+    center = mean(values)
+    variance = sum(((value - center) ** 2 for value in values), Fraction(0)) / len(values)
+    root_num, root_den = math.isqrt(variance.numerator), math.isqrt(variance.denominator)
+    if root_num * root_num == variance.numerator and root_den * root_den == variance.denominator:
+        return Fraction(root_num, root_den)
+    return math.sqrt(variance)
 
 
 def five_numbers(values: list[Fraction]) -> tuple[Fraction, Fraction, Fraction, Fraction, Fraction]:

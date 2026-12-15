@@ -25,13 +25,20 @@ DIAGRAM_PROSE_SECTIONS: dict[str, str] = {
     "block:chart": (
         "Statistikdiagramme aus kurzen Datenzeilen. `%` am Zeilenanfang lässt einen Wert im Arbeitsblatt "
         "weg. Beim Boxplot sind die Quartile die Mediane der unteren und oberen Hälfte ohne den Median, "
-        "die übliche Schulmethode."
+        "die übliche Schulmethode. Beim Punktdiagramm rechnet Blattwerk Mittelwert, Median und die "
+        "empirische Standardabweichung σ (Teiler n, wie `stDevPop` am GTR) selbst aus den Daten."
     ),
     "block:chart.type": (
         "`bar` (`Äpfel: 12`), `pie` (`Äpfel: 12`, Anteile werden berechnet), `box` (`8a: 3, 5, 7`, "
-        "Rohdaten), `histogram` (`0-10: 4`) oder `scatter` (`1,5; 3`)."
+        "Rohdaten), `histogram` (`0-10: 4`), `scatter` (`1,5; 3`) oder `dot` (`schulweg: 5, 7, 7`, "
+        "Rohdaten, gleiche Werte stapeln sich wie im Punktdiagramm des GTR)."
     ),
     "block:chart.gaps": ("`values` blendet nur die Zahlen aus, Balken und Sektoren bleiben stehen."),
+    "block:chart.measures": (
+        "Nur bei `type=dot`: `location` zeichnet die Lagemaße ein (Mittelwert x̄ gestrichelt, Median "
+        "durchgezogen), `spread` die Streumaße (x̄ und σ als Pfeile von x̄ − σ bis x̄ + σ), `all` beides. "
+        "Werte, die nicht aufgehen, stehen gerundet mit ≈. Mit `gaps=values` bleiben die Zahlen offen."
+    ),
     "block:venn": (
         "Venn-Diagramm für 2 oder 3 Mengen, eine Zeile pro Bereich: `A: 2, 4`, `A B: 6`, `rest: 9` außerhalb "
         "aller Mengen. Blattwerk prüft, dass jedes Element nur in einem Bereich steht. Lücken: `%{6}` oder "

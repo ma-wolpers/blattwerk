@@ -10,7 +10,8 @@ from app.core.blatt_validator import inspect_markdown_text
 from app.core.diagram_block_dispatch import render_diagram_block
 from app.core.diagram_arrow import parse as parse_arrow
 from app.core.diagram_memory import parse as parse_memory
-from app.core.diagram_numbers import five_numbers, format_number, nice_ticks, parse_number, split_numbers
+from app.core.diagram_chart_dot import display_value, measures_of
+from app.core.diagram_numbers import five_numbers, format_number, mean, nice_ticks, parse_number, population_sd, split_numbers
 from app.core.diagram_probability import parse as parse_probability
 from app.core.diagram_term import evaluate, parse as parse_term
 from app.core.diagram_timeline import parse as parse_timeline
@@ -119,6 +120,7 @@ def test_timeline_reads_times_and_warns_about_order():
         ("box", "8a: 3, 5, 7, 9, 12\n% 8b: 1, 2, 3, 4, 5"),
         ("histogram", "0-10: 4\n10-20: 9\n% 20-30: 2"),
         ("scatter", "1,5; 3\n2; 4\n% 3; 1"),
+        ("dot", "8a: 1, 2, 2, 3\n% 8b: 4, 4, 5"),
     ],
 )
 def test_chart_renders_all_types_and_line_gaps(kind, content):
@@ -144,8 +146,63 @@ def test_chart_validator_checks_rows_against_type():
     assert "CH004" in _codes("chart", "A: 0", "type=pie")
     assert "CH005" in _codes("chart", "A: 1", "type=histogram")
     assert "CH006" in _codes("chart", "0-10: 1\n20-30: 2", "type=histogram")
-    for kind in ("bar", "pie", "box", "histogram", "scatter"):
+    for kind in ("bar", "pie", "box", "histogram", "scatter", "dot"):
         assert isinstance(render_diagram_block("chart", {"type": kind}, "A: -1\n1; 2; 3"), str)
+    assert "CH011" in _codes("chart", "A: 1", "type=bar measures=location")
+    assert "CH011" not in _codes("chart", "1, 2, 3", "type=dot measures=all")
+
+
+SCHULWEG = "5, 7, 8, 10, 10, 10, 13, 13, 13, 14, 14, 15, 15, 16, 20, 20, 22, 22, 25, 28"
+
+
+def test_mean_and_population_sd_are_exact_when_possible():
+    """Mittelwert exakt; σ mit Teiler n, exakt wenn die Wurzel aufgeht, sonst float."""
+    data = [parse_number(part) for part in split_numbers(SCHULWEG)]
+    assert mean(data) == 15
+    assert population_sd(data) == Fraction(6)
+    assert isinstance(population_sd([Fraction(1), Fraction(2)]), Fraction)  # σ = 1/2
+    assert population_sd([Fraction(1), Fraction(2)]) == Fraction(1, 2)
+    irrational = population_sd([Fraction(v) for v in (2, 3, 3, 4, 9)])
+    assert isinstance(irrational, float) and abs(irrational - 2.481934) < 1e-6
+    found = measures_of(data)
+    assert (found.mean, found.median, found.sd) == (15, 14, 6)
+
+
+@pytest.mark.parametrize(
+    ("value", "expected"),
+    [(Fraction(15), ("15", False)), (Fraction(21, 5), ("4,2", False)), (Fraction(46, 3), ("15,33", True)), (2.481934, ("2,48", True)), (2.0, ("2", True))],
+)
+def test_dot_display_rounds_only_what_does_not_terminate(value, expected):
+    """Endliche Dezimalzahlen bleiben exakt, Periodisches und Irrationales wird gerundet (≈)."""
+    assert display_value(value) == expected
+
+
+@pytest.mark.parametrize(
+    ("measures", "present", "absent"),
+    [
+        ("location", ["x̄ = 15", "Median = 14", "diagram-dashed"], ["σ = 6"]),
+        ("spread", ["x̄ = 15", "σ = 6", "diagram-solid"], ["Median = 14"]),
+        ("all", ["x̄ = 15", "Median = 14", "σ = 6"], []),
+        ("none", [], ["x̄", "Median", "σ"]),
+    ],
+)
+def test_dot_measures_are_computed_from_the_data(measures, present, absent):
+    """`measures=` beschriftet Lage- und Streumaße mit den aus den Daten gerechneten Werten."""
+    html = render_diagram_block("chart", {"type": "dot", "measures": measures}, SCHULWEG)
+    for text in present:
+        assert text in html
+    for text in absent:
+        assert text not in html
+    assert html.count("<ellipse") >= 20  # ein Punkt je Wert
+
+
+def test_dot_measures_gap_values_and_rounding():
+    """`gaps=values` blendet nur die Zahlen aus; nicht aufgehende Werte stehen mit ≈."""
+    worksheet = render_diagram_block("chart", {"type": "dot", "measures": "all", "gaps": "values"}, SCHULWEG)
+    solution = render_diagram_block("chart", {"type": "dot", "measures": "all", "gaps": "values"}, SCHULWEG, include_solutions=True)
+    assert "x̄ =" in worksheet and "diagram-hidden" in worksheet and "diagram-hidden" not in solution
+    rounded = render_diagram_block("chart", {"type": "dot", "measures": "spread"}, "2, 3, 3, 4, 9")
+    assert "σ ≈ 2,48" in rounded and "x̄ = 4,2" in rounded
 
 
 def test_venn_regions_and_compare_variant():
@@ -247,3 +304,9 @@ def test_timeline_texts_start_at_the_same_height():
     html = render_diagram_block("timeline", {}, "1:a\n2:kurz\n3:b\n4:ein sehr langer Text über mehrere Zeilen")
     assert html.count("diagram-anchor-top") == 2
     assert html.count("diagram-anchor-bottom") == 2
+
+
+def test_dot_median_label_follows_document_language():
+    """Das Wort „Median“ ist ein Blattwerk-Text und folgt `Sprache` (Laufzeitoption `_language`)."""
+    html = render_diagram_block("chart", {"type": "dot", "measures": "location", "_language": "pt-br"}, SCHULWEG)
+    assert "Mediana = 14" in html
