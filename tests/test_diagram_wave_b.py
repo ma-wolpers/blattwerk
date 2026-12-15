@@ -98,6 +98,20 @@ def test_sequence_template_hides_names_and_messages_in_worksheet():
     assert "Anfrage" in solution and "Welche IP?" in solution
     with_messages = render_diagram_block("sequencediagram", {}, _TEMPLATE.replace("% Client", "Client"), include_solutions=False)
     assert _svg_height(worksheet) == _svg_height(with_messages)  # Platz zum Zeichnen bleibt
+    assert "diagram-gap" not in worksheet  # leere Kästen ohne Lückenmarke, die die Namenslänge zeigt
+
+
+def test_sequence_template_uses_equal_column_gaps():
+    """Mit versteckten Nachrichten sind alle Abstände gleich: keine Spalte verrät eine lange Nachricht."""
+    from app.core.diagram_sequence import _column_centers
+
+    model, _issues = parse_sequence(_TEMPLATE)
+    centers = [_column_centers(model)[name] for name in model.participants]
+    steps = {round(b - a, 3) for a, b in zip(centers, centers[1:])}
+    assert len(steps) == 1
+    visible, _issues = parse_sequence(_TEMPLATE.replace("% ", ""))
+    visible_centers = [_column_centers(visible)[name] for name in visible.participants]
+    assert len({round(b - a, 3) for a, b in zip(visible_centers, visible_centers[1:])}) > 1  # ohne Vorlage wie bisher
 
 
 def _svg_height(html: str) -> str:

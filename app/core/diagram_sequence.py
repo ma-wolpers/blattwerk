@@ -6,9 +6,11 @@ gilt die Reihenfolge des ersten Auftretens.
 
 Vorlagen zum Selbstzeichnen (wie `%`-Zeilen in `:::arrowdiagram` bzw. Knoten in `:::graph`):
 `% A -> B: Nachricht` ist eine ganze Nachricht nur der Lösung; im Arbeitsblatt fehlen Pfeil
-und Beschriftung, ihre Zeile bleibt als Platz frei. `% teilnehmer A` zeigt den Kasten im
-Arbeitsblatt leer; alle so versteckten Kästen sind gleich breit, damit die Breite den Namen
-nicht verrät. `%{…}` in einer Beschriftung bleibt die Lücke nur im Text.
+und Beschriftung, ihre Zeile bleibt als Platz frei. Gibt es eine solche Nachricht, sind alle
+Spaltenabstände gleich (der größte nötige), damit die Abstände nicht verraten, wo lange
+Nachrichten hingehören. `% teilnehmer A` zeigt den Kasten im Arbeitsblatt ganz leer (ohne
+Lückenmarke); alle so versteckten Kästen sind gleich breit, damit die Breite den Namen nicht
+verrät. `%{…}` in einer Beschriftung bleibt die Lücke nur im Text.
 
 GRENZE(v1): keine `alt`-/`loop`-Rahmen und keine Aktivierungsbalken; die Wunschliste
 verlangt nur die einfache Schreibweise.
@@ -145,6 +147,9 @@ def _column_centers(model: SequenceModel) -> dict[str, float]:
         share = need / (second - first)
         for index in range(first, second):
             gaps[index] = max(gaps[index], share)
+    if gaps and any(message.gap for message in model.messages):
+        # Vorlage: gleiche Abstände, sonst zeigt die Spaltenbreite, wo lange Nachrichten hingehören.
+        gaps = [max(gaps)] * len(gaps)
     centers: dict[str, float] = {}
     cursor = _MARGIN + model.head_width(names[0]) / 2
     for index, name in enumerate(names):
@@ -195,7 +200,8 @@ def render(options, content, include_solutions=False) -> str:
     for name, x in centers.items():
         head_width = model.head_width(name)
         canvas.rect(x, _MARGIN + _HEAD_HEIGHT / 2, head_width, _HEAD_HEIGHT, css="diagram-tone-3")
-        canvas.label(model.head_cell(name), x, _MARGIN + _HEAD_HEIGHT / 2, head_width)
+        if include_solutions or name not in model.hidden:  # leerer Kasten ohne Lückenmarke
+            canvas.label(model.head_cell(name), x, _MARGIN + _HEAD_HEIGHT / 2, head_width)
         widest_right = max(widest_right, x + head_width / 2)
     for message in model.messages:
         if message.source == message.target:

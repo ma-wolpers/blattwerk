@@ -102,7 +102,8 @@ DIAGRAM_PROSE_SECTIONS: dict[str, str] = {
         "Reihenfolge ihres Auftretens, `teilnehmer B` am Anfang legt sie fest. Lücken: `%{Nachricht}`. "
         "Vorlage zum Selbstzeichnen: `% teilnehmer B` lässt den Kasten im Arbeitsblatt leer (alle leeren "
         "Kästen gleich breit), `% A -> B: Nachricht` zeigt die ganze Nachricht samt Pfeil nur in der "
-        "Lösung; ihre Zeile bleibt als Platz frei."
+        "Lösung; ihre Zeile bleibt als Platz frei. Sobald eine Nachricht so versteckt ist, stehen alle "
+        "Kästen gleich weit auseinander, damit die Abstände nicht verraten, wo lange Nachrichten stehen."
     ),
     "block:syntaxdiagram": (
         "Syntaxdiagramme aus EBNF-ähnlichen Zeilen wie `Zahl = [ \"-\" ] Ziffer { Ziffer }`. `\"x\"` ist ein "
