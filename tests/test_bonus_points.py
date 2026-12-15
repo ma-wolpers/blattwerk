@@ -74,7 +74,8 @@ def test_heads_show_bonus_points():
     assert points_badge({"points": "2", "bonus": "true"}) == "+2 Bonuspunkte"
     assert points_badge({"points": "2"}) == "2 P"
     html = render_html({"Titel": "T"}, parse_blocks(WITH_BONUS_SUBTASK + BONUS_TASK), document_type="exam")
-    assert "subtask-points'>+2 Bonuspunkte" in html and "task-points'>+2 Bonuspunkte" in html
+    assert html.count("points-entry-max'>/ +2 Bonuspunkte") == 2
+    assert "subtask-points points-entry" in html
 
 
 def test_horizon_shows_bonus_separately():

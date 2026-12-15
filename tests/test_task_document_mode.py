@@ -104,6 +104,27 @@ def test_subtask_work_symbol_is_hidden_in_test_mode():
     assert "task-work-symbol partner" not in test_html
 
 
+def test_exam_points_stand_in_entry_box_with_slash():
+    """Klausur: Punkte von Aufgabe und Teilaufgabe im Kasten mit Schreibfeld vor `/ 2 P`."""
+    task_options = {"points": "3", "_show_task_label": "1", "_auto_number": "1"}
+    subtask_options = {"points": "2", "_subtask_index": "0", "_subtask_total": "2"}
+
+    exam_task = render_block("task", task_options, "Rechne.", include_solutions=False, document_type="exam")
+    exam_subtask = render_block("subtask", subtask_options, "Rechne.", include_solutions=False, document_type="exam")
+
+    assert "task-points points-entry'><span class='points-entry-field'></span><span class='points-entry-max'>/ 3 P</span>" in exam_task
+    assert "task-points subtask-points points-entry'><span class='points-entry-field'></span>" in exam_subtask
+    assert "/ 2 P" in exam_subtask
+
+
+def test_worksheet_points_stay_plain_without_entry_box():
+    """Arbeitsblatt: Punkte bleiben schlicht `2 P`, ohne Kasten und Schrägstrich."""
+    html = render_block("task", {"points": "2", "_show_task_label": "1"}, "Rechne.", include_solutions=False, document_type="worksheet")
+
+    assert "<span class='task-points'>2 P</span>" in html
+    assert "points-entry" not in html
+
+
 def test_render_html_exam_type_hides_work_icons_in_both_output_modes():
     meta = {"Titel": "T", "Fach": "M", "Thema": "X"}
     blocks = [("task", {"work": "single", "action": "read"}, "Lies den Text.")]

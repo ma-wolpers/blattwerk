@@ -17,8 +17,34 @@ from .blatt_kern_shared import (
 )
 from .answer_line_markers import filter_answer_content_for_mode
 from .document_language import label, language_from_options
-from .document_type_registry import shows_work_hints
+from .document_type_registry import shows_points_entry, shows_work_hints
 from .points_model import points_badge
+
+
+def _render_points_span(points, document_type, extra_class=""):
+    """Punktangabe am Aufgaben- oder Teilaufgabenkopf, leer ohne Punkte.
+
+    In Klausuren (Registry-Capability `points_entry`) steht die Angabe in einem
+    Kasten mit leerem Schreibfeld vor einem Schrägstrich (`[    / 2 P]`), damit die
+    Lehrkraft die erreichten Punkte direkt davor einträgt. Sonst bleibt `2 P` schlicht.
+
+    Args:
+        points: Fertiger Punkttext aus `points_badge` oder `None`.
+        document_type: Dokumenttyp des gerenderten Dokuments.
+        extra_class: Zusätzliche CSS-Klasse (Teilaufgaben: `subtask-points`).
+
+    Returns:
+        Das `span`-HTML oder `""`.
+    """
+    if not points:
+        return ""
+    classes = " ".join(part for part in ("task-points", extra_class) if part)
+    if not shows_points_entry(document_type):
+        return f"<span class='{classes}'>{escape(points)}</span>"
+    return (
+        f"<span class='{classes} points-entry'><span class='points-entry-field'></span>"
+        f"<span class='points-entry-max'>/ {escape(points)}</span></span>"
+    )
 
 
 def _render_symbol_span(symbol_info):
@@ -89,7 +115,7 @@ def _render_subtask_block(
             f"<span class='task-help-reference subtask-help-reference'>{help_reference_text}</span>"
         )
     if subtask_points:
-        subtask_meta_parts.append(f"<span class='task-points subtask-points'>{escape(subtask_points)}</span>")
+        subtask_meta_parts.append(_render_points_span(subtask_points, document_type, "subtask-points"))
     if time_minutes:
         subtask_meta_parts.append(
             f"<span class='subtask-time'>{time_minutes} min</span>"
@@ -174,7 +200,7 @@ def _render_task_block(
             f"<span class='task-help-reference'>{help_reference_text}</span>"
         )
     if points:
-        header_right_parts.append(f"<span class='task-points'>{escape(points)}</span>")
+        header_right_parts.append(_render_points_span(points, document_type))
     if time_minutes:
         header_right_parts.append(f"<span class='task-time'>{time_minutes} min</span>")
     if header_right_parts:

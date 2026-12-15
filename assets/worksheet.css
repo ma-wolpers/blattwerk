@@ -578,6 +578,20 @@ h1 {
     font-weight: bold;
 }
 
+/* Klausur: Kasten mit leerem Schreibfeld vor "/ 2 P" für die erreichten Punkte.
+   Doppelte Klasse, weil worksheet_design `.task-points` das Padding nimmt. */
+.task-points.points-entry {
+    display: inline-flex;
+    align-items: baseline;
+    border: 1px solid #111111;
+    padding: 0.2em 0.45em 0.2em 0;
+}
+
+.points-entry-field {
+    display: inline-block;
+    width: 1.3cm;
+}
+
 .task > *:last-child {
     margin-bottom: 0;
 }

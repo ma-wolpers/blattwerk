@@ -19,6 +19,7 @@ Typbedingtes Verhalten, das früher am Frontmatter-Feld `mode` hing
 * `help_cards`, `evaluation`, `operator_legend`, `points` -- ob es
   Lernhilfen, Bewertungstabelle, Operatorentabelle bzw. Punkte/Erwartungen
   gibt. Welche Blöcke davon abhängen, steht in `block_availability`.
+* `points_entry` -- ob Punkte in einem Kasten mit Schreibfeld stehen (Klausur).
 
 `export_formats` beschreibt nur, welche Formate ein Typ unterstützt, in
 UI-Reihenfolge. Das ist ausdrücklich **keine** Export-Format-Registry: die
@@ -92,6 +93,10 @@ class DocumentTypeSpec:
         help_cards: Ob Lernhilfen (`:::help`) vorgesehen sind; sonst BL012.
         points: Ob Punkte und Erwartungen (`:::expectation`) geprüft werden
             (PK-/SL-Codes); sonst meldet ein Erwartungsblock BL018.
+        points_entry: Ob die Punkte am Aufgaben- und Teilaufgabenkopf in einem
+            Kasten mit Schreibfeld stehen (`  / 2 P`), damit die Lehrkraft die
+            erreichten Punkte direkt davor einträgt. Nur in Klausuren; im
+            Arbeitsblatt bleibt die schlichte Angabe.
     """
 
     id: str
@@ -114,6 +119,7 @@ class DocumentTypeSpec:
     operator_legend: bool = False
     help_cards: bool = False
     points: bool = False
+    points_entry: bool = False
 
 
 DOCUMENT_TYPE_SPECS: tuple[DocumentTypeSpec, ...] = (
@@ -167,6 +173,7 @@ DOCUMENT_TYPE_SPECS: tuple[DocumentTypeSpec, ...] = (
         solution_display=SOLUTION_DISPLAY_VERSION,
         help_cards=True,
         points=True,
+        points_entry=True,
         slide_layout=False,
         work_hints=False,
         aid_split=True,
@@ -283,6 +290,12 @@ def shows_work_hints(document_type: str) -> bool:
     """Ob Sozialform-Icons gerendert werden (unbekannte Typen: ja, wie Arbeitsblatt)."""
     spec = _SPECS_BY_ID.get(document_type)
     return True if spec is None else spec.work_hints
+
+
+def shows_points_entry(document_type: str | None) -> bool:
+    """Ob Punkte in einem Kasten mit Schreibfeld stehen (unbekannte Typen: nein, wie Arbeitsblatt)."""
+    spec = _SPECS_BY_ID.get(document_type)
+    return False if spec is None else spec.points_entry
 
 
 def shows_empty_answer_hint(document_type: str | None) -> bool:
