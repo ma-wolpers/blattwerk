@@ -228,6 +228,8 @@ DIAGRAM_BLOCKS: tuple[DiagramBlockSpec, ...] = (
             BlockOptionSpec("gaps", "enum", frozenset({"none", "values"}), True, "none"),
             BlockOptionSpec("measures", "enum", frozenset({"none", "location", "spread", "all"}), True, "none"),
             BlockOptionSpec("orientation", "enum", frozenset({"vertical", "horizontal"}), True, "vertical"),
+            BlockOptionSpec("axis_label_x", "text", None, False, None),
+            BlockOptionSpec("axis_label_y", "text", None, False, None),
         ),
     ),
     DiagramBlockSpec(

@@ -153,6 +153,35 @@ def test_chart_validator_checks_rows_against_type():
     assert "CH011" not in _codes("chart", "1, 2, 3", "type=dot measures=all")
     assert "CH012" in _codes("chart", "A: 1", "type=histogram orientation=horizontal")
     assert "CH012" not in _codes("chart", "A: 1", "type=bar orientation=horizontal")
+    assert "CH013" in _codes("chart", "A: 1", "type=pie axis_label_x=Anzahl")
+    assert "CH013" not in _codes("chart", "0-10: 1", 'type=histogram axis_label_x="Alter in Jahren"')
+
+
+def _view_box(html: str) -> tuple[float, float]:
+    """Breite und Höhe aus dem `viewBox` des Diagramms."""
+    width, height = re.search(r"viewBox='0 0 ([\d.]+) ([\d.]+)'", html).groups()
+    return float(width), float(height)
+
+
+def test_axis_titles_sit_at_axis_ends_and_grow_the_drawing():
+    """Achsentitel: senkrechter oben (Zeichnung rückt nach unten), waagerechter unten rechts."""
+    content = "0-10: 38\n10-20: 12\n20-30: 4"
+    plain = render_diagram_block("chart", {"type": "histogram"}, content)
+    titled = render_diagram_block(
+        "chart", {"type": "histogram", "axis_label_x": "Alter in Jahren", "axis_label_y": "Anzahl der Gäste"}, content
+    )
+    assert "<g transform" not in plain
+    assert "Alter in Jahren" in titled and "Anzahl der Gäste" in titled
+    assert "<g transform='translate(0 25)'>" in titled
+    assert _view_box(titled)[1] > _view_box(plain)[1]
+    assert re.search(r"diagram-right[^>]*><span>Alter in Jahren", titled)
+    assert re.search(r"diagram-left[^>]*><span>Anzahl der Gäste", titled)
+
+
+def test_axis_titles_are_ignored_without_axes():
+    """Ein Kreisdiagramm zeichnet keine Achsentitel (der Validator meldet `CH013`)."""
+    html = render_diagram_block("chart", {"type": "pie", "axis_label_x": "Anzahl"}, "A: 1\nB: 2")
+    assert "Anzahl" not in html
 
 
 def test_horizontal_bars_lie_across_with_labels_left_and_values_right():

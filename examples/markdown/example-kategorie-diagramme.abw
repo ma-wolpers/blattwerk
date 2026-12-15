@@ -576,6 +576,20 @@ Streudiagramm, ein Punkt fehlt im Arbeitsblatt:
 
 --
 
+Histogramm mit Achsentiteln:
+
+:::chart type=histogram width=70% axis_label_x="Alter in Jahren" axis_label_y="Anzahl der Gäste"
+0-10: 38
+10-20: 12
+20-30: 4
+30-40: 26
+40-50: 18
+50-60: 4
+60-70: 2
+:::
+
+--
+
 Waagerechte Balken, ein Wert als Lücke:
 
 :::chart type=bar orientation=horizontal

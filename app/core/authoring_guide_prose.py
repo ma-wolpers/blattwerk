@@ -795,6 +795,14 @@ PROSE_SECTIONS: dict[str, str] = {
     "option:width": (
         "Breite des Blocks als CSS-Länge (`70%`, `12cm`, ...); Standard ist die volle Zeilenbreite."
     ),
+    "option:axis_label_x": (
+        "Titel der waagerechten Achse als Text; mit Leerzeichen in Anführungszeichen "
+        "(`axis_label_x=\"Alter in Jahren\"`)."
+    ),
+    "option:axis_label_y": (
+        "Titel der senkrechten Achse als Text; mit Leerzeichen in Anführungszeichen "
+        "(`axis_label_y=\"Anzahl\"`)."
+    ),
     "option:position": (
         "Position einer Sekundärliste (Hinweisliste, Wortbank o. Ä.) relativ zum Hauptinhalt: "
         "`left`/`links`, `right`/`rechts`, `above`/`oben`, `below`/`unten` oder `auto` (positioniert "
@@ -959,8 +967,8 @@ PROSE_SECTIONS: dict[str, str] = {
         "(alle Sektionen) wird dann gar nicht gerendert, kein stiller Rückfall auf "
         "Rasterkoordinaten. `origin` bei `axis=true` immer korrekt setzen."
     ),
-    "block:geometry.axis_label_x": ("Beschriftung der x-Achse (Standard `x`), nur wirksam bei aktivem Achsenmodus (siehe `axis`)."),
-    "block:geometry.axis_label_y": ("Beschriftung der y-Achse (Standard `y`), nur wirksam bei aktivem Achsenmodus (siehe `axis`)."),
+    "block:geometry.axis_label_x": ("Standard `x`, nur wirksam bei aktivem Achsenmodus (siehe `axis`)."),
+    "block:geometry.axis_label_y": ("Standard `y`, nur wirksam bei aktivem Achsenmodus (siehe `axis`)."),
     "block:geometry.labels": (
         "`auto` (Standard): Beschriftungen suchen sich automatisch einen Platz, an dem sie keinen Punkt, "
         "keine Linie und keine andere Beschriftung überdecken -- eine Beschriftung, die schon frei steht, "

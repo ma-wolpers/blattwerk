@@ -238,6 +238,17 @@ class Canvas:
             f"<div xmlns='http://www.w3.org/1999/xhtml' class='{' '.join(classes)}'><span>{html}</span></div></foreignObject>"
         )
 
+    def shift(self, dx: float, dy: float) -> None:
+        """Verschiebt alles bisher Gezeichnete, etwa um oben Platz für einen Titel zu schaffen.
+
+        Spätere Formen und Beschriftungen liegen wieder im unverschobenen Koordinatensystem.
+
+        Args:
+            dx: Verschiebung nach rechts.
+            dy: Verschiebung nach unten.
+        """
+        self.parts = [f"<g transform='translate({_attr(dx)} {_attr(dy)})'>", *self.parts, "</g>"]
+
     def finish(self, name: str, options, width: float, height: float, header: str = "") -> str:
         """Schließt den Block ab.
 

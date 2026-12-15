@@ -39,6 +39,14 @@ DIAGRAM_PROSE_SECTIONS: dict[str, str] = {
         "durchgezogen), `spread` die Streumaße (x̄ und σ als Pfeile von x̄ − σ bis x̄ + σ), `all` beides. "
         "Werte, die nicht aufgehen, stehen gerundet mit ≈. Mit `gaps=values` bleiben die Zahlen offen."
     ),
+    "block:chart.axis_label_x": (
+        "Steht rechtsbündig unter dem Ende der Achse, ohne Angabe gibt es keinen Titel. Bei waagerechten "
+        "Balken ist das die Zahlenachse. Nicht bei `type=pie` (`CH013`)."
+    ),
+    "block:chart.axis_label_y": (
+        "Steht oben über der linken Spalte, ohne Angabe gibt es keinen Titel. Bei waagerechten Balken "
+        "beschriftet er die Kategorien. Nicht bei `type=pie` (`CH013`)."
+    ),
     "block:chart.orientation": (
         "Nur bei `type=bar`: `vertical` stellt die Balken als Säulen auf, `horizontal` legt sie quer "
         "(Beschriftungen links, Zahlenachse unten), wie der GTR, wenn die Spalte an der senkrechten "

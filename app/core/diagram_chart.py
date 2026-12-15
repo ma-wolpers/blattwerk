@@ -12,6 +12,7 @@
 `%` am Zeilenanfang macht einen Wert zur Lücke: Der Balken oder Punkt fehlt im
 Arbeitsblatt, die Beschriftung bleibt. `gaps=values` blendet nur die Zahlen aus.
 Die Töne kommen aus dem Farbprofil; im Schwarz-Weiß-Profil sind sie grau.
+`axis_label_x`/`axis_label_y` setzen Achsentitel (siehe `diagram_chart_axes`).
 """
 
 from __future__ import annotations
@@ -21,6 +22,7 @@ import re
 from dataclasses import dataclass
 from fractions import Fraction
 
+from .diagram_chart_axes import AXIS_TYPES, add_axis_titles, check_axis_titles
 from .diagram_chart_bars import orientation_of, render_horizontal_bars, value_cell
 from .diagram_chart_dot import render_dot
 from .diagram_numbers import five_numbers, format_number, nice_ticks, parse_number, split_numbers
@@ -30,6 +32,8 @@ from .diagram_text import ParseIssue, iter_source_lines, make_cell
 _INTERVAL_RE = re.compile(r"^(-?\d+(?:[.,]\d+)?)\s*-\s*(-?\d+(?:[.,]\d+)?)$")
 _PLOT_W, _PLOT_H = 360.0, 200.0
 _LEFT, _TOP, _BOTTOM = 44.0, 14.0, 34.0
+_NUMBER_ROW = LINE_HEIGHT + 4
+"""Platz unter einer Achse, an der nur Zahlen stehen (Histogramm, Streu- und Boxplot)."""
 _MARGIN = 12.0
 _PIE_R = 92.0
 _BOX_ROW = 46.0
@@ -70,8 +74,9 @@ def _chart_type(options) -> str:
 
 
 def check(collect, options, rows: list[Row]) -> None:
-    """Prüft die Zeilen gegen `type` (`CH003`-`CH010`), `measures` (`CH011`) und `orientation` (`CH012`) gegen `type`."""
+    """Prüft die Zeilen gegen `type` (`CH003`-`CH010`); `measures` (`CH011`), `orientation` (`CH012`) und Achsentitel (`CH013`) gegen `type`."""
     kind = _chart_type(options)
+    check_axis_titles(collect, options, kind)
     if kind in ("bar", "pie", "histogram"):
         for row in rows:
             if len(row.values) != 1 or not row.label:
@@ -162,7 +167,8 @@ def _render_bars(canvas: Canvas, rows: list[Row], options, adjacent: bool) -> tu
             x = x0 + slot * index
             canvas.line(x, y0, x, y0 + 3)
             canvas.label(f"{edge:g}".replace(".", ","), x, y0 + LINE_HEIGHT / 2 + 3, slot)
-    return x0 + _PLOT_W + _MARGIN, y0 + _BOTTOM + _MARGIN
+    # Unter Balken braucht es Platz für zweizeilige Namen, unter Klassengrenzen nur eine Zahlenzeile.
+    return x0 + _PLOT_W + _MARGIN, y0 + (_NUMBER_ROW if adjacent else _BOTTOM) + _MARGIN
 
 
 def _render_pie(canvas: Canvas, rows: list[Row], options) -> tuple[float, float]:
@@ -226,7 +232,7 @@ def _render_box(canvas: Canvas, rows: list[Row]) -> tuple[float, float]:
     for tick in ticks:
         canvas.line(x_of(tick), axis_y, x_of(tick), axis_y + 3)
         canvas.label(f"{tick:g}".replace(".", ","), x_of(tick), axis_y + LINE_HEIGHT / 2 + 3, 40.0)
-    return x0 + _PLOT_W + _MARGIN + 14, axis_y + LINE_HEIGHT + 4 + _MARGIN
+    return x0 + _PLOT_W + _MARGIN + 14, axis_y + _NUMBER_ROW + _MARGIN
 
 
 def _render_scatter(canvas: Canvas, rows: list[Row]) -> tuple[float, float]:
@@ -254,7 +260,7 @@ def _render_scatter(canvas: Canvas, rows: list[Row]) -> tuple[float, float]:
         x, y = place(row)
         canvas.line(x - _POINT, y - _POINT, x + _POINT, y + _POINT, css="diagram-accent")
         canvas.line(x - _POINT, y + _POINT, x + _POINT, y - _POINT, css="diagram-accent")
-    return x0 + _PLOT_W + _MARGIN + 14, y0 + _BOTTOM + _MARGIN
+    return x0 + _PLOT_W + _MARGIN + 14, y0 + _NUMBER_ROW + _MARGIN
 
 
 def render(options, content, include_solutions=False) -> str:
@@ -279,4 +285,6 @@ def render(options, content, include_solutions=False) -> str:
         width, height = _render_bars(canvas, usable, options or {}, adjacent=kind == "histogram")
     if not width:
         return ""
+    if kind in AXIS_TYPES:
+        width, height = add_axis_titles(canvas, options, width, height)
     return canvas.finish("chart", options, width, height)
