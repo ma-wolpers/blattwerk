@@ -182,6 +182,18 @@ def test_worksheet_and_presentation_templates_validate_without_errors(document_t
     assert [d.code for d in inspected.diagnostics if d.severity == "error"] == []
 
 
+def test_exam_template_validates_and_ends_with_page_filling_closing_field():
+    """Die Klausurvorlage endet mit „Was möchtest du mir noch mitteilen?“ und einem `fill=page`-Feld."""
+    from app.core.blatt_validator import inspect_markdown_text
+
+    content = build_new_document_content(DOCUMENT_TYPE_EXAM, {})
+    inspected = inspect_markdown_text(content, document_type=DOCUMENT_TYPE_EXAM)
+
+    assert [d.code for d in inspected.diagnostics if d.severity == "error"] == []
+    assert "Was möchtest du mir noch mitteilen?" in content
+    assert content.rstrip().endswith(":::dots height=4cm fill=page\n:::")
+
+
 def test_build_kurzentwurf_template_contains_yaml_identity_keys():
     content = build_new_document_content(DOCUMENT_TYPE_KURZENTWURF, {"default_subject": "Informatik"})
 

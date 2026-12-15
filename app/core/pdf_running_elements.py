@@ -31,6 +31,7 @@ from .pdf_text_stamp_adapter import (
     ALIGN_RIGHT,
     PYMUPDF_AVAILABLE,
     draw_box,
+    font_ascender,
     open_pdf_pages,
     stamp_line,
     stamp_text_at,
@@ -74,6 +75,24 @@ def running_layout(width_pt: float, height_pt: float) -> dict:
     layout["footer_top"] = height_pt - data["footer_top_from_bottom"]
     layout["footer_bottom"] = height_pt - data["footer_bottom_from_bottom"]
     return layout
+
+
+def page_number_top(width_pt: float, height_pt: float) -> float:
+    """Oberkante der Seitenzahlzeile in pt, wie `_stamp_footer` sie stempelt.
+
+    Die Seitenzahl sitzt höher als die übrige Fußzeile und ragt deshalb von unten in
+    den Satzspiegel. Inhalt, der erst nach dem Druck bis ans Seitenende gezogen wird
+    (`page_end_placement`), muss über dieser Kante enden. Die Zeilenoberkante
+    (Grundlinie minus Oberlänge) liegt etwas über den sichtbaren Ziffern und ist
+    damit eine sichere Grenze.
+
+    Args:
+        width_pt: Seitenbreite in pt.
+        height_pt: Seitenhöhe in pt.
+    """
+    layout = running_layout(width_pt, height_pt)
+    baseline = layout["footer_bottom"] - layout["page_number_baseline_lift"]
+    return baseline - font_ascender(running_font_file(), layout["page_number_font_size"])
 
 
 def running_font_file() -> str:

@@ -11,7 +11,7 @@ from .export_path_guardrails import validate_export_output_path
 from .blatt_kern_io_html import absolutize_local_image_sources, apply_image_size_options
 from .blatt_kern_io_pdf import write_pdf_from_html
 from .export_staging import staged_export
-from .operator_legend_placement import write_pdf_with_bottom_legends
+from .page_end_placement import write_pdf_with_page_end_layout
 from .pdf_running_elements import annotate_pdf_running_elements
 from .render_job import stage
 from .render_stages import (
@@ -241,8 +241,8 @@ def build_worksheet(
                 with stage(STAGE_HANDOUT):
                     impose_handout(pdf_file, presentation_handout)
             else:
-                # Operatorenliste ans Seitenende (best-effort, vor Kopf-/Fußzeile; ohne Liste ein Druck).
-                write_pdf_with_bottom_legends(
+                # Seitenende (Operatorenliste, fill=page; best-effort, vor Kopf-/Fußzeile; ohne Messmarken ein Druck).
+                write_pdf_with_page_end_layout(
                     html, pdf_file, page_format=page_format, hole_punch_enabled=is_hole_punch_layout_enabled(meta)
                 )
                 with stage(STAGE_STAMP):

@@ -33,6 +33,13 @@ Formuliere hier die erste Aufgabe.
 1. Erwarteter Lösungsschritt (2P)
 2. Zweiter Lösungsschritt (2P)
 :::
+
+:::info
+**Was möchtest du mir noch mitteilen?** Zum Beispiel, was du noch weißt oder kannst, aber nicht gefragt wurde, ein Meme zum Thema oder was du besonders interessant fandest.
+:::
+
+:::dots height=4cm fill=page
+:::
 ```
 
 ## 2. Punkte und Teilpunkte

@@ -61,6 +61,11 @@ def text_width(font_file: str, text: str, size: float) -> float:
     return load_stamp_font(font_file).text_length(text, fontsize=size)
 
 
+def font_ascender(font_file: str, size: float) -> float:
+    """Oberlänge der Schrift ``font_file`` in Größe ``size`` in pt (Grundlinie bis Zeilenoberkante)."""
+    return load_stamp_font(font_file).ascender * size
+
+
 def renderable_text(font_file: str, text: str) -> str:
     """Entfernt Zeichencluster, fuer die die Schrift keine Glyphe hat, und glaettet Leerraum.
 

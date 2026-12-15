@@ -343,7 +343,10 @@ RUNNING_ELEMENT_LAYOUTS = {
         "header_font_size": 11,
         "footer_font_size": 8,
         "page_number_font_size": 15,
-        "page_number_baseline_lift": 21,
+        # Zeilenoberkante der Seitenzahl (Grundlinie minus Oberlänge, 18,3 pt) liegt so knapp
+        # unter dem Satzspiegelende (1,5 cm Rand): Inhalt bis ganz unten berührt sie nie.
+        # Geprüft in tests/test_page_end_placement.py.
+        "page_number_baseline_lift": 7,
     },
     "compact": {
         "side_inset": 22,
@@ -354,6 +357,8 @@ RUNNING_ELEMENT_LAYOUTS = {
         "header_font_size": 9,
         "footer_font_size": 8,
         "page_number_font_size": 12,
+        # GRENZE: A5-Rand (0,4-0,6 cm) ist kleiner als die Seitenzahlzeile; sie ragt in den
+        # Satzspiegel. `page_end_placement.usable_bottom` hält Listen/Felder darüber.
         "page_number_baseline_lift": 4,
     },
 }

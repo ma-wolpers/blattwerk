@@ -11,7 +11,8 @@ from app.core.blatt_validator import has_blocking_diagnostics, inspect_markdown_
 from app.core.block_insert_menu_families import BLOCK_INSERT_FAMILIES
 from app.core.block_insert_snippets import BLOCK_INSERT_SNIPPETS
 from app.core.operator_legend import MatchedOperator, render_operator_legend_html
-from app.core.operator_legend_blocks import legend_probe_uri, operator_block_coverages
+from app.core.operator_legend_blocks import operator_block_coverages
+from app.core.page_end_probes import PROBE_KIND_LEGEND, probe_uri
 
 META = {"Titel": "T", "Fach": "Informatik"}
 HEAD = "---\ndocument_type: {dt}\nTitel: T\nFach: Informatik\nThema: X\n---\n"
@@ -45,13 +46,13 @@ def test_slash_in_operator_key_allows_line_break():
 
 def test_no_automatic_legend_without_block():
     html = _html(TASK_A + TASK_B, document_type="worksheet")
-    assert _legend_ids(html) == [] and "operator-legend-probe" not in html
+    assert _legend_ids(html) == [] and "page-end-probe" not in html
 
 
 def test_block_renders_table_with_probes_at_its_position():
     html = _html(TASK_A + OPS + TASK_B, document_type="worksheet")
     assert _legend_ids(html) == ["0"]
-    assert legend_probe_uri(0, "top") in html and legend_probe_uri(0, "bottom") in html
+    assert probe_uri(PROBE_KIND_LEGEND, 0, "top") in html and probe_uri(PROBE_KIND_LEGEND, 0, "bottom") in html
     legend = html.index("id='operator-legend-0'")
     assert html.index("zwei Beispiele") < legend < html.index("den Ablauf")
     assert "Nennen/<wbr>Angeben" in html[legend:] and "Beschreiben" not in html[legend:html.index("den Ablauf")]
@@ -120,7 +121,7 @@ def test_empty_table_renders_nothing_and_indices_stay_unique():
 def test_presentation_renders_no_table():
     blocks = parse_blocks(TASK_A + OPS)
     html = render_html(META, blocks, document_type="presentation")
-    assert "operator-legend-probe' href" not in html
+    assert "page-end-probe' href" not in html
 
 
 def test_opr004_operators_without_any_table():

@@ -2680,10 +2680,33 @@ pre,
     page-break-inside: avoid;
 }
 
-.operator-legend-probe {
+/* Messmarken fürs Seitenende (`page_end_probes`): 1 px hohe Block-Links, die nach dem
+   Druck wieder entfernt werden. */
+.page-end-probe {
     display: block;
     height: 1px;
     overflow: hidden;
+}
+
+/* `fill=page` (`page_fill_blocks`): Der Abstand nach dem Feld sitzt am Wrapper, damit die
+   untere Messmarke direkt an der Feldunterkante liegt. Pass 2 (`page_end_placement`) setzt
+   die Mindesthöhe des Felds und rundet sie auf ganze Schritte ab: Linien auf den
+   Linienabstand, Kästchen auf die Zellgröße. */
+.page-fill {
+    margin-bottom: var(--block-gap-regular);
+}
+
+.page-fill > .answer {
+    margin-bottom: 0;
+    --page-fill-step: 1px;
+}
+
+.page-fill > .answer.ruled-lines {
+    --page-fill-step: var(--answer-line-pitch);
+}
+
+.page-fill > .answer.grid {
+    --page-fill-step: var(--cell-size);
 }
 
 .operator-legend-definition {

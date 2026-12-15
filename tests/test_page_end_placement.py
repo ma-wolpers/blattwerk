@@ -1,4 +1,4 @@
-"""Operatorenliste am Seitenende (`operator_legend_placement`).
+"""Seitenende im PDF (`page_end_placement`): Operatorenliste unten, `fill=page`-Felder wachsen.
 
 Zwei Ebenen:
 
@@ -18,15 +18,24 @@ import fitz
 import pytest
 
 from app.core.blatt_kern_io_pdf import find_chromium_executable
-from app.core.operator_legend_blocks import legend_probe_uri
-from app.core.operator_legend_placement import (
-    SAFETY_PT,
-    compute_shifts,
+from dataclasses import replace
+
+from app.core.page_end_placement import SAFETY_PT, compute_shifts, usable_bottom, write_pdf_with_page_end_layout
+from app.core.page_end_probes import (
+    PROBE_KIND_LEGEND,
     content_area,
-    measure_legends,
+    measure_probes,
+    probe_uri,
     strip_probe_links,
-    write_pdf_with_bottom_legends,
 )
+
+
+def legend_probe_uri(index, edge):
+    return probe_uri(PROBE_KIND_LEGEND, index, edge)
+
+
+def measure_legends(doc):
+    return measure_probes(doc, PROBE_KIND_LEGEND)
 
 A4 = (595.0, 842.0)
 
@@ -51,9 +60,9 @@ def _legend_links(index, top_page, top_y, bottom_page, bottom_y):
 
 def test_legend_below_content_is_shifted_to_content_bottom():
     doc = _doc_with(1, _legend_links(0, 0, 300, 0, 380), texts=[(0, 120, "Aufgabe 1")])
-    area = content_area(doc[0].rect, "a4_portrait", False)
+    limit = usable_bottom(doc[0], "a4_portrait", False)  # über der später gestempelten Seitenzahl
     shifts = compute_shifts(doc, "a4_portrait", False)
-    assert shifts[0] == pytest.approx(area.bottom - 380.75 - SAFETY_PT, abs=0.05)
+    assert shifts[0] == pytest.approx(limit - 380.75 - SAFETY_PT, abs=0.05)
 
 
 def test_legend_alone_on_page_stays_on_top():
@@ -126,13 +135,13 @@ def test_pass2_with_changed_page_count_keeps_pass1(tmp_path):
     first = _doc_with(1, _legend_links(0, 0, 300, 0, 380), texts=[(0, 120, "PASS1")])
     second = _doc_with(2, _legend_links(0, 1, 60, 1, 140), texts=[(0, 120, "PASS2")])
     render, calls = _fake_render(first, second)
-    out = write_pdf_with_bottom_legends("<html><head></head><body>" + legend_probe_uri(0, "top") + "</body></html>", tmp_path / "o.pdf",
+    out = write_pdf_with_page_end_layout("<html><head></head><body>" + legend_probe_uri(0, "top") + "</body></html>", tmp_path / "o.pdf",
                                         page_format="a4_portrait", hole_punch_enabled=False, render=render)
     assert len(calls) == 2 and "padding-top" in calls[1]
     with fitz.open(out) as result:
         assert result.page_count == 1 and "PASS1" in result[0].get_text()
         assert result[0].get_links() == []
-    assert not list(tmp_path.glob("*.legend-pass2.pdf"))
+    assert not list(tmp_path.glob("*.page-end-pass2.pdf"))
 
 
 def test_pass2_moving_words_to_another_page_keeps_pass1(tmp_path):
@@ -140,7 +149,7 @@ def test_pass2_moving_words_to_another_page_keeps_pass1(tmp_path):
     first = _doc_with(2, _legend_links(0, 0, 300, 0, 380), texts=[(0, 120, "Titel"), (1, 120, "Aufgabe")])
     second = _doc_with(2, _legend_links(0, 0, 700, 0, 780), texts=[(1, 100, "Titel"), (1, 120, "Aufgabe")])
     render, calls = _fake_render(first, second)
-    out = write_pdf_with_bottom_legends("<html><head></head><body>" + legend_probe_uri(0, "top") + "</body></html>", tmp_path / "o.pdf",
+    out = write_pdf_with_page_end_layout("<html><head></head><body>" + legend_probe_uri(0, "top") + "</body></html>", tmp_path / "o.pdf",
                                         page_format="a4_portrait", hole_punch_enabled=False, render=render)
     assert len(calls) == 2
     with fitz.open(out) as result:
@@ -152,7 +161,7 @@ def test_measurement_error_keeps_pass1_without_user_error(tmp_path):
         Path(out).write_bytes(b"kein pdf")
         return Path(out)
 
-    out = write_pdf_with_bottom_legends("<html><head></head><body>" + legend_probe_uri(0, "top") + "</body></html>", tmp_path / "o.pdf",
+    out = write_pdf_with_page_end_layout("<html><head></head><body>" + legend_probe_uri(0, "top") + "</body></html>", tmp_path / "o.pdf",
                                         page_format="a4_portrait", hole_punch_enabled=False, render=render)
     assert out.read_bytes() == b"kein pdf"
 
@@ -164,7 +173,7 @@ def test_without_legend_only_one_print():
         calls.append(html)
         return Path(out)
 
-    write_pdf_with_bottom_legends("<html>ohne Liste</html>", "x.pdf", page_format="a4_portrait", hole_punch_enabled=False, render=render)
+    write_pdf_with_page_end_layout("<html>ohne Liste</html>", "x.pdf", page_format="a4_portrait", hole_punch_enabled=False, render=render)
     assert len(calls) == 1
 
 
@@ -196,6 +205,8 @@ def _legend_box(pdf_path):
         bottoms = [d["rect"].y1 for d in page.get_drawings() if d["rect"].y1 >= rect.y0]
         texts_above = [b for b in page.get_text("blocks") if b[3] < rect.y0 - 20 and fitz.Rect(b[:4]).intersects(fitz.Rect(area.left, area.top, area.right, area.bottom))]
         assert doc[number].get_links() == []
+        # Ziel der Verschiebung ist `usable_bottom` (über der Seitenzahl), nicht das Satzspiegelende.
+        area = replace(area, bottom=usable_bottom(page, "a4_portrait", False))
         return number, rect.y0, max(bottoms), area, bool(texts_above), doc.page_count
 
 
@@ -283,3 +294,23 @@ def test_exam_legend_a_stays_at_bottom_of_part_a_with_part_headers(tmp_path):
     )
     assert pages == 2 and page == 0
     assert area.bottom - 6 <= bottom <= area.bottom + 0.5
+
+
+@pytest.mark.parametrize("size, page_format", [((595, 842), "a4_portrait"), ((842, 595), "a4_landscape")])
+def test_a4_page_number_sits_below_content_area(size, page_format):
+    """A4: Die Seitenzahl steht ganz im Rand, Listen und Felder dürfen bis zum Satzspiegelende."""
+    from app.core.pdf_running_elements import page_number_top
+
+    page = fitz.open().new_page(width=size[0], height=size[1])
+    area = content_area(page.rect, page_format, False)
+    assert page_number_top(*size) >= area.bottom
+    assert usable_bottom(page, page_format, False) == area.bottom
+
+
+def test_a5_keeps_growth_above_page_number():
+    """GRENZE A5: Der Rand ist kleiner als die Seitenzahlzeile; Grenze ist deren Oberkante."""
+    from app.core.pdf_running_elements import page_number_top
+
+    page = fitz.open().new_page(width=420, height=595)
+    assert usable_bottom(page, "a5_portrait", False) == page_number_top(420, 595)
+    assert usable_bottom(page, "a5_portrait", False) < content_area(page.rect, "a5_portrait", False).bottom

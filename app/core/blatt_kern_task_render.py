@@ -35,6 +35,7 @@ from .blatt_kern_task_header_render import _render_subtask_block, _render_task_b
 from .exam_part_render import render_exam_part
 from .exam_parts_position import PART_SPLIT_BLOCKS
 from .operator_legend_blocks import OPERATOR_LEGEND_HTML_KEY, OPERATORS_BLOCK_TYPE
+from .page_fill_blocks import wrap_page_fill_html
 from .qrcode_block import render_qrcode_block
 
 
@@ -257,12 +258,11 @@ def _render_block_body(
         )
 
     if block_type in ANSWER_BLOCK_TYPES:
+        # `fill=page`: Messhülle direkt um das Feld, damit `.page-fill > .answer` greift.
         return _wrap_with_object_alignment(
-            _render_answer_block(
-                block_type,
+            wrap_page_fill_html(
+                _render_answer_block(block_type, options, normalized_content, include_solutions),
                 options,
-                normalized_content,
-                include_solutions,
             ),
             object_alignment,
         )

@@ -16,6 +16,7 @@ from .blatt_kern_shared_data import CONTROL_MARKERS, JA_NEIN_BOOLEAN_TOKENS
 from .crossword_symbol_presets import SYMBOL_THEME_NAMES
 from .diagram_block_catalog import DIAGRAM_BLOCK_NAMES, DIAGRAM_BLOCKS
 from .object_alignment import OBJECT_ALIGN_ALIASES
+from .page_fill_blocks import FILL_OPTION, FILL_VALUES
 from .document_labels_data import LANGUAGES
 from .document_type_registry import KNOWN_DOCUMENT_TYPES
 from ..styles.blatt_styles_data import FONT_PROFILE_ORDER
@@ -318,6 +319,8 @@ YAML_ANSWER_TYPES = {
 _OPT_SHOW = BlockOptionSpec("show", "enum", frozenset(KNOWN_SHOW_VALUES), True, "both")
 _OPT_MODE = BlockOptionSpec("mode", "enum", frozenset(KNOWN_BLOCK_MODE_VALUES), True, MISSING)
 _OPT_ALIGN = BlockOptionSpec("align", "enum", frozenset(KNOWN_ALIGN_VALUES), True, MISSING)
+# Schreibfelder (`page_fill_blocks.PAGE_FILL_BLOCK_TYPES`): ohne Angabe feste Höhe.
+_OPT_FILL = BlockOptionSpec(FILL_OPTION, "enum", FILL_VALUES, True, None)
 _OPT_ALIGNMENT_GENERIC = BlockOptionSpec(
     "alignment", "enum", frozenset(KNOWN_ALIGN_VALUES), True, MISSING
 )
@@ -383,6 +386,7 @@ BLOCK_OPTION_SPECS: dict[str, tuple[BlockOptionSpec, ...]] = {
         _OPT_MODE,
         BlockOptionSpec("rows", "integer", None, False, 3),
         BlockOptionSpec("height", "css_length", None, False, MISSING),
+        _OPT_FILL,
         _OPT_ALIGN,
     ),
     "grid": (
@@ -394,6 +398,7 @@ BLOCK_OPTION_SPECS: dict[str, tuple[BlockOptionSpec, ...]] = {
         ),  # ohne Angabe automatisch aus Druckbreite/scale berechnet
         _OPT_SCALE,
         _OPT_LINE,
+        _OPT_FILL,
         _OPT_ALIGN,
     ),
     "geometry": (
@@ -419,12 +424,14 @@ BLOCK_OPTION_SPECS: dict[str, tuple[BlockOptionSpec, ...]] = {
         _OPT_SHOW,
         _OPT_MODE,
         BlockOptionSpec("height", "css_length", None, False, "4cm"),
+        _OPT_FILL,
         _OPT_ALIGN,
     ),
     "space": (
         _OPT_SHOW,
         _OPT_MODE,
         BlockOptionSpec("height", "css_length", None, False, "3cm"),
+        _OPT_FILL,
         _OPT_ALIGN,
     ),
     "table": (

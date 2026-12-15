@@ -157,6 +157,13 @@ def _build_exam_template(preferences: Mapping[str, object]) -> str:
         + ":::solution\n"
         + "1. Erwarteter Lösungsschritt (2P)\n"
         + "2. Zweiter Lösungsschritt (2P)\n"
+        + ":::\n\n"
+        + ":::info\n"
+        + "**Was möchtest du mir noch mitteilen?** Zum Beispiel, was du noch weißt oder kannst, "
+        + "aber nicht gefragt wurde, ein Meme zum Thema oder was du besonders interessant fandest.\n"
+        + ":::\n\n"
+        # Abschlussfeld: mindestens 4 cm, am Seitenende bis zum Seitenende (`page_fill_blocks`).
+        + ":::dots height=4cm fill=page\n"
         + ":::\n"
     )
 

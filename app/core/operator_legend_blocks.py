@@ -26,7 +26,7 @@ frühere automatische Tabelle; `mode=solution` zeigt ihn nur in der Lösung.
 
 Jede gerenderte Tabelle steckt in einem Wrapper mit dokumentweit eindeutiger ID
 und zwei unsichtbaren Messmarken (Link-Elemente), über die
-`operator_legend_placement` die Tabelle im fertigen PDF findet: Steht sie unter
+`page_end_placement` die Tabelle im fertigen PDF findet: Steht sie unter
 anderem Inhalt, rutscht sie ans Seitenende; steht sie als Erstes auf einer
 Seite, bleibt sie oben.
 """
@@ -41,6 +41,7 @@ from .exam_parts import resolve_exam_parts
 from .document_type_registry import shows_operator_legend
 from .inline_markup import parse_inline_markup
 from .operator_legend import collect_used_operators, render_operator_legend_html
+from .page_end_probes import PROBE_KIND_LEGEND, probe_link_html
 
 OPERATORS_BLOCK_TYPE = "operators"
 OPERATOR_LEGEND_HTML_KEY = "_operator_legend_html"
@@ -49,7 +50,6 @@ SCOPE_ALL = "all"
 SCOPE_PART = "part"
 KNOWN_SCOPES = (SCOPE_PREVIOUS, SCOPE_ALL, SCOPE_PART)
 
-LEGEND_PROBE_URI_PREFIX = "https://blattwerk.invalid/legend/"
 LEGEND_ELEMENT_ID_PREFIX = "operator-legend-"
 
 
@@ -62,25 +62,19 @@ class OperatorBlockCoverage:
     covered: tuple[int, ...]
 
 
-def legend_probe_uri(legend_index: int, edge: str) -> str:
-    """URI der Messmarke ``edge`` (``"top"``/``"bottom"``) der Liste ``legend_index``."""
-    return f"{LEGEND_PROBE_URI_PREFIX}{legend_index}/{edge}"
-
-
 def wrap_legend_html(table_html: str, legend_index: int) -> str:
     """Hüllt eine gerenderte Legendentabelle in Wrapper plus Messmarken.
 
-    Die Messmarken sind 1 px hohe, unsichtbare Block-Links (für Screenreader und
-    Tastatur ausgeblendet). Der Wrapper trägt die ID, über die die Platzierung
-    ein ``padding-top`` setzt -- der bestehende ``margin-top`` der Tabelle bleibt
-    unberührt (Padding kollabiert nicht mit dem Abstand davor).
+    Die Messmarken (Art ``legend``) kommen aus `page_end_probes.probe_link_html`.
+    Der Wrapper trägt die ID, über die die Platzierung ein ``padding-top`` setzt --
+    der bestehende ``margin-top`` der Tabelle bleibt unberührt (Padding kollabiert
+    nicht mit dem Abstand davor).
     """
-    probe = "<a class='operator-legend-probe' href='{uri}' aria-hidden='true' tabindex='-1'></a>"
     return (
         f"<div class='operator-legend-block' id='{LEGEND_ELEMENT_ID_PREFIX}{legend_index}'>"
-        f"{probe.format(uri=legend_probe_uri(legend_index, 'top'))}"
+        f"{probe_link_html(PROBE_KIND_LEGEND, legend_index, 'top')}"
         f"{table_html}"
-        f"{probe.format(uri=legend_probe_uri(legend_index, 'bottom'))}"
+        f"{probe_link_html(PROBE_KIND_LEGEND, legend_index, 'bottom')}"
         "</div>"
     )
 
@@ -94,7 +88,7 @@ def as_own_section(table_html: str) -> str:
     Abschnitte (`.ab-section`) werden nicht umbrochen. Stünde die Tabelle im
     Abschnitt der Aufgabe davor, würde die Aufgabe mit auf die nächste Seite
     wandern, sobald beide zusammen nicht mehr passen. Mit dem Trenner davor
-    wandert nur die Tabelle, und `operator_legend_placement` schiebt sie ans
+    wandert nur die Tabelle, und `page_end_placement` schiebt sie ans
     Seitenende oder lässt sie oben stehen.
 
     Bewusst **kein** Trenner danach: Folgt ein Umbruch (`--hm`, `--!`), muss er

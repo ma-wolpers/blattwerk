@@ -27,6 +27,7 @@ from html import escape
 from .inline_markup.word_notes import collect_word_notes
 from .inline_markup.style_spans import collect_inline_style_fonts
 from .operator_legend_blocks import annotate_operator_blocks
+from .page_fill_blocks import annotate_page_fill_blocks
 from ..styles.blatt_styles import (
     DEFAULT_PRESENTATION_PAGE_FORMAT,
     PRESENTATION_PAGE_FORMATS,
@@ -140,6 +141,7 @@ def render_html(
     blocks = annotate_evaluation_blocks(blocks, document_type, language=language)
     # Vor annotate_exam_parts: dort verschiebt der synthetische Teil-A-Block die Indizes.
     blocks = annotate_operator_blocks(blocks, meta, document_type)
+    blocks = annotate_page_fill_blocks(blocks)
     header_owner = document_header_owner(blocks, document_type)
     blocks = annotate_exam_parts(blocks, document_type, language=language)
     student_header = render_student_header(meta)

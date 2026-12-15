@@ -1,7 +1,7 @@
 """Beobachter eines Render-Laufs, für den Core ohne Parameterkette erreichbar.
 
 Stufenmeldungen und Dateiabhängigkeiten entstehen tief in der Aufrufkette
-(`write_pdf_with_bottom_legends` -> `render=` -> `write_pdf_from_html`). Sie als Parameter
+(`write_pdf_with_page_end_layout` -> `render=` -> `write_pdf_from_html`). Sie als Parameter
 durchzureichen, würde jede Signatur dazwischen ändern, auch die von Tests ersetzten
 `render=`-Funktionen. Deshalb hält ein `ContextVar` den Beobachter.
 

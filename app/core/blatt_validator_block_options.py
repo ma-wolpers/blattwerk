@@ -49,7 +49,7 @@ _BOOLEAN_VALUES = JA_NEIN_BOOLEAN_TOKENS | {"none"}
 _POSITIVE_INTEGER_OPTIONS = frozenset({"rows", "cols", "lines", "branches", "steps", "maxw", "maxh"})
 """Zahlen, bei denen 0 oder weniger nichts zu zeichnen übrig ließe."""
 
-_GENERIC_VALIDATED_ENUM_OPTION_NAMES = {"mode", "work", "action", "hint", "line", "type", "background", "afb", "level", "scope", "labels"}
+_GENERIC_VALIDATED_ENUM_OPTION_NAMES = {"mode", "work", "action", "hint", "line", "type", "background", "afb", "level", "scope", "labels", "fill"}
 
 
 def _lookup_option_spec(block_type, option_key):

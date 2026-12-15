@@ -859,6 +859,15 @@ PROSE_SECTIONS: dict[str, str] = {
         "die Mindesthöhe: Braucht der Inhalt mehr Platz, wird das Feld größer. Der genaue "
         "Standardwert hängt vom Blocktyp ab (siehe Tabelle: Spalte \"Standard\")."
     ),
+    "option:fill": (
+        "`fill=page` lässt das Schreibfeld bis zum Seitenende wachsen, wenn es das Letzte auf "
+        "seiner Seite ist, z. B. für ein Abschlussfeld „Was möchtest du mir noch mitteilen?“. "
+        "`height` bzw. `rows` bleibt die Mindesthöhe. Steht darunter noch etwas auf derselben "
+        "Seite, bleibt das Feld so hoch wie angegeben. Passt es mit seiner Mindesthöhe nicht mehr "
+        "auf die Seite, beginnt es auf der nächsten und füllt diese. Linien und Kästchen enden "
+        "auf einer ganzen Linie bzw. Reihe. Wirkt im PDF (und damit in Vorschau und Bildexport), "
+        "nicht im HTML-Export und nicht in Präsentationen."
+    ),
     "option:afb": (
         "Anforderungsbereich der Aufgabe bzw. Teilaufgabe (`1`, `2` oder `3`). Rein informativ: wird "
         "nicht im Schülerdokument angezeigt, sondern in der Klausur-Übersicht des Editors ausgewertet "
