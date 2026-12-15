@@ -8,6 +8,8 @@ word list, ...) can use this instead of hand-rolling its own positioning.
 from __future__ import annotations
 
 _KNOWN_POSITIONS = frozenset({"above", "below", "left", "right"})
+WORDBANK_POSITIONS = _KNOWN_POSITIONS | {"auto"}
+"""Kanonische Werte von `position=` (Validator-Spec, Anleitung); Aliase nimmt `normalize_wordbank_position` an."""
 
 
 def normalize_wordbank_position(value, default="below"):

@@ -17,6 +17,7 @@ from .crossword_symbol_presets import SYMBOL_THEME_NAMES
 from .diagram_block_catalog import DIAGRAM_BLOCK_NAMES, DIAGRAM_BLOCKS
 from .object_alignment import OBJECT_ALIGN_ALIASES
 from .page_fill_blocks import FILL_OPTION, FILL_VALUES
+from .wordbank_position import WORDBANK_POSITIONS
 from .document_labels_data import LANGUAGES
 from .document_type_registry import KNOWN_DOCUMENT_TYPES
 from ..styles.blatt_styles_data import FONT_PROFILE_ORDER
@@ -527,7 +528,7 @@ BLOCK_OPTION_SPECS: dict[str, tuple[BlockOptionSpec, ...]] = {
         BlockOptionSpec("horizontal", "boolean", None, False, False),  # akzeptiert auch Richtungslisten
         BlockOptionSpec("vertical", "boolean", None, False, False),  # akzeptiert auch Richtungslisten
         BlockOptionSpec("words", "text", None, False, MISSING),
-        BlockOptionSpec("position", "enum", frozenset({"left", "right", "above", "below", "auto"}), True, "below"),
+        BlockOptionSpec("position", "enum", WORDBANK_POSITIONS, True, "below"),
         _OPT_ALIGN,
     ),
     "crossword": (
@@ -537,7 +538,7 @@ BLOCK_OPTION_SPECS: dict[str, tuple[BlockOptionSpec, ...]] = {
         BlockOptionSpec("maxh", "integer", None, False, MISSING),  # Default aus Printable-Height, siehe crossword_placement.py
         BlockOptionSpec("scale", "css_length", None, False, "0.72cm"),
         BlockOptionSpec("prefill", "integer", None, False, 0),
-        BlockOptionSpec("position", "enum", frozenset({"left", "right", "above", "below", "auto"}), True, "auto"),
+        BlockOptionSpec("position", "enum", WORDBANK_POSITIONS, True, "auto"),
         BlockOptionSpec("code", "text", None, False, MISSING),
         BlockOptionSpec("code_row", "boolean", None, False, False),
         BlockOptionSpec("numbering", "enum", frozenset({"numeric", "letters", "symbols"}), True, "numeric"),

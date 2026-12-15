@@ -4,9 +4,10 @@ Aus `blatt_validator_document.py` ausgelagert, da diese eine Funktion
 (die Options-Werteprüfung mit ihrer langen `elif`-Kette) allein bereits
 gut ein Drittel der Zeilen der ursprünglichen ~400-Zeilen-Datei ausmachte.
 
-Die einfachen Enum-Optionen (`mode`, `work`, `action`, `hint`, `line`,
-`type`, `background` -- strukturell identisch: "Wert nicht in der für
-diesen Blocktyp erlaubten Menge -> `OP002`") werden generisch aus `BLOCK_OPTION_SPECS`
+Jede Option, deren Katalogeintrag ein geprüftes Enum ist (`kind="enum"`,
+`validated=True`; z. B. `mode`, `action`, `fill`, `numbering`), wird -- strukturell
+identisch: "Wert nicht in der für diesen Blocktyp erlaubten Menge -> `OP002`" --
+generisch aus `BLOCK_OPTION_SPECS`
 (`blatt_validator_constants.py`) geprüft, statt vier/fünf fast identische
 `elif`-Zweige zu pflegen: der Katalogeintrag *ist* die Prüfregel, kann
 strukturell nicht mehr von ihr abweichen. `show` (eigener Deprecation-
@@ -36,6 +37,7 @@ from .blatt_validator_region import compute_block_region_id
 from .blatt_validator_specs import FORM_CHECKED_KINDS
 from .diagram_block_catalog import DIAGRAM_BLOCK_NAMES
 from .blatt_validator_types import BuildDiagnostic
+from .wordbank_position import normalize_wordbank_position
 from .blatt_validator_value_helpers import (
     _append_invalid_option_value,
     _is_valid_object_align,
@@ -49,7 +51,14 @@ _BOOLEAN_VALUES = JA_NEIN_BOOLEAN_TOKENS | {"none"}
 _POSITIVE_INTEGER_OPTIONS = frozenset({"rows", "cols", "lines", "branches", "steps", "maxw", "maxh"})
 """Zahlen, bei denen 0 oder weniger nichts zu zeichnen übrig ließe."""
 
-_GENERIC_VALIDATED_ENUM_OPTION_NAMES = {"mode", "work", "action", "hint", "line", "type", "background", "afb", "level", "scope", "labels", "fill"}
+_OWN_BRANCH_ENUM_OPTIONS = frozenset({"show", "align", "alignment"})
+"""Enum-Optionen mit eigenem Prüfzweig (Deprecation bzw. Ausrichtungs-Aliase), nicht generisch."""
+
+_ALIAS_NORMALIZERS = {
+    ("crossword", "position"): normalize_wordbank_position,
+    ("wordsearch", "position"): normalize_wordbank_position,
+}
+"""Enum-Optionen, deren Renderer auch Aliase annimmt (`oben`, `top`, ...): gültig ist, was er erkennt."""
 
 
 def _lookup_option_spec(block_type, option_key):
@@ -60,19 +69,33 @@ def _lookup_option_spec(block_type, option_key):
     return None
 
 
+def _is_spec_checked_enum(block_type, option_key):
+    """Ob die Option laut Katalog ein geprüftes Enum ist, das der generische Zweig prüft.
+
+    Der Katalog ist die Regel: Eine neue Option mit `kind="enum"` und
+    `validated=True` wird ohne weitere Pflege geprüft. Ausgenommen sind nur
+    Optionen mit eigenem Zweig (`_OWN_BRANCH_ENUM_OPTIONS`).
+    """
+    if option_key in _OWN_BRANCH_ENUM_OPTIONS:
+        return False
+    spec = _lookup_option_spec(block_type, option_key)
+    return spec is not None and spec.kind == "enum" and spec.validated
+
+
 def _validate_generic_enum_option(diagnostics, index, block_type, option_key, option_value, normalized_value, options):
     """Prüft eine Option generisch gegen `BLOCK_OPTION_SPECS`, wenn ihr Katalogeintrag ein validiertes Enum ist.
 
-    Deckt `mode`/`work`/`action`/`hint` (blockübergreifend) sowie `line`
-    (nur bei `grid`/`geometry`), `type` (nur bei `info`) und `background`
-    (nur bei `geometry`) ab -- jeweils nur dort, wo die Option überhaupt
-    existiert; andere Blöcke scheitern für diese Keys bereits vorher an
-    `OP001`.
+    Gilt jeweils nur dort, wo die Option existiert; andere Blöcke scheitern
+    bereits vorher an `OP001`. Nimmt der Renderer Aliase an
+    (`_ALIAS_NORMALIZERS`), entscheidet dessen Normalisierung, damit z. B.
+    `position=oben` nicht fälschlich gemeldet wird.
     """
     spec = _lookup_option_spec(block_type, option_key)
     if spec is None or spec.kind != "enum" or not spec.validated or not spec.allowed_values:
         return
-    if normalized_value not in spec.allowed_values:
+    normalizer = _ALIAS_NORMALIZERS.get((block_type, option_key))
+    valid = normalizer(normalized_value, default=None) is not None if normalizer else normalized_value in spec.allowed_values
+    if not valid:
         _append_invalid_option_value(
             diagnostics, index, block_type, option_key, option_value, spec.allowed_values, options
         )
@@ -263,7 +286,7 @@ def _validate_block_options(diagnostics, index, block_type, options, allowed_opt
                     anchor=option_key,
                 )
             )
-        elif option_key in _GENERIC_VALIDATED_ENUM_OPTION_NAMES or block_type in DIAGRAM_BLOCK_NAMES:
+        elif block_type in DIAGRAM_BLOCK_NAMES or _is_spec_checked_enum(block_type, option_key):
             _validate_generic_enum_option(
                 diagnostics, index, block_type, option_key, option_value, normalized_value, options
             )
