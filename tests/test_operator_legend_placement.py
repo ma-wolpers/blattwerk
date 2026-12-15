@@ -67,6 +67,22 @@ def test_content_only_in_page_margin_does_not_count():
     assert compute_shifts(doc, "a4_portrait", False) == {}
 
 
+def test_legend_with_content_below_on_same_page_stays_in_place():
+    """Liste unter dem Deckblattkopf, darunter Aufgabe 1: Verschieben würde Aufgabe 1 verdrängen."""
+    doc = _doc_with(1, _legend_links(0, 0, 300, 0, 380), texts=[(0, 120, "Bewertung"), (0, 450, "Aufgabe 1")])
+    assert compute_shifts(doc, "a4_portrait", False) == {}
+
+
+def test_footer_reaching_into_content_area_does_not_block_shift():
+    """Die Seitenzahl ragt von unten in den Satzspiegel, endet aber im Rand: zählt nicht als Inhalt darunter."""
+    doc = _doc_with(1, _legend_links(0, 0, 300, 0, 380), texts=[(0, 120, "Aufgabe 1")])
+    area = content_area(doc[0].rect, "a4_portrait", False)
+    doc[0].insert_text((470, area.bottom + 6), "Seite 1 von 1", fontsize=14)  # wie gemessen: y0 im Satzspiegel, y1 im Rand
+    footer = [fitz.Rect(b[:4]) for b in doc[0].get_text("blocks") if "Seite" in b[4]][0]
+    assert footer.y0 < area.bottom < footer.y1
+    assert 0 in compute_shifts(doc, "a4_portrait", False)
+
+
 def test_multi_page_legend_is_never_shifted():
     doc = _doc_with(2, _legend_links(0, 0, 700, 1, 120), texts=[(0, 120, "Aufgabe 1")])
     assert measure_legends(doc) == {0: None}
@@ -117,6 +133,18 @@ def test_pass2_with_changed_page_count_keeps_pass1(tmp_path):
         assert result.page_count == 1 and "PASS1" in result[0].get_text()
         assert result[0].get_links() == []
     assert not list(tmp_path.glob("*.legend-pass2.pdf"))
+
+
+def test_pass2_moving_words_to_another_page_keeps_pass1(tmp_path):
+    """Gleiche Seitenzahl und Listenseite, aber Inhalt auf eine andere Seite gerutscht -> Pass 1 bleibt."""
+    first = _doc_with(2, _legend_links(0, 0, 300, 0, 380), texts=[(0, 120, "Titel"), (1, 120, "Aufgabe")])
+    second = _doc_with(2, _legend_links(0, 0, 700, 0, 780), texts=[(1, 100, "Titel"), (1, 120, "Aufgabe")])
+    render, calls = _fake_render(first, second)
+    out = write_pdf_with_bottom_legends("<html><head></head><body>" + legend_probe_uri(0, "top") + "</body></html>", tmp_path / "o.pdf",
+                                        page_format="a4_portrait", hole_punch_enabled=False, render=render)
+    assert len(calls) == 2
+    with fitz.open(out) as result:
+        assert "Titel" in result[0].get_text()
 
 
 def test_measurement_error_keeps_pass1_without_user_error(tmp_path):
@@ -215,6 +243,27 @@ def test_block_first_on_page_stays_on_top(tmp_path):
     page, top, _bottom, area, above, pages = _build_and_box(tmp_path, body)
     assert pages == 2 and page == 1 and not above
     assert top < area.top + 40
+
+
+@needs_chromium
+def test_legend_before_first_task_does_not_push_task_to_next_page(tmp_path):
+    """Klausur ohne `--hm`: Bewertung, Liste, dann Aufgabe 1 -- Aufgabe 1 bleibt auf Seite 1.
+
+    Aufgabe 2 passt nicht mehr auf Seite 1, lässt auf Seite 2 aber Platz. Früher wanderte
+    Aufgabe 1 deshalb nach Seite 2, ohne dass sich die Seitenzahl änderte (Pass 2 galt
+    als sicher).
+    """
+    body = (
+        ":::evaluation grade=true :::\n\n:::operators scope=all:::\n\n--\n\n"
+        ":::task points=2 afb=1\n!!Nenne!! zwei Beispiele.\n:::\n:::lines rows=3\n:::\n\n--\n\n"
+        ":::task points=3 afb=2\nZweite Aufgabe ohne Operator.\n:::\n:::space height=15cm\n:::\n"
+    )
+    pdf = _build(tmp_path, body, document_type="exam", name="titel")
+    page, _top, _bottom, _area, _above, pages = _legend_box(pdf)
+    with fitz.open(pdf) as doc:
+        assert page == 0 and pages == 2
+        assert "Beispiele" in doc[0].get_text()
+        assert "Zweite" in doc[1].get_text()
 
 
 @needs_chromium

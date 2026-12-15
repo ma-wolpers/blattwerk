@@ -6,14 +6,18 @@ Rendern gemessen (gleiches Muster wie `word_note_pdf_check`):
 1. Pass 1 drucken.
 2. Je Liste die beiden Messmarken (`operator_legend_blocks`, Link-Rechtecke) suchen.
 3. Steht die Liste allein auf ihrer Seite (kein Inhalt darüber im Satzspiegel),
-   bleibt sie oben. Sonst wird sie per ``padding-top`` auf ihrem Wrapper so weit
-   nach unten geschoben, dass ihre Unterkante am Ende des Inhaltsbereichs liegt.
-   Passt sie gar nicht auf die Restseite, hat Chromium sie schon unaufgeteilt auf
-   die nächste Seite gesetzt (``break-inside: avoid-page``) -- dann steht sie dort
-   allein und bleibt oben.
+   bleibt sie oben. Folgt unter ihr auf derselben Seite noch Inhalt (z. B. die
+   erste Aufgabe unter einer Liste auf der Titelseite), bleibt sie ebenfalls an
+   ihrer Stelle: Ans Seitenende geschoben, würde sie diesen Inhalt auf die
+   nächste Seite drücken. Sonst wird sie per ``padding-top`` auf ihrem Wrapper so
+   weit nach unten geschoben, dass ihre Unterkante am Ende des Inhaltsbereichs
+   liegt. Passt sie gar nicht auf die Restseite, hat Chromium sie schon
+   unaufgeteilt auf die nächste Seite gesetzt (``break-inside: avoid-page``) --
+   dann steht sie dort allein und bleibt oben.
 4. Pass 2 nur bei mindestens einer Verschiebung.
 5. Pass 2 wird nur übernommen, wenn Seitenzahl und Seite jeder Liste unverändert
-   sind und keine Liste über den Inhaltsbereich ragt.
+   sind, keine Liste über den Inhaltsbereich ragt und jede Seite dieselben
+   Wörter trägt wie in Pass 1 (kein Inhalt ist auf eine andere Seite gerutscht).
 
 **Sicherheitsregel:** Best-effort, nie ein Fehler für Nutzer:innen. Jede
 Unsicherheit -- Marke fehlt oder ist doppelt, obere und untere Marke auf
@@ -115,6 +119,45 @@ def has_content_above(page, top_y: float, area: ContentArea) -> bool:
     return any(rect.intersects(area_rect) and rect.y1 <= top_y - TOLERANCE_PT for rect in rects)
 
 
+def has_content_below(page, bottom_y: float, area: ContentArea) -> bool:
+    """Ob auf der Seite unterhalb von ``bottom_y`` noch Inhalt im Satzspiegel steht.
+
+    Zählt nur Text-, Bild- und Zeichenblöcke, die **ganz** im Satzspiegel liegen
+    (Oberkante unter ``bottom_y``, Unterkante nicht unter dem Satzspiegel). Die
+    Fußzeile mit der Seitenzahl ragt zwar von unten in den Satzspiegel hinein,
+    endet aber im Rand und zählt deshalb nicht; Fließtext und Tabellen enden nie
+    unter dem Satzspiegel.
+
+    Args:
+        page: PyMuPDF-Seite aus Pass 1.
+        bottom_y: Unterkante der Operatorenliste in pt (untere Messmarke).
+        area: Satzspiegel der Seite (`content_area`).
+
+    Returns:
+        ``True``, wenn eine Verschiebung der Liste ans Seitenende diesen Inhalt
+        auf die nächste Seite drücken würde.
+    """
+    rects = [fitz.Rect(block[:4]) for block in page.get_text("blocks")]
+    rects += [fitz.Rect(info["bbox"]) for info in page.get_image_info()]
+    rects += [fitz.Rect(drawing["rect"]) for drawing in page.get_drawings()]
+    return any(
+        rect.y0 >= bottom_y + TOLERANCE_PT
+        and rect.y1 <= area.bottom + TOLERANCE_PT
+        and rect.x1 > area.left
+        and rect.x0 < area.right
+        for rect in rects
+    )
+
+
+def page_words(doc) -> list[list[str]]:
+    """Sortierte Wortliste je Seite, um Inhaltswanderungen zwischen Pass 1 und 2 zu erkennen.
+
+    Die Reihenfolge innerhalb einer Seite spielt keine Rolle (die Verschiebung
+    ändert Positionen), nur welche Wörter auf welcher Seite stehen.
+    """
+    return [sorted(word[4] for word in page.get_text("words")) for page in doc]
+
+
 def compute_shifts(doc, page_format: str, hole_punch_enabled: bool) -> dict[int, float]:
     """Verschiebung je Liste in pt (nur positive, sinnvolle Werte)."""
     shifts: dict[int, float] = {}
@@ -125,6 +168,9 @@ def compute_shifts(doc, page_format: str, hole_punch_enabled: bool) -> dict[int,
         page = doc[position.page]
         area = content_area(page.rect, page_format, hole_punch_enabled)
         if not has_content_above(page, position.top, area):
+            continue
+        if has_content_below(page, position.bottom, area):
+            _LOG.info("Operatorenliste %s: Inhalt darunter auf derselben Seite -- bleibt an ihrer Stelle", index)
             continue
         shift = area.bottom - position.bottom - SAFETY_PT
         if shift > MIN_SHIFT_PT:
@@ -143,7 +189,17 @@ def _inject_style(html: str, style: str) -> str:
 
 
 def _pass2_is_safe(before, after, shifts, page_format, hole_punch_enabled) -> bool:
+    """Ob Pass 2 übernommen werden darf.
+
+    Verlangt: gleiche Seitenzahl, jede Liste auf ihrer alten Seite und nicht über
+    den Satzspiegel hinaus, und auf jeder Seite dieselben Wörter wie in Pass 1.
+    Die letzte Bedingung fängt jede Verschiebung ab, die fremden Inhalt auf eine
+    andere Seite drückt, auch wenn die Vorabprüfung `has_content_below` ihn nicht
+    gesehen hat (z. B. Inhalt, der knapp über die Satzspiegel-Unterkante ragt).
+    """
     if after.page_count != before.page_count:
+        return False
+    if page_words(after) != page_words(before):
         return False
     old_positions, new_positions = measure_legends(before), measure_legends(after)
     for index, old in old_positions.items():
