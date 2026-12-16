@@ -6,7 +6,7 @@ from bw_libs.shared_gui_core import ensure_bw_gui_on_path
 
 ensure_bw_gui_on_path()
 from bw_gui.runtime import on_resize, ui, widgets
-from bw_gui.widgets import HoverTooltip
+from bw_gui.widgets import SegmentedButtons, SegmentOption
 
 from .ui_constants import (
     EDITOR_VIEW_BOTH,
@@ -19,17 +19,46 @@ from .blatt_ui_build_preview_help import BlattwerkPreviewHelpAppendixMixin
 
 class BlattwerkAppBuildMixin(BlattwerkPreviewBuildMixin, BlattwerkPreviewHelpAppendixMixin):
     """Baut die Hauptoberfläche und verdrahtet Preview-Canvas/Controls."""
-    def _refresh_editor_mode_segmented_buttons(self):
-        """Updates segmented area buttons so the active view mode is visually highlighted."""
 
-        buttons = getattr(self, "_editor_mode_segment_buttons", {})
-        if not buttons:
-            return
+    def _build_editor_mode_segments(self, parent) -> SegmentedButtons:
+        """Baut die Bereichsknöpfe Vorschau / Vorschau + Schreibbereich / Schreibbereich.
 
-        active_mode = self.editor_view_mode_var.get()
-        for mode, button in buttons.items():
-            style_name = "SegmentedActive.TButton" if mode == active_mode else "Segmented.TButton"
-            button.configure(style=style_name)
+        Eine bw-gui ``SegmentedButtons``-Zeile mit gezeichneten Icons (die früheren
+        Zeichen ◧ ◫ ✎ fehlen in Segoe UI, bw-gui ``ICON_CONTRACT.md``); der Tooltip
+        nennt den Bereich.
+
+        Einzige Wahrheit über den Bereich ist ``editor_view_mode_var``:
+
+        * Ein Klick läuft über ``_set_editor_view_mode`` (Aufteilung, Editor laden,
+          Einstellungen speichern), genau wie Strg+1/2/3 und die Radios im Menü
+          „Ansicht“.
+        * Jedes Schreiben der Var (Klick, Taste, Menü, gespeicherter Startbereich)
+          verschiebt nur die Hervorhebung: ``set_selected`` ruft ``on_select`` nicht
+          zurück, es gibt also keine Schleife.
+
+        Args:
+            parent: Die Bereichsleiste (``ControlStrip.TFrame``); die Zeile übernimmt
+                ihren Flächenstil.
+
+        Returns:
+            Die noch nicht platzierte Zeile (auch als ``self._editor_mode_segments``).
+        """
+        self._editor_mode_segments = SegmentedButtons(
+            parent,
+            options=(
+                SegmentOption(EDITOR_VIEW_PREVIEW_ONLY, "Vorschau", "Vorschau", "view_preview"),
+                SegmentOption(EDITOR_VIEW_BOTH, "Vorschau + Schreibbereich", "Vorschau + Schreibbereich", "layout_columns"),
+                SegmentOption(EDITOR_VIEW_EDITOR_ONLY, "Schreibbereich", "Schreibbereich", "view_editor"),
+            ),
+            selected=self.editor_view_mode_var.get(),
+            on_select=self._set_editor_view_mode,
+            gap=6,
+            style="ControlStrip.TFrame",
+        )
+        self.editor_view_mode_var.trace_add(
+            "write", lambda *_args: self._editor_mode_segments.set_selected(self.editor_view_mode_var.get())
+        )
+        return self._editor_mode_segments
 
     def _build_ui(self, parent=None):
         """Build ui."""
@@ -58,47 +87,12 @@ class BlattwerkAppBuildMixin(BlattwerkPreviewBuildMixin, BlattwerkPreviewHelpApp
         area_row.pack(fill="x", pady=(0, 8))
         widgets.Label(area_row, text="Bereich:", width=10, style="ControlStripLabel.TLabel").pack(side="left", padx=(0, 8))
 
-        segment_group = widgets.Frame(area_row, style="ControlStrip.TFrame")
-        segment_group.pack(side="left")
-        self._editor_mode_segment_buttons = {
-            EDITOR_VIEW_PREVIEW_ONLY: widgets.Button(
-                segment_group,
-                text="◧",
-                width=3,
-                style="Segmented.TButton",
-                command=lambda: self._set_editor_view_mode(EDITOR_VIEW_PREVIEW_ONLY),
-            ),
-            EDITOR_VIEW_BOTH: widgets.Button(
-                segment_group,
-                text="◫",
-                width=3,
-                style="Segmented.TButton",
-                command=lambda: self._set_editor_view_mode(EDITOR_VIEW_BOTH),
-            ),
-            EDITOR_VIEW_EDITOR_ONLY: widgets.Button(
-                segment_group,
-                text="✎",
-                width=3,
-                style="Segmented.TButton",
-                command=lambda: self._set_editor_view_mode(EDITOR_VIEW_EDITOR_ONLY),
-            ),
-        }
-        _editor_mode_segment_tooltips = {
-            EDITOR_VIEW_PREVIEW_ONLY: "Vorschau",
-            EDITOR_VIEW_BOTH: "Vorschau + Schreibbereich",
-            EDITOR_VIEW_EDITOR_ONLY: "Schreibbereich",
-        }
-        for mode_key, button in self._editor_mode_segment_buttons.items():
-            button.pack(side="left", padx=(0, 6))
-            HoverTooltip(button, _editor_mode_segment_tooltips[mode_key])
+        self._build_editor_mode_segments(area_row).pack(side="left")
 
         widgets.Separator(area_row, orient="vertical", style="ControlStrip.TSeparator").pack(side="left", fill="y", padx=(10, 10))
         widgets.Label(area_row, text="Dokumente:", width=10, style="ControlStripLabel.TLabel").pack(side="left", padx=(0, 8))
 
         self._build_document_tab_strip(area_row)
-
-        self._refresh_editor_mode_segmented_buttons()
-        self.editor_view_mode_var.trace_add("write", lambda *_args: self._refresh_editor_mode_segmented_buttons())
 
         self.editor_preview_paned = ui.PanedWindow(
             outer,
