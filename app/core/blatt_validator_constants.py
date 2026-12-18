@@ -337,7 +337,9 @@ _OPT_ID = BlockOptionSpec("id", "text", None, False, MISSING)
 _OPT_WIDTHS = BlockOptionSpec("widths", "text", None, False, MISSING)
 _CSS_AUTO = frozenset({"auto"})
 """`allowed_values` einer `css_length`-Option = zusätzlich erlaubte Schlüsselwörter (nur dort, wo der Renderer `auto` versteht)."""
-_OPT_SCALE = BlockOptionSpec("scale", "css_length", None, False, "0.5cm")
+DEFAULT_GRID_SCALE = "0.5cm"
+"""Kästchengröße des Rechenhefts: Standard von `scale=` bei `grid`/`geometry` und Kästchen der schriftlichen Rechenblöcke."""
+_OPT_SCALE = BlockOptionSpec("scale", "css_length", None, False, DEFAULT_GRID_SCALE)
 _OPT_FRAME = BlockOptionSpec("frame", "boolean", None, False, False)
 _DIAGRAM_COMMON_OPTIONS = (
     BlockOptionSpec("width", "css_length", None, False, "100%"),

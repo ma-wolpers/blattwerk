@@ -44,7 +44,7 @@ from .diagram_placevalue_model import (
     row_value,
 )
 from .diagram_svg import width_style
-from .diagram_text import Cell, make_cell, option_flag, render_cell
+from .diagram_text import LABEL_STYLES, Cell, make_cell, option_choice, option_flag, render_cell, row_label
 from .document_language import label, language_from_options
 from ..styles.diagram_palette import PLACE_VALUE_HUES
 
@@ -53,14 +53,7 @@ __all__ = ["check", "estimate_weight", "is_empty", "parse", "render"]
 _TONE_COUNT = 8
 _PLACE_COLOR_COUNT = len(PLACE_VALUE_HUES)
 _COLOR_MODES = ("none", "decimals", "all")
-_LABEL_STYLES = ("none", "numbers", "letters")
 _FRACTION_MODES = ("mixed", "improper")
-
-
-def _choice(options, key: str, allowed: tuple[str, ...], default: str | None) -> str | None:
-    """Enum-Option, klein geschrieben; unbekannt oder fehlend ergibt den Standard."""
-    value = str((options or {}).get(key) or "").strip().lower()
-    return value if value in allowed else default
 
 
 def _min_rows(options) -> int | None:
@@ -100,18 +93,6 @@ def _place_value_tex(exponent: int) -> str:
     return str(10**exponent) if exponent >= 0 else f"$\\frac{{1}}{{{10 ** -exponent}}}$"
 
 
-def _row_label(index: int, style: str) -> str:
-    """Zeilenbeschriftung ``1)`` oder ``a)`` (nach ``z)`` weiter mit ``aa)``)."""
-    if style == "numbers":
-        return f"{index + 1})"
-    letters = ""
-    index += 1
-    while index:
-        index, rest = divmod(index - 1, 26)
-        letters = chr(ord("a") + rest) + letters
-    return f"{letters})"
-
-
 def _row_cells(row: Row | None, columns: Columns) -> list[tuple[int, Cell | None]]:
     """Zelleninhalt je Spalte (``None`` = leer) für eine Zahl-, Zellen- oder Leerzeile."""
     if row is None:
@@ -147,7 +128,7 @@ def _fraction_text(value: Fraction, places: int, options) -> str:
     Werte (30507/100) in der Zelle kaum lesbar wären; die Zeilen sind mit Bruchspalte ohnehin höher.
     """
     places = minimal_places(value) if option_flag(options, "fraction_reduced") else places
-    tex = fraction_tex(value, places, _choice(options, "fraction", _FRACTION_MODES, None) == "improper")
+    tex = fraction_tex(value, places, option_choice(options, "fraction", _FRACTION_MODES, None) == "improper")
     return f"$\\displaystyle {tex}$"
 
 
@@ -174,14 +155,14 @@ def _derived_cell(kind: str, row: Row | None, columns: Columns, options, gap: bo
 
 def _derived_kinds(options) -> tuple[bool, bool]:
     """Ob Kommazahl- (`decimal`) bzw. Bruchspalte (`fraction`) eingeschaltet sind."""
-    return bool(option_flag(options, "decimal")), _choice(options, "fraction", _FRACTION_MODES, None) is not None
+    return bool(option_flag(options, "decimal")), option_choice(options, "fraction", _FRACTION_MODES, None) is not None
 
 
 def _body_row(index, row, columns, options, include_solutions) -> str:
     """Eine Tabellenzeile: optional Kommazahl, Ziffern mit Komma, optional Bruch; Beschriftung an der ersten Zelle."""
-    colors = _choice(options, "colors", _COLOR_MODES, "decimals")
+    colors = option_choice(options, "colors", _COLOR_MODES, "decimals")
     comma = option_flag(options, "comma") is not False
-    style = _choice(options, "labels", _LABEL_STYLES, "none")
+    style = option_choice(options, "labels", LABEL_STYLES, "none")
     cells = _row_cells(row, columns)
     gap = _has_gap(cells) or (row is not None and row.show == "solution")
     decimal, fraction = _derived_kinds(options)
@@ -195,13 +176,13 @@ def _body_row(index, row, columns, options, include_solutions) -> str:
     if fraction:
         parts.append(_derived_cell("fraction", row, columns, options, gap, include_solutions))
     if style != "none":
-        parts[0] = parts[0].replace("<td ", f"<td data-label='{escape(_row_label(index, style))}' ", 1)
+        parts[0] = parts[0].replace("<td ", f"<td data-label='{escape(row_label(index, style))}' ", 1)
     return f"<tr>{''.join(parts)}</tr>"
 
 
 def _head(columns: Columns, options) -> str:
     """Kopf: Kürzel, optional die Stellenwertzeile und der Kopf der Bruchspalte."""
-    colors = _choice(options, "colors", _COLOR_MODES, "decimals")
+    colors = option_choice(options, "colors", _COLOR_MODES, "decimals")
     values = option_flag(options, "values")
     if values is None:
         values = any(exponent < 0 for exponent in columns.exponents)
@@ -233,9 +214,9 @@ def render(options, content, include_solutions=False) -> str:
     rows: list[Row | None] = list(table.rows)
     rows += [None] * max(0, (_min_rows(options) or 0) - len(rows))
     body = "".join(_body_row(index, row, columns, options, include_solutions) for index, row in enumerate(rows))
-    labeled = " pv-labeled" if _choice(options, "labels", _LABEL_STYLES, "none") != "none" else ""
+    labeled = " pv-labeled" if option_choice(options, "labels", LABEL_STYLES, "none") != "none" else ""
     # Mit Bruchspalte höhere Zeilen: Ein handgeschriebener Bruch braucht Zähler, Strich und Nenner.
-    fractions = " pv-fractions" if _choice(options, "fraction", _FRACTION_MODES, None) else ""
+    fractions = " pv-fractions" if option_choice(options, "fraction", _FRACTION_MODES, None) else ""
     style = width_style(options)
     style_attr = f" style='{style}'" if style else ""
     return (

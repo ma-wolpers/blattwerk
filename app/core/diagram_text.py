@@ -25,6 +25,8 @@ from .answer_line_markers import (
     _wrap_solution_fragment,
     parse_answer_line_visibility,
 )
+from .blatt_kern_shared_blocks import _alpha_label
+from .diagram_block_catalog import LABEL_STYLES  # noqa: F401  (Re-Export für die Blockmodule)
 from .inline_markup.spans import blank_comment_only_lines
 
 TAB_WIDTH = 4
@@ -195,3 +197,38 @@ def option_flag(options, key: str) -> bool | None:
     if normalized in OPTION_FALSE_VALUES:
         return False
     return None
+
+
+def option_choice(options, key: str, allowed: tuple[str, ...], default: str | None) -> str | None:
+    """Liest eine Enum-Blockoption eines Diagrammblocks, klein geschrieben.
+
+    Ungültige Werte meldet der Validator aus dem Katalog (`OP002`); der Renderer fällt
+    dann still auf den Standard zurück, damit er nie wegen Nutzereingaben wirft.
+
+    Args:
+        options: Blockoptionen.
+        key: Optionsname.
+        allowed: Erlaubte Werte (klein geschrieben).
+        default: Ergebnis bei fehlendem oder unbekanntem Wert.
+
+    Example:
+        >>> option_choice({"gaps": "Digits"}, "gaps", ("none", "digits"), "none"), option_choice({}, "gaps", ("none",), "none")
+        ('digits', 'none')
+    """
+    value = str((options or {}).get(key) or "").strip().lower()
+    return value if value in allowed else default
+
+
+def row_label(index: int, style: str) -> str:
+    """Beschriftung ``1)`` oder ``a)`` für die 0-basierte Position `index`.
+
+    Buchstaben nach dem Tabellenschema von `_alpha_label` (nach ``z)`` weiter mit ``aa)``),
+    klein geschrieben, weil Großbuchstaben in Blattwerk Hilfen und Ränge benennen.
+
+    Example:
+        >>> row_label(0, "numbers"), row_label(1, "letters"), row_label(26, "letters")
+        ('1)', 'b)', 'aa)')
+    """
+    if style == "numbers":
+        return f"{index + 1})"
+    return f"{_alpha_label(index + 1).lower()})"

@@ -21,7 +21,7 @@ from .answer_yaml_payload import parse_yaml_answer_payload_with_solution
 from .answer_grid_frame import DEFAULT_GEOMETRY_COLS, resolve_geometry_frame
 from .answer_grid_primitives import _render_grid_primitives_svg
 from .answer_grid_svg_frame import _render_geometry_background_dots_svg, _render_grid_background_svg
-from .blatt_validator_constants import KNOWN_GEOMETRY_BACKGROUND_STYLES, KNOWN_GRID_LINE_STYLES
+from .blatt_validator_constants import DEFAULT_GRID_SCALE, KNOWN_GEOMETRY_BACKGROUND_STYLES, KNOWN_GRID_LINE_STYLES
 from .layout_runtime_context import printable_width_cm as printable_width_cm_from_options
 
 
@@ -58,7 +58,7 @@ def _resolve_geometry_background_mode(options):
 
 def _parse_grid_scale(raw_value):
     """Liest den Raster-Maßstab (`scale=`) nach der gemeinsamen CSS-Längen-Regel, Standard `0.5cm`."""
-    return parse_css_length(raw_value, "0.5cm")
+    return parse_css_length(raw_value, DEFAULT_GRID_SCALE)
 
 
 def _grid_cell_size_to_cm(scale_value):

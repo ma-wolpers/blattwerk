@@ -26,6 +26,9 @@ from __future__ import annotations
 from .blatt_validator_specs import MISSING, BlockOptionSpec, DiagramBlockSpec
 
 
+LABEL_STYLES = ("none", "numbers", "letters")
+"""Werte der Option `labels` (Beschriftung 1) bzw. a) links außerhalb); `diagram_text.row_label` setzt sie."""
+
 _STRUCTOGRAM_KEYWORDS = ("wenn", "sonst", "auswahl", "fall", "solange", "für", "wiederhole", "bis", "rückgabe", "eingabe")
 
 DIAGRAM_BLOCKS: tuple[DiagramBlockSpec, ...] = (
@@ -277,7 +280,7 @@ DIAGRAM_BLOCKS: tuple[DiagramBlockSpec, ...] = (
             BlockOptionSpec("values", "boolean", None, False, MISSING),
             BlockOptionSpec("colors", "enum", frozenset({"none", "decimals", "all"}), True, "decimals"),
             BlockOptionSpec("comma", "boolean", None, False, True),
-            BlockOptionSpec("labels", "enum", frozenset({"none", "numbers", "letters"}), True, "none"),
+            BlockOptionSpec("labels", "enum", frozenset(LABEL_STYLES), True, "none"),
             BlockOptionSpec("fraction", "enum", frozenset({"mixed", "improper"}), True, None),
             BlockOptionSpec("fraction_gap", "boolean", None, False, False),
             BlockOptionSpec("fraction_reduced", "boolean", None, False, False),
