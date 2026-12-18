@@ -11,6 +11,7 @@ from html import escape
 
 from .answer_special_shared import _as_text_list
 from .block_computation_cache import ComputationKey, get_or_compute
+from .layout_runtime_context import printable_width_cm
 from .wordbank_position import normalize_wordbank_position, resolve_wordbank_auto_position, wrap_with_wordbank_position
 from .wordsearch_placement import (
     _WORDSEARCH_ALGORITHM_VERSION,
@@ -23,14 +24,6 @@ from .wordsearch_placement import (
 _WORDSEARCH_CELL_SIZE_CM = 0.68
 """Matches `.wordsearch-grid`'s `--cell-size` CSS default (`assets/worksheet.css`)
 -- only used to estimate the grid's rendered width for `position=auto`."""
-
-
-def _as_float(value):
-    """Converts to `float`, returning `None` instead of raising."""
-    try:
-        return float(value)
-    except (TypeError, ValueError):
-        return None
 
 
 def parse_wordsearch_words(options, content):
@@ -125,8 +118,7 @@ def render_wordsearch_answer(options, content, include_solutions):
 
     position = normalize_wordbank_position(options.get("position"), default="below")
     if position == "auto":
-        printable_width_cm = _as_float(options.get("_printable_width_cm")) or 18.0
-        position = resolve_wordbank_auto_position(cols * _WORDSEARCH_CELL_SIZE_CM, printable_width_cm)
+        position = resolve_wordbank_auto_position(cols * _WORDSEARCH_CELL_SIZE_CM, printable_width_cm(options))
 
     combined_html = wrap_with_wordbank_position(grid_html, words_html, position)
 

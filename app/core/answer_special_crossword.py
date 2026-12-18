@@ -27,6 +27,7 @@ from .crossword_placement import (
 )
 from .crossword_symbol_presets import symbol_theme_by_name
 from .document_language import label, language_from_options
+from .layout_runtime_context import printable_width_cm as printable_width_cm_from_options
 from .wordbank_position import (
     normalize_wordbank_position,
     resolve_wordbank_auto_position,
@@ -34,7 +35,6 @@ from .wordbank_position import (
 )
 
 _CELL_SIZE_CM = 0.72
-_DEFAULT_PRINTABLE_WIDTH_CM = 18.0
 _ARROW_HORIZONTAL = "▶"  # ▶
 _ARROW_VERTICAL = "▼"  # ▼
 
@@ -187,7 +187,7 @@ def render_crossword_answer(options, content, include_solutions):
     if position == "auto":
         main_content_width_cm = trimmed_cols * cell_size_cm
         position = resolve_wordbank_auto_position(
-            main_content_width_cm, printable_width_cm or _DEFAULT_PRINTABLE_WIDTH_CM
+            main_content_width_cm, printable_width_cm_from_options(options)
         )
     combined_html = wrap_with_wordbank_position(grid_html, clues_html, position, extra_classes=["crossword-layout"])
 

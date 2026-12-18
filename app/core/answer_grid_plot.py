@@ -22,10 +22,10 @@ from .answer_grid_frame import DEFAULT_GEOMETRY_COLS, resolve_geometry_frame
 from .answer_grid_primitives import _render_grid_primitives_svg
 from .answer_grid_svg_frame import _render_geometry_background_dots_svg, _render_grid_background_svg
 from .blatt_validator_constants import KNOWN_GEOMETRY_BACKGROUND_STYLES, KNOWN_GRID_LINE_STYLES
+from .layout_runtime_context import printable_width_cm as printable_width_cm_from_options
 
 
 _DEFAULT_GEOMETRY_COLS = DEFAULT_GEOMETRY_COLS
-_DEFAULT_PRINTABLE_WIDTH_CM = 18.0
 _GRID_GROW_MAX_HEIGHT_CM = 29.7
 """Bis zu dieser Höhe (A4) zeichnet das wachsende `:::grid` Kästchen vor; mehr fasst keine Seite."""
 
@@ -69,30 +69,6 @@ def _grid_cell_size_to_cm(scale_value):
     """
     centimeters = css_length_to_cm(scale_value)
     return 0.5 if centimeters is None else centimeters
-
-
-def _resolve_runtime_printable_width_cm(options):
-    """Löst die druckbare Breite aus dem vom Layout-Rendering übergebenen Laufzeitkontext auf."""
-    raw_value = (options or {}).get("_printable_width_cm")
-    parsed = _as_float(raw_value)
-    if parsed is None or parsed <= 0:
-        return _DEFAULT_PRINTABLE_WIDTH_CM
-    return parsed
-
-
-def _as_float(value):
-    """Konvertiert einen Wert nach `float`, liefert `None` statt einer Exception.
-
-    Lokale Kopie statt Import aus `answer_grid_entries`, da dort nur
-    private (`_`-präfixierte) Helper für die Geometry-Entry-Domäne liegen
-    sollen und dieses Modul eine unabhängige, sehr kleine Konvertierung
-    benötigt (kein Grund für eine Modul-übergreifende Abhängigkeit nur für
-    eine Ein-Zeilen-Funktion).
-    """
-    try:
-        return float(value)
-    except (TypeError, ValueError):
-        return None
 
 
 def _estimate_grid_auto_cols(scale_value, printable_width_cm):
@@ -144,7 +120,7 @@ def render_grid_answer(options, content, include_solutions, render_solution_text
     """
     rows = max(1, _safe_int(options.get("rows", 5), 5))
     scale = _parse_grid_scale(options.get("scale"))
-    printable_width_cm = _resolve_runtime_printable_width_cm(options)
+    printable_width_cm = printable_width_cm_from_options(options)
     cols_option = options.get("cols")
     has_explicit_cols = cols_option is not None and str(cols_option).strip() != ""
     cols = (
