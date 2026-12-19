@@ -8,6 +8,7 @@ Normalisierung leben in `user_preferences_adapter.py`, das diese Namen re-export
 from __future__ import annotations
 
 from .shared_preference_fields import text_font_preference_entries
+from ..core.text_block_html import DEFAULT_LETTER_LIST_STYLE, LETTER_LIST_PREFERENCE, LETTER_LIST_STYLES
 from ..ui.ui_constants import (
     EDITOR_VIEW_BOTH,
     VIEW_FIT_WIDTH,
@@ -573,6 +574,13 @@ PREFERENCE_SPECS = {
         "label": "Kurzentwurf Label ant<",
         "type": "str",
         "default": DEFAULT_ANT_MARKER_LABEL,
+    },
+    LETTER_LIST_PREFERENCE: {
+        "tab": "document_types",
+        "label": "Buchstabenliste (Kurzentwurf, Material)",
+        "type": "enum",
+        "default": DEFAULT_LETTER_LIST_STYLE,
+        "values": list(LETTER_LIST_STYLES),
     },
     # Accessibility
     "tooltips_enabled": {

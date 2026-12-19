@@ -10,6 +10,7 @@ except Exception:  # pragma: no cover - environment-dependent optional import
     fitz = None
 
 from ..pdf_raster import KURZENTWURF_PREVIEW_DPI, rasterize_pdf, temp_pdf_path
+from ..text_block_html import DEFAULT_LETTER_LIST_STYLE
 from .model import Diagnostic, InspectionResult
 from .column_widths import resolve_column_width_percentages
 from .pdf_export import write_pdf_from_html
@@ -44,6 +45,7 @@ def render_html_from_source(
     phase_row_spacing_px: int = DEFAULT_PHASE_ROW_SPACING_PX,
     s_marker_label: str = DEFAULT_S_MARKER_LABEL,
     ant_marker_label: str = DEFAULT_ANT_MARKER_LABEL,
+    letter_list_style: str = DEFAULT_LETTER_LIST_STYLE,
 ) -> tuple[str | None, InspectionResult]:
     """Inspect source and render HTML if no blocking diagnostics exist."""
 
@@ -75,6 +77,7 @@ def render_html_from_source(
             phase_row_spacing_px=phase_row_spacing_px,
             s_marker_label=s_marker_label,
             ant_marker_label=ant_marker_label,
+            letter_list_style=letter_list_style,
         ),
         inspection,
     )
@@ -93,6 +96,7 @@ def export_pdf_from_source(
     phase_row_spacing_px: int = DEFAULT_PHASE_ROW_SPACING_PX,
     s_marker_label: str = DEFAULT_S_MARKER_LABEL,
     ant_marker_label: str = DEFAULT_ANT_MARKER_LABEL,
+    letter_list_style: str = DEFAULT_LETTER_LIST_STYLE,
 ) -> tuple[bool, InspectionResult]:
     """Inspect and export source text as PDF."""
 
@@ -107,6 +111,7 @@ def export_pdf_from_source(
         phase_row_spacing_px=phase_row_spacing_px,
         s_marker_label=s_marker_label,
         ant_marker_label=ant_marker_label,
+        letter_list_style=letter_list_style,
     )
     if html is None:
         return False, inspection
@@ -127,6 +132,7 @@ def build_preview_images(
     phase_row_spacing_px: int = DEFAULT_PHASE_ROW_SPACING_PX,
     s_marker_label: str = DEFAULT_S_MARKER_LABEL,
     ant_marker_label: str = DEFAULT_ANT_MARKER_LABEL,
+    letter_list_style: str = DEFAULT_LETTER_LIST_STYLE,
     dpi: int = KURZENTWURF_PREVIEW_DPI,
 ) -> tuple[list[Image.Image], InspectionResult]:
     """Build preview pages as PIL images from source text."""
@@ -142,6 +148,7 @@ def build_preview_images(
         phase_row_spacing_px=phase_row_spacing_px,
         s_marker_label=s_marker_label,
         ant_marker_label=ant_marker_label,
+        letter_list_style=letter_list_style,
     )
     if html is None:
         return [], inspection

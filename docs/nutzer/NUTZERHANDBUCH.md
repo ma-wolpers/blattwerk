@@ -65,6 +65,7 @@ Nach einer einmaligen Einrichtung (`register-blattwerk-file-association.ps1`) la
 	- Export-Defaults sind nach Dokumentfamilie getrennt: Arbeitsblatt und Praesentation haben jeweils eigene Standardwerte fuer Dateiformat und Seitenformat.
 	- „Folien pro Seite (Präsentations-PDF)“ legt fest, welche Stufe (`1` / `2` / `4` / `6`) der Präsentations-Export vorauswählt; Standard ist `1`.
 	- Identität/Copyright und Dokument-Defaults
+	- Dokumenttypen: u. a. „Buchstabenliste (Kurzentwurf, Material)“ – ob eine Liste `a) … b) …` als `a)` (Standard) oder als `a.` gedruckt wird.
 	- Accessibility, Backup, Shortcut-Gruppen
 - Der frühere `Root-Anker (Verlauf)` existiert nicht mehr. Zuletzt geöffnete Dateien werden direkt als normale Dateipfade verwaltet.
 

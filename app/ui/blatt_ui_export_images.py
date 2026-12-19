@@ -16,6 +16,7 @@ from ..core.document_export_build import (
 from ..core.kurzentwurf_settings import (
     kurzentwurf_runtime_options_from_preferences,
 )
+from ..core.material.settings import material_options_from_preferences
 from ..core.export_path_guardrails import validate_export_output_path
 from ..core.blatt_kern_pptx_export import build_presentation_pptx
 
@@ -61,6 +62,7 @@ class BlattwerkAppExportImagesMixin:
             presentation_ignore_framebreaks=presentation_ignore_framebreaks,
             diagnostics_out=compile_diagnostics,
             kurzentwurf_options=kurzentwurf_options,
+            material_options=material_options_from_preferences(preferences),
             target_policy=target_policy,
             help_appendix=help_appendix,
         )
@@ -117,6 +119,7 @@ class BlattwerkAppExportImagesMixin:
             presentation_ignore_framebreaks=presentation_ignore_framebreaks,
             diagnostics_out=compile_diagnostics,
             kurzentwurf_options=kurzentwurf_options,
+            material_options=material_options_from_preferences(preferences),
             target_policy=target_policy,
             help_appendix=help_appendix,
         )

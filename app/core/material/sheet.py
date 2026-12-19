@@ -38,7 +38,7 @@ from __future__ import annotations
 from html import escape
 
 from ..mathjax_support import PROFILE_MATERIAL, mathjax_head
-from ..text_block_html import CELL_GAP_CLASS, render_cell_text
+from ..text_block_html import CELL_GAP_CLASS, letter_list_css, render_cell_text
 from .model import Card, Face
 from .options import ORIENTATIONS, KindLayout, MaterialOptions, grid_shape
 
@@ -176,14 +176,16 @@ def _pages_html(cards: tuple[Card, ...], per_page: int) -> str:
     )
 
 
-def field_stylesheet(margin_mm: float, bold: bool) -> str:
+def field_stylesheet(margin_mm: float, options: MaterialOptions) -> str:
     """CSS für Kartenfelder und Text (`.karte-feld`, `.fit-text`), in Druckbögen und Übersicht gleich.
 
     Args:
         margin_mm: Innenabstand des Felds (`rand`, in der Übersicht verkleinert).
-        bold: Schrift fett (`fett`).
+        options: Optionen (Schriftstärke `fett`, Buchstabenliste).
     """
-    return _FIELD_CSS.format(margin=f"{margin_mm:g}", weight="bold" if bold else "normal", gap_class=CELL_GAP_CLASS)
+    weight = "bold" if options.fett else "normal"
+    field_css = _FIELD_CSS.format(margin=f"{margin_mm:g}", weight=weight, gap_class=CELL_GAP_CLASS)
+    return field_css + letter_list_css(options.buchstabenliste)
 
 
 def cell_size_mm(options: MaterialOptions, layout: KindLayout) -> tuple[float, float]:
@@ -208,7 +210,7 @@ def sheets_stylesheet(options: MaterialOptions, layout: KindLayout) -> str:
         cell_height=f"{cell_height:g}",
         cut_lines=_cut_line_css(options, layout),
     )
-    return page_css + field_stylesheet(options.rand_mm, options.fett)
+    return page_css + field_stylesheet(options.rand_mm, options)
 
 
 def fit_script(options: MaterialOptions) -> str:

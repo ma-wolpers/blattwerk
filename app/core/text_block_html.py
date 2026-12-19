@@ -19,6 +19,11 @@ einer Zeile dargestellt werden, lässt sich per `line_renderer` ersetzen --
 z. B. setzt `kurzentwurf_runtime.activity_cell.render_utterance`
 Antizipationen in Anführungszeichen. Inline-Formatierung kommt
 ausschließlich aus dem zentralen `inline_markup`-Paket.
+
+Buchstabenlisten (`a)`/`a.` in der Quelle, `<ol type="a">`) erscheinen
+einheitlich nach der Einstellung `LETTER_LIST_PREFERENCE`: „a)“ oder „a.“.
+`letter_list_css` liefert das CSS dafür; Kurzentwurf und Material binden es
+in ihr Stylesheet ein.
 """
 
 from __future__ import annotations
@@ -34,6 +39,46 @@ _ORDERED_ALPHA_RE = re.compile(r"^([a-zA-Z])[.)]\s+(.+)$")
 
 CELL_GAP_CLASS = "cell-gap"
 """CSS-Klasse für einen Block, vor dem in der Quelle eine Leerzeile stand."""
+
+LETTER_LIST_PREFERENCE = "letter_list_style"
+"""Einstellungsschlüssel (Reiter Dokumenttypen) für die Schreibweise von Buchstabenlisten."""
+
+LETTER_LIST_STYLES = ("a)", "a.")
+"""Erlaubte Schreibweisen: „a)“ (wie meist in Aufgaben) oder „a.“ (Browser-Standard)."""
+
+DEFAULT_LETTER_LIST_STYLE = LETTER_LIST_STYLES[0]
+
+_LETTER_LIST_CLASSES = {"a": "cell-list--alpha", "A": "cell-list--alpha-upper"}
+"""Klasse je Buchstabenliste am `<ol>`; das CSS hängt daran statt am `type`-Attribut (siehe `letter_list_css`)."""
+
+_LETTER_LIST_PAREN_CSS = """
+@counter-style blattwerk-alpha-paren { system: extends lower-alpha; suffix: ") "; }
+@counter-style blattwerk-alpha-paren-upper { system: extends upper-alpha; suffix: ") "; }
+ol.cell-list--alpha { list-style-type: blattwerk-alpha-paren; }
+ol.cell-list--alpha-upper { list-style-type: blattwerk-alpha-paren-upper; }
+"""
+
+
+def coerce_letter_list_style(value: object) -> str:
+    """Eine erlaubte Schreibweise (`LETTER_LIST_STYLES`); alles andere ergibt den Standard „a)“."""
+    text = str(value or "").strip()
+    return text if text in LETTER_LIST_STYLES else DEFAULT_LETTER_LIST_STYLE
+
+
+def letter_list_css(style: object) -> str:
+    """CSS für Buchstabenlisten in der gewählten Schreibweise.
+
+    „a.“ ist der Browser-Standard für `<ol type="a">`, dafür braucht es kein
+    CSS. „a)“ setzt eigene Zählweisen mit Klammer (klein und groß). Die
+    Regeln hängen an Klassen (`cell-list--alpha`, `cell-list--alpha-upper`),
+    nicht an `ol[type=…]`: HTML vergleicht `type` ohne Rücksicht auf
+    Groß/Klein, und Chromium kennt den Selektor-Schalter `s` dagegen nicht.
+
+    Args:
+        style: Schreibweise; ungültige Werte gelten als „a)“.
+    """
+    return _LETTER_LIST_PAREN_CSS if coerce_letter_list_style(style) == "a)" else ""
+
 
 HARD_BREAK_SUFFIX = "\\"
 
@@ -116,7 +161,8 @@ def render_cell_text(text: str, line_renderer: Callable[[str], str] | None = Non
                 append_block("ul", "cell-list", items_html)
             else:
                 type_attr = f" type=\"{list_ordered_type}\"" if list_ordered_type != "1" else ""
-                append_block("ol", "cell-list", items_html, type_attr)
+                letter_class = _LETTER_LIST_CLASSES.get(list_ordered_type)
+                append_block("ol", f"cell-list {letter_class}" if letter_class else "cell-list", items_html, type_attr)
         list_items.clear()
 
     for raw_line in normalized.split("\n"):

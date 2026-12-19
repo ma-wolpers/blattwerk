@@ -145,7 +145,7 @@ def test_html_formats_text_with_shared_short_text_renderer():
     html = render_material_html(_doc("**Wer** bin ich?\n- Auf **Zehntel**\n- zwei\n\na) eins\nb) zwei\n---\nNur Text\n"))
     assert "<strong>Wer</strong> bin ich?" in html
     assert '<ul class="cell-list"><li>Auf <strong>Zehntel</strong></li><li>zwei</li></ul>' in html
-    assert '<ol type="a" class="cell-list cell-gap">' in html
+    assert '<ol type="a" class="cell-list cell-list--alpha cell-gap">' in html
     assert html.count('class="fit-text fit-text--block"') == 1  # nur die Karte mit Liste
     assert '<div class="fit-text"><p class="cell-paragraph">Nur Text</p></div>' in html
 

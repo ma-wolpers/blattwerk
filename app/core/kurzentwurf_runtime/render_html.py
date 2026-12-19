@@ -3,7 +3,7 @@
 from html import escape
 
 from .activity_cell import ANT_NOTE_CLASS, activity_cell_html
-from ..text_block_html import CELL_GAP_CLASS, render_cell_text
+from ..text_block_html import CELL_GAP_CLASS, DEFAULT_LETTER_LIST_STYLE, letter_list_css, render_cell_text
 from .math_support import MATHJAX_INLINE_HEAD_HTML
 from .model import KurzentwurfDocument, KurzentwurfPhaseBlock, KurzentwurfSegment
 
@@ -39,8 +39,13 @@ def render_document_html(
     phase_row_spacing_px: int = DEFAULT_PHASE_ROW_SPACING_PX,
     s_marker_label: str = DEFAULT_S_MARKER_LABEL,
     ant_marker_label: str = DEFAULT_ANT_MARKER_LABEL,
+    letter_list_style: str = DEFAULT_LETTER_LIST_STYLE,
 ) -> str:
-    """Render validated document model into printable HTML."""
+    """Render validated document model into printable HTML.
+
+    `letter_list_style` („a)“/„a.“, Einstellung `LETTER_LIST_PREFERENCE`)
+    bestimmt, wie Buchstabenlisten in den Zellen erscheinen (`letter_list_css`).
+    """
 
     body_font_size_pt = _sanitize_float(
         body_font_size_pt,
@@ -107,7 +112,7 @@ def render_document_html(
   <meta charset=\"utf-8\" />
   <title>{escape(document.title)}</title>
   {MATHJAX_INLINE_HEAD_HTML}
-  <style>
+  <style>{letter_list_css(letter_list_style)}
     :root {{
       --phase-row-gap-px: {phase_row_spacing_px:d}px;
     }}

@@ -11,6 +11,8 @@ Prosa-Abschnitte und das Fencen von Markdown-Beispielen.
 from __future__ import annotations
 
 from app.core import authoring_guide_prose
+from app.core.text_block_html import LETTER_LIST_PREFERENCE
+from app.storage.user_preferences_specs import PREFERENCE_SPECS, TAB_LABELS
 
 _AUTOGEN_HEADER = (
     "<!--\n"
@@ -23,6 +25,24 @@ _AUTOGEN_HEADER = (
 
 def _prose(key: str) -> str:
     return authoring_guide_prose.PROSE_SECTIONS[key]
+
+
+def _letter_list_hint() -> str:
+    """Satz zur Einstellung „Buchstabenliste“ für Kurzentwurf- und Material-Anleitung.
+
+    Reiter, Beschriftung, Werte und Standard kommen aus `PREFERENCE_SPECS`,
+    damit die Anleitung nicht veraltet, wenn die Einstellung umbenannt oder
+    um einen Wert ergänzt wird.
+
+    Returns:
+        Ein Markdown-Satz mit führendem Leerzeichen, zum Anhängen an einen Absatz.
+    """
+    spec = PREFERENCE_SPECS[LETTER_LIST_PREFERENCE]
+    values = " oder ".join(f"`{value} …`" for value in spec["values"])
+    return (
+        f" Ob eine Buchstabenliste (`a)`, `b)` … in der Quelle) als {values} gedruckt wird, stellst du unter "
+        f"*Einstellungen → {TAB_LABELS[spec['tab']]} → {spec['label']}* ein (Standard `{spec['default']}`)."
+    )
 
 
 def _fenced(content: str) -> str:

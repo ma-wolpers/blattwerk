@@ -43,7 +43,7 @@ Zweites Schild
 
 Abschnitte werden durch eine Zeile getrennt, die nur `---` enthält. Leerzeilen um den Trenner sind egal. Bei Schildern und Karten ist jeder Abschnitt eine Karte. Ein Zeilenumbruch *innerhalb* eines Abschnitts bleibt als Umbruch erhalten; sonst bricht Blattwerk nur zwischen Wörtern um – Wörter werden nie getrennt.
 
-Der Text kennt dieselbe Formatierung wie eine Kurzentwurf-Zelle: `**fett**`, `*kursiv*`, `==markiert==` usw., eine Zeile mit `- ` am Anfang ist ein Aufzählungspunkt, `1.` oder `a)` beginnen eine nummerierte Liste, eine Leerzeile beginnt einen neuen Absatz mit Abstand, `%% … %%` ist ein Kommentar, der nicht gedruckt wird. Reiner Text steht mittig; ein Feld mit Liste steht linksbündig als Block in der Mitte.
+Der Text kennt dieselbe Formatierung wie eine Kurzentwurf-Zelle: `**fett**`, `*kursiv*`, `==markiert==` usw., eine Zeile mit `- ` am Anfang ist ein Aufzählungspunkt, `1.` oder `a)` beginnen eine nummerierte Liste, eine Leerzeile beginnt einen neuen Absatz mit Abstand, `%% … %%` ist ein Kommentar, der nicht gedruckt wird. Reiner Text steht mittig; ein Feld mit Liste steht linksbündig als Block in der Mitte. Ob eine Buchstabenliste (`a)`, `b)` … in der Quelle) als `a) …` oder `a. …` gedruckt wird, stellst du unter *Einstellungen → Dokumenttypen → Buchstabenliste (Kurzentwurf, Material)* ein (Standard `a)`).
 
 Formeln in LaTeX-Schreibweise (`$\frac{7}{4}$`, `$2{,}35 \approx 2{,}4$`) werden gesetzt wie im Kurzentwurf: auch `$$…$$` steht im Text, nicht als eigene Zeile. Eine Formel wird nie umbrochen; passt sie nicht in die Zeile, wird die Schrift kleiner, wie bei einem langen Wort.
 

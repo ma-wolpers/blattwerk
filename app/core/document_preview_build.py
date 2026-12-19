@@ -69,8 +69,12 @@ def build_preview_images_for_document(
     computation_cache: BlockComputationCache | None = None,
     preview_variant: str = PREVIEW_VARIANT_WORKSHEET,
     help_appendix: str = HELP_APPENDIX_NONE,
+    material_options: Mapping[str, object] | None = None,
 ) -> tuple[list[Image.Image], list[BuildDiagnostic]]:
     """Build preview images for the active document family.
+
+    `material_options` (`material.settings`) carries the app settings for
+    Material, like `kurzentwurf_options` for the Kurzentwurf.
 
     `help_appendix` (`help_cards_appendix.HELP_APPENDIX_*`) appends the
     visible Lernhilfen after the worksheet pages, exactly as the PDF export
@@ -104,7 +108,10 @@ def build_preview_images_for_document(
         return _build_html_pipeline_preview_images(input_path, build_plain_markdown)
     if pipeline == PIPELINE_MATERIAL:
         return _build_html_pipeline_preview_images(
-            input_path, lambda source, pdf_path: build_material(source, pdf_path, view=preview_variant)
+            input_path,
+            lambda source, pdf_path: build_material(
+                source, pdf_path, view=preview_variant, material_options=material_options
+            ),
         )
 
     return _build_worksheet_preview_images(

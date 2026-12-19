@@ -17,7 +17,13 @@ from app.core.kurzentwurf_runtime.model import (
 )
 from app.core.markdown_conventions import MarkdownConventionCatalog
 
-from authoring_guide_render_shared import _AUTOGEN_HEADER, _fenced, _prose, _render_inline_marks_section
+from authoring_guide_render_shared import (
+    _AUTOGEN_HEADER,
+    _fenced,
+    _letter_list_hint,
+    _prose,
+    _render_inline_marks_section,
+)
 
 
 _PLACEMENT_LABELS = {
@@ -112,6 +118,8 @@ def render_kurzentwurf_guide(catalog: MarkdownConventionCatalog) -> str:
         + _render_inline_marks_section(catalog, "kurzentwurf"),
         "## 7. Zeilenumbrüche und Formeln in Zellen\n\n"
         + _prose("kurzentwurf:line_breaks")
+        + "\n\nEine Zeile mit `- ` beginnt einen Aufzählungspunkt, `1.` oder `a)` eine nummerierte Liste."
+        + _letter_list_hint()
         + "\n\n"
         + _prose("kurzentwurf:math_formulas"),
     ]

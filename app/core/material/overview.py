@@ -118,7 +118,7 @@ def gallery_html(source: OverviewInput) -> str:
         ".galerie figcaption { font-size: 9pt; color: #444; margin-bottom: 1mm; }\n"
         f".karte {{ box-sizing: border-box; width: {mini_width:g}mm; height: {cell_height * scale:g}mm; "
         "overflow: hidden; display: flex; border: 0.2mm solid #999; }\n"
-        + field_stylesheet(source.options.rand_mm * scale, source.options.fett)
+        + field_stylesheet(source.options.rand_mm * scale, source.options)
     )
     distinct = _distinct_with_counts(source.cards)
     figures = []

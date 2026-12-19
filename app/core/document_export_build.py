@@ -40,6 +40,7 @@ def export_document_pdf(
     worksheet_request: WorksheetBuildRequest,
     kurzentwurf_options: Mapping[str, object] | None = None,
     view: str = PREVIEW_VARIANT_WORKSHEET,
+    material_options: Mapping[str, object] | None = None,
 ) -> Path:
     """Export one document variant as PDF (Pipeline nach Dokumenttyp).
 
@@ -54,7 +55,9 @@ def export_document_pdf(
     if pipeline == PIPELINE_MARKDOWN:
         return build_plain_markdown(input_path, output_path.with_suffix(".pdf"), target_policy=policy)
     if pipeline == PIPELINE_MATERIAL:
-        return build_material(input_path, output_path.with_suffix(".pdf"), view=view, target_policy=policy)
+        return build_material(
+            input_path, output_path.with_suffix(".pdf"), view=view, target_policy=policy, material_options=material_options
+        )
     if pipeline == PIPELINE_KURZENTWURF:
         _ensure_supported_kurzentwurf_mode(include_solutions)
         return _export_kurzentwurf_pdf(
@@ -77,6 +80,7 @@ def export_document_html(
     worksheet_request: WorksheetBuildRequest,
     kurzentwurf_options: Mapping[str, object] | None = None,
     view: str = PREVIEW_VARIANT_WORKSHEET,
+    material_options: Mapping[str, object] | None = None,
 ) -> Path:
     """Export one document variant as HTML (Pipeline nach Dokumenttyp); `view` wie bei `export_document_pdf`."""
 
@@ -85,7 +89,9 @@ def export_document_html(
     if pipeline == PIPELINE_MARKDOWN:
         return build_plain_markdown(input_path, output_path.with_suffix(".html"), target_policy=policy)
     if pipeline == PIPELINE_MATERIAL:
-        return build_material(input_path, output_path.with_suffix(".html"), view=view, target_policy=policy)
+        return build_material(
+            input_path, output_path.with_suffix(".html"), view=view, target_policy=policy, material_options=material_options
+        )
     if pipeline == PIPELINE_KURZENTWURF:
         _ensure_supported_kurzentwurf_mode(include_solutions)
         return _export_kurzentwurf_html(
@@ -120,6 +126,7 @@ def export_document_png(
     target_policy: ExportTargetPolicy | None = None,
     help_appendix: str = HELP_APPENDIX_NONE,
     view: str = PREVIEW_VARIANT_WORKSHEET,
+    material_options: Mapping[str, object] | None = None,
 ) -> list[Path]:
     """Export one document variant as one or more PNG files.
 
@@ -152,6 +159,7 @@ def export_document_png(
         computation_cache=computation_cache,
         help_appendix=help_appendix,
         preview_variant=view,
+        material_options=material_options,
     )
     _extend_diagnostics(diagnostics_out, diagnostics)
     return _save_png_pages(target_path=target_path, pages=pages)
@@ -178,6 +186,7 @@ def export_document_png_zip(
     target_policy: ExportTargetPolicy | None = None,
     help_appendix: str = HELP_APPENDIX_NONE,
     view: str = PREVIEW_VARIANT_WORKSHEET,
+    material_options: Mapping[str, object] | None = None,
 ) -> Path:
     """Export one document variant as a ZIP archive with page PNGs.
 
@@ -210,6 +219,7 @@ def export_document_png_zip(
         computation_cache=computation_cache,
         help_appendix=help_appendix,
         preview_variant=view,
+        material_options=material_options,
     )
     _extend_diagnostics(diagnostics_out, diagnostics)
     return _save_png_zip(target_path=target_path, pages=pages)

@@ -4,6 +4,8 @@ from __future__ import annotations
 
 from typing import Mapping
 
+from .text_block_html import DEFAULT_LETTER_LIST_STYLE, LETTER_LIST_PREFERENCE, coerce_letter_list_style
+
 from .kurzentwurf_runtime.column_widths import (
     DEFAULT_COLUMN_WEIGHTS_TEXT,
     normalize_column_weights_text,
@@ -68,6 +70,7 @@ def resolve_kurzentwurf_runtime_options(raw: Mapping[str, object] | None) -> dic
             source.get("ant_marker_label"),
             default=DEFAULT_ANT_MARKER_LABEL,
         ),
+        "letter_list_style": coerce_letter_list_style(source.get("letter_list_style")),
     }
 
 
@@ -95,6 +98,7 @@ def kurzentwurf_runtime_options_from_preferences(preferences: Mapping[str, objec
             ),
             "s_marker_label": prefs.get("kurzentwurf_s_marker_label", DEFAULT_S_MARKER_LABEL),
             "ant_marker_label": prefs.get("kurzentwurf_ant_marker_label", DEFAULT_ANT_MARKER_LABEL),
+            "letter_list_style": prefs.get(LETTER_LIST_PREFERENCE, DEFAULT_LETTER_LIST_STYLE),
         }
     )
 

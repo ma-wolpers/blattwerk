@@ -15,6 +15,7 @@ from ..core.document_export_build import export_document_html, export_document_p
 from ..core.kurzentwurf_settings import (
     kurzentwurf_runtime_options_from_preferences,
 )
+from ..core.material.settings import material_options_from_preferences
 
 
 class BlattwerkAppExportDocumentsMixin:
@@ -86,7 +87,9 @@ class BlattwerkAppExportDocumentsMixin:
             request_options: Optionen des Worksheet-Requests, für alle Fassungen gleich.
         """
         document_type = self._detect_document_type(input_path)
-        kurzentwurf_options = kurzentwurf_runtime_options_from_preferences(getattr(self, "user_preferences", {}))
+        preferences = getattr(self, "user_preferences", {})
+        kurzentwurf_options = kurzentwurf_runtime_options_from_preferences(preferences)
+        material_options = material_options_from_preferences(preferences)
         written = []
         for view, target in self._export_targets(document_type, mode, output_path):
             include_solutions = view == PREVIEW_VARIANT_SOLUTION
@@ -97,6 +100,7 @@ class BlattwerkAppExportDocumentsMixin:
                     document_type=document_type,
                     include_solutions=include_solutions,
                     kurzentwurf_options=kurzentwurf_options,
+                    material_options=material_options,
                     view=view,
                     worksheet_request=self._worksheet_build_request(
                         input_path=input_path,

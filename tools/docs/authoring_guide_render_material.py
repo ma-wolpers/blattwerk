@@ -37,7 +37,7 @@ from app.core.material.options import (
 from app.core.material.source import SEPARATOR
 from app.ui.export_content_choices import export_content_choices
 
-from authoring_guide_render_shared import _AUTOGEN_HEADER, _fenced
+from authoring_guide_render_shared import _AUTOGEN_HEADER, _fenced, _letter_list_hint
 
 _EFFECTS = {
     OPTION_ORIENTATION: "A4 hochkant oder quer.",
@@ -165,7 +165,9 @@ def render_material_guide(catalog: MarkdownConventionCatalog) -> str:
         "`==markiert==` usw., eine Zeile mit `- ` am Anfang ist ein Aufzählungspunkt, `1.` oder `a)` "
         "beginnen eine nummerierte Liste, eine Leerzeile beginnt einen neuen Absatz mit Abstand, "
         "`%% … %%` ist ein Kommentar, der nicht gedruckt wird. Reiner Text steht mittig; ein Feld "
-        "mit Liste steht linksbündig als Block in der Mitte.\n\n"
+        "mit Liste steht linksbündig als Block in der Mitte."
+        + _letter_list_hint()
+        + "\n\n"
         "Formeln in LaTeX-Schreibweise (`$\\frac{7}{4}$`, `$2{,}35 \\approx 2{,}4$`) werden gesetzt wie im "
         "Kurzentwurf: auch `$$…$$` steht im Text, nicht als eigene Zeile. Eine Formel wird nie umbrochen; "
         "passt sie nicht in die Zeile, wird die Schrift kleiner, wie bei einem langen Wort.",

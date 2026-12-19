@@ -12,6 +12,8 @@ from __future__ import annotations
 from collections.abc import Mapping
 from dataclasses import dataclass
 
+from ..text_block_html import DEFAULT_LETTER_LIST_STYLE
+
 OPTION_ORIENTATION = "ausrichtung"
 OPTION_BOLD = "fett"
 OPTION_MARGIN = "rand"
@@ -71,6 +73,9 @@ class MaterialOptions:
         pro_seite: Karten pro A4-Seite, einer der Werte aus
             `KindLayout.per_page_choices`.
         kopien: Wie oft jede Karte hintereinander gedruckt wird (1..`MAX_COPIES`).
+        buchstabenliste: Schreibweise von Buchstabenlisten („a)“/„a.“). Kommt
+            nicht aus dem Frontmatter, sondern aus der App-Einstellung
+            (`material.settings`); `render_material_html` setzt sie.
     """
 
     ausrichtung: str
@@ -79,6 +84,7 @@ class MaterialOptions:
     schriftgroesse: str
     pro_seite: int
     kopien: int
+    buchstabenliste: str = DEFAULT_LETTER_LIST_STYLE
 
 
 def parse_bool_option(value: object) -> bool | None:

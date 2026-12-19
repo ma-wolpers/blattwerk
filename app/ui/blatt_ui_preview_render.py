@@ -13,6 +13,7 @@ from ..core.document_preview_build import build_preview_images_for_document, pre
 from ..core.kurzentwurf_settings import (
     kurzentwurf_runtime_options_from_preferences,
 )
+from ..core.material.settings import material_options_from_preferences
 from ..core.document_type_registry import (
     PREVIEW_VARIANT_SOLUTION,
     PREVIEW_VARIANT_WORKSHEET,
@@ -106,6 +107,7 @@ class BlattwerkAppPreviewRenderMixin:
                 "kurzentwurf_options": kurzentwurf_runtime_options_from_preferences(
                     getattr(self, "user_preferences", {})
                 ),
+                "material_options": material_options_from_preferences(getattr(self, "user_preferences", {})),
                 "preview_variant": preview_variant,
                 "help_appendix": self._effective_help_appendix(),
             }

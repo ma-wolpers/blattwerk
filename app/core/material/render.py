@@ -11,6 +11,8 @@ die Druckbögen, `overview` die Übersicht der Unterart (`overview.py`).
 
 from __future__ import annotations
 
+from collections.abc import Mapping
+from dataclasses import replace
 from pathlib import Path
 
 from ..blatt_kern_io_pdf import write_pdf_from_html
@@ -19,6 +21,7 @@ from ..document_type_registry import PREVIEW_VARIANT_OVERVIEW, PREVIEW_VARIANT_W
 from ..export_staging import write_document_output
 from .kinds import KIND_IDS, KIND_KEY
 from .overview import OverviewInput
+from .settings import resolve_material_options
 from .sheet import render_sheets_html
 from .source import parse_material
 
@@ -31,12 +34,18 @@ def missing_kind_message(value: object) -> str:
     return f"Unbekannte Unterart `{KIND_KEY}: {value}` (erlaubt: {allowed})."
 
 
-def render_material_html(text: str, view: str = PREVIEW_VARIANT_WORKSHEET) -> str:
+def render_material_html(
+    text: str,
+    view: str = PREVIEW_VARIANT_WORKSHEET,
+    material_options: Mapping[str, object] | None = None,
+) -> str:
     """Rendert ein `.mbw`-Dokument zu einem vollständigen HTML-Dokument.
 
     Args:
         text: Quelltext des Dokuments.
         view: `worksheet` (Druckbögen) oder `overview` (Übersicht).
+        material_options: Laufzeit-Optionen aus den Einstellungen
+            (`material.settings`, z. B. Buchstabenliste „a)“/„a.“).
 
     Raises:
         ValueError: ohne gültige Unterart (die Meldung nennt die erlaubten
@@ -48,10 +57,12 @@ def render_material_html(text: str, view: str = PREVIEW_VARIANT_WORKSHEET) -> st
     if parsed.kind is None or parsed.options is None:
         raise ValueError(missing_kind_message(parsed.meta.get(KIND_KEY)))
     kind = parsed.kind
-    cards = kind.build_cards(parsed.sections, parsed.options)
+    runtime = resolve_material_options(material_options)
+    options = replace(parsed.options, buchstabenliste=runtime["letter_list_style"])
+    cards = kind.build_cards(parsed.sections, options)
     if view == PREVIEW_VARIANT_OVERVIEW:
-        return kind.overview(OverviewInput(parsed.title, kind.label, parsed.sections, cards, parsed.options, kind.layout))
-    return render_sheets_html(parsed.title, cards, parsed.options, kind.layout)
+        return kind.overview(OverviewInput(parsed.title, kind.label, parsed.sections, cards, options, kind.layout))
+    return render_sheets_html(parsed.title, cards, options, kind.layout)
 
 
 def build_material(
@@ -60,6 +71,7 @@ def build_material(
     *,
     view: str = PREVIEW_VARIANT_WORKSHEET,
     target_policy=None,
+    material_options: Mapping[str, object] | None = None,
 ) -> Path:
     """Schreibt eine `.mbw`-Datei als HTML oder PDF (Endung von `output_path`).
 
@@ -68,6 +80,7 @@ def build_material(
         output_path: Ziel mit Endung `.html` oder `.pdf`.
         view: `worksheet` (Druckbögen) oder `overview` (Übersicht).
         target_policy: `ExportTargetPolicy`; das Ziel wird vor dem Rendern geprüft.
+        material_options: Laufzeit-Optionen aus den Einstellungen (`material.settings`).
 
     Returns:
         Den tatsächlich geschriebenen Pfad (unter Ausweich-Policy ggf. ``… (neu).pdf``).
@@ -76,5 +89,5 @@ def build_material(
         ValueError: ohne gültige Unterart (siehe `render_material_html`).
     """
     target = validate_export_output_path(output_path, allowed_suffixes={".pdf", ".html"}, target_policy=target_policy)
-    html = render_material_html(Path(input_path).read_text(encoding="utf-8"), view)
+    html = render_material_html(Path(input_path).read_text(encoding="utf-8"), view, material_options)
     return write_document_output(html, target, target_policy, render_pdf=write_pdf_from_html)
