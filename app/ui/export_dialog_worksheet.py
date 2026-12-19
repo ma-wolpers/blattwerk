@@ -1,6 +1,8 @@
-"""Export dialog for worksheets.
+"""Exportdialog für alle Typen außer Präsentationen (Arbeitsblatt, Klausur, Kurzentwurf, Material, Markdown).
 
-Split out of export_dialog.py (file-size rule); bodies unchanged."""
+Aus export_dialog.py ausgelagert (Dateigrößen-Regel). Die Zeile „Inhalt:“
+baut sich aus `export_content_choices` (Ansichten der Registry plus „Beides“);
+Beschriftung, Taste und Dateinamen-Suffix stehen dort, nicht hier."""
 
 from pathlib import Path
 from bw_libs.shared_gui_core import ensure_bw_gui_on_path
@@ -10,7 +12,7 @@ from bw_gui.contracts.key_spec import KeySpec
 from bw_gui.runtime import ui, widgets
 from bw_gui.widgets import Checkbox
 
-from ..core.document_type_registry import PREVIEW_VARIANT_EXPECTATION, PREVIEW_VARIANT_LABELS
+from ..core.document_type_registry import PREVIEW_VARIANT_EXPECTATION, PREVIEW_VARIANT_WORKSHEET, VIEW_EXPORT_FORMATS
 from ..core.help_cards_appendix import (
     HELP_APPENDIX_MODES,
     HELP_APPENDIX_NONE,
@@ -20,6 +22,7 @@ from ..core.help_cards_appendix import (
     help_appendix_label,
 )
 from .dialog_services import filedialog, messagebox
+from .export_content_choices import ExportContentChoice
 from .ui_theme import get_theme
 from .export_dialog_base import CANCEL_KEY, EXPORT_KEY, _BaseExportDialog, _build_shortcuts_help_text, _shortcut_help_entry
 
@@ -35,11 +38,7 @@ class WorksheetExportDialog(_BaseExportDialog):
         default_mode: str,
         theme_key: str,
         initial_output_dir: str | None = None,
-        worksheet_label: str = "Aufgaben",
-        solution_label: str = "Loesung",
-        solution_suffix: str = "_loesung",
-        allow_mode_selection: bool = True,
-        allow_expectation_horizon: bool = False,
+        content_choices: tuple[ExportContentChoice, ...] = (),
         default_help_appendix: str = HELP_APPENDIX_NONE,
         allow_help_appendix: bool = False,
     ):
@@ -47,6 +46,8 @@ class WorksheetExportDialog(_BaseExportDialog):
 
         Args:
             default_mode: Vorauswahl „Inhalt“ (aus der Vorschau-Ansicht).
+            content_choices: Radios der Zeile „Inhalt:“ (`export_content_choices`);
+                leer, wenn der Typ nur eine Ansicht hat (dann keine Zeile).
             default_help_appendix: Vorauswahl „Lernhilfen mit exportieren“
                 (`help_cards_appendix.HELP_APPENDIX_*`, aus der Vorschau): bei
                 `none` ist die Checkbox aus und die Variante steht auf „eine
@@ -55,11 +56,9 @@ class WorksheetExportDialog(_BaseExportDialog):
                 sichtbare Lernhilfen vorhanden).
         """
         super().__init__(parent, input_path, theme_key, initial_output_dir=initial_output_dir)
-        self.allow_expectation_horizon = bool(allow_expectation_horizon)
-        self.worksheet_label = str(worksheet_label or "Aufgaben")
-        self.solution_label = str(solution_label or "Loesung")
-        self.solution_suffix = str(solution_suffix or "_loesung")
-        self.allow_mode_selection = bool(allow_mode_selection)
+        self.content_choices = tuple(content_choices)
+        self.allow_mode_selection = bool(self.content_choices)
+        self._last_output_suggestion = ""
 
         self.format_var = ui.StringVar(value=default_format)
         self.mode_var = ui.StringVar(value=default_mode)
@@ -99,16 +98,12 @@ class WorksheetExportDialog(_BaseExportDialog):
             mode_row = widgets.Frame(outer)
             mode_row.pack(fill="x", pady=(4, 4))
             widgets.Label(mode_row, text="Inhalt:", width=15).pack(side="left")
-            widgets.Radiobutton(mode_row, text=self.worksheet_label, value="worksheet", variable=self.mode_var, command=self._refresh_output_suggestion).pack(side="left")
-            widgets.Radiobutton(mode_row, text=self.solution_label, value="solution", variable=self.mode_var, command=self._refresh_output_suggestion).pack(side="left", padx=(12, 0))
-            widgets.Radiobutton(mode_row, text="Beides", value="both", variable=self.mode_var, command=self._refresh_output_suggestion).pack(side="left", padx=(12, 0))
-            if self.allow_expectation_horizon:
+            for index, choice in enumerate(self.content_choices):
                 widgets.Radiobutton(
-                    mode_row, text=PREVIEW_VARIANT_LABELS[PREVIEW_VARIANT_EXPECTATION], value=PREVIEW_VARIANT_EXPECTATION, variable=self.mode_var,
-                    command=self._on_mode_changed,
-                ).pack(side="left", padx=(12, 0))
+                    mode_row, text=choice.label, value=choice.value, variable=self.mode_var, command=self._on_mode_changed,
+                ).pack(side="left", padx=(0, 0) if index == 0 else (12, 0))
         else:
-            self.mode_var.set("worksheet")
+            self.mode_var.set(PREVIEW_VARIANT_WORKSHEET)
 
         if self.allow_help_appendix:
             self._build_help_appendix_rows(outer)
@@ -130,25 +125,35 @@ class WorksheetExportDialog(_BaseExportDialog):
             self.shortcuts_frame,
             style="Muted.TLabel",
             justify="left",
-            text=self._build_shortcuts_help_text(self.allow_mode_selection, self.allow_help_appendix),
+            text=self._build_shortcuts_help_text(self._content_keys_text(), self.allow_help_appendix),
         ).pack(anchor="w", padx=8, pady=6)
 
         self._set_shortcuts_help_visible(False)
         self.window.configure(bg=theme["bg_main"])
 
+    def _content_keys_text(self) -> str:
+        """Die Inhalts-Tasten für den Hilfetext, z. B. „A/L/B/H“; leer ohne Zeile „Inhalt:“."""
+        return "/".join(choice.key.upper() for choice in self.content_choices)
+
     @staticmethod
-    def _build_shortcuts_help_text(allow_mode_selection: bool, allow_help_appendix: bool = False) -> str:
-        """Hilfetext der Shortcuts; `G` (Lernhilfen) erscheint nur, wenn die Zeile angezeigt wird."""
+    def _build_shortcuts_help_text(content_keys: str, allow_help_appendix: bool = False) -> str:
+        """Hilfetext der Shortcuts; `G` (Lernhilfen) erscheint nur, wenn die Zeile angezeigt wird.
+
+        Args:
+            content_keys: Inhalts-Tasten wie „A/L/B“ (`_content_keys_text`);
+                leer, wenn es keine Zeile „Inhalt:“ gibt.
+            allow_help_appendix: Ob die Lernhilfen-Zeile angezeigt wird.
+        """
         first_row = (
             ("Exportieren", EXPORT_KEY),
             ("Abbrechen", CANCEL_KEY),
         )
         help_entries = (_shortcut_help_entry("Lernhilfen", "G"),) if allow_help_appendix else ()
-        if allow_mode_selection:
+        if content_keys:
             first_line = _build_shortcuts_help_text(first_row)
             second_line = "   ".join(
                 (
-                    "A/L/B: Inhalt",
+                    f"{content_keys}: Inhalt",
                     _shortcut_help_entry("Format wechseln", "P"),
                     _shortcut_help_entry("Durchsuchen", "D"),
                     *help_entries,
@@ -161,15 +166,11 @@ class WorksheetExportDialog(_BaseExportDialog):
         return _build_shortcuts_help_text(first_row, second_row)
 
     def _extra_char_shortcuts(self):
-        """A/L/B (and H with expectation horizon): choose the content; G: cycle the Lernhilfen appendix."""
-        shortcuts = []
-        if self.allow_mode_selection:
-            rows = [("a", "worksheet"), ("l", "solution"), ("b", "both")]
-            if self.allow_expectation_horizon:
-                rows.append(("h", "expectation"))
-            shortcuts.extend(
-                (KeySpec.char(key), f"mode.{mode}", lambda mode=mode: self._set_mode(mode)) for key, mode in rows
-            )
+        """Inhalts-Tasten aus `content_choices` (z. B. A/L/B/H, A/Ü/B); G: Lernhilfen-Anhang durchschalten."""
+        shortcuts = [
+            (KeySpec.char(choice.key), f"mode.{choice.value}", lambda mode=choice.value: self._set_mode(mode))
+            for choice in self.content_choices
+        ]
         if self.allow_help_appendix:
             shortcuts.append((KeySpec.char("g"), "help_appendix.cycle", self._cycle_help_appendix))
         return tuple(shortcuts)
@@ -210,7 +211,7 @@ class WorksheetExportDialog(_BaseExportDialog):
         return (
             self.allow_help_appendix
             and self.format_var.get() != "html"
-            and self.mode_var.get() != "expectation"
+            and self.mode_var.get() != PREVIEW_VARIANT_EXPECTATION
         )
 
     def _sync_help_appendix_controls(self):
@@ -252,15 +253,18 @@ class WorksheetExportDialog(_BaseExportDialog):
         self._on_mode_changed()
 
     def _on_mode_changed(self):
-        """Erwartungshorizont gibt es nur als PDF oder HTML; die Formatwahl wird angepasst."""
+        """Passt Formatwahl und Ausgabenamen an den Inhalt an.
+
+        Manche Ansichten gibt es nur in einigen Formaten (Erwartungshorizont:
+        PDF/HTML, `VIEW_EXPORT_FORMATS`); dann springt das Format auf PDF.
+        """
         if self.format_var.get() not in self._allowed_formats():
             self.format_var.set("pdf")
-        self._refresh_output_suggestion(force=True)
+        self._refresh_output_suggestion()
 
     def _allowed_formats(self):
-        if self.mode_var.get() == "expectation":
-            return ["pdf", "html"]
-        return ["pdf", "png", "pngzip", "html"]
+        """Erlaubte Formate für den gewählten Inhalt (Registry), sonst alle."""
+        return list(VIEW_EXPORT_FORMATS.get(self.mode_var.get(), ("pdf", "png", "pngzip", "html")))
 
     def _extension(self):
         selected_format = self.format_var.get()
@@ -275,18 +279,25 @@ class WorksheetExportDialog(_BaseExportDialog):
     def _refresh_output_suggestion(self, force=False):
         """Schlägt den Ausgabenamen vor und gleicht die Lernhilfen-Zeile ab.
 
-        Läuft nach jeder Format- oder Inhaltsänderung (Radios, `P`, `A/L/B/H`),
-        deshalb hängt hier auch `_sync_help_appendix_controls` (HTML und
-        Erwartungshorizont sperren den Anhang).
+        Läuft nach jeder Format- oder Inhaltsänderung (Radios, `P`, Inhalts-
+        tasten), deshalb hängt hier auch `_sync_help_appendix_controls` (HTML
+        und Erwartungshorizont sperren den Anhang). Der Vorschlag folgt Format
+        und Inhalt, solange das Feld noch den letzten Vorschlag enthält; einen
+        von Hand geänderten Namen überschreibt nur `force`. Früher blieb der
+        erste Vorschlag stehen, sodass z. B. nach Vorauswahl „Lösung“ und
+        Wechsel auf „Aufgabe“ die Aufgabe als `…_loesung.pdf` gespeichert wurde.
         """
         self._sync_help_appendix_controls()
         current = self.output_var.get().strip()
-        if current and not force:
+        if current and not force and current != getattr(self, "_last_output_suggestion", ""):
             return
 
         stem = self.input_path.with_suffix("")
-        suffix = {"solution": self.solution_suffix, "expectation": "_erwartungshorizont"}.get(self.mode_var.get(), "")
-        self.output_var.set(str(stem) + suffix + self._extension())
+        mode = self.mode_var.get()
+        suffix = next((choice.suffix for choice in self.content_choices if choice.value == mode), "")
+        suggestion = str(stem) + suffix + self._extension()
+        self.output_var.set(suggestion)
+        self._last_output_suggestion = suggestion
 
     def _pick_output(self):
         ext = self._extension()
@@ -316,7 +327,8 @@ class WorksheetExportDialog(_BaseExportDialog):
             return
 
         if self.format_var.get() not in self._allowed_formats():
-            messagebox.showwarning("Format", "Der Erwartungshorizont gibt es nur als PDF oder HTML.", parent=self.window)
+            allowed = " oder ".join(fmt.upper() for fmt in self._allowed_formats())
+            messagebox.showwarning("Format", f"Diesen Inhalt gibt es nur als {allowed}.", parent=self.window)
             return
         out_path = Path(out)
         if out_path.suffix.lower() != self._extension():

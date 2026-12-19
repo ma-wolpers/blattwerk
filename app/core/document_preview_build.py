@@ -82,7 +82,8 @@ def build_preview_images_for_document(
     Kurzentwurf runtime does not use the block computation cache.
 
     `preview_variant` (`document_type_registry.preview_variants`) selects the
-    expectation horizon instead of the document itself; `include_solutions`
+    expectation horizon instead of the document itself, and for Material the
+    overview instead of the print sheets; `include_solutions`
     stays the switch between worksheet and solution within the worksheet
     pipeline (callers derive it from the same variant).
 
@@ -102,7 +103,9 @@ def build_preview_images_for_document(
     if pipeline == PIPELINE_MARKDOWN:
         return _build_html_pipeline_preview_images(input_path, build_plain_markdown)
     if pipeline == PIPELINE_MATERIAL:
-        return _build_html_pipeline_preview_images(input_path, build_material)
+        return _build_html_pipeline_preview_images(
+            input_path, lambda source, pdf_path: build_material(source, pdf_path, view=preview_variant)
+        )
 
     return _build_worksheet_preview_images(
         input_path,

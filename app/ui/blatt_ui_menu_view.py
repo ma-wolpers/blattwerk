@@ -6,7 +6,7 @@ Registry-Zeile wie die Taste. Was eine Vorschau-Option anbietet, fragen Menü un
 Toolbar an derselben Stelle:
 
 * Ansichten: ``document_type_registry.preview_variants`` (Beschriftung
-  ``PREVIEW_VARIANT_LABELS``),
+  ``preview_variant_label``),
 * Seitenformate: ``_visible_page_formats`` (Beschriftung aus dem Stil-Katalog, Taste
   über ``PAGE_FORMAT_INTENTS``),
 * Black-Screen: Fähigkeit ``show_black_screen`` (``_preview_capability_active``).
@@ -30,7 +30,7 @@ from .ui_constants import (
     VIEW_LAYOUT_STRIP,
 )
 from .ui_intents import UiIntent
-from ..core.document_type_registry import PREVIEW_VARIANT_LABELS, coerce_preview_variant, preview_variants
+from ..core.document_type_registry import coerce_preview_variant, preview_variant_label, preview_variants
 from ..styles.blatt_styles import PRESENTATION_PAGE_FORMAT_LABELS, WORKSHEET_PAGE_FORMAT_LABELS
 from ..styles.worksheet_design import CONTRAST_PROFILE_LABELS, CONTRAST_PROFILE_ORDER
 
@@ -125,7 +125,7 @@ class BlattwerkAppMenuViewMixin:
         return [
             {
                 "type": "radio",
-                "label": PREVIEW_VARIANT_LABELS[variant],
+                "label": preview_variant_label(document_type, variant),
                 "checked": variant == current,
                 "command": lambda v=variant: self._set_preview_variant(v),
             }

@@ -10,7 +10,13 @@ damit die Anleitung nicht veralten kann: `generate_authoring_guides.py
 
 from __future__ import annotations
 
-from app.core.document_type_registry import DOCUMENT_TYPE_MATERIAL
+from app.core.document_type_registry import (
+    DOCUMENT_TYPE_MATERIAL,
+    PREVIEW_VARIANT_OVERVIEW,
+    PREVIEW_VARIANT_WORKSHEET,
+    VIEW_FILE_SUFFIXES,
+    preview_variant_label,
+)
 from app.core.document_type_templates import build_new_document_content
 from app.core.markdown_conventions import MarkdownConventionCatalog
 from app.core.material.kinds import KIND_KEY, KINDS, SCHILDER, MaterialKind
@@ -29,6 +35,7 @@ from app.core.material.options import (
     resolve_options,
 )
 from app.core.material.source import SEPARATOR
+from app.ui.export_content_choices import export_content_choices
 
 from authoring_guide_render_shared import _AUTOGEN_HEADER, _fenced
 
@@ -113,6 +120,25 @@ def _grid_table(kind: MaterialKind) -> str:
     return "| `pro_seite` | hoch (Spalten × Zeilen) | quer (Spalten × Zeilen) |\n| --- | --- | --- |\n" + "\n".join(rows)
 
 
+def _views_section() -> str:
+    """Abschnitt zu den Ansichten; Beschriftungen und Suffix aus der Registry, Tasten aus dem Exportdialog."""
+    choices = export_content_choices(DOCUMENT_TYPE_MATERIAL, {})
+    labels = ", ".join(choice.label for choice in choices[:-1]) + f" oder {choices[-1].label}"
+    keys = ", ".join(choice.key.upper() for choice in choices)
+    sheets = preview_variant_label(DOCUMENT_TYPE_MATERIAL, PREVIEW_VARIANT_WORKSHEET)
+    overview = preview_variant_label(DOCUMENT_TYPE_MATERIAL, PREVIEW_VARIANT_OVERVIEW)
+    suffix = VIEW_FILE_SUFFIXES[PREVIEW_VARIANT_OVERVIEW]
+    return (
+        f"## 7. Ansichten: {sheets} und {overview}\n\n"
+        f"Die Vorschau schaltet zwischen **{sheets}** (zum Ausschneiden, wie gedruckt) und **{overview}** um "
+        "(Tab-Taste oder Menü „Ansicht“). Die Übersicht ist das Blatt für die Lehrkraft: jede verschiedene "
+        "Karte einmal, nummeriert und verkleinert, mit der Angabe, wie oft sie gedruckt wird, und darüber, "
+        "wie viele Karten auf wie viele Druckbögen kommen.\n\n"
+        f"Im Export (Strg+E) wählt „Inhalt“ {labels} (Tasten {keys}). Die Übersicht "
+        f"bekommt den Namenszusatz `{suffix}`, z. B. `karten.pdf` und `karten{suffix}.pdf`."
+    )
+
+
 def render_material_guide(catalog: MarkdownConventionCatalog) -> str:
     """Rendert die Material-Anleitung, deterministisch.
 
@@ -155,13 +181,14 @@ def render_material_guide(catalog: MarkdownConventionCatalog) -> str:
         "Blattwerk probiert für jedes Feld aus, wie groß der Text werden kann, ohne über den Rand "
         "zu laufen. Begrenzt wird das meist vom längsten einzelnen Wort (es muss in eine Zeile "
         "passen) oder bei langen Texten von der Höhe des Felds. Vorschau und PDF sind dabei identisch.",
-        "## 7. Meldungen\n\n"
+        _views_section(),
+        "## 8. Meldungen\n\n"
         f"- `MBW001`: `{KIND_KEY}:` fehlt oder nennt keine bekannte Unterart (Fehler).\n"
         "- `MBW002`: Das Dokument enthält keinen Inhalt (Fehler).\n"
         f"- `MBW003`: Leerer Abschnitt – meist ein doppeltes oder abschließendes `{SEPARATOR}`.\n"
         "- `MBW004`: Ungültiger Wert einer Option im Frontmatter.\n"
         "- `MBW005`: Option, die die gewählte Unterart nicht kennt.",
-        "## 8. Alte Schilder-Dateien (`.sbw`) umstellen\n\n"
+        "## 9. Alte Schilder-Dateien (`.sbw`) umstellen\n\n"
         "Die Endung `.sbw` gibt es nicht mehr; Schilder sind jetzt Material mit "
         f"`{KIND_KEY}: {SCHILDER.id}`. Öffnet man eine `.sbw` in Blattwerk, bietet eine Leiste über der "
         "Vorschau die Umstellung an („Jetzt migrieren“, danach „Rückgängig“). Ganze Ordner stellt "

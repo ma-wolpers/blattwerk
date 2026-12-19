@@ -1,9 +1,13 @@
 """Dokument-Exporte als Bilder und Folien: PNG, PNG-ZIP und PPTX.
+
+Fassungen und Dateinamen je Inhalt liefert `_export_targets`
+(`blatt_ui_export_support`), wie bei PDF und HTML.
 """
 
 from __future__ import annotations
 
 from pathlib import Path
+from ..core.document_type_registry import PREVIEW_VARIANT_SOLUTION
 from ..core.help_cards_appendix import HELP_APPENDIX_NONE
 from ..core.document_export_build import (
     export_document_png,
@@ -31,7 +35,7 @@ class BlattwerkAppExportImagesMixin:
         compile_diagnostics=None,
         help_appendix: str = HELP_APPENDIX_NONE,
     ):
-        """Exportiert ein Dokument (bzw. Aufgaben- und Lösungsfassung) als PNG-Seiten.
+        """Exportiert jede Fassung von `mode` (eine Ansicht oder „Beides“) als PNG-Seiten.
 
         `help_appendix` hängt die Lernhilfen als weitere Seiten an
         (`help_cards_appendix`); die übrigen Optionen gelten für jede Fassung
@@ -61,38 +65,21 @@ class BlattwerkAppExportImagesMixin:
             help_appendix=help_appendix,
         )
 
-        if mode == "both":
-            worksheet_path = self._without_solution_suffix(output_path)
-            solution_path = self._with_solution_suffix(worksheet_path)
-            computation_cache = self._computation_cache_for(input_path)
-            out_worksheet = export_document_png(
-                input_path=input_path,
-                output_path=worksheet_path,
-                document_type=document_type,
-                include_solutions=False,
-                **common,
-                computation_cache=computation_cache,
+        computation_cache = self._computation_cache_for(input_path)
+        written = []
+        for view, target in self._export_targets(document_type, mode, output_path):
+            written.extend(
+                export_document_png(
+                    input_path=input_path,
+                    output_path=target,
+                    document_type=document_type,
+                    include_solutions=view == PREVIEW_VARIANT_SOLUTION,
+                    view=view,
+                    **common,
+                    computation_cache=computation_cache,
+                )
             )
-            out_solution = export_document_png(
-                input_path=input_path,
-                output_path=solution_path,
-                document_type=document_type,
-                include_solutions=True,
-                **common,
-                computation_cache=computation_cache,
-            )
-            return [*out_worksheet, *out_solution]
-
-        include_solutions = mode == "solution"
-        target = self._with_solution_suffix(output_path) if include_solutions else output_path
-        return export_document_png(
-            input_path=input_path,
-            output_path=target,
-            document_type=document_type,
-            include_solutions=include_solutions,
-            **common,
-            computation_cache=self._computation_cache_for(input_path),
-        )
+        return written
 
     def _export_png_zip(
         self,
@@ -106,7 +93,7 @@ class BlattwerkAppExportImagesMixin:
         compile_diagnostics=None,
         help_appendix: str = HELP_APPENDIX_NONE,
     ):
-        """Exportiert ein Dokument (bzw. Aufgaben- und Lösungsfassung) als ZIP mit PNG-Seiten.
+        """Exportiert jede Fassung von `mode` als ZIP mit PNG-Seiten (eine ZIP je Fassung).
 
         `help_appendix` wie bei `_export_png`; gemeinsame Optionen in `common`.
         """
@@ -133,43 +120,19 @@ class BlattwerkAppExportImagesMixin:
             target_policy=target_policy,
             help_appendix=help_appendix,
         )
-        if mode == "both":
-            worksheet_path = self._without_solution_suffix(output_path)
-            solution_path = self._with_solution_suffix(worksheet_path)
-
-            computation_cache = self._computation_cache_for(input_path)
-            out_worksheet = export_document_png_zip(
+        computation_cache = self._computation_cache_for(input_path)
+        return [
+            export_document_png_zip(
                 input_path=input_path,
-                output_path=worksheet_path,
+                output_path=target,
                 document_type=document_type,
-                include_solutions=False,
+                include_solutions=view == PREVIEW_VARIANT_SOLUTION,
+                view=view,
                 **common,
                 computation_cache=computation_cache,
             )
-            out_solution = export_document_png_zip(
-                input_path=input_path,
-                output_path=solution_path,
-                document_type=document_type,
-                include_solutions=True,
-                **common,
-                computation_cache=computation_cache,
-            )
-            return [out_worksheet, out_solution]
-
-        include_solutions = mode == "solution"
-        target = output_path
-        if include_solutions:
-            target = self._with_solution_suffix(target)
-
-        out_file = export_document_png_zip(
-            input_path=input_path,
-            output_path=target,
-            document_type=document_type,
-            include_solutions=include_solutions,
-            **common,
-            computation_cache=self._computation_cache_for(input_path),
-        )
-        return [out_file]
+            for view, target in self._export_targets(document_type, mode, output_path)
+        ]
 
     def _export_pptx(
         self,
@@ -200,58 +163,28 @@ class BlattwerkAppExportImagesMixin:
             copyright_override = self._copyright_text_from_preferences() or None
 
         target_policy = self._export_target_policy()
-        if mode == "both":
-            worksheet_path = self._without_solution_suffix(output_path)
-            solution_path = self._with_solution_suffix(worksheet_path)
-            written = []
-            for target, include_sol in [(worksheet_path, False), (solution_path, True)]:
-                if target.suffix.lower() != ".pptx":
-                    target = target.with_suffix(".pptx")
-                target = validate_export_output_path(
-                    target, allowed_suffixes={".pptx"}, target_policy=target_policy
-                )
-                written.append(target)
-                build_presentation_pptx(
-                    input_path=input_path,
-                    output_path=target,
-                    page_format=page_format,
-                    print_profile=contrast_profile,
-                    design=worksheet_design,
-                    include_solutions=include_sol,
-                    black_screen_mode=black_screen_mode,
-                    presentation_section_separator=section_separator,
-                    presentation_hide_future_sections=hide_future_sections,
-                    presentation_ignore_framebreaks=presentation_ignore_framebreaks,
-                    metadata_defaults=metadata_defaults,
-                    copyright_text_override=copyright_override,
-                    diagnostics_out=compile_diagnostics,
-                    editable=editable_pptx,
-                )
-            return written
-
-        include_solutions = mode == "solution"
-        target = output_path
-        if include_solutions:
-            target = self._with_solution_suffix(target)
-        if target.suffix.lower() != ".pptx":
-            target = target.with_suffix(".pptx")
-        target = validate_export_output_path(
-            target, allowed_suffixes={".pptx"}, target_policy=target_policy
-        )
-        build_presentation_pptx(
-            input_path=input_path,
-            output_path=target,
-            page_format=page_format,
-            print_profile=contrast_profile,
-            design=worksheet_design,
-            include_solutions=include_solutions,
-            black_screen_mode=black_screen_mode,
-            presentation_section_separator=section_separator,
-            presentation_hide_future_sections=hide_future_sections,
-            presentation_ignore_framebreaks=presentation_ignore_framebreaks,
-            metadata_defaults=metadata_defaults,
-            copyright_text_override=copyright_override,
-            diagnostics_out=compile_diagnostics,
-            editable=editable_pptx,
-        )
-        return [target]
+        written = []
+        # PPTX gibt es nur für Präsentationen; die haben kein Ansichtenpaar, „Beides“ heißt dort
+        # wie bisher Aufgabe + Lösung -- genau der Rückfall von `_export_targets` ohne Typ.
+        for view, target in self._export_targets(None, mode, output_path):
+            target = validate_export_output_path(
+                target.with_suffix(".pptx"), allowed_suffixes={".pptx"}, target_policy=target_policy
+            )
+            build_presentation_pptx(
+                input_path=input_path,
+                output_path=target,
+                page_format=page_format,
+                print_profile=contrast_profile,
+                design=worksheet_design,
+                include_solutions=view == PREVIEW_VARIANT_SOLUTION,
+                black_screen_mode=black_screen_mode,
+                presentation_section_separator=section_separator,
+                presentation_hide_future_sections=hide_future_sections,
+                presentation_ignore_framebreaks=presentation_ignore_framebreaks,
+                metadata_defaults=metadata_defaults,
+                copyright_text_override=copyright_override,
+                diagnostics_out=compile_diagnostics,
+                editable=editable_pptx,
+            )
+            written.append(target)
+        return written

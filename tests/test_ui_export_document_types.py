@@ -1,7 +1,7 @@
 from app.ui.blatt_ui_document_type import BlattwerkDocumentTypeMixin
 from pathlib import Path
 
-from app.core.document_type_registry import DOCUMENT_TYPE_KURZENTWURF, DOCUMENT_TYPE_WORKSHEET
+from app.core.document_type_registry import DOCUMENT_TYPE_KURZENTWURF, DOCUMENT_TYPE_MATERIAL, DOCUMENT_TYPE_WORKSHEET
 from app.ui.blatt_ui_export import BlattwerkAppExportMixin
 
 
@@ -70,7 +70,7 @@ def test_open_worksheet_export_dialog_disables_mode_selection_for_kurzentwurf(mo
 
     app.open_worksheet_export_dialog(input_path=tmp_path / "kurzentwurf.md")
 
-    assert seen["allow_mode_selection"] is False
+    assert seen["content_choices"] == ()
     assert seen["default_mode"] == "worksheet"
 
 
@@ -87,8 +87,48 @@ def test_open_worksheet_export_dialog_keeps_mode_selection_for_worksheet(monkeyp
 
     app.open_worksheet_export_dialog(input_path=tmp_path / "blatt.md")
 
-    assert seen["allow_mode_selection"] is True
+    assert [choice.value for choice in seen["content_choices"]] == ["worksheet", "solution", "both"]
     assert seen["default_mode"] == "solution"
+
+
+def test_material_export_offers_sheets_overview_and_both(monkeypatch, tmp_path):
+    app = _DummyExportApp(DOCUMENT_TYPE_MATERIAL)
+    app.preview_mode_var = _Var("overview")
+    seen = {}
+
+    class _FakeDialog:
+        def __init__(self, *args, **kwargs):
+            seen.update(kwargs)
+            self.result = None
+
+    monkeypatch.setattr("app.ui.blatt_ui_export_dialogs.WorksheetExportDialog", _FakeDialog)
+
+    app.open_worksheet_export_dialog(input_path=tmp_path / "karten.mbw")
+
+    choices = seen["content_choices"]
+    assert [(c.value, c.label, c.key, c.suffix) for c in choices] == [
+        ("worksheet", "Druckbögen", "a", ""),
+        ("overview", "Übersicht", "ü", "_uebersicht"),
+        ("both", "Beides", "b", ""),
+    ]
+    assert seen["default_mode"] == "overview"
+
+
+def test_export_targets_name_each_view_once(tmp_path):
+    app = _DummyExportApp(DOCUMENT_TYPE_MATERIAL)
+    out = tmp_path / "karten.pdf"
+    assert app._export_targets(DOCUMENT_TYPE_MATERIAL, "both", tmp_path / "karten_uebersicht.pdf") == [
+        ("worksheet", out),
+        ("overview", tmp_path / "karten_uebersicht.pdf"),
+    ]
+    assert app._export_targets(DOCUMENT_TYPE_MATERIAL, "overview", out) == [("overview", tmp_path / "karten_uebersicht.pdf")]
+    assert app._export_targets(DOCUMENT_TYPE_WORKSHEET, "both", tmp_path / "blatt.pdf") == [
+        ("worksheet", tmp_path / "blatt.pdf"),
+        ("solution", tmp_path / "blatt_loesung.pdf"),
+    ]
+    assert app._export_targets(DOCUMENT_TYPE_WORKSHEET, "worksheet", tmp_path / "blatt.pdf") == [
+        ("worksheet", tmp_path / "blatt.pdf")
+    ]
 
 
 class _DummyDesignOptions:

@@ -47,6 +47,7 @@ PIPELINE_MARKDOWN = "markdown"
 PREVIEW_VARIANT_WORKSHEET = "worksheet"
 PREVIEW_VARIANT_SOLUTION = "solution"
 PREVIEW_VARIANT_EXPECTATION = "expectation"
+PREVIEW_VARIANT_OVERVIEW = "overview"
 """Ansichten der Vorschau. Dieselben Tokens nutzt der Exportdialog als Inhalts-Modus
 (`export_dialog_worksheet.py`), damit die Vorschau-Ansicht direkt als Vorauswahl taugt."""
 
@@ -54,8 +55,23 @@ PREVIEW_VARIANT_LABELS = {
     PREVIEW_VARIANT_WORKSHEET: "Aufgabe",
     PREVIEW_VARIANT_SOLUTION: "Lösung",
     PREVIEW_VARIANT_EXPECTATION: "Erwartungshorizont",
+    PREVIEW_VARIANT_OVERVIEW: "Übersicht",
 }
-"""Beschriftungen der Vorschau-Ansichten: einzige Quelle für Toolbar-Radios und Menü „Ansicht“."""
+"""Beschriftungen der Vorschau-Ansichten: einzige Quelle für Toolbar-Radios, Menü „Ansicht“ und
+Exportdialog. Die Hauptansicht `worksheet` beschriftet jeder Typ selbst (`main_view_label`), deshalb
+immer über `preview_variant_label` lesen."""
+
+VIEW_FILE_SUFFIXES = {
+    PREVIEW_VARIANT_EXPECTATION: "_erwartungshorizont",
+    PREVIEW_VARIANT_OVERVIEW: "_uebersicht",
+}
+"""Feste Dateinamen-Suffixe der Ansichten im Export. Die Lösung fehlt hier mit Absicht: ihr Suffix
+ist eine Einstellung (`solution_suffix`, Standard `_loesung`)."""
+
+VIEW_EXPORT_FORMATS = {
+    PREVIEW_VARIANT_EXPECTATION: ("pdf", "html"),
+}
+"""Ansichten, die nur einen Teil der Exportformate haben; alle anderen haben alle Formate ihres Typs."""
 
 SOLUTION_DISPLAY_VERSION = "version"
 SOLUTION_DISPLAY_PER_BLOCK = "per_block"
@@ -103,6 +119,12 @@ class DocumentTypeSpec:
             Kasten mit Schreibfeld stehen (`  / 2 P`), damit die Lehrkraft die
             erreichten Punkte direkt davor einträgt. Nur in Klausuren; im
             Arbeitsblatt bleibt die schlichte Angabe.
+        overview: Ob es die Ansicht `overview` gibt (Material: Lehrkraftblatt
+            neben den Druckbögen, z. B. alle Karten einmal klein oder die
+            Domino-Lösungskette).
+        main_view_label: Beschriftung der Hauptansicht `worksheet` in
+            Toolbar, Menü und Exportdialog („Aufgabe“, bei Material
+            „Druckbögen“).
         design_defaults: Gruppe der Gestaltungs-Voreinstellungen
             (`DESIGN_DEFAULTS_*`). Klausuren haben eigene (Standard schwarz-weiß
             ohne Tönung), weil sie meist gedruckt werden; die Zuordnung zu den
@@ -130,6 +152,8 @@ class DocumentTypeSpec:
     help_cards: bool = False
     points: bool = False
     points_entry: bool = False
+    overview: bool = False
+    main_view_label: str = PREVIEW_VARIANT_LABELS[PREVIEW_VARIANT_WORKSHEET]
     design_defaults: str = DESIGN_DEFAULTS_GENERAL
 
 
@@ -228,6 +252,8 @@ DOCUMENT_TYPE_SPECS: tuple[DocumentTypeSpec, ...] = (
         aid_split=False,
         evaluation=False,
         marker_required=True,
+        overview=True,
+        main_view_label="Druckbögen",
     ),
     DocumentTypeSpec(
         id=DOCUMENT_TYPE_MARKDOWN,
@@ -367,24 +393,55 @@ def preview_variants(document_type: str | None) -> tuple[str, ...]:
     """Die Vorschau-Ansichten eines Typs in UI- und Tab-Reihenfolge -- einzige Quelle dafür.
 
     Immer `worksheet` (die normale Ansicht); dazu `solution`, wenn der Typ über
-    die Worksheet-Pipeline läuft und eine Lösungsfassung hat, und
-    `expectation`, wenn er einen Erwartungshorizont hat (Klausur). Toolbar,
-    Tab-Taste, Tab-Zustand, Vorschau-Rendering und Exportdialog fragen alle
-    hier bzw. über `coerce_preview_variant`/`next_preview_variant`.
+    die Worksheet-Pipeline läuft und eine Lösungsfassung hat, `expectation`,
+    wenn er einen Erwartungshorizont hat (Klausur), und `overview`, wenn er
+    eine Übersicht hat (Material). Toolbar, Tab-Taste, Tab-Zustand,
+    Vorschau-Rendering und Exportdialog fragen alle hier bzw. über
+    `coerce_preview_variant`/`next_preview_variant`.
 
     Args:
         document_type: kanonischer Typ; ``None`` oder unbekannt ergibt nur
             `worksheet` (ohne bekannten Typ gibt es keine Lösungsfassung).
     """
     spec = _SPECS_BY_ID.get(document_type)
-    if spec is None or spec.pipeline != PIPELINE_WORKSHEET:
+    if spec is None:
         return (PREVIEW_VARIANT_WORKSHEET,)
     variants = [PREVIEW_VARIANT_WORKSHEET]
-    if spec.solution_display == SOLUTION_DISPLAY_VERSION:
+    worksheet_pipeline = spec.pipeline == PIPELINE_WORKSHEET
+    if worksheet_pipeline and spec.solution_display == SOLUTION_DISPLAY_VERSION:
         variants.append(PREVIEW_VARIANT_SOLUTION)
-    if spec.expectation_horizon:
+    if worksheet_pipeline and spec.expectation_horizon:
         variants.append(PREVIEW_VARIANT_EXPECTATION)
+    if spec.overview:
+        variants.append(PREVIEW_VARIANT_OVERVIEW)
     return tuple(variants)
+
+
+def preview_variant_label(document_type: str | None, variant: str) -> str:
+    """Beschriftung einer Ansicht für einen Typ -- einzige Stelle, die Ansichten beschriftet.
+
+    Die Hauptansicht `worksheet` heißt je Typ anders (`main_view_label`:
+    „Aufgabe“, bei Material „Druckbögen“); alle anderen Ansichten haben eine
+    feste Beschriftung (`PREVIEW_VARIANT_LABELS`). Ein unbekannter Typ bekommt
+    die Standardbeschriftung.
+    """
+    spec = _SPECS_BY_ID.get(document_type)
+    if variant == PREVIEW_VARIANT_WORKSHEET and spec is not None:
+        return spec.main_view_label
+    return PREVIEW_VARIANT_LABELS[variant]
+
+
+def export_pair(document_type: str | None) -> tuple[str, str] | None:
+    """Die zwei Ansichten, die „Beides“ im Export schreibt, oder ``None`` ohne „Beides“.
+
+    Aufgabe + Lösung bei Typen mit Lösungsfassung, Druckbögen + Übersicht bei
+    Material. Der Erwartungshorizont gehört nie zu „Beides“ (eigener Export).
+    """
+    variants = preview_variants(document_type)
+    for second in (PREVIEW_VARIANT_SOLUTION, PREVIEW_VARIANT_OVERVIEW):
+        if second in variants:
+            return (PREVIEW_VARIANT_WORKSHEET, second)
+    return None
 
 
 def coerce_preview_variant(document_type: str | None, variant: str | None) -> str:

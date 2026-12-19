@@ -5,6 +5,7 @@ from __future__ import annotations
 
 from pathlib import Path
 from .dialog_services import messagebox
+from .export_content_choices import export_content_choices
 from .export_dialog import PresentationExportDialog, WorksheetExportDialog
 from ..core.exam_expectation_horizon import build_expectation_horizon
 from ..core.document_type_registry import coerce_preview_variant, spec_for_type
@@ -57,9 +58,10 @@ class BlattwerkAppExportDialogsMixin:
             "worksheet",
         )
         document_type = self._detect_document_type(input_path)
-        allow_mode_selection = self._solutions_renderable_for_type(document_type)
-        # Die Vorschau-Ansicht ist Vorauswahl (gleiche Tokens, inkl. Erwartungshorizont bei Klausuren).
-        default_mode = coerce_preview_variant(document_type, preview_mode) if allow_mode_selection else "worksheet"
+        # Inhalte aus den Ansichten der Registry (Aufgabe/Lösung/Beides/Erwartungshorizont, Druckbögen/Übersicht/Beides).
+        content_choices = export_content_choices(document_type, preferences)
+        # Die Vorschau-Ansicht ist Vorauswahl (gleiche Tokens wie die Inhalte).
+        default_mode = coerce_preview_variant(document_type, preview_mode) if content_choices else "worksheet"
         default_format = _resolve_export_default_format(preferences, "worksheet")
         default_page_format = _resolve_export_default_page_format(preferences, "worksheet")
 
@@ -70,11 +72,7 @@ class BlattwerkAppExportDialogsMixin:
             default_mode=default_mode,
             theme_key=self.theme_var.get(),
             initial_output_dir=self._get_initial_dialog_dir("export_output"),
-            worksheet_label=str(preferences.get("worksheet_label", "Aufgaben") or "Aufgaben"),
-            solution_label=str(preferences.get("solution_label", "Loesung") or "Loesung"),
-            solution_suffix=str(preferences.get("solution_suffix", "_loesung") or "_loesung"),
-            allow_mode_selection=allow_mode_selection,
-            allow_expectation_horizon=bool(document_type) and spec_for_type(document_type).expectation_horizon,
+            content_choices=content_choices,
             # Vorauswahl bei jedem Öffnen = die gerade in der Vorschau sichtbare Variante.
             default_help_appendix=self._effective_help_appendix(),
             allow_help_appendix=help_appendix_supported(document_type)

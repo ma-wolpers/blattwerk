@@ -72,17 +72,19 @@ Nach einer einmaligen Einrichtung (`register-blattwerk-file-association.ps1`) la
 
 Die Leiste „Vorschau-Optionen“ über der Vorschau startet eingeklappt; mit ▸ klappst du sie bei Bedarf auf (gilt bis zum Beenden). Sie zeigt nur Optionen, die zur Dokumentart passen (die Dokumentart steht in der Dateiendung):
 
-| Option | Arbeitsblatt `.abw` | Klausur `.kbw` | Präsentation `.pbw` | Kurzentwurf, Material, Markdown |
-|---|---|---|---|---|
-| Aufgabe / Lösung | ja | ja | – | – |
-| Erwartungshorizont | – | ja | – | – |
-| Seitenformat | ja | ja (nicht beim Erwartungshorizont) | ja (Folienformate) | – |
-| Black-Screen, Phasen | – | – | ja | – |
-| Gestaltung (Druckprofil, Farbe, Schrift, Größe) | ja | ja (nicht beim Erwartungshorizont) | ja | – |
-| Lernhilfen (Aus / Eine Seite / Einzeln) | ja | ja (nicht beim Erwartungshorizont) | – | – |
+| Option | Arbeitsblatt `.abw` | Klausur `.kbw` | Präsentation `.pbw` | Material `.mbw` | Kurzentwurf, Markdown |
+|---|---|---|---|---|---|
+| Aufgabe / Lösung | ja | ja | – | – | – |
+| Erwartungshorizont | – | ja | – | – | – |
+| Druckbögen / Übersicht | – | – | – | ja | – |
+| Seitenformat | ja | ja (nicht beim Erwartungshorizont) | ja (Folienformate) | – | – |
+| Black-Screen, Phasen | – | – | ja | – | – |
+| Gestaltung (Druckprofil, Farbe, Schrift, Größe) | ja | ja (nicht beim Erwartungshorizont) | ja | – | – |
+| Lernhilfen (Aus / Eine Seite / Einzeln) | ja | ja (nicht beim Erwartungshorizont) | – | – | – |
 
 - **Seitenformat** (`DIN A4` / `A4 quer` / `DIN A5` bzw. `16:9` / `16:10` / `4:3`) steuert die Seitengröße. Der Export übernimmt das Format, das in der Vorschau des Dokuments gewählt ist; die Einstellung *Export Seitenformat* gilt nur als Startwert. Bei `A4 quer` werden Antwortfelder wie Zahlenstrahl und Raster entsprechend breiter.
 - **Modus** (`Aufgabe` / `Lösung`) steuert bei Arbeitsblättern und Klausuren, welche Inhalte in der Vorschau gerendert werden. Klausuren haben zusätzlich `Erwartungshorizont`: Die Vorschau zeigt dann genau die PDF, die auch der Export „Erwartungshorizont“ erzeugt (eigenes Layout, daher ohne Seitenformat und Gestaltung). Der Exportdialog übernimmt die gewählte Ansicht als Vorauswahl.
+- Material hat statt Aufgabe/Lösung **Druckbögen** (zum Ausschneiden) und **Übersicht** (Blatt für die Lehrkraft: jede verschiedene Karte einmal, nummeriert und verkleinert). Der Export „Beides“ schreibt `name.pdf` und `name_uebersicht.pdf`.
 - Präsentationen werden immer als Folien gerendert (kein Aufgaben/Lösung-Umschalter).
 - **Lernhilfen** (`Aus` / `Eine Seite` / `Einzeln`) hängt die Lernhilfen des Dokuments in ihrer Reihenfolge hinter die Arbeitsblattseiten – so, wie sie auch exportiert werden. `Eine Seite`: alle Karten gemeinsam auf einer Zusatzseite im Format des Arbeitsblatts (bei vielen oder langen Karten geht es auf weiteren Seiten weiter). `Einzeln`: jede Karte auf einer eigenen Seite im kleinsten Format, auf das sie vollständig passt (DIN A6, A5 oder A4); passt eine Karte selbst auf A4 nicht, läuft sie über mehrere A4-Seiten. Die Vorschau zeigt alle Seiten maßstabsgetreu, eine A6-Karte erscheint also kleiner als die A4-Seite. Ohne Lernhilfen im Dokument sind die Knöpfe ausgegraut. **GRENZE:** Die angehängten Seiten haben keine Kopf- und Fußzeile; „Seite X von Y“ zählt nur die Arbeitsblattseiten.
 - **Black-Screen** (`Aus` / `Vorher` / `Nachher` / `Beides`) fügt bei Präsentationen schwarze Folien vor und/oder nach dem Deck ein. Standard ist `Beides`; den Startwert stellst du unter *Einstellungen → Export → Black-Screen (Praesentation)* ein. Der Präsentations-Export übernimmt die Auswahl aus der Vorschau.
@@ -109,7 +111,7 @@ Alle Tasten stehen auch im Menü „Shortcuts“. Die Vorschau-Tasten gibt es zu
 - `0 / 1`: Seitenbreite / ganze Seite
 - `E / N / U`: Einzel / nebeneinander / untereinander
 - `- / +`: Zoom
-- `Tab`: nächste Ansicht – bei Arbeitsblättern Aufgabe/Lösung, bei Klausuren Aufgabe/Lösung/Erwartungshorizont (reihum); ohne Wirkung bei Präsentation, Kurzentwurf, Material und Markdown
+- `Tab`: nächste Ansicht – bei Arbeitsblättern Aufgabe/Lösung, bei Klausuren Aufgabe/Lösung/Erwartungshorizont, bei Material Druckbögen/Übersicht (reihum); ohne Wirkung bei Präsentation, Kurzentwurf und Markdown
 - `Leertaste`: Vorschau aktualisieren
 - `Strg+E`: Exportdialog öffnen
 - `O`: Markdown öffnen

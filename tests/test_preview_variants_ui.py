@@ -11,6 +11,7 @@ import pytest
 
 from app.core.document_type_registry import (
     DOCUMENT_TYPE_EXAM,
+    DOCUMENT_TYPE_MATERIAL,
     DOCUMENT_TYPE_PRESENTATION,
     DOCUMENT_TYPE_WORKSHEET,
     preview_variants,
@@ -51,6 +52,7 @@ class _FakeButton:
 
     def configure(self, **kwargs):
         self.state = kwargs.get("state", self.state)
+        self.text = kwargs.get("text", getattr(self, "text", None))
 
 
 def test_expectation_view_hides_page_format_and_design():
@@ -75,20 +77,25 @@ def test_expectation_request_on_worksheet_keeps_page_format():
         (DOCUMENT_TYPE_EXAM, ["worksheet", "solution", "expectation"]),
         (DOCUMENT_TYPE_WORKSHEET, ["worksheet", "solution"]),
         (DOCUMENT_TYPE_PRESENTATION, []),
+        (DOCUMENT_TYPE_MATERIAL, ["worksheet", "overview"]),
     ],
 )
 def test_view_radios_follow_registry_order(document_type, expected_order):
     log = []
     host = BlattwerkAppPreviewMixin.__new__(BlattwerkAppPreviewMixin)
-    host.preview_mode_btn_worksheet = _FakeButton("worksheet", log)
-    host.preview_mode_btn_solution = _FakeButton("solution", log)
-    host.preview_mode_btn_expectation = _FakeButton("expectation", log)
+    for variant in ("worksheet", "solution", "expectation", "overview"):
+        setattr(host, f"preview_mode_btn_{variant}", _FakeButton(variant, log))
     host.preview_mode_btn_expectation.packed = True  # Rest vom vorigen Klausur-Tab
 
     caps = host._preview_toolbar_capabilities(document_type)
-    host._apply_preview_variant_buttons(preview_variants(document_type) if caps["show_solution_toggle"] else ())
+    host._apply_preview_variant_buttons(
+        preview_variants(document_type) if caps["show_solution_toggle"] else (), document_type
+    )
 
     assert log == expected_order
+    if document_type == DOCUMENT_TYPE_MATERIAL:
+        assert host.preview_mode_btn_worksheet.text == "Druckbögen"
+        assert host.preview_mode_btn_overview.text == "Übersicht"
     assert host.preview_mode_btn_expectation.packed is ("expectation" in expected_order)
     assert host.preview_mode_btn_expectation.state == ("normal" if "expectation" in expected_order else "disabled")
 
@@ -166,3 +173,26 @@ def test_export_dialog_preselected_expectation_restricts_format():
     dialog._on_mode_changed()
 
     assert dialog.format_var.get() == "pdf"
+
+
+def test_export_dialog_suggestion_follows_content_until_edited_by_hand(tmp_path):
+    """Vorher blieb der erste Vorschlag stehen: Vorauswahl „Lösung“, dann „Aufgabe“ speicherte `…_loesung.pdf`."""
+    from app.ui.export_content_choices import export_content_choices
+    from app.ui.export_dialog_worksheet import WorksheetExportDialog
+
+    dialog = WorksheetExportDialog.__new__(WorksheetExportDialog)
+    dialog.input_path = tmp_path / "karten.mbw"
+    dialog.content_choices = export_content_choices(DOCUMENT_TYPE_MATERIAL, {})
+    dialog.allow_help_appendix = False
+    dialog.format_var = _Var("pdf")
+    dialog.mode_var = _Var("overview")
+    dialog.output_var = _Var("")
+
+    dialog._on_mode_changed()
+    assert dialog.output_var.get() == str(tmp_path / "karten_uebersicht.pdf")
+    dialog._set_mode("worksheet")
+    assert dialog.output_var.get() == str(tmp_path / "karten.pdf")
+
+    dialog.output_var.set(str(tmp_path / "eigener Name.pdf"))
+    dialog._set_mode("overview")
+    assert dialog.output_var.get() == str(tmp_path / "eigener Name.pdf")

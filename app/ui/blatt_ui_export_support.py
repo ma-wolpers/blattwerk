@@ -1,5 +1,5 @@
 """Export-Hilfen: Dokumenttyp, Lernhilfen-Zustand, Metadaten-/Copyright-Vorgaben,
-Diagnose-Hinweise, Loesungs-Dateinamen und Build-Requests.
+Diagnose-Hinweise, Dateinamen je Ansicht (`_export_targets`) und Build-Requests.
 """
 
 from __future__ import annotations
@@ -15,6 +15,8 @@ from ..core.diagnostic_warnings import build_warning_payload
 from ..core.export_path_guardrails import LOCK_POLICIES, LOCK_POLICY_ERROR, ExportTargetPolicy
 from ..storage import acknowledged_warnings_store
 from ..storage.file_lock_probe_adapter import default_lock_probe
+from ..core.document_type_registry import PREVIEW_VARIANT_SOLUTION, PREVIEW_VARIANT_WORKSHEET, export_pair
+from .export_content_choices import EXPORT_BOTH, view_file_suffix
 from .export_defaults import _ALLOWED_SECTION_SEPARATOR_MODES, _normalize_choice
 
 
@@ -210,20 +212,45 @@ class BlattwerkAppExportSupportMixin:
             f"{context_label} lief weiter, aber es gibt Compile-Warnungen:\n\n" + "\n".join(lines),
         )
 
-    def _with_solution_suffix(self, path_obj: Path):
-        """With solution suffix."""
-        suffix = str(getattr(self, "user_preferences", {}).get("solution_suffix", "_loesung") or "_loesung")
-        if path_obj.stem.endswith(suffix):
+    def _with_view_suffix(self, path_obj: Path, view: str) -> Path:
+        """`path_obj` mit dem Suffix der Ansicht (`view_file_suffix`), ohne es doppelt anzuhängen.
+
+        Die Hauptansicht hat kein Suffix; dann bleibt der Pfad unverändert.
+        """
+        suffix = view_file_suffix(view, getattr(self, "user_preferences", {}))
+        if not suffix or path_obj.stem.endswith(suffix):
             return path_obj
         return path_obj.with_name(path_obj.stem + suffix + path_obj.suffix)
 
-    def _without_solution_suffix(self, path_obj: Path):
-        """Without solution suffix."""
-        suffix = str(getattr(self, "user_preferences", {}).get("solution_suffix", "_loesung") or "_loesung")
-        if path_obj.stem.endswith(suffix):
-            base_stem = path_obj.stem[: -len(suffix)]
-            return path_obj.with_name(base_stem + path_obj.suffix)
+    def _without_view_suffix(self, path_obj: Path, view: str) -> Path:
+        """`path_obj` ohne das Suffix der Ansicht, falls der Name darauf endet."""
+        suffix = view_file_suffix(view, getattr(self, "user_preferences", {}))
+        if suffix and path_obj.stem.endswith(suffix):
+            return path_obj.with_name(path_obj.stem[: -len(suffix)] + path_obj.suffix)
         return path_obj
+
+    def _export_targets(self, document_type: str | None, mode: str, output_path: Path) -> list[tuple[str, Path]]:
+        """Die zu schreibenden Fassungen eines Exports als ``(Ansicht, Ziel)``, in Schreibreihenfolge.
+
+        Einzige Stelle, die aus dem Inhalt des Exportdialogs (`mode`) die
+        Dateinamen ableitet -- für PDF, HTML, PNG, ZIP und PPTX gleich:
+
+        * eine Ansicht: das Ziel bekommt deren Suffix (Lösung `_loesung`,
+          Übersicht `_uebersicht`; die Hauptansicht keins);
+        * „Beides“ (`EXPORT_BOTH`): das Ansichtenpaar des Typs
+          (`export_pair`; ohne Paar wie bisher Aufgabe + Lösung). Die erste
+          Fassung ohne Suffix, die zweite mit ihrem.
+
+        Args:
+            document_type: Kanonischer Typ des Dokuments.
+            mode: Inhalt aus dem Dialog (Ansicht oder `EXPORT_BOTH`).
+            output_path: Vom Dialog gewähltes Ziel.
+        """
+        if mode == EXPORT_BOTH:
+            first, second = export_pair(document_type) or (PREVIEW_VARIANT_WORKSHEET, PREVIEW_VARIANT_SOLUTION)
+            base = self._without_view_suffix(output_path, second)
+            return [(first, base), (second, self._with_view_suffix(base, second))]
+        return [(mode, self._with_view_suffix(output_path, mode))]
 
     def _computation_cache_for(self, input_path: Path):
         """Hasattr-guarded lookup of `_resolve_computation_cache` (defined in the

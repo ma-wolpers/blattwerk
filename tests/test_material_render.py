@@ -199,6 +199,30 @@ def test_new_document_template_is_valid_and_names_all_kinds():
     assert f"art: schilder              # Unterart: {' | '.join(KIND_IDS)}" in text
 
 
+# -- Übersicht ---------------------------------------------------------------------
+
+
+def test_overview_shows_each_distinct_card_once_with_print_count():
+    html = render_material_html(_doc("A\n---\nB\n---\nA\n", "pro_seite: 4\nkopien: 3\n"), view="overview")
+    assert html.count('<div class="karte">') == 2  # A nur einmal
+    assert "<b>1</b> · 6×" in html and "<b>2</b> · 3×" in html  # Vorkommen × kopien
+    assert "Übersicht · Schilder · 2 verschiedene · 9 Karten auf 3 Druckbögen (4 pro Seite)" in html
+    assert "size: A4 portrait" in html and "dashed" not in html  # Lehrkraftblatt, keine Schnittlinien
+
+
+def test_overview_scales_cells_and_margin_from_the_print_grid():
+    # pro_seite 4 hoch: Zelle 105 × 148,5 mm; Übersichtskarte (180 - 3·4) / 4 = 42 mm breit → Faktor 0,4
+    html = render_material_html(_doc("A", "pro_seite: 4\nrand: 10\n"), view="overview")
+    assert "width: 42mm; height: 59.4mm" in html
+    assert "padding: 4mm" in html
+    assert "<b>1</b></figcaption>" in html  # einmal gedruckt: keine Anzahl
+
+
+def test_unknown_view_is_rejected():
+    with pytest.raises(ValueError, match="keine Ansicht"):
+        render_material_html(_doc("A"), view="solution")
+
+
 # -- Dispatch (PDF-Erzeugung gestubbt) ---------------------------------------------
 
 
@@ -243,6 +267,25 @@ def test_preview_and_exports_use_material_pipeline(monkeypatch, tmp_path):
     assert pdf.suffix == ".pdf" and pdf.exists()
     assert html.suffix == ".html" and 'class="karte"' in html.read_text(encoding="utf-8")
     assert len(calls) == 2 and all("Zweckbindung" in c for c in calls)
+
+
+def test_overview_view_reaches_preview_and_every_export(monkeypatch, tmp_path):
+    calls: list[str] = []
+    monkeypatch.setattr("app.core.material.render.write_pdf_from_html", _fake_pdf_writer(calls))
+    source = tmp_path / "x.mbw"
+    source.write_text(_doc("Zweckbindung\n"), encoding="utf-8")
+    common = dict(document_type=DOCUMENT_TYPE_MATERIAL, include_solutions=False)
+
+    build_preview_images_for_document(
+        source, **common, page_format="a4_portrait", contrast_profile="standard",
+        worksheet_design=WorksheetDesignOptions("indigo", "segoe", "normal"), preview_variant="overview",
+    )
+    export_document_pdf(input_path=source, output_path=tmp_path / "out", worksheet_request=_request(tmp_path),
+                        view="overview", **common)
+    html = export_document_html(input_path=source, output_path=tmp_path / "out", worksheet_request=_request(tmp_path),
+                                view="overview", **common)
+    assert len(calls) == 2 and all("Übersicht · Schilder" in c for c in calls)
+    assert "Übersicht · Schilder" in html.read_text(encoding="utf-8")
 
 
 # -- Integration (echtes Chromium) -------------------------------------------------
@@ -329,3 +372,17 @@ def test_maximal_sizes_each_sign_and_landscape_turns_page(tmp_path):
     short = _span_sizes(doc[0])[0][0]
     long = _span_sizes(doc[2])[0][0]
     assert short > long
+
+
+@needs_chromium
+def test_overview_pdf_keeps_every_card_text_inside_its_mini_card(tmp_path):
+    source = tmp_path / "k.mbw"
+    source.write_text(_doc("".join(f"Karte {n}\n---\n" for n in range(10)), "pro_seite: 12\nkopien: 12\n"), encoding="utf-8")
+    doc = fitz.open(build_material(source, tmp_path / "k_uebersicht.pdf", view="overview"))
+    assert doc.page_count == 1
+    spans = _span_sizes(doc[0])
+    for _size, rect in spans:
+        assert 15 * MM - 1 <= rect.x0 and rect.x1 <= 195 * MM + 1  # alles innerhalb des Seitenrands
+    texts = {span["text"].strip() for block in doc[0].get_text("dict")["blocks"]
+             for line in block.get("lines", []) for span in line["spans"]}
+    assert {str(n) for n in range(1, 11)} <= texts  # zehn verschiedene Karten, nummeriert

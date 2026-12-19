@@ -14,7 +14,7 @@ from dataclasses import dataclass
 
 from ..blatt_validator_specs import FrontmatterFieldSpec
 from ..blatt_validator_types import BuildDiagnostic
-from . import kind_text
+from . import kind_text, overview
 from .model import Card, Section
 from .options import (
     ALL_OPTIONS,
@@ -50,6 +50,8 @@ class MaterialKind:
         layout: Raster und Standardwerte.
         build_cards: ``(abschnitte, optionen) -> Karten`` ohne Kopien.
         inspect: ``(abschnitte, optionen) -> Diagnosen`` der Unterart.
+        overview: ``OverviewInput -> HTML`` der Ansicht „Übersicht“
+            (`overview.py`; Textkarten: `overview.gallery_html`).
     """
 
     id: str
@@ -59,6 +61,7 @@ class MaterialKind:
     layout: KindLayout
     build_cards: Callable[[tuple[Section, ...], MaterialOptions], tuple[Card, ...]]
     inspect: Callable[[tuple[Section, ...], MaterialOptions], list[BuildDiagnostic]]
+    overview: Callable[[overview.OverviewInput], str]
 
 
 SCHILDER = MaterialKind(
@@ -76,6 +79,7 @@ SCHILDER = MaterialKind(
     ),
     build_cards=kind_text.build_cards,
     inspect=kind_text.inspect,
+    overview=overview.gallery_html,
 )
 
 KARTEN = MaterialKind(
@@ -93,6 +97,7 @@ KARTEN = MaterialKind(
     ),
     build_cards=kind_text.build_cards,
     inspect=kind_text.inspect,
+    overview=overview.gallery_html,
 )
 """Gleiche Kartenbildung wie `SCHILDER` (`kind_text`), andere Standardwerte."""
 

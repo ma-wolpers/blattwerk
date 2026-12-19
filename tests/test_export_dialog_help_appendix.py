@@ -72,9 +72,9 @@ def test_g_does_nothing_for_html():
 
 
 def test_shortcut_help_mentions_g_only_when_row_is_shown():
-    assert "G" in WorksheetExportDialog._build_shortcuts_help_text(True, True)
-    assert "Lernhilfen" not in WorksheetExportDialog._build_shortcuts_help_text(True, False)
-    assert "Lernhilfen" in WorksheetExportDialog._build_shortcuts_help_text(False, True)
+    assert "G" in WorksheetExportDialog._build_shortcuts_help_text("A/L/B", True)
+    assert "Lernhilfen" not in WorksheetExportDialog._build_shortcuts_help_text("A/L/B", False)
+    assert "Lernhilfen" in WorksheetExportDialog._build_shortcuts_help_text("", True)
 
 
 def _host(tmp_path, effective, document_type="worksheet", cards=1):

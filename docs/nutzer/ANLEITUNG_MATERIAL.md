@@ -79,7 +79,13 @@ Viele Drucker drucken die äußersten Millimeter des Blatts nicht. Bei kleinem `
 
 Blattwerk probiert für jedes Feld aus, wie groß der Text werden kann, ohne über den Rand zu laufen. Begrenzt wird das meist vom längsten einzelnen Wort (es muss in eine Zeile passen) oder bei langen Texten von der Höhe des Felds. Vorschau und PDF sind dabei identisch.
 
-## 7. Meldungen
+## 7. Ansichten: Druckbögen und Übersicht
+
+Die Vorschau schaltet zwischen **Druckbögen** (zum Ausschneiden, wie gedruckt) und **Übersicht** um (Tab-Taste oder Menü „Ansicht“). Die Übersicht ist das Blatt für die Lehrkraft: jede verschiedene Karte einmal, nummeriert und verkleinert, mit der Angabe, wie oft sie gedruckt wird, und darüber, wie viele Karten auf wie viele Druckbögen kommen.
+
+Im Export (Strg+E) wählt „Inhalt“ Druckbögen, Übersicht oder Beides (Tasten A, Ü, B). Die Übersicht bekommt den Namenszusatz `_uebersicht`, z. B. `karten.pdf` und `karten_uebersicht.pdf`.
+
+## 8. Meldungen
 
 - `MBW001`: `art:` fehlt oder nennt keine bekannte Unterart (Fehler).
 - `MBW002`: Das Dokument enthält keinen Inhalt (Fehler).
@@ -87,6 +93,6 @@ Blattwerk probiert für jedes Feld aus, wie groß der Text werden kann, ohne üb
 - `MBW004`: Ungültiger Wert einer Option im Frontmatter.
 - `MBW005`: Option, die die gewählte Unterart nicht kennt.
 
-## 8. Alte Schilder-Dateien (`.sbw`) umstellen
+## 9. Alte Schilder-Dateien (`.sbw`) umstellen
 
 Die Endung `.sbw` gibt es nicht mehr; Schilder sind jetzt Material mit `art: schilder`. Öffnet man eine `.sbw` in Blattwerk, bietet eine Leiste über der Vorschau die Umstellung an („Jetzt migrieren“, danach „Rückgängig“). Ganze Ordner stellt `python tools/migrate_file_extensions.py --root <Ordner>` um (erst Probelauf, dann mit `--write --run <Lauf>`; `--undo` macht es rückgängig). Dabei ändert sich nur das Frontmatter (`document_type: material`, `art: schilder`) und die Endung.

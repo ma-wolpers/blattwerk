@@ -226,6 +226,7 @@ class BlattwerkAppBase(
         self.preview_mode_btn_worksheet = None
         self.preview_mode_btn_solution = None
         self.preview_mode_btn_expectation = None
+        self.preview_mode_btn_overview = None
         self.preview_mode_static_label = None
         self.preview_phase_separator_btn_dot = None
         self.preview_phase_separator_btn_arrow = None

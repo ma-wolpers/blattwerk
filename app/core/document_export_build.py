@@ -18,7 +18,13 @@ from .help_cards_appendix import HELP_APPENDIX_NONE
 from .build_requests import WorksheetBuildRequest, build_worksheet_from_request
 from .document_preview_build import build_preview_images_for_document
 from .kurzentwurf_settings import resolve_kurzentwurf_runtime_options
-from .document_type_registry import PIPELINE_KURZENTWURF, PIPELINE_MARKDOWN, PIPELINE_MATERIAL, spec_for_type
+from .document_type_registry import (
+    PIPELINE_KURZENTWURF,
+    PIPELINE_MARKDOWN,
+    PIPELINE_MATERIAL,
+    PREVIEW_VARIANT_WORKSHEET,
+    spec_for_type,
+)
 from .plain_markdown_render import build_plain_markdown
 from .material.render import build_material
 from .export_path_guardrails import ExportTargetPolicy, validate_export_output_path
@@ -33,10 +39,14 @@ def export_document_pdf(
     include_solutions: bool,
     worksheet_request: WorksheetBuildRequest,
     kurzentwurf_options: Mapping[str, object] | None = None,
+    view: str = PREVIEW_VARIANT_WORKSHEET,
 ) -> Path:
     """Export one document variant as PDF (Pipeline nach Dokumenttyp).
 
     `worksheet_request.target_policy` gilt fuer jede Pipeline (gesperrte Zieldatei).
+    `view` (`document_type_registry.preview_variants`) waehlt bei Material
+    Druckboegen oder Uebersicht; die Worksheet-Pipeline unterscheidet Aufgabe
+    und Loesung weiter ueber `include_solutions`.
     """
 
     pipeline = spec_for_type(document_type).pipeline
@@ -44,7 +54,7 @@ def export_document_pdf(
     if pipeline == PIPELINE_MARKDOWN:
         return build_plain_markdown(input_path, output_path.with_suffix(".pdf"), target_policy=policy)
     if pipeline == PIPELINE_MATERIAL:
-        return build_material(input_path, output_path.with_suffix(".pdf"), target_policy=policy)
+        return build_material(input_path, output_path.with_suffix(".pdf"), view=view, target_policy=policy)
     if pipeline == PIPELINE_KURZENTWURF:
         _ensure_supported_kurzentwurf_mode(include_solutions)
         return _export_kurzentwurf_pdf(
@@ -66,15 +76,16 @@ def export_document_html(
     include_solutions: bool,
     worksheet_request: WorksheetBuildRequest,
     kurzentwurf_options: Mapping[str, object] | None = None,
+    view: str = PREVIEW_VARIANT_WORKSHEET,
 ) -> Path:
-    """Export one document variant as HTML (Pipeline nach Dokumenttyp)."""
+    """Export one document variant as HTML (Pipeline nach Dokumenttyp); `view` wie bei `export_document_pdf`."""
 
     pipeline = spec_for_type(document_type).pipeline
     policy = worksheet_request.target_policy
     if pipeline == PIPELINE_MARKDOWN:
         return build_plain_markdown(input_path, output_path.with_suffix(".html"), target_policy=policy)
     if pipeline == PIPELINE_MATERIAL:
-        return build_material(input_path, output_path.with_suffix(".html"), target_policy=policy)
+        return build_material(input_path, output_path.with_suffix(".html"), view=view, target_policy=policy)
     if pipeline == PIPELINE_KURZENTWURF:
         _ensure_supported_kurzentwurf_mode(include_solutions)
         return _export_kurzentwurf_html(
@@ -108,12 +119,14 @@ def export_document_png(
     computation_cache: BlockComputationCache | None = None,
     target_policy: ExportTargetPolicy | None = None,
     help_appendix: str = HELP_APPENDIX_NONE,
+    view: str = PREVIEW_VARIANT_WORKSHEET,
 ) -> list[Path]:
     """Export one document variant as one or more PNG files.
 
     Das Ziel wird vor dem Rendern der Seitenbilder geprueft (`target_policy`).
     `help_appendix` haengt die Lernhilfen als weitere Seitenbilder an
     (gleicher Build wie Vorschau und PDF, siehe `help_cards_appendix`).
+    `view` ist die Ansicht wie in der Vorschau (`preview_variant`).
     """
 
     target_path = validate_export_output_path(
@@ -138,6 +151,7 @@ def export_document_png(
         kurzentwurf_options=kurzentwurf_options,
         computation_cache=computation_cache,
         help_appendix=help_appendix,
+        preview_variant=view,
     )
     _extend_diagnostics(diagnostics_out, diagnostics)
     return _save_png_pages(target_path=target_path, pages=pages)
@@ -163,12 +177,14 @@ def export_document_png_zip(
     computation_cache: BlockComputationCache | None = None,
     target_policy: ExportTargetPolicy | None = None,
     help_appendix: str = HELP_APPENDIX_NONE,
+    view: str = PREVIEW_VARIANT_WORKSHEET,
 ) -> Path:
     """Export one document variant as a ZIP archive with page PNGs.
 
     Das Ziel wird vor dem Rendern der Seitenbilder geprueft (`target_policy`).
     `help_appendix` haengt die Lernhilfen als weitere Seitenbilder an
     (gleicher Build wie Vorschau und PDF, siehe `help_cards_appendix`).
+    `view` ist die Ansicht wie in der Vorschau (`preview_variant`).
     """
 
     target_path = validate_export_output_path(
@@ -193,6 +209,7 @@ def export_document_png_zip(
         kurzentwurf_options=kurzentwurf_options,
         computation_cache=computation_cache,
         help_appendix=help_appendix,
+        preview_variant=view,
     )
     _extend_diagnostics(diagnostics_out, diagnostics)
     return _save_png_zip(target_path=target_path, pages=pages)

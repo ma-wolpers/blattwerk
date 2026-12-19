@@ -22,8 +22,10 @@ from app.core.document_type_registry import (
     DOCUMENT_TYPE_WORKSHEET,
     KNOWN_DOCUMENT_TYPES,
     coerce_preview_variant,
+    export_pair,
     has_slide_layout,
     next_preview_variant,
+    preview_variant_label,
     preview_variants,
     shows_work_hints,
     solutions_renderable,
@@ -365,7 +367,7 @@ _TOOLBAR_VISIBILITY = {
     DOCUMENT_TYPE_PRESENTATION: (False, True, True, True, True, False),
     DOCUMENT_TYPE_EXAM: (True, True, False, False, True, True),
     DOCUMENT_TYPE_KURZENTWURF: (False, False, False, False, False, False),
-    DOCUMENT_TYPE_MATERIAL: (False, False, False, False, False, False),
+    DOCUMENT_TYPE_MATERIAL: (True, False, False, False, False, False),
     DOCUMENT_TYPE_MARKDOWN: (False, False, False, False, False, False),
     None: (False, False, False, False, False, False),
 }
@@ -464,7 +466,7 @@ _PREVIEW_VARIANTS = {
     DOCUMENT_TYPE_PRESENTATION: ("worksheet",),
     DOCUMENT_TYPE_EXAM: ("worksheet", "solution", "expectation"),
     DOCUMENT_TYPE_KURZENTWURF: ("worksheet",),
-    DOCUMENT_TYPE_MATERIAL: ("worksheet",),
+    DOCUMENT_TYPE_MATERIAL: ("worksheet", "overview"),
     DOCUMENT_TYPE_MARKDOWN: ("worksheet",),
     None: ("worksheet",),
     "unbekannt": ("worksheet",),
@@ -474,6 +476,16 @@ _PREVIEW_VARIANTS = {
 @pytest.mark.parametrize("document_type", list(_PREVIEW_VARIANTS))
 def test_preview_variants_per_document_type(document_type):
     assert preview_variants(document_type) == _PREVIEW_VARIANTS[document_type]
+
+
+def test_view_labels_and_export_pairs_per_type():
+    assert preview_variant_label(DOCUMENT_TYPE_WORKSHEET, "worksheet") == "Aufgabe"
+    assert preview_variant_label(DOCUMENT_TYPE_MATERIAL, "worksheet") == "Druckbögen"
+    assert preview_variant_label(DOCUMENT_TYPE_MATERIAL, "overview") == "Übersicht"
+    assert preview_variant_label(None, "worksheet") == "Aufgabe"
+    assert export_pair(DOCUMENT_TYPE_EXAM) == ("worksheet", "solution")
+    assert export_pair(DOCUMENT_TYPE_MATERIAL) == ("worksheet", "overview")
+    assert export_pair(DOCUMENT_TYPE_KURZENTWURF) is None
 
 
 def test_coerce_preview_variant_falls_back_to_worksheet():

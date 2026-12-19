@@ -48,6 +48,9 @@ html, body {{ margin: 0; padding: 0; background: #fff; }}
 }}
 .bogen:last-child {{ break-after: auto; page-break-after: auto; }}
 .karte {{ box-sizing: border-box; overflow: hidden; display: flex; }}{cut_lines}
+"""
+
+_FIELD_CSS = """
 .karte-feld {{
     box-sizing: border-box; flex: 1 1 0; min-width: 0; padding: {margin}mm; overflow: hidden;
     display: flex; align-items: center; justify-content: center;
@@ -63,6 +66,7 @@ html, body {{ margin: 0; padding: 0; background: #fff; }}
 .fit-text ul, .fit-text ol {{ padding-left: 1.2em; }}
 .fit-text .{gap_class} {{ margin-top: 1.2em; }}
 """
+"""Felder und Text einer Karte; gemeinsam für Druckbögen und Übersicht (`overview.py`)."""
 
 # Binärsuche je Feld; danach im Modus "einheitlich" das Minimum für alle.
 # Synchron am Ende von <body>: läuft vor `load` und damit vor dem PDF-Druck.
@@ -112,15 +116,15 @@ def expand_copies(cards: tuple[Card, ...], copies: int) -> tuple[Card, ...]:
     return tuple(card for card in cards for _copy in range(copies))
 
 
-def _face_html(face: Face) -> str:
+def face_html(face: Face) -> str:
     """Ein Feld als `div.karte-feld` mit genau einem `div.fit-text`."""
     classes = "fit-text fit-text--block" if face.block else "fit-text"
     return f'<div class="karte-feld"><div class="{classes}">{face.html}</div></div>'
 
 
-def _card_html(card: Card) -> str:
+def card_html(card: Card) -> str:
     """Eine Karte als Rasterzelle `div.karte` mit ihren Feldern nebeneinander."""
-    return '<div class="karte">' + "".join(_face_html(face) for face in card.faces) + "</div>"
+    return '<div class="karte">' + "".join(face_html(face) for face in card.faces) + "</div>"
 
 
 def _cut_line_css(options: MaterialOptions, layout: KindLayout) -> str:
@@ -152,27 +156,43 @@ def _pages_html(cards: tuple[Card, ...], per_page: int) -> str:
     """
     pages = (cards[start : start + per_page] for start in range(0, len(cards), per_page))
     return "\n".join(
-        '<section class="bogen">' + "".join(_card_html(card) for card in page) + "</section>" for page in pages
+        '<section class="bogen">' + "".join(card_html(card) for card in page) + "</section>" for page in pages
     )
+
+
+def field_stylesheet(margin_mm: float, bold: bool) -> str:
+    """CSS für Kartenfelder und Text (`.karte-feld`, `.fit-text`), in Druckbögen und Übersicht gleich.
+
+    Args:
+        margin_mm: Innenabstand des Felds (`rand`, in der Übersicht verkleinert).
+        bold: Schrift fett (`fett`).
+    """
+    return _FIELD_CSS.format(margin=f"{margin_mm:g}", weight="bold" if bold else "normal", gap_class=CELL_GAP_CLASS)
+
+
+def cell_size_mm(options: MaterialOptions, layout: KindLayout) -> tuple[float, float]:
+    """Breite und Höhe einer Rasterzelle auf dem Druckbogen in mm."""
+    width, height = PAGE_MM[options.ausrichtung]
+    cols, rows = grid_shape(options, layout)
+    return width / cols, height / rows
 
 
 def sheets_stylesheet(options: MaterialOptions, layout: KindLayout) -> str:
     """Das Stylesheet der Druckbögen für Optionen und Raster einer Unterart."""
     width, height = PAGE_MM[options.ausrichtung]
     cols, rows = grid_shape(options, layout)
-    return _STYLESHEET.format(
+    cell_width, cell_height = cell_size_mm(options, layout)
+    page_css = _STYLESHEET.format(
         page_orientation="portrait" if options.ausrichtung == ORIENTATIONS[0] else "landscape",
         width=width,
         height=height,
         cols=cols,
         rows=rows,
-        cell_width=f"{width / cols:g}",
-        cell_height=f"{height / rows:g}",
-        margin=f"{options.rand_mm:g}",
+        cell_width=f"{cell_width:g}",
+        cell_height=f"{cell_height:g}",
         cut_lines=_cut_line_css(options, layout),
-        weight="bold" if options.fett else "normal",
-        gap_class=CELL_GAP_CLASS,
     )
+    return page_css + field_stylesheet(options.rand_mm, options.fett)
 
 
 def fit_script(options: MaterialOptions) -> str:

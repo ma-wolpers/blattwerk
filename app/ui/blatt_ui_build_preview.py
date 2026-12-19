@@ -23,12 +23,7 @@ from ..styles.blatt_styles import (
     WORKSHEET_PAGE_FORMAT_LABELS,
     WORKSHEET_PAGE_FORMATS,
 )
-from ..core.document_type_registry import (
-    PREVIEW_VARIANT_EXPECTATION,
-    PREVIEW_VARIANT_LABELS,
-    PREVIEW_VARIANT_SOLUTION,
-    PREVIEW_VARIANT_WORKSHEET,
-)
+from ..core.document_type_registry import PREVIEW_VARIANT_LABELS
 from ..styles.worksheet_design import (
     COLOR_PROFILE_ORDER,
     CONTRAST_PROFILE_LABELS,
@@ -71,30 +66,23 @@ class BlattwerkPreviewBuildMixin:
         format_section.pack(fill="x", pady=(0, 8))
         format_group_main = widgets.Frame(format_section)
         widgets.Label(format_group_main, text="Format:", width=16).pack(side="left")
-        self.preview_mode_btn_worksheet = widgets.Radiobutton(
-            format_group_main,
-            text=PREVIEW_VARIANT_LABELS[PREVIEW_VARIANT_WORKSHEET],
-            value=PREVIEW_VARIANT_WORKSHEET,
-            variable=self.preview_mode_var,
-            command=self.refresh_preview,
-        )
+        # Ein Radio je Ansicht der Registry, als `preview_mode_btn_<ansicht>`. Welche sichtbar sind
+        # und wie sie je Typ heißen, setzt `_apply_preview_variant_buttons` (z. B. „Druckbögen“).
+        for variant, label in PREVIEW_VARIANT_LABELS.items():
+            setattr(
+                self,
+                f"preview_mode_btn_{variant}",
+                widgets.Radiobutton(
+                    format_group_main,
+                    text=label,
+                    value=variant,
+                    variable=self.preview_mode_var,
+                    command=self.refresh_preview,
+                ),
+            )
+        # Startzustand ohne Dokument wie bisher: Aufgabe | Lösung.
         self.preview_mode_btn_worksheet.pack(side="left")
-        self.preview_mode_btn_solution = widgets.Radiobutton(
-            format_group_main,
-            text=PREVIEW_VARIANT_LABELS[PREVIEW_VARIANT_SOLUTION],
-            value=PREVIEW_VARIANT_SOLUTION,
-            variable=self.preview_mode_var,
-            command=self.refresh_preview,
-        )
         self.preview_mode_btn_solution.pack(side="left", padx=(10, 0))
-        # Nur bei Klausuren sichtbar; `_apply_preview_mode_controls` packt es je Dokumenttyp.
-        self.preview_mode_btn_expectation = widgets.Radiobutton(
-            format_group_main,
-            text=PREVIEW_VARIANT_LABELS[PREVIEW_VARIANT_EXPECTATION],
-            value=PREVIEW_VARIANT_EXPECTATION,
-            variable=self.preview_mode_var,
-            command=self.refresh_preview,
-        )
         self.preview_mode_static_label = widgets.Label(
             format_group_main,
             text="Präsentation",

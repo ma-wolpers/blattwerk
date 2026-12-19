@@ -14,10 +14,10 @@ from ..core.help_cards_appendix import HELP_APPENDIX_NONE, coerce_help_appendix,
 from ..core.document_type_registry import (
     PIPELINE_WORKSHEET,
     PREVIEW_VARIANT_EXPECTATION,
-    PREVIEW_VARIANT_SOLUTION,
-    PREVIEW_VARIANT_WORKSHEET,
+    PREVIEW_VARIANT_LABELS,
     coerce_preview_variant,
     has_slide_layout,
+    preview_variant_label,
     preview_variants,
     spec_for_type,
 )
@@ -238,7 +238,8 @@ class BlattwerkAppPreviewToolbarMixin:
                 if not static_label.winfo_manager():
                     static_label.pack(side="left")
             self._apply_preview_variant_buttons(
-                preview_variants(document_type) if capabilities["show_solution_toggle"] else ()
+                preview_variants(document_type) if capabilities["show_solution_toggle"] else (),
+                document_type,
             )
 
             format_group_phase = getattr(self, "format_group_phase", None)
@@ -259,23 +260,22 @@ class BlattwerkAppPreviewToolbarMixin:
             self._apply_preview_help_appendix_controls(capabilities["show_help_appendix"])
 
 
-    def _apply_preview_variant_buttons(self, visible_variants: tuple[str, ...]) -> None:
-            """Packs exactly the view radios in `visible_variants`, in registry order.
+    def _apply_preview_variant_buttons(self, visible_variants: tuple[str, ...], document_type: str | None = None) -> None:
+            """Packs exactly the view radios in `visible_variants`, in registry order, labelled for the type.
 
             All radios are unpacked first and re-packed in order, so Aufgabe |
             Lösung | Erwartungshorizont never ends up shuffled after switching
             between an Arbeitsblatt and a Klausur tab. Hidden radios are also
-            disabled, so no keyboard focus lands on them.
+            disabled, so no keyboard focus lands on them. Visible radios get
+            their label from `preview_variant_label` (the main view reads
+            „Druckbögen“ for Material, „Aufgabe“ otherwise).
 
             Args:
                 visible_variants: Views to show (from `preview_variants`), or an
                     empty tuple when the type has only one view.
+                document_type: Type of the active tab, for the labels.
             """
-            buttons = {
-                PREVIEW_VARIANT_WORKSHEET: getattr(self, "preview_mode_btn_worksheet", None),
-                PREVIEW_VARIANT_SOLUTION: getattr(self, "preview_mode_btn_solution", None),
-                PREVIEW_VARIANT_EXPECTATION: getattr(self, "preview_mode_btn_expectation", None),
-            }
+            buttons = {variant: getattr(self, f"preview_mode_btn_{variant}", None) for variant in PREVIEW_VARIANT_LABELS}
             for button in buttons.values():
                 if button is not None and button.winfo_manager():
                     button.pack_forget()
@@ -286,6 +286,7 @@ class BlattwerkAppPreviewToolbarMixin:
                 visible = variant in visible_variants
                 button.configure(state="normal" if visible else "disabled")
                 if visible:
+                    button.configure(text=preview_variant_label(document_type, variant))
                     button.pack(side="left", padx=(0, 0) if first else (10, 0))
                     first = False
 
