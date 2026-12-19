@@ -19,7 +19,8 @@ from app.core.document_type_registry import (
 )
 from app.core.document_type_templates import build_new_document_content
 from app.core.markdown_conventions import MarkdownConventionCatalog
-from app.core.material.kinds import KIND_KEY, KINDS, SCHILDER, MaterialKind
+from app.core.material.kind_domino import MIN_PAIRS
+from app.core.material.kinds import DOMINO, KIND_KEY, KINDS, SCHILDER, MaterialKind
 from app.core.material.options import (
     ALL_OPTIONS,
     FONT_SIZE_MODES,
@@ -29,11 +30,13 @@ from app.core.material.options import (
     OPTION_MARGIN,
     OPTION_ORIENTATION,
     OPTION_PER_PAGE,
+    OPTION_SHUFFLE,
     ORIENTATIONS,
     allowed_values_text,
     grid_shape,
     resolve_options,
 )
+from app.core.material.pairs import BLOCK_SEPARATOR, ESCAPED_SEPARATOR, PAIR_SEPARATOR
 from app.core.material.source import SEPARATOR
 from app.ui.export_content_choices import export_content_choices
 
@@ -47,6 +50,8 @@ _EFFECTS = {
     OPTION_PER_PAGE: "Karten pro A4-Seite (siehe Abschnitt 5).",
     OPTION_COPIES: "Wie oft jede Karte hintereinander gedruckt wird.",
     OPTION_MARGIN: "Abstand zwischen Text und Kartenrand auf allen Seiten (bei einer Karte pro Seite der Blattrand).",
+    OPTION_SHUFFLE: "Startwert für die Reihenfolge: gleiche Zahl = gleiches Ergebnis, andere Zahl = neu gemischt "
+    "(siehe Abschnitt 6).",
 }
 """Wirkung je Option (redaktionell); die Werte selbst kommen aus `material.options`."""
 
@@ -83,6 +88,7 @@ def _default_text(name: str, kind: MaterialKind) -> str:
         OPTION_FONT_SIZE: defaults.schriftgroesse,
         OPTION_PER_PAGE: defaults.pro_seite,
         OPTION_COPIES: defaults.kopien,
+        OPTION_SHUFFLE: defaults.mischen,
     }[name]
     return f"`{value}`"
 
@@ -110,14 +116,61 @@ def _options_table() -> str:
 
 
 def _grid_table(kind: MaterialKind) -> str:
-    """Tabelle Anzahl → Raster hochkant/quer einer Unterart, berechnet über `grid_shape`."""
+    """Tabelle Anzahl → Raster einer Unterart, berechnet über `grid_shape`.
+
+    Die Spalte „quer“ erscheint nur, wenn die Unterart `ausrichtung` kennt
+    (Domino druckt immer hochkant).
+    """
+    landscape = OPTION_ORIENTATION in kind.options
     rows = []
     for count in kind.layout.per_page_choices:
         meta = {OPTION_PER_PAGE: count}
-        portrait = grid_shape(resolve_options(meta, kind.layout, kind.options), kind.layout)
-        landscape = grid_shape(resolve_options({**meta, OPTION_ORIENTATION: "quer"}, kind.layout, kind.options), kind.layout)
-        rows.append(f"| `{count}` | {portrait[0]} × {portrait[1]} | {landscape[0]} × {landscape[1]} |")
-    return "| `pro_seite` | hoch (Spalten × Zeilen) | quer (Spalten × Zeilen) |\n| --- | --- | --- |\n" + "\n".join(rows)
+        cols, lines = grid_shape(resolve_options(meta, kind.layout, kind.options), kind.layout)
+        row = f"| `{count}` | {cols} × {lines} |"
+        if landscape:
+            quer = grid_shape(resolve_options({**meta, OPTION_ORIENTATION: "quer"}, kind.layout, kind.options), kind.layout)
+            row += f" {quer[0]} × {quer[1]} |"
+        rows.append(row)
+    if landscape:
+        header = "| `pro_seite` | hoch (Spalten × Zeilen) | quer (Spalten × Zeilen) |\n| --- | --- | --- |\n"
+    else:
+        header = "| `pro_seite` | Spalten × Zeilen |\n| --- | --- |\n"
+    return header + "\n".join(rows)
+
+
+_DOMINO_EXAMPLE = f"""2,349 auf Zehntel {PAIR_SEPARATOR} 2,3
+4,96 auf Ganze {PAIR_SEPARATOR} 5
+0,451 auf Zehntel {PAIR_SEPARATOR} 0,5
+{SEPARATOR}
+**Runde** $\\frac{{7}}{{4}}$ auf Ganze.
+{BLOCK_SEPARATOR}
+2"""
+
+
+def _domino_section() -> str:
+    """Abschnitt zum Domino: Paar-Schreibweisen, Kette, Mischen, Raster; Fakten aus dem Code."""
+    return (
+        f"## 6. Domino: Paare schreiben\n\n"
+        f"Ein Domino (`{KIND_KEY}: {DOMINO.id}`) besteht aus Paaren aus Aufgabe und Antwort. Blattwerk mischt "
+        "sie zu einer geschlossenen Kette: Jede Karte zeigt links die Antwort der vorigen Karte und rechts "
+        "eine neue Aufgabe, getrennt durch eine durchgezogene Linie; die Antwort der letzten Aufgabe steht "
+        "auf der ersten Karte. Man kann also bei jeder Karte anfangen.\n\n"
+        f"Ein Paar steht entweder in einer Zeile als `Aufgabe {PAIR_SEPARATOR} Antwort` (beliebig viele "
+        f"Zeilen pro Abschnitt) oder als eigener Abschnitt mit einer Zeile `{BLOCK_SEPARATOR}`: darüber die "
+        "Aufgabe, darunter die Antwort – so dürfen beide mehrzeilig sein und Listen enthalten. Beides lässt "
+        f"sich mischen. Ein `{PAIR_SEPARATOR}` in einer Formel (`$|x|$`) trennt nicht; ein wörtliches "
+        f"`{PAIR_SEPARATOR}` außerhalb einer Formel schreibt man `{ESCAPED_SEPARATOR}`.\n\n"
+        + _fenced(_DOMINO_EXAMPLE)
+        + "\n\n"
+        f"`{OPTION_SHUFFLE}` bestimmt die Kette: Dieselbe Zahl ergibt immer dieselben Karten, Vorschau und "
+        "Druck stimmen also überein; eine andere Zahl mischt neu, z. B. für eine zweite Gruppe. Auf dem "
+        "Bogen stehen die Karten noch einmal anders gemischt, damit die Lösung nicht schon nebeneinander "
+        f"liegt. `{OPTION_COPIES}` gibt es beim Domino nicht (jede Karte direkt hintereinander zerreißt die "
+        "Sätze); für mehrere Sätze die PDF mehrfach drucken. Domino druckt immer hochkant in zwei Spalten:"
+        "\n\n" + _grid_table(DOMINO) + "\n\n"
+        f"Ein Domino braucht mindestens {MIN_PAIRS} Paare. Steht eine Aufgabe oder Antwort doppelt da, "
+        "passen zwei Karten an dieselbe Stelle; das meldet Blattwerk als Warnung."
+    )
 
 
 def _views_section() -> str:
@@ -129,11 +182,12 @@ def _views_section() -> str:
     overview = preview_variant_label(DOCUMENT_TYPE_MATERIAL, PREVIEW_VARIANT_OVERVIEW)
     suffix = VIEW_FILE_SUFFIXES[PREVIEW_VARIANT_OVERVIEW]
     return (
-        f"## 7. Ansichten: {sheets} und {overview}\n\n"
+        f"## 8. Ansichten: {sheets} und {overview}\n\n"
         f"Die Vorschau schaltet zwischen **{sheets}** (zum Ausschneiden, wie gedruckt) und **{overview}** um "
         "(Tab-Taste oder Menü „Ansicht“). Die Übersicht ist das Blatt für die Lehrkraft: jede verschiedene "
         "Karte einmal, nummeriert und verkleinert, mit der Angabe, wie oft sie gedruckt wird, und darüber, "
-        "wie viele Karten auf wie viele Druckbögen kommen.\n\n"
+        "wie viele Karten auf wie viele Druckbögen kommen. Beim Domino zeigt sie die Lösungskette: alle "
+        "Karten in Kettenreihenfolge mit der Lösung jeder Aufgabe und der Nummer der nächsten Karte.\n\n"
         f"Im Export (Strg+E) wählt „Inhalt“ {labels} (Tasten {keys}). Die Übersicht "
         f"bekommt den Namenszusatz `{suffix}`, z. B. `karten.pdf` und `karten{suffix}.pdf`."
     )
@@ -178,23 +232,28 @@ def render_material_guide(catalog: MarkdownConventionCatalog) -> str:
         "Seite trennen gestrichelte Schnittlinien die Felder, am Blattrand gibt es keine Linie. "
         "Mit `kopien` wird jede Karte mehrmals direkt hintereinander gedruckt, z. B. "
         "`pro_seite: 12` und `kopien: 12` für einen vollen Bogen mit derselben Karte. Die letzte "
-        "Seite darf unvollständig sein. Schilder und Karten teilen dasselbe Raster:\n\n" + _grid_table(SCHILDER) + "\n\n"
+        "Seite darf unvollständig sein. Schilder und Karten teilen dasselbe Raster (Domino: Abschnitt 6):\n\n" + _grid_table(SCHILDER) + "\n\n"
         "Viele Drucker drucken die äußersten Millimeter des Blatts nicht. Bei kleinem `rand` können "
         "die äußeren Karten dort angeschnitten werden; dann `rand` etwas größer wählen.",
-        "## 6. Wie die Schriftgröße bestimmt wird\n\n"
+        _domino_section(),
+        "## 7. Wie die Schriftgröße bestimmt wird\n\n"
         "Blattwerk probiert für jedes Feld aus, wie groß der Text werden kann, ohne über den Rand "
         "zu laufen. Begrenzt wird das meist vom längsten einzelnen Wort (es muss in eine Zeile "
         "passen) oder bei langen Texten von der Höhe des Felds. Vorschau und PDF sind dabei identisch.",
         _views_section(),
-        "## 8. Meldungen\n\n"
+        "## 9. Meldungen\n\n"
         f"- `MBW001`: `{KIND_KEY}:` fehlt oder nennt keine bekannte Unterart (Fehler).\n"
         "- `MBW002`: Das Dokument enthält keinen Inhalt (Fehler).\n"
         f"- `MBW003`: Leerer Abschnitt – meist ein doppeltes oder abschließendes `{SEPARATOR}`.\n"
         "- `MBW004`: Ungültiger Wert einer Option im Frontmatter.\n"
         "- `MBW005`: Option, die die gewählte Unterart nicht kennt.\n"
         "- `MBW006`: Das Dokument enthält Formeln. Vorschau und PDF setzen sie auch ohne Internet; nur eine "
-        "exportierte HTML-Datei braucht beim Öffnen Internet (erscheint nur beim HTML-Export).",
-        "## 9. Alte Schilder-Dateien (`.sbw`) umstellen\n\n"
+        "exportierte HTML-Datei braucht beim Öffnen Internet (erscheint nur beim HTML-Export).\n"
+        f"- `MBW007`: Aus einer Zeile oder einem Block wird kein Domino-Paar (kein oder mehr als ein "
+        f"`{PAIR_SEPARATOR}`, leere Hälfte, mehrere `{BLOCK_SEPARATOR}`) (Fehler).\n"
+        f"- `MBW008`: Weniger als {MIN_PAIRS} Domino-Paare (Fehler).\n"
+        "- `MBW009`: Eine Domino-Aufgabe oder -Antwort kommt doppelt vor.",
+        "## 10. Alte Schilder-Dateien (`.sbw`) umstellen\n\n"
         "Die Endung `.sbw` gibt es nicht mehr; Schilder sind jetzt Material mit "
         f"`{KIND_KEY}: {SCHILDER.id}`. Öffnet man eine `.sbw` in Blattwerk, bietet eine Leiste über der "
         "Vorschau die Umstellung an („Jetzt migrieren“, danach „Rückgängig“). Ganze Ordner stellt "

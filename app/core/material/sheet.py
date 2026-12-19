@@ -6,7 +6,9 @@
 * **Kopien:** `expand_copies` wiederholt jede Karte `kopien`-mal direkt
   hintereinander; erst hier, damit Diagnosen auf die Quellstelle zeigen.
 * **Felder:** Jede Karte trägt ihre Felder (`Face`) als `div.karte-feld` mit
-  dem Innenabstand `rand`; darin steht genau ein `div.fit-text`.
+  dem Innenabstand `rand`; darin steht genau ein `div.fit-text`. Mehrere
+  Felder stehen nebeneinander, getrennt durch eine durchgezogene Linie
+  (`FACE_DIVIDER`, Domino); jedes Feld bekommt seine eigene Schriftgröße.
 
 **Warum das Auto-Fit im Browser läuft und nicht in Python:** Die größte
 passende Schriftgröße hängt davon ab, wo der Browser umbricht. Eine
@@ -44,6 +46,8 @@ from .options import ORIENTATIONS, KindLayout, MaterialOptions, grid_shape
 
 PAGE_MM = {"hoch": (210, 297), "quer": (297, 210)}
 CUT_LINE = "0.3mm dashed #888"
+FACE_DIVIDER = "0.4mm solid #000"
+"""Durchgezogene Linie zwischen zwei Feldern einer Karte (Domino-Mitte); wird nicht geschnitten."""
 
 _STYLESHEET = """
 @page {{ size: A4 {page_orientation}; margin: 0; }}
@@ -67,6 +71,7 @@ _FIELD_CSS = """
     font-family: Arial, "Segoe UI", sans-serif; font-weight: {weight};
     line-height: 1.2; overflow-wrap: normal; word-break: keep-all; hyphens: none;
 }}
+.karte-feld + .karte-feld {{ border-left: {divider}; }}
 .fit-text--block {{ width: auto; max-width: 100%; text-align: left; }}
 .fit-text p, .fit-text ul, .fit-text ol {{ margin: 0.25em 0 0 0; }}
 .fit-text > :first-child {{ margin-top: 0; }}
@@ -83,16 +88,25 @@ _FIT_SCRIPT = """<script>
   var uniform = %s;
   function fit() {
   var texts = Array.prototype.slice.call(document.querySelectorAll('.fit-text'));
+  // Maße subpixelgenau (getBoundingClientRect): clientWidth/offsetWidth sind
+  // gerundete Ganzzahlen, die Felder aus mm nicht -- ein Feld mit voller Breite
+  // galt sonst je nach Raster nie als passend und fiel auf die kleinste Größe.
   function contentBox(box) {
     var cs = window.getComputedStyle(box);
+    var rect = box.getBoundingClientRect();
+    function sum(a, b, c, d) { return parseFloat(cs[a]) + parseFloat(cs[b]) + parseFloat(cs[c]) + parseFloat(cs[d]); }
     return {
-      w: box.clientWidth - parseFloat(cs.paddingLeft) - parseFloat(cs.paddingRight),
-      h: box.clientHeight - parseFloat(cs.paddingTop) - parseFloat(cs.paddingBottom)
+      w: rect.width - sum('paddingLeft', 'paddingRight', 'borderLeftWidth', 'borderRightWidth'),
+      h: rect.height - sum('paddingTop', 'paddingBottom', 'borderTopWidth', 'borderBottomWidth')
     };
   }
   function fits(el) {
     var inner = contentBox(el.parentNode);
-    return el.scrollWidth <= el.clientWidth && el.offsetWidth <= inner.w && el.scrollHeight <= inner.h;
+    var rect = el.getBoundingClientRect();
+    // scrollWidth > clientWidth: ein Wort ragt seitlich heraus (keep-all);
+    // scrollHeight fängt Inhalt, der unten aus dem Kasten ragt (ganze px, daher +1).
+    return el.scrollWidth <= el.clientWidth && rect.width <= inner.w + 0.5
+      && rect.height <= inner.h + 0.5 && el.scrollHeight <= inner.h + 1;
   }
   var sizes = texts.map(function (el) {
     var lo = 4, hi = 2000;
@@ -184,7 +198,9 @@ def field_stylesheet(margin_mm: float, options: MaterialOptions) -> str:
         options: Optionen (Schriftstärke `fett`, Buchstabenliste).
     """
     weight = "bold" if options.fett else "normal"
-    field_css = _FIELD_CSS.format(margin=f"{margin_mm:g}", weight=weight, gap_class=CELL_GAP_CLASS)
+    field_css = _FIELD_CSS.format(
+        margin=f"{margin_mm:g}", weight=weight, gap_class=CELL_GAP_CLASS, divider=FACE_DIVIDER
+    )
     return field_css + letter_list_css(options.buchstabenliste)
 
 

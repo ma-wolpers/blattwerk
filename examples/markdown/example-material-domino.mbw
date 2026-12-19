@@ -1,0 +1,33 @@
+---
+document_type: material
+art: domino
+Titel: Beispiel Domino – Runden
+pro_seite: 12
+mischen: 1
+---
+
+2,349 auf Zehntel | 2,3
+4,96 auf Ganze | 5
+0,451 auf Zehntel | 0,5
+12,75 auf Zehntel | 12,8
+3,04 auf Ganze | 3
+7,5 auf Ganze | 8
+0,05 auf Zehntel | 0,1
+9,99 auf Zehntel | 10,0
+1,449 auf Hundertstel | 1,45
+
+---
+
+**Runde** $\frac{7}{4}$ auf Ganze.
+--
+2
+
+---
+
+Eine Zahl wird auf Zehntel gerundet:
+- Ziffer danach 0-4: **abrunden**
+- Ziffer danach 5-9: **aufrunden**
+
+Wie heißt $6{,}35$ gerundet?
+--
+6,4

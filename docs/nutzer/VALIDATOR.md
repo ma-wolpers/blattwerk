@@ -276,8 +276,11 @@ Validator macht sichtbar, was er stillschweigend ueberspringt oder ersetzt. Die 
 - `MBW001` (error): `art:` fehlt oder nennt keine bekannte Unterart (`app/core/material/kinds.py`); ohne Unterart wird nichts gerendert.
 - `MBW002` (error): Das Dokument enthaelt keinen Abschnitt.
 - `MBW003` (warning): Auf einen `---`-Trenner folgt ein leerer Abschnitt (doppelter oder abschliessender Trenner); mit Zeilennummer des Trenners.
-- `MBW004` (warning): Ungueltiger Wert fuer `ausrichtung`, `fett`, `schriftgroesse`, `pro_seite`, `kopien` oder `rand` (0-80 mm) -- es gilt der Standardwert der Unterart.
+- `MBW004` (warning): Ungueltiger Wert fuer `ausrichtung`, `fett`, `schriftgroesse`, `pro_seite`, `kopien`, `rand` oder `mischen` (0-80 mm) -- es gilt der Standardwert der Unterart.
 - `MBW005` (warning): Option, die die gewaehlte Unterart nicht kennt; sie wird ignoriert.
+- `MBW007` (error, Domino): Zeile oder Block, aus dem kein Paar wird -- kein oder mehr als ein `|` (ausserhalb von Formeln, `\|` zaehlt nicht), leere Haelfte, mehrere `--`-Zeilen; mit Zeilennummer.
+- `MBW008` (error, Domino): weniger als drei Paare.
+- `MBW009` (warning, Domino): Aufgabe oder Antwort steht schon in einem frueheren Paar -- die Kette waere mehrdeutig; mit Zeilennummer des zweiten Vorkommens.
 - `MBW006` (warning): Dokument enthaelt `$...$`/`$$...$$`-Formel-Syntax -- Vorschau und PDF setzen Formeln auch ohne Internet; eine exportierte HTML-Datei laedt MathJax beim Oeffnen von einem CDN (einmal pro Dokument, an der ersten Formel; erscheint nur beim HTML-Export, wie `MJ001`/`KZF160`).
 
 ## Blocking-Regel

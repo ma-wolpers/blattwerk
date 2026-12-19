@@ -14,10 +14,9 @@ from dataclasses import dataclass
 
 from ..blatt_validator_specs import FrontmatterFieldSpec
 from ..blatt_validator_types import BuildDiagnostic
-from . import kind_text, overview
+from . import kind_domino, kind_text, overview
 from .model import Card, Section
 from .options import (
-    ALL_OPTIONS,
     FONT_SIZE_MODES,
     OPTION_BOLD,
     OPTION_COPIES,
@@ -25,6 +24,7 @@ from .options import (
     OPTION_MARGIN,
     OPTION_ORIENTATION,
     OPTION_PER_PAGE,
+    OPTION_SHUFFLE,
     ORIENTATIONS,
     KindLayout,
     MaterialOptions,
@@ -35,6 +35,16 @@ KIND_KEY = "art"
 
 GRID_PORTRAIT = {1: (1, 1), 2: (1, 2), 4: (2, 2), 6: (2, 3), 8: (2, 4), 9: (3, 3), 12: (3, 4), 16: (4, 4)}
 """Raster (Spalten, Zeilen) je Anzahl für hochkant, gemeinsam für Schilder und Karten."""
+
+GRID_DOMINO = {count: (2, count // 2) for count in (8, 10, 12, 14, 16)}
+"""Domino: immer zwei Spalten hochkant -- die Karten sind breit, weil zwei Hälften nebeneinander stehen."""
+
+TEXT_OPTIONS = (OPTION_ORIENTATION, OPTION_BOLD, OPTION_FONT_SIZE, OPTION_PER_PAGE, OPTION_COPIES, OPTION_MARGIN)
+"""Optionen der Textkarten (Schilder, Karten)."""
+
+DOMINO_OPTIONS = (OPTION_BOLD, OPTION_FONT_SIZE, OPTION_PER_PAGE, OPTION_MARGIN, OPTION_SHUFFLE)
+"""Optionen des Dominos: ohne `ausrichtung` (immer hochkant, `GRID_DOMINO`) und ohne
+`kopien` (Kopien je Karte zerrissen die Sätze; mehrere Sätze = PDF mehrfach drucken)."""
 
 
 @dataclass(frozen=True)
@@ -68,7 +78,7 @@ SCHILDER = MaterialKind(
     id="schilder",
     label="Schilder",
     description="Ein Schild pro Abschnitt, Text mittig und so groß wie möglich.",
-    options=ALL_OPTIONS,
+    options=TEXT_OPTIONS,
     layout=KindLayout(
         per_page_choices=tuple(GRID_PORTRAIT),
         portrait_grid=GRID_PORTRAIT,
@@ -86,7 +96,7 @@ KARTEN = MaterialKind(
     id="karten",
     label="Karten",
     description="Kartenbogen zum Ausschneiden: ein Abschnitt pro Karte, mehrere Karten pro Seite, normale Schrift.",
-    options=ALL_OPTIONS,
+    options=TEXT_OPTIONS,
     layout=KindLayout(
         per_page_choices=tuple(GRID_PORTRAIT),
         portrait_grid=GRID_PORTRAIT,
@@ -101,7 +111,25 @@ KARTEN = MaterialKind(
 )
 """Gleiche Kartenbildung wie `SCHILDER` (`kind_text`), andere Standardwerte."""
 
-KINDS: tuple[MaterialKind, ...] = (SCHILDER, KARTEN)
+DOMINO = MaterialKind(
+    id="domino",
+    label="Domino",
+    description="Aufgabe-Antwort-Paare werden zu einer geschlossenen Kette aus zweigeteilten Karten gemischt.",
+    options=DOMINO_OPTIONS,
+    layout=KindLayout(
+        per_page_choices=tuple(GRID_DOMINO),
+        portrait_grid=GRID_DOMINO,
+        default_per_page=12,
+        default_bold=False,
+        default_margin_mm=4.0,
+        default_grid_margin_mm=4.0,
+    ),
+    build_cards=kind_domino.build_cards,
+    inspect=kind_domino.inspect,
+    overview=kind_domino.overview_html,
+)
+
+KINDS: tuple[MaterialKind, ...] = (SCHILDER, KARTEN, DOMINO)
 KIND_IDS: tuple[str, ...] = tuple(kind.id for kind in KINDS)
 _KINDS_BY_ID = {kind.id: kind for kind in KINDS}
 
@@ -143,6 +171,7 @@ def frontmatter_fields(kind: MaterialKind | None) -> tuple[FrontmatterFieldSpec,
         ),
         OPTION_COPIES: FrontmatterFieldSpec(OPTION_COPIES, "scalar_nonempty", None, 1, True),
         OPTION_MARGIN: FrontmatterFieldSpec(OPTION_MARGIN, "scalar_nonempty", None, None, True),
+        OPTION_SHUFFLE: FrontmatterFieldSpec(OPTION_SHUFFLE, "scalar_nonempty", None, 1, True),
     }
     fields.extend(specs[name] for name in kind.options)
     return tuple(fields)

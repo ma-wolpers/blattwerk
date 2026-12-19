@@ -46,11 +46,11 @@ class Card:
 
     Attributes:
         faces: Die Textfelder der Karte nebeneinander. Ein Feld füllt die
-            ganze Karte (Schilder, Karten).
+            ganze Karte (Schilder, Karten); zwei Felder teilen sie mit einer
+            durchgezogenen Linie (Domino).
 
-    `BAUSTELLE(material-karte)`: zwei Felder mit Trennlinie (Domino),
-    Rückseite (Memory) und Kartenstil (Ampelkarten) kommen mit ihren
-    Unterarten dazu.
+    `BAUSTELLE(material-karte)`: Rückseite (Memory) und Kartenstil
+    (Ampelkarten) kommen mit ihren Unterarten dazu.
     """
 
     faces: tuple[Face, ...]

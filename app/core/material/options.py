@@ -20,8 +20,17 @@ OPTION_MARGIN = "rand"
 OPTION_FONT_SIZE = "schriftgroesse"
 OPTION_PER_PAGE = "pro_seite"
 OPTION_COPIES = "kopien"
-ALL_OPTIONS = (OPTION_ORIENTATION, OPTION_BOLD, OPTION_FONT_SIZE, OPTION_PER_PAGE, OPTION_COPIES, OPTION_MARGIN)
-"""Alle Gestaltungsoptionen in Vorlagen- und Anleitungsreihenfolge."""
+OPTION_SHUFFLE = "mischen"
+ALL_OPTIONS = (
+    OPTION_ORIENTATION,
+    OPTION_BOLD,
+    OPTION_FONT_SIZE,
+    OPTION_PER_PAGE,
+    OPTION_COPIES,
+    OPTION_MARGIN,
+    OPTION_SHUFFLE,
+)
+"""Alle Gestaltungsoptionen in Vorlagen- und Anleitungsreihenfolge; welche eine Unterart kennt, sagt `MaterialKind.options`."""
 
 ORIENTATIONS = ("hoch", "quer")
 FONT_SIZE_MODES = ("einheitlich", "maximal")
@@ -29,6 +38,8 @@ BOOL_TRUE = ("ja", "true", "1", "an")
 BOOL_FALSE = ("nein", "false", "0", "aus")
 MAX_MARGIN_MM = 80.0
 MAX_COPIES = 100
+DEFAULT_SHUFFLE = 1
+MAX_SHUFFLE = 9999
 
 
 @dataclass(frozen=True)
@@ -73,6 +84,9 @@ class MaterialOptions:
         pro_seite: Karten pro A4-Seite, einer der Werte aus
             `KindLayout.per_page_choices`.
         kopien: Wie oft jede Karte hintereinander gedruckt wird (1..`MAX_COPIES`).
+        mischen: Startwert der Zufallsreihenfolge (1..`MAX_SHUFFLE`), z. B.
+            für die Domino-Kette: gleiche Zahl = gleiches Ergebnis, damit
+            Vorschau und Export übereinstimmen.
         buchstabenliste: Schreibweise von Buchstabenlisten („a)“/„a.“). Kommt
             nicht aus dem Frontmatter, sondern aus der App-Einstellung
             (`material.settings`); `render_material_html` setzt sie.
@@ -84,6 +98,7 @@ class MaterialOptions:
     schriftgroesse: str
     pro_seite: int
     kopien: int
+    mischen: int = DEFAULT_SHUFFLE
     buchstabenliste: str = DEFAULT_LETTER_LIST_STYLE
 
 
@@ -155,6 +170,9 @@ def _parse_option(name: str, value: object, layout: KindLayout):
         return count if count in layout.per_page_choices else None
     if name == OPTION_COPIES:
         return parse_copies_option(value)
+    if name == OPTION_SHUFFLE:
+        seed = parse_int_option(value)
+        return seed if seed is not None and 1 <= seed <= MAX_SHUFFLE else None
     raise KeyError(name)
 
 
@@ -167,6 +185,7 @@ def allowed_values_text(name: str, layout: KindLayout) -> str:
         OPTION_MARGIN: f"Zahl in mm von 0 bis {MAX_MARGIN_MM:g}",
         OPTION_PER_PAGE: ", ".join(str(count) for count in layout.per_page_choices),
         OPTION_COPIES: f"ganze Zahl von 1 bis {MAX_COPIES}",
+        OPTION_SHUFFLE: f"ganze Zahl von 1 bis {MAX_SHUFFLE}",
     }
     return texts[name]
 
@@ -199,6 +218,7 @@ def resolve_options(meta: Mapping, layout: KindLayout, allowed: tuple[str, ...])
         schriftgroesse=value(OPTION_FONT_SIZE, FONT_SIZE_MODES[0]),
         pro_seite=per_page,
         kopien=value(OPTION_COPIES, 1),
+        mischen=value(OPTION_SHUFFLE, DEFAULT_SHUFFLE),
     )
 
 

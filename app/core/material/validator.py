@@ -16,7 +16,14 @@ nicht unbemerkt bleibt, meldet dieser Validator:
   (`document_diagnostics.HTML_EXPORT_ONLY_CODES`). Einmal je Dokument, an der
   ersten Formel.
 
-Dazu kommen die Diagnosen der Unterart (`MaterialKind.inspect`). Die
+Dazu kommen die Diagnosen der Unterart (`MaterialKind.inspect`), beim Domino
+(`kind_domino.inspect`):
+
+* ``MBW007`` (Fehler): Zeile oder Block, aus dem kein Paar wird (kein oder
+  mehr als ein `|`, leere Hälfte, mehrere `--`).
+* ``MBW008`` (Fehler): weniger als drei Paare.
+* ``MBW009`` (Warnung): Aufgabe oder Antwort kommt doppelt vor -- die Kette
+  wäre mehrdeutig. Die
 Marker-Diagnosen (`document_type`, FM008-FM010) kommen wie bei allen Typen
 zusätzlich aus `document_semantics.marker_diagnostics`.
 """

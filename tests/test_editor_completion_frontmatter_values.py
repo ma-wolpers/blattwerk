@@ -2,6 +2,7 @@
 in `blatt_ui_editor_completion_context.py`.
 """
 
+from app.core.material.kinds import KIND_IDS
 from app.ui.blatt_ui_editor_completion_context import BlattwerkAppEditorCompletionContextMixin
 from editor_text_fake import FakeEditorText
 
@@ -70,7 +71,7 @@ def test_material_kind_value_completion_offers_all_kinds():
     context = editor._collect_editor_completion_context(auto=False)
 
     assert context is not None and context["kind"] == "frontmatter_value"
-    assert [item["label"] for item in context["suggestions"]] == ["karten", "schilder"]
+    assert [item["label"] for item in context["suggestions"]] == sorted(KIND_IDS)
 
 
 def test_material_option_values_follow_the_chosen_kind_in_numeric_order():
