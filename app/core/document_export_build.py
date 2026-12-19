@@ -18,9 +18,9 @@ from .help_cards_appendix import HELP_APPENDIX_NONE
 from .build_requests import WorksheetBuildRequest, build_worksheet_from_request
 from .document_preview_build import build_preview_images_for_document
 from .kurzentwurf_settings import resolve_kurzentwurf_runtime_options
-from .document_type_registry import PIPELINE_KURZENTWURF, PIPELINE_MARKDOWN, PIPELINE_SCHILD, spec_for_type
+from .document_type_registry import PIPELINE_KURZENTWURF, PIPELINE_MARKDOWN, PIPELINE_MATERIAL, spec_for_type
 from .plain_markdown_render import build_plain_markdown
-from .schild_render import build_schild
+from .material.render import build_material
 from .export_path_guardrails import ExportTargetPolicy, validate_export_output_path
 from .export_staging import staged_export
 
@@ -43,8 +43,8 @@ def export_document_pdf(
     policy = worksheet_request.target_policy
     if pipeline == PIPELINE_MARKDOWN:
         return build_plain_markdown(input_path, output_path.with_suffix(".pdf"), target_policy=policy)
-    if pipeline == PIPELINE_SCHILD:
-        return build_schild(input_path, output_path.with_suffix(".pdf"), target_policy=policy)
+    if pipeline == PIPELINE_MATERIAL:
+        return build_material(input_path, output_path.with_suffix(".pdf"), target_policy=policy)
     if pipeline == PIPELINE_KURZENTWURF:
         _ensure_supported_kurzentwurf_mode(include_solutions)
         return _export_kurzentwurf_pdf(
@@ -73,8 +73,8 @@ def export_document_html(
     policy = worksheet_request.target_policy
     if pipeline == PIPELINE_MARKDOWN:
         return build_plain_markdown(input_path, output_path.with_suffix(".html"), target_policy=policy)
-    if pipeline == PIPELINE_SCHILD:
-        return build_schild(input_path, output_path.with_suffix(".html"), target_policy=policy)
+    if pipeline == PIPELINE_MATERIAL:
+        return build_material(input_path, output_path.with_suffix(".html"), target_policy=policy)
     if pipeline == PIPELINE_KURZENTWURF:
         _ensure_supported_kurzentwurf_mode(include_solutions)
         return _export_kurzentwurf_html(

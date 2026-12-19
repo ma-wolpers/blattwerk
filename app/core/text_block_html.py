@@ -1,8 +1,8 @@
-"""Kurztext mit Absätzen, Listen und Leerzeilen als HTML (Kurzentwurf-Zellen, Schilder).
+"""Kurztext mit Absätzen, Listen und Leerzeilen als HTML (Kurzentwurf-Zellen, Material-Karten).
 
 Einziger Renderpfad für kurze, zeilenorientierte Texte außerhalb des
 `:::`-Blockdialekts: jede Kurzentwurf-Tabellenzelle (`kurzentwurf_runtime`)
-und jedes Schild (`schild_render`). Vorschau und PDF nutzen dasselbe HTML.
+und jedes Feld einer Material-Karte (`material.sheet`). Vorschau und PDF nutzen dasselbe HTML.
 Konvention wie im Arbeitsblatt:
 
 - einfacher Zeilenumbruch = `<br>` im selben Absatz,

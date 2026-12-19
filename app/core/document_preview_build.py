@@ -22,14 +22,14 @@ from .kurzentwurf_settings import resolve_kurzentwurf_runtime_options
 from .document_type_registry import (
     PIPELINE_KURZENTWURF,
     PIPELINE_MARKDOWN,
-    PIPELINE_SCHILD,
+    PIPELINE_MATERIAL,
     PREVIEW_VARIANT_EXPECTATION,
     PREVIEW_VARIANT_WORKSHEET,
     spec_for_type,
 )
 from .exam_expectation_horizon import build_expectation_horizon
 from .plain_markdown_render import build_plain_markdown
-from .schild_render import build_schild
+from .material.render import build_material
 
 
 def preview_environment_stamp() -> tuple:
@@ -101,8 +101,8 @@ def build_preview_images_for_document(
         return _build_kurzentwurf_preview_images(input_path, kurzentwurf_options=kurzentwurf_options)
     if pipeline == PIPELINE_MARKDOWN:
         return _build_html_pipeline_preview_images(input_path, build_plain_markdown)
-    if pipeline == PIPELINE_SCHILD:
-        return _build_html_pipeline_preview_images(input_path, build_schild)
+    if pipeline == PIPELINE_MATERIAL:
+        return _build_html_pipeline_preview_images(input_path, build_material)
 
     return _build_worksheet_preview_images(
         input_path,
@@ -168,8 +168,8 @@ def _build_worksheet_preview_images(
 def _build_html_pipeline_preview_images(input_path: Path, build) -> tuple[list[Image.Image], list[BuildDiagnostic]]:
     """Vorschau für Pipelines mit eigener `build(input, output.pdf)`-Funktion.
 
-    Genutzt von schlichtem Markdown (`build_plain_markdown`), den Schildern
-    (`build_schild`) und dem Erwartungshorizont
+    Genutzt von schlichtem Markdown (`build_plain_markdown`), dem Material
+    (`build_material`) und dem Erwartungshorizont
     (`_build_expectation_horizon_preview_images`): Die Vorschau ist die gerasterte
     Export-PDF, damit Vorschau und PDF garantiert identisch sind.
 
@@ -185,7 +185,7 @@ def _build_html_pipeline_preview_images(input_path: Path, build) -> tuple[list[I
 def _build_expectation_horizon_preview_images(input_path: Path) -> tuple[list[Image.Image], list[BuildDiagnostic]]:
     """Vorschau des Erwartungshorizonts: die gerasterte Export-PDF (`build_expectation_horizon`).
 
-    Gleiches Prinzip wie bei den Schildern (`_build_html_pipeline_preview_images`):
+    Gleiches Prinzip wie beim Material (`_build_html_pipeline_preview_images`):
     Vorschau und Export sind garantiert identisch. Die Hinweise des Horizonts
     (z. B. fehlende Teilpunkte) kommen als Diagnosen zurück; blockierende
     Fehler werfen wie beim Export einen `ValueError`.

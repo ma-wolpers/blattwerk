@@ -19,8 +19,6 @@ from ..core.completion_catalogs import (
     get_completion_block_type_detail,
     get_completion_block_types,
     get_completion_frontmatter_field_detail,
-    get_completion_frontmatter_field_values,
-    get_completion_frontmatter_value_detail,
     get_completion_operator_details,
     get_completion_operator_forms,
     get_completion_option_value_abbreviation_hints,
@@ -31,17 +29,6 @@ from ..core.completion_catalogs import (
 from ..storage.local_config_store import get_option_value_decay_scores
 from .blatt_ui_editor_frontmatter import BlattwerkAppEditorFrontmatterMixin
 
-_EDITOR_FRONTMATTER_KEYS = (
-    "Titel",
-    "Fach",
-    "Thema",
-    "show_student_header",
-    "show_document_header",
-    "mode",
-    "lochen",
-    "copyright",
-    "Stufe",
-)
 
 
 def _format_option_value_label(value: str, abbreviation_hints: dict[str, str]) -> str:
@@ -267,7 +254,7 @@ class BlattwerkAppEditorCompletionContextMixin(BlattwerkAppEditorFrontmatterMixi
                         "kind": "frontmatter_key",
                         "detail": get_completion_frontmatter_field_detail(field_name),
                     }
-                    for field_name in _EDITOR_FRONTMATTER_KEYS
+                    for field_name in self._editor_frontmatter_key_names()
                     if field_name.lower().startswith(key_prefix.lower())
                 ]
                 key_start = len(frontmatter_match.group(1))
@@ -392,33 +379,6 @@ class BlattwerkAppEditorCompletionContextMixin(BlattwerkAppEditorFrontmatterMixi
                 "block_type": block_type_norm,
                 "option_key": option_key_norm,
                 "detail": get_completion_option_value_detail(block_type_norm, option_key_norm, value),
-            }
-            for value in filtered
-        ]
-
-    def _build_frontmatter_value_suggestions(self, *, field_name: str, value_prefix: str):
-        """Builds value candidates for an enum-kind frontmatter field (`Stufe:`, `mode:`, `document_type:`, ...).
-
-        Mirrors `_build_option_value_suggestions`'s shape one level up, but
-        deliberately simpler -- no learned-ranking/abbreviation-style
-        catalog lookup, since those are specific to block options'
-        German/English concept catalogs (`work`/`action`/`align`/`hint`),
-        which frontmatter fields don't have. Any field the validator
-        doesn't know as `kind="enum"` (or an unknown field name) yields no
-        suggestions, matching `get_completion_frontmatter_field_values`'s
-        contract.
-        """
-
-        prefix_norm = str(value_prefix or "").strip().lower()
-        values = get_completion_frontmatter_field_values(field_name)
-        filtered = [value for value in values if value.lower().startswith(prefix_norm)]
-        return [
-            {
-                "label": value,
-                "insert_text": value,
-                "kind": "frontmatter_value",
-                "field_name": field_name,
-                "detail": get_completion_frontmatter_value_detail(field_name, value),
             }
             for value in filtered
         ]

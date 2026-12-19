@@ -68,7 +68,7 @@ So vermeiden wir Klebercode und Verwirrung.
 
 ## Feste Regeln fuer Dokumente
 
-- Welcher Dokumenttyp eine Datei ist, steht nur in der Dateiendung: `.abw` Arbeitsblatt, `.pbw` Praesentation, `.kbw` Klausur, `.ebw` Kurzentwurf, `.sbw` Schilder, `.md` schlichtes Markdown. Der Inhalt entscheidet das nie.
+- Welcher Dokumenttyp eine Datei ist, steht nur in der Dateiendung: `.abw` Arbeitsblatt, `.pbw` Praesentation, `.kbw` Klausur, `.ebw` Kurzentwurf, `.mbw` Material, `.md` schlichtes Markdown. Der Inhalt entscheidet das nie.
 - Der Eintrag `document_type` im Kopf ist nur eine Kontrolle. Passt er nicht zur Endung, gibt es eine Warnung, aber es gilt die Endung.
 - Ein Feld `mode` gibt es nicht mehr. Ob etwas als Folien gezeigt wird oder ohne Sozialform-Symbole, sagt die Typbeschreibung in `document_type_registry.py`. Ob die Loesung sichtbar ist, waehlt man in Vorschau und Export.
 - Bei einer unbekannten Endung fragt Blattwerk, ob es die Datei als Markdown lesen soll. Gespeichert wird dann nur eine neue `.md`-Datei.
@@ -96,14 +96,14 @@ Der Render-Schritt haengt vom Dokumenttyp ab (also von der Dateiendung):
 - Arbeitsblatt-/Loesungspfad fuer Arbeitsblaetter (`.abw`) und Klausuren (`.kbw`)
 - Folienpfad fuer Praesentationen (`.pbw`) mit Markersteuerung (z. B. Folienwechsel/Frame/Abschnitt)
 - Kurzentwurf-Pfad fuer die integrierte DSL-Runtime (`.ebw`)
-- Schilder-Pfad (`.sbw`) und schlichter Markdown-Pfad (`.md`)
+- Material-Pfad (`.mbw`) und schlichter Markdown-Pfad (`.md`)
 
 Zusatz im Kern:
 - Warntexte aufbereiten (`diagnostic_warnings.py`)
 - Typisierte Build-Anfragen (`build_requests.py`)
 - Dokumenttyp-Routing und Diagnostikadapter (`document_types.py`, `document_preview_build.py`, `document_export_build.py`, `document_diagnostics.py`)
 - Eingebettete Kurzentwurf-Runtime (`app/core/kurzentwurf_runtime`)
-- Schilder: eine Seite pro Schild, Text so groß wie möglich (`app/core/schild_render.py`, `schild_validator.py`)
+- Material: Druckbögen zum Ausschneiden; jede Datei nennt ihre Unterart (`art: schilder` …), die Unterarten stehen in einer Registry (`app/core/material/kinds.py`), alle teilen dieselbe Bogen-Engine (`app/core/material/sheet.py`)
 - Zentrale Inline-Formatierung -- fett/kursiv/unterstrichen/Hervorhebung/durchgestrichen/Hoch-/
   Tiefstellung/Code/Spoiler/Kommentar/Worterklärung (`app/core/inline_markup`); alle Renderpfade und der
   Editor lesen dieselbe Marker-Tabelle statt eigenen Code dafür zu besitzen

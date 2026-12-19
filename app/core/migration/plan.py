@@ -20,7 +20,7 @@ from dataclasses import asdict, dataclass, field
 from pathlib import Path
 
 from ..document_type_registry import spec_for_type
-from .classify import CLASSIFIER_VERSION, STATUS_SAFE, classify
+from .classify import CLASSIFIER_VERSION, LEGACY_SCHILD_SUFFIX, STATUS_SAFE, classify, is_migration_source
 from .fs_ops import (
     PLACEHOLDER_ATTRIBUTES,
     FileIdentity,
@@ -112,10 +112,12 @@ class PlanInvalid(Exception):
 
 
 def target_name(source_name: str, target_type: str) -> str:
-    """Zielname: Quellname ohne `.kwe.md` bzw. `.md` (ganzer Name, ohne Groß/Klein) plus Typ-Endung."""
+    """Zielname: Quellname ohne `.kwe.md`, `.sbw` bzw. `.md` (ganzer Name, ohne Groß/Klein) plus Typ-Endung."""
     lowered = source_name.lower()
-    stem = source_name[: -len(".kwe.md")] if lowered.endswith(".kwe.md") else source_name[: -len(".md")]
-    return stem + spec_for_type(target_type).extension
+    for suffix in (".kwe.md", LEGACY_SCHILD_SUFFIX, ".md"):
+        if lowered.endswith(suffix):
+            return source_name[: -len(suffix)] + spec_for_type(target_type).extension
+    raise ValueError(f"Keine Migrationsquelle: {source_name}")
 
 
 def _excluded(relative: str, patterns: tuple[str, ...]) -> bool:
@@ -128,7 +130,7 @@ def _excluded(relative: str, patterns: tuple[str, ...]) -> bool:
 
 
 def iter_candidates(root: Path, excludes: tuple[str, ...]):
-    """Liefert `(pfad, relativ, lstat)` aller `.md`-Kandidaten bzw. Skip-Gründe als `(pfad, relativ, grund)`."""
+    """Liefert `(pfad, relativ, lstat)` aller Kandidaten (`.md`, `.sbw`) bzw. Skip-Gründe als `(pfad, relativ, grund)`."""
     stack = [root]
     while stack:
         directory = stack.pop()
@@ -141,14 +143,14 @@ def iter_candidates(root: Path, excludes: tuple[str, ...]):
                 continue
             lstat_result = os.lstat(path)
             if is_link_or_reparse(path):
-                if entry.name.lower().endswith(".md"):
+                if is_migration_source(entry.name):
                     yield path, relative, SKIP_REPARSE
                 continue
             if is_hidden(path, lstat_result):
                 continue
             if entry.is_dir(follow_symlinks=False):
                 stack.append(path)
-            elif entry.name.lower().endswith(".md"):
+            elif is_migration_source(entry.name):
                 yield path, relative, lstat_result
 
 

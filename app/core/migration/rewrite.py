@@ -5,7 +5,9 @@ Für `sicher` (und nur dann) wird:
 * jede Top-Level-`mode`-Zeile entfernt (Nutzerentscheidung: auch
   `worksheet`/`solution`, weil `mode` nicht mehr existiert),
 * `document_type` auf den kanonischen Wert des Ziels gesetzt bzw. eingefügt,
-* bei einer Datei ganz ohne Frontmatter (nur `.kwe.md` möglich) ein
+* beim Ziel `material` (nur aus `.sbw`) die Pflicht-Unterart
+  `art: schilder` eingefügt, falls `art` fehlt -- `.sbw` waren immer Schilder,
+* bei einer Datei ganz ohne Frontmatter (`.kwe.md`, `.sbw`) ein
   Frontmatter angelegt.
 
 Sonst ändert sich nichts. Byte-Genauigkeit (BOM, Zeilenenden, fehlende
@@ -17,18 +19,28 @@ samt Verifikation; ist der Edit nicht sicher, wird die Datei nicht migriert
 from __future__ import annotations
 
 from ..document_semantics import DOCUMENT_TYPE_KEY
+from ..document_type_registry import DOCUMENT_TYPE_MATERIAL
 from ..frontmatter_edit import EditUnsafe, FrontmatterEditor
+from ..material.kinds import KIND_KEY, SCHILDER
 from .legacy_decode import legacy_keys_to_strip
 
-REWRITE_VERSION = 1
+REWRITE_VERSION = 2
+"""2: Ziel `material` bekommt `art: schilder`."""
 
 
 def rewrite_for_target(text: str, target_type: str) -> str:
-    """Liefert den migrierten Text oder wirft `EditUnsafe`."""
+    """Liefert den migrierten Text oder wirft `EditUnsafe`.
+
+    Args:
+        text: Ursprungstext der Quelldatei.
+        target_type: Kanonischer Zieltyp aus der Klassifikation.
+    """
     editor = FrontmatterEditor(text)
     editor.ensure_frontmatter()
     for key in legacy_keys_to_strip():
         editor.remove_key(key)
+    if target_type == DOCUMENT_TYPE_MATERIAL and not editor.has_key(KIND_KEY):
+        editor.set_scalar(KIND_KEY, SCHILDER.id)
     editor.set_scalar(DOCUMENT_TYPE_KEY, target_type)
     return editor.result()
 

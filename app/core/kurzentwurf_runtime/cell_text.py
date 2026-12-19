@@ -12,7 +12,7 @@ Konvention (analog Arbeitsblatt/`nl2br`):
 Hier liegt nur die Kurzentwurf-eigene Label-Logik. Der harte Umbruch
 (`ends_with_hard_break`/`strip_hard_break`) und die Absatz-/Listen-Erzeugung
 (`render_cell_text`) liegen im neutralen `app/core/text_block_html.py`, das
-auch Schilder nutzen; das Label eines `ant<`-Blocks setzt `activity_cell`.
+auch Material-Karten nutzen; das Label eines `ant<`-Blocks setzt `activity_cell`.
 """
 
 from __future__ import annotations

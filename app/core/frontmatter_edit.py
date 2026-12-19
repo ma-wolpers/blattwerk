@@ -183,6 +183,15 @@ class FrontmatterEditor:
         prefix = BOM if has_bom else ""
         self._text = f"{prefix}---{ending}---{ending}{head}"
 
+    def has_key(self, name: str) -> bool:
+        """Ob der aktuelle Zwischenstand einen Top-Level-Eintrag `name` hat.
+
+        Raises:
+            EditUnsafe: ohne Frontmatter (vorher `ensure_frontmatter` aufrufen).
+        """
+        _bounds, entries = self._entries()
+        return any(entry.key == name for entry in entries)
+
     def remove_key(self, name: str, when: Callable[[object], bool] = lambda _value: True) -> bool:
         """Entfernt den Top-Level-Eintrag `name`, wenn `when(wert)` zutrifft.
 

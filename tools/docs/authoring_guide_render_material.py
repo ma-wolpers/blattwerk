@@ -1,0 +1,172 @@
+"""Rendert die Material-Anleitung (`docs/nutzer/ANLEITUNG_MATERIAL.md`).
+
+Material (`.mbw`) hat keinen Blockdialekt, deshalb steht die Prosa hier
+direkt statt in `authoring_guide_prose.PROSE_SECTIONS`. Alle *Fakten* --
+Unterarten, erlaubte Werte, Standardwerte, Raster, Schnellstart -- kommen aus
+dem Code (`material.kinds`, `material.options`, `document_type_templates`),
+damit die Anleitung nicht veralten kann: `generate_authoring_guides.py
+--check` schlägt an, sobald sich dort etwas ändert.
+"""
+
+from __future__ import annotations
+
+from app.core.document_type_registry import DOCUMENT_TYPE_MATERIAL
+from app.core.document_type_templates import build_new_document_content
+from app.core.markdown_conventions import MarkdownConventionCatalog
+from app.core.material.kinds import KIND_KEY, KINDS, SCHILDER, MaterialKind
+from app.core.material.options import (
+    ALL_OPTIONS,
+    FONT_SIZE_MODES,
+    OPTION_BOLD,
+    OPTION_COPIES,
+    OPTION_FONT_SIZE,
+    OPTION_MARGIN,
+    OPTION_ORIENTATION,
+    OPTION_PER_PAGE,
+    ORIENTATIONS,
+    allowed_values_text,
+    grid_shape,
+    resolve_options,
+)
+from app.core.material.source import SEPARATOR
+
+from authoring_guide_render_shared import _AUTOGEN_HEADER, _fenced
+
+_EFFECTS = {
+    OPTION_ORIENTATION: "A4 hochkant oder quer.",
+    OPTION_BOLD: "Schrift fett oder normal.",
+    OPTION_FONT_SIZE: "`einheitlich`: alle Felder gleich groß – so groß, dass auch das längste passt. "
+    "`maximal`: jedes Feld für sich so groß wie möglich.",
+    OPTION_PER_PAGE: "Karten pro A4-Seite (siehe Abschnitt 5).",
+    OPTION_COPIES: "Wie oft jede Karte hintereinander gedruckt wird.",
+    OPTION_MARGIN: "Abstand zwischen Text und Kartenrand auf allen Seiten (bei einer Karte pro Seite der Blattrand).",
+}
+"""Wirkung je Option (redaktionell); die Werte selbst kommen aus `material.options`."""
+
+
+def _code_values(values: tuple[str, ...]) -> str:
+    """Formatiert Werte als `a` / `b` (ein `|` bräche die Tabelle)."""
+    return " / ".join(f"`{value}`" for value in values)
+
+
+def _option_values(name: str, kind: MaterialKind) -> str:
+    """Erlaubte Werte einer Option für die Tabelle."""
+    if name == OPTION_ORIENTATION:
+        return _code_values(ORIENTATIONS)
+    if name == OPTION_FONT_SIZE:
+        return _code_values(FONT_SIZE_MODES)
+    if name == OPTION_BOLD:
+        return _code_values(("ja", "nein"))
+    if name == OPTION_PER_PAGE:
+        return _code_values(tuple(str(count) for count in kind.layout.per_page_choices))
+    return allowed_values_text(name, kind.layout)
+
+
+def _default_text(name: str, kind: MaterialKind) -> str:
+    """Standardwert einer Option für eine Unterart, aus `resolve_options` ohne Frontmatter."""
+    defaults = resolve_options({}, kind.layout, kind.options)
+    if name == OPTION_MARGIN:
+        layout = kind.layout
+        if layout.default_per_page == 1 and layout.default_margin_mm != layout.default_grid_margin_mm:
+            return f"`{layout.default_margin_mm:g}`, bei mehreren pro Seite `{layout.default_grid_margin_mm:g}`"
+        return f"`{defaults.rand_mm:g}`"
+    value = {
+        OPTION_ORIENTATION: defaults.ausrichtung,
+        OPTION_BOLD: "ja" if defaults.fett else "nein",
+        OPTION_FONT_SIZE: defaults.schriftgroesse,
+        OPTION_PER_PAGE: defaults.pro_seite,
+        OPTION_COPIES: defaults.kopien,
+    }[name]
+    return f"`{value}`"
+
+
+def _kinds_table() -> str:
+    """Tabelle der Unterarten (`art:`-Wert, Name, Zweck) aus der Registry."""
+    rows = "\n".join(f"| `{kind.id}` | {kind.label} | {kind.description} |" for kind in KINDS)
+    return f"| `{KIND_KEY}:` | Unterart | Wofür |\n| --- | --- | --- |\n" + rows
+
+
+def _options_table() -> str:
+    """Optionen mit Werten und je Unterart einer Spalte für den Standardwert.
+
+    Gilt eine Option für eine Unterart nicht, steht dort „–“ (der Validator
+    meldet sie dann mit `MBW005`).
+    """
+    header = "| Option | Werte | " + " | ".join(f"Standard {kind.label}" for kind in KINDS) + " | Wirkung |\n"
+    header += "| --- | --- | " + " | ".join("---" for _kind in KINDS) + " | --- |\n"
+    rows = []
+    for name in ALL_OPTIONS:
+        first = next(kind for kind in KINDS if name in kind.options)
+        defaults = " | ".join(_default_text(name, kind) if name in kind.options else "–" for kind in KINDS)
+        rows.append(f"| `{name}` | {_option_values(name, first)} | {defaults} | {_EFFECTS[name]} |")
+    return header + "\n".join(rows)
+
+
+def _grid_table(kind: MaterialKind) -> str:
+    """Tabelle Anzahl → Raster hochkant/quer einer Unterart, berechnet über `grid_shape`."""
+    rows = []
+    for count in kind.layout.per_page_choices:
+        meta = {OPTION_PER_PAGE: count}
+        portrait = grid_shape(resolve_options(meta, kind.layout, kind.options), kind.layout)
+        landscape = grid_shape(resolve_options({**meta, OPTION_ORIENTATION: "quer"}, kind.layout, kind.options), kind.layout)
+        rows.append(f"| `{count}` | {portrait[0]} × {portrait[1]} | {landscape[0]} × {landscape[1]} |")
+    return "| `pro_seite` | hoch (Spalten × Zeilen) | quer (Spalten × Zeilen) |\n| --- | --- | --- |\n" + "\n".join(rows)
+
+
+def render_material_guide(catalog: MarkdownConventionCatalog) -> str:
+    """Rendert die Material-Anleitung, deterministisch.
+
+    Args:
+        catalog: Wird nicht gebraucht (Material nutzt keine Katalogfakten);
+            Signatur wie bei den anderen Anleitungs-Renderern.
+    """
+    del catalog
+    example = build_new_document_content(DOCUMENT_TYPE_MATERIAL, {})
+    sections = [
+        "# Material erstellen\n\n"
+        "Ein Material-Dokument (`.mbw`) erzeugt Druckbögen zum Ausschneiden. Jedes Material-Dokument "
+        f"hat eine **Unterart**, die im Frontmatter unter `{KIND_KEY}:` steht und Pflicht ist. Ohne "
+        "gültige Unterart wird nichts gedruckt. (Nicht zu verwechseln mit dem Block `:::material` "
+        "in Arbeitsblättern.)",
+        "## 1. Schnellstart\n\n" + _fenced(example),
+        "## 2. Unterarten\n\n" + _kinds_table(),
+        "## 3. Abschnitte trennen und formatieren\n\n"
+        f"Abschnitte werden durch eine Zeile getrennt, die nur `{SEPARATOR}` enthält. Leerzeilen um "
+        "den Trenner sind egal. Bei Schildern ist jeder Abschnitt ein Schild. Ein Zeilenumbruch "
+        "*innerhalb* eines Abschnitts bleibt als Umbruch erhalten; sonst bricht Blattwerk nur zwischen "
+        "Wörtern um – Wörter werden nie getrennt.\n\n"
+        "Der Text kennt dieselbe Formatierung wie eine Kurzentwurf-Zelle: `**fett**`, `*kursiv*`, "
+        "`==markiert==` usw., eine Zeile mit `- ` am Anfang ist ein Aufzählungspunkt, `1.` oder `a)` "
+        "beginnen eine nummerierte Liste, eine Leerzeile beginnt einen neuen Absatz mit Abstand, "
+        "`%% … %%` ist ein Kommentar, der nicht gedruckt wird. Reiner Text steht mittig; ein Feld "
+        "mit Liste steht linksbündig als Block in der Mitte. Formeln (`$…$`) werden noch nicht "
+        "gesetzt und erscheinen wörtlich.",
+        "## 4. Optionen im Frontmatter\n\n" + _options_table() + "\n\n"
+        "Ungültige Werte gelten als Standardwert und werden gemeldet (`MBW004`).",
+        "## 5. Mehrere Karten pro Seite\n\n"
+        "Mit `pro_seite` teilt Blattwerk jede A4-Seite in gleich große Felder. Ab zwei Karten pro "
+        "Seite trennen gestrichelte Schnittlinien die Felder, am Blattrand gibt es keine Linie. "
+        "Mit `kopien` wird jede Karte mehrmals direkt hintereinander gedruckt, z. B. "
+        "`pro_seite: 12` und `kopien: 12` für einen vollen Bogen mit derselben Karte. Die letzte "
+        "Seite darf unvollständig sein.\n\n" + _grid_table(SCHILDER) + "\n\n"
+        "Viele Drucker drucken die äußersten Millimeter des Blatts nicht. Bei kleinem `rand` können "
+        "die äußeren Karten dort angeschnitten werden; dann `rand` etwas größer wählen.",
+        "## 6. Wie die Schriftgröße bestimmt wird\n\n"
+        "Blattwerk probiert für jedes Feld aus, wie groß der Text werden kann, ohne über den Rand "
+        "zu laufen. Begrenzt wird das meist vom längsten einzelnen Wort (es muss in eine Zeile "
+        "passen) oder bei langen Texten von der Höhe des Felds. Vorschau und PDF sind dabei identisch.",
+        "## 7. Meldungen\n\n"
+        f"- `MBW001`: `{KIND_KEY}:` fehlt oder nennt keine bekannte Unterart (Fehler).\n"
+        "- `MBW002`: Das Dokument enthält keinen Inhalt (Fehler).\n"
+        f"- `MBW003`: Leerer Abschnitt – meist ein doppeltes oder abschließendes `{SEPARATOR}`.\n"
+        "- `MBW004`: Ungültiger Wert einer Option im Frontmatter.\n"
+        "- `MBW005`: Option, die die gewählte Unterart nicht kennt.",
+        "## 8. Alte Schilder-Dateien (`.sbw`) umstellen\n\n"
+        "Die Endung `.sbw` gibt es nicht mehr; Schilder sind jetzt Material mit "
+        f"`{KIND_KEY}: {SCHILDER.id}`. Öffnet man eine `.sbw` in Blattwerk, bietet eine Leiste über der "
+        "Vorschau die Umstellung an („Jetzt migrieren“, danach „Rückgängig“). Ganze Ordner stellt "
+        "`python tools/migrate_file_extensions.py --root <Ordner>` um (erst Probelauf, dann mit "
+        "`--write --run <Lauf>`; `--undo` macht es rückgängig). Dabei ändert sich nur das Frontmatter "
+        f"(`document_type: material`, `{KIND_KEY}: {SCHILDER.id}`) und die Endung.",
+    ]
+    return _AUTOGEN_HEADER + "\n\n" + "\n\n".join(sections) + "\n"

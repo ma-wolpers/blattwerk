@@ -36,12 +36,12 @@ DOCUMENT_TYPE_WORKSHEET = "worksheet"
 DOCUMENT_TYPE_PRESENTATION = "presentation"
 DOCUMENT_TYPE_EXAM = "exam"
 DOCUMENT_TYPE_KURZENTWURF = "kurzentwurf"
-DOCUMENT_TYPE_SCHILD = "schild"
+DOCUMENT_TYPE_MATERIAL = "material"
 DOCUMENT_TYPE_MARKDOWN = "markdown"
 
 PIPELINE_WORKSHEET = "worksheet"
 PIPELINE_KURZENTWURF = "kurzentwurf"
-PIPELINE_SCHILD = "schild"
+PIPELINE_MATERIAL = "material"
 PIPELINE_MARKDOWN = "markdown"
 
 PREVIEW_VARIANT_WORKSHEET = "worksheet"
@@ -213,14 +213,14 @@ DOCUMENT_TYPE_SPECS: tuple[DocumentTypeSpec, ...] = (
         marker_required=True,
     ),
     DocumentTypeSpec(
-        id=DOCUMENT_TYPE_SCHILD,
-        extension=".sbw",
-        label="Schilder",
-        pipeline=PIPELINE_SCHILD,
+        id=DOCUMENT_TYPE_MATERIAL,
+        extension=".mbw",
+        label="Material",
+        pipeline=PIPELINE_MATERIAL,
         export_formats=("pdf", "html", "png", "pngzip"),
-        default_filename="schilder.sbw",
-        new_document_title="Neue Schilder",
-        new_dialog_title="Neue Schilder anlegen",
+        default_filename="material.mbw",
+        new_document_title="Neues Material",
+        new_dialog_title="Neues Material anlegen",
         blocks=False,
         solution_display=SOLUTION_DISPLAY_NONE,
         slide_layout=False,

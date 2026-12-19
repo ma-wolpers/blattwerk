@@ -5,7 +5,8 @@
 .DESCRIPTION
   Loescht ausschliesslich die von Blattwerk angelegten Schluessel unter HKEY_CURRENT_USER\Software\Classes:
     Applications\Blattwerk.exe            (samt Unterschluesseln)
-    .abw/.pbw/.kbw/.ebw/.sbw/.md\OpenWithList\Blattwerk.exe
+    .abw/.pbw/.kbw/.ebw/.mbw/.md\OpenWithList\Blattwerk.exe
+    .sbw\OpenWithList\Blattwerk.exe     (Altlast: die Endung .sbw gibt es seit 2026-12 nicht mehr)
   Andere Zuordnungen dieser Endungen bleiben unangetastet. Ohne Administratorrechte, nur fuer den aktuellen Benutzer.
   Nicht vorhandene Eintraege werden uebersprungen (das Skript ist beliebig oft ausfuehrbar).
 
@@ -24,7 +25,7 @@ param(
 $ErrorActionPreference = 'Stop'
 
 $AppKeyName = 'Blattwerk.exe'
-$Extensions = @('.abw', '.pbw', '.kbw', '.ebw', '.sbw', '.md')
+$Extensions = @('.abw', '.pbw', '.kbw', '.ebw', '.mbw', '.md', '.sbw')
 
 $targets = @((Join-Path $ClassesRoot "Applications\$AppKeyName"))
 foreach ($Extension in $Extensions) {

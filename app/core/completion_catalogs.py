@@ -16,6 +16,9 @@ from . import operator_legend
 from . import blatt_validator as validator
 from .block_mode_policy import deprecated_ignored_options
 from .blatt_validator_constants import MISSING, BlockOptionSpec, FrontmatterFieldSpec
+from .document_semantics import DOCUMENT_TYPE_KEY
+from .document_type_registry import DOCUMENT_TYPE_MATERIAL
+from .material import kinds as material_kinds
 from .expectation_kinds import EXPECTATION_KINDS, ExpectationKind
 from .option_prose_resolution import resolve_option_prose_key
 
@@ -168,26 +171,59 @@ def get_completion_option_value_abbreviation_hints(
     return {}
 
 
-def get_completion_frontmatter_field_values(field_name: str) -> tuple[str, ...]:
+def get_completion_frontmatter_fields(document_type: str | None, meta: dict | None) -> tuple[FrontmatterFieldSpec, ...]:
+    """Returns the frontmatter field catalog that applies to the active document.
+
+    Material documents (`.mbw`) have their own fields (`art` plus the
+    options of the chosen kind, `material.kinds.frontmatter_fields`) and keep
+    the `document_type` marker from the general catalog; every other type
+    uses `OPTIONAL_FRONTMATTER_FIELDS`. Both catalogs use the same
+    `FrontmatterFieldSpec`, so the editor treats them alike.
+
+    Args:
+        document_type: Canonical type of the active tab, or ``None``.
+        meta: Frontmatter values read from the editor (for the material
+            kind); ``None`` counts as empty.
+    """
+
+    if document_type != DOCUMENT_TYPE_MATERIAL:
+        return validator.OPTIONAL_FRONTMATTER_FIELDS
+    marker = tuple(spec for spec in validator.OPTIONAL_FRONTMATTER_FIELDS if spec.name == DOCUMENT_TYPE_KEY)
+    return marker + material_kinds.frontmatter_fields(material_kinds.kind_for((meta or {}).get(material_kinds.KIND_KEY)))
+
+
+def _value_sort_key(value: str) -> tuple[bool, int, str]:
+    """Sorts numeric values by number (`2` before `12`), the rest alphabetically after them."""
+    return (not value.isdigit(), int(value) if value.isdigit() else 0, value)
+
+
+def get_completion_frontmatter_field_values(
+    field_name: str, fields: tuple[FrontmatterFieldSpec, ...] | None = None
+) -> tuple[str, ...]:
     """Returns the value catalog for an optional enum-kind frontmatter field.
 
     Mirrors `get_completion_option_values`'s shape for `BlockOptionSpec`,
-    just one level up (`FrontmatterFieldSpec.allowed_values`,
-    `OPTIONAL_FRONTMATTER_FIELDS`) -- both read `allowed_values` directly
-    from the single normative catalog, so this can never suggest a value
-    the validator itself would reject. Returns an empty tuple for
-    non-`enum` fields (`free_text`/`boolean`/`scalar_nonempty`) or an
-    unknown field name -- no exception either way. Field-name matching is
+    just one level up (`FrontmatterFieldSpec.allowed_values`) -- it reads
+    `allowed_values` directly from the normative catalog, so this can never
+    suggest a value the validator itself would reject. Returns an empty
+    tuple for non-`enum` fields (`free_text`/`boolean`/`scalar_nonempty`) or
+    an unknown field name -- no exception either way. Field-name matching is
     case-sensitive (unlike block option keys): frontmatter field names like
     `Stufe` are themselves case-sensitive in `OPTIONAL_FRONTMATTER_FIELDS`.
+
+    Args:
+        field_name: The frontmatter key left of the cursor.
+        fields: The catalog of the active document
+            (`get_completion_frontmatter_fields`); default
+            `OPTIONAL_FRONTMATTER_FIELDS`.
     """
 
-    for spec in validator.OPTIONAL_FRONTMATTER_FIELDS:
+    for spec in validator.OPTIONAL_FRONTMATTER_FIELDS if fields is None else fields:
         if spec.name != field_name:
             continue
         if spec.kind != "enum" or not spec.allowed_values:
             return ()
-        return tuple(sorted(spec.allowed_values))
+        return tuple(sorted(spec.allowed_values, key=_value_sort_key))
 
     return ()
 

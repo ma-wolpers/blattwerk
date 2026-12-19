@@ -27,7 +27,7 @@ class BlattwerkDocumentTabsMixin:
 
         Ignored unless the format is offered for the active document and view
         (`_page_format_selectable`, same source as toolbar and menu): no choice at
-        all for Kurzentwurf, Schild, Markdown and the expectation horizon, and
+        all for Kurzentwurf, Material, Markdown and the expectation horizon, and
         only slide formats for presentations -- so 4/Q/5 never set a hidden option.
         """
         if not self._page_format_selectable(page_format):

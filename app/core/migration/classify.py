@@ -1,7 +1,12 @@
-"""Klassifikation alter `.md`-Dateien: explizite Signalmatrix, keine Prioritätskette.
+"""Klassifikation alter `.md`- und `.sbw`-Dateien: explizite Signalmatrix, keine Prioritätskette.
 
 Reine Funktion `classify(name, text)`; GUI-Migrationsleiste und Batch-CLI
 nutzen exakt dieselbe Funktion, der Editorzustand fließt nie ein.
+
+`.sbw` (ehemals Dokumenttyp Schilder, seit 2026-12 Material `.mbw` mit
+`art: schilder`) ist immer `sicher` mit Ziel `material` (Signal
+`S_SBW_PATH`): Die Endung war die Typidentität (Invariante I1), der Inhalt
+muss nicht gedeutet werden.
 
 Starke Signale (jedes impliziert ein Ziel):
     S_LEGACY_PRES / S_LEGACY_TEST  historisches `mode` (nur über `legacy_decode`)
@@ -10,6 +15,7 @@ Starke Signale (jedes impliziert ein Ziel):
     S_KZ_META                      Kurzentwurf-Identitäts-/Support-Keys
     S_KZ_DSL                       Identitätskey + Phasen-Header/DSL-Marker
     S_WS                           Titel+Fach+Thema + Blattwerk-spezifischer Block
+    S_SBW_PATH                     Endung `.sbw` (Ziel material, siehe oben)
 Sonder-Signale: M_DT_MD (`document_type: markdown`, kein Ziel),
 X_DT_INVALID (ungültiger Marker), schwache Signale (nur "sieht nach Blattwerk aus").
 
@@ -29,6 +35,7 @@ from ..blatt_kern_shared_data import CONTROL_MARKERS
 from ..blatt_kern_shared_parsing import _BLOCK_START_PATTERN
 from ..blatt_validator_constants import KNOWN_BLOCK_TYPES
 from ..document_semantics import Canonical, Invalid, canonicalize_document_type
+from ..document_type_registry import DOCUMENT_TYPE_MATERIAL
 from ..frontmatter import frontmatter_bounds, load_frontmatter_yaml
 from .kurzentwurf_signals import (
     KURZENTWURF_IDENTITY_DETECTION_KEYS,
@@ -44,7 +51,17 @@ STATUS_CONFLICT = "conflict"
 STATUS_NOT_BLATTWERK = "kein_blattwerk"
 STATUS_INVALID_MARKER = "ungueltiger_marker"
 
-CLASSIFIER_VERSION = 1
+CLASSIFIER_VERSION = 2
+"""2: `.sbw` als Quelle (Ziel `material`)."""
+
+LEGACY_SCHILD_SUFFIX = ".sbw"
+MIGRATION_SOURCE_SUFFIXES = (".md", LEGACY_SCHILD_SUFFIX)
+"""Endungen, die Batch-Scan und GUI-Leiste als Migrationsquelle ansehen."""
+
+
+def is_migration_source(name: str) -> bool:
+    """Ob ein Dateiname eine Migrationsquelle ist (`.md` oder `.sbw`, ohne Groß/Klein)."""
+    return str(name).lower().endswith(MIGRATION_SOURCE_SUFFIXES)
 
 AMBIGUOUS_BLOCK_NAMES = frozenset({"info", "raw", "table", "columns", "space", "help"})
 """Blocknamen, die mit Admonitions/Divs anderer Tools kollidieren (Docusaurus/VitePress
@@ -179,9 +196,10 @@ def collect_signals(name: str, text: str) -> tuple[set[str], dict[str, str], boo
 
 
 def classify(name: str, text: str) -> Classification:
-    """Klassifiziert eine `.md`-Datei nach der expliziten Matrix (Plan 2.2).
+    """Klassifiziert eine `.md`- oder `.sbw`-Datei nach der expliziten Matrix (Plan 2.2).
 
     Prüfreihenfolge (jede Regel ist eine vollständige Fallunterscheidung):
+        0. Endung `.sbw` → `sicher` material (`S_SBW_PATH`), ohne Inhaltsprüfung
         1. ungültiger Marker → `ungueltiger_marker`
         2. `document_type: markdown` → `kein_blattwerk` (nur schwache Signale)
            bzw. `conflict` (mit irgendeinem starken Signal)
@@ -191,6 +209,8 @@ def classify(name: str, text: str) -> Classification:
         6. nur schwache Signale → `unklar`, sonst `kein_blattwerk`
     Kaputtes Frontmatter-YAML ergibt immer `unklar` (Signal `X_YAML`).
     """
+    if str(name).lower().endswith(LEGACY_SCHILD_SUFFIX):
+        return Classification(STATUS_SAFE, DOCUMENT_TYPE_MATERIAL, ("S_SBW_PATH",))
     signals, targets, _has_frontmatter, yaml_ok = collect_signals(name, text)
     if not yaml_ok:
         return Classification(STATUS_UNCLEAR, None, tuple(sorted(signals | {"X_YAML"})))

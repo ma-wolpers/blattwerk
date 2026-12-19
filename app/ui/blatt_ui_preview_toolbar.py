@@ -80,7 +80,7 @@ class BlattwerkAppPreviewToolbarMixin:
             only options that mean something for the active document type.
 
             * Page format and design controls: worksheet pipeline only
-              (Arbeitsblatt/Praesentation/Klausur); Kurzentwurf, Schild and plain
+              (Arbeitsblatt/Praesentation/Klausur); Kurzentwurf, Material and plain
               Markdown render through their own pipelines (see
               `app/core/document_preview_build.py`). Also hidden while the
               expectation-horizon view is shown: it has its own fixed layout.

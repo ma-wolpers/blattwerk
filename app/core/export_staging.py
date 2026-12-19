@@ -92,7 +92,7 @@ def publish_export_file(work_path, target, target_policy: ExportTargetPolicy | N
 def write_document_output(html: str, target, target_policy: ExportTargetPolicy | None = None, render_pdf=None) -> Path:
     """Write ``html`` as HTML or (via staging) PDF, chosen by the target's suffix.
 
-    The shared tail of every HTML->PDF exporter (Schild, Markdown, Erwartungshorizont).
+    The shared tail of every HTML->PDF exporter (Material, Markdown, Erwartungshorizont).
 
     Args:
         html: Complete HTML document.

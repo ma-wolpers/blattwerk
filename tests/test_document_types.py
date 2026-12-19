@@ -16,7 +16,7 @@ from app.core.document_type_registry import (
     BLATTWERK_EXTENSIONS,
     DOCUMENT_TYPE_EXAM,
     DOCUMENT_TYPE_KURZENTWURF,
-    DOCUMENT_TYPE_SCHILD,
+    DOCUMENT_TYPE_MATERIAL,
     DOCUMENT_TYPE_MARKDOWN,
     DOCUMENT_TYPE_PRESENTATION,
     DOCUMENT_TYPE_WORKSHEET,
@@ -42,7 +42,7 @@ from app.ui.blatt_ui_preview import BlattwerkAppPreviewMixin
         ("folien.PBW", DOCUMENT_TYPE_PRESENTATION),
         ("klausur.kbw", DOCUMENT_TYPE_EXAM),
         ("entwurf.ebw", DOCUMENT_TYPE_KURZENTWURF),
-        ("schilder.SBW", DOCUMENT_TYPE_SCHILD),
+        ("material.MBW", DOCUMENT_TYPE_MATERIAL),
         ("notiz.md", DOCUMENT_TYPE_MARKDOWN),
         ("alt.kwe.md", DOCUMENT_TYPE_MARKDOWN),
         ("notiz.txt", None),
@@ -96,7 +96,7 @@ def test_registry_capabilities_replace_former_mode_semantics():
 
 
 def test_registry_extensions_and_ordered_export_formats():
-    assert BLATTWERK_EXTENSIONS == (".abw", ".pbw", ".kbw", ".ebw", ".sbw")
+    assert BLATTWERK_EXTENSIONS == (".abw", ".pbw", ".kbw", ".ebw", ".mbw")
     assert spec_for_type(DOCUMENT_TYPE_PRESENTATION).export_formats[-1] == "pptx"
     assert all(isinstance(spec_for_type(t).export_formats, tuple) for t in KNOWN_DOCUMENT_TYPES)
 
@@ -161,15 +161,15 @@ def test_presentation_template_comment_is_a_speaker_note_on_the_first_slide():
     assert "%% Sprechernotiz:" in first_slide
 
 
-def test_markdown_template_uses_html_comment_and_schild_keeps_frontmatter_comments():
-    """Schlichtes Markdown kennt kein `%%` (dort ``<!-- -->``); Schilder haben nur YAML-`#`."""
+def test_markdown_template_uses_html_comment_and_material_keeps_frontmatter_comments():
+    """Schlichtes Markdown kennt kein `%%` (dort ``<!-- -->``); Material hat nur YAML-`#`."""
     markdown = build_new_document_content(DOCUMENT_TYPE_MARKDOWN, {})
-    schild = build_new_document_content(DOCUMENT_TYPE_SCHILD, {})
+    material = build_new_document_content(DOCUMENT_TYPE_MATERIAL, {})
 
     assert "<!--" in markdown and "-->" in markdown
     assert "%%" not in markdown
-    assert "# hoch | quer" in schild
-    assert "%%" not in schild
+    assert "# hoch | quer" in material
+    assert "%%" not in material
 
 
 @pytest.mark.parametrize("document_type", [DOCUMENT_TYPE_WORKSHEET, DOCUMENT_TYPE_PRESENTATION])
@@ -365,7 +365,7 @@ _TOOLBAR_VISIBILITY = {
     DOCUMENT_TYPE_PRESENTATION: (False, True, True, True, True, False),
     DOCUMENT_TYPE_EXAM: (True, True, False, False, True, True),
     DOCUMENT_TYPE_KURZENTWURF: (False, False, False, False, False, False),
-    DOCUMENT_TYPE_SCHILD: (False, False, False, False, False, False),
+    DOCUMENT_TYPE_MATERIAL: (False, False, False, False, False, False),
     DOCUMENT_TYPE_MARKDOWN: (False, False, False, False, False, False),
     None: (False, False, False, False, False, False),
 }
@@ -436,7 +436,7 @@ def test_black_screen_shortcut_only_acts_on_presentations(document_type, applies
         (DOCUMENT_TYPE_WORKSHEET, True),
         (DOCUMENT_TYPE_EXAM, True),
         (DOCUMENT_TYPE_KURZENTWURF, False),
-        (DOCUMENT_TYPE_SCHILD, False),
+        (DOCUMENT_TYPE_MATERIAL, False),
         (DOCUMENT_TYPE_MARKDOWN, False),
     ],
 )
@@ -464,7 +464,7 @@ _PREVIEW_VARIANTS = {
     DOCUMENT_TYPE_PRESENTATION: ("worksheet",),
     DOCUMENT_TYPE_EXAM: ("worksheet", "solution", "expectation"),
     DOCUMENT_TYPE_KURZENTWURF: ("worksheet",),
-    DOCUMENT_TYPE_SCHILD: ("worksheet",),
+    DOCUMENT_TYPE_MATERIAL: ("worksheet",),
     DOCUMENT_TYPE_MARKDOWN: ("worksheet",),
     None: ("worksheet",),
     "unbekannt": ("worksheet",),

@@ -1,4 +1,4 @@
-"""Tests für den Dokumenttyp Schilder (`.sbw`): Parser, HTML, Validator, Dispatch, Fit."""
+"""Tests für den Dokumenttyp Material (`.mbw`): Unterart, Parser, HTML, Validator, Dispatch, Fit."""
 
 from pathlib import Path
 
@@ -10,67 +10,98 @@ from app.core.build_requests import WorksheetBuildRequest, WorksheetDesignOption
 from app.core.document_diagnostics import inspect_document_text
 from app.core.document_export_build import export_document_html, export_document_pdf
 from app.core.document_preview_build import build_preview_images_for_document
-from app.core.document_type_registry import DOCUMENT_TYPE_SCHILD
+from app.core.document_type_registry import DOCUMENT_TYPE_MATERIAL
 from app.core.document_type_templates import build_new_document_content
-from app.core.schild_render import build_schild, parse_schild, render_schild_html
-from app.core.schild_validator import inspect_schild_text
+from app.core.material.kinds import KIND_IDS, SCHILDER, frontmatter_fields, kind_for
+from app.core.material.render import build_material, render_material_html
+from app.core.material.source import parse_material
+from app.core.material.validator import inspect_material_text
 
-HEAD = "---\ndocument_type: schild\n{extra}---\n"
+HEAD = "---\ndocument_type: material\nart: schilder\n{extra}---\n"
 
 
 def _doc(body: str, extra: str = "") -> str:
-    """Baut ein `.sbw`-Dokument mit Marker und optionalen Frontmatter-Zeilen."""
+    """Baut ein `.mbw`-Dokument (Unterart Schilder) mit optionalen Frontmatter-Zeilen."""
     return HEAD.format(extra=extra) + body
+
+
+# -- Unterart ----------------------------------------------------------------------
+
+
+def test_kind_is_read_case_insensitively_and_unknown_is_none():
+    assert kind_for("Schilder") is SCHILDER
+    assert kind_for("domino-x") is None and kind_for(None) is None and kind_for(True) is None
+
+
+def test_missing_or_unknown_kind_blocks_rendering_with_allowed_values():
+    for head in ("---\ndocument_type: material\n---\n", "---\ndocument_type: material\nart: zettel\n---\n"):
+        with pytest.raises(ValueError, match="erlaubt: " + ", ".join(KIND_IDS)):
+            render_material_html(head + "A\n")
+        assert [d.code for d in inspect_material_text(head + "A\n")] == ["MBW001"]
+
+
+def test_frontmatter_fields_offer_kind_then_its_options():
+    assert [spec.name for spec in frontmatter_fields(None)] == ["art"]
+    fields = {spec.name: spec for spec in frontmatter_fields(SCHILDER)}
+    assert set(fields) == {"art", "ausrichtung", "fett", "schriftgroesse", "pro_seite", "kopien", "rand"}
+    assert fields["pro_seite"].allowed_values == frozenset({"1", "2", "4", "6", "8", "9", "12", "16"})
 
 
 # -- Parser ------------------------------------------------------------------------
 
 
 def test_parse_splits_on_separator_and_keeps_inner_line_breaks():
-    doc = parse_schild(_doc("\nZweckbindung\n\n---\n\nTreu und\nGlauben\n---\nC\n"))
-    assert [s.text for s in doc.schilder] == ["Zweckbindung", "Treu und\nGlauben", "C"]
-    assert doc.schilder[0].line_number == 5  # Zeile im Gesamtdokument (4 ist die Leerzeile)
+    doc = parse_material(_doc("\nZweckbindung\n\n---\n\nTreu und\nGlauben\n---\nC\n"))
+    assert [s.text for s in doc.sections] == ["Zweckbindung", "Treu und\nGlauben", "C"]
+    assert doc.sections[0].line_number == 6  # Zeile im Gesamtdokument (5 ist die Leerzeile)
     assert doc.empty_segment_lines == ()
 
 
-def test_frontmatter_fence_is_not_a_sign_separator():
-    doc = parse_schild("---\nTitel: T\n---\nNur eins\n")
-    assert [s.text for s in doc.schilder] == ["Nur eins"]
+def test_frontmatter_fence_is_not_a_section_separator():
+    doc = parse_material("---\nart: schilder\n---\nNur eins\n")
+    assert [s.text for s in doc.sections] == ["Nur eins"]
 
 
 def test_empty_segments_are_skipped_and_reported_by_line():
-    doc = parse_schild(_doc("A\n---\n\n---\nB\n---\n"))
-    assert [s.text for s in doc.schilder] == ["A", "B"]
-    assert doc.empty_segment_lines == (5, 9)
+    doc = parse_material(_doc("A\n---\n\n---\nB\n---\n"))
+    assert [s.text for s in doc.sections] == ["A", "B"]
+    assert doc.empty_segment_lines == (6, 10)
 
 
 def test_options_defaults_and_values():
-    assert parse_schild(_doc("A")).options.ausrichtung == "hoch"
-    options = parse_schild(_doc("A", "ausrichtung: quer\nfett: nein\nrand: 7,5\nschriftgroesse: maximal\n")).options
+    assert parse_material(_doc("A")).options.ausrichtung == "hoch"
+    options = parse_material(_doc("A", "ausrichtung: quer\nfett: nein\nrand: 7,5\nschriftgroesse: maximal\n")).options
     assert (options.ausrichtung, options.fett, options.rand_mm, options.schriftgroesse) == ("quer", False, 7.5, "maximal")
 
 
 def test_invalid_options_fall_back_to_defaults():
-    options = parse_schild(_doc("A", "ausrichtung: schräg\nfett: vielleicht\nrand: 500\nschriftgroesse: riesig\n")).options
+    options = parse_material(_doc("A", "ausrichtung: schräg\nfett: vielleicht\nrand: 500\nschriftgroesse: riesig\n")).options
     assert (options.ausrichtung, options.fett, options.rand_mm, options.schriftgroesse) == ("hoch", True, 15.0, "einheitlich")
+
+
+def test_margin_default_depends_on_grid_and_explicit_value_wins():
+    assert parse_material(_doc("A")).options.rand_mm == 15.0
+    assert parse_material(_doc("A", "pro_seite: 12\n")).options.rand_mm == 5.0
+    assert parse_material(_doc("A", "pro_seite: 12\nrand: 8\n")).options.rand_mm == 8.0
+    assert parse_material(_doc("A", "pro_seite: 12\nrand: 999\n")).options.rand_mm == 5.0
 
 
 # -- HTML --------------------------------------------------------------------------
 
 
 def test_html_has_one_page_per_sign_by_default_and_escapes_text():
-    html = render_schild_html(_doc("a < b\n---\nZwei\nZeilen\n"))
+    html = render_material_html(_doc("a < b\n---\nZwei\nZeilen\n"))
     assert html.count('<section class="bogen">') == 2
-    assert html.count('<div class="schild">') == 2
+    assert html.count('<div class="karte">') == 2
     assert "repeat(1, 210mm)" in html and "repeat(1, 297mm)" in html
-    assert "dashed" not in html  # keine Schnittlinien bei einem Schild pro Seite
+    assert "dashed" not in html  # keine Schnittlinien bei einer Karte pro Seite
     assert "a &lt; b" in html
     assert "Zwei<br>Zeilen" in html
 
 
 def test_copies_fill_grid_pages_and_last_page_may_be_partial():
-    html = render_schild_html(_doc("A\n---\nB\n", "pro_seite: 4\nkopien: 7\n"))
-    assert html.count('<div class="schild">') == 14
+    html = render_material_html(_doc("A\n---\nB\n", "pro_seite: 4\nkopien: 7\n"))
+    assert html.count('<div class="karte">') == 14
     assert html.count('<section class="bogen">') == 4  # 14 Zellen / 4 je Seite
     first_page = html.split('<section class="bogen">')[1]
     assert first_page.count(">A</p>") == 4  # Kopien stehen direkt hintereinander
@@ -83,42 +114,35 @@ def test_copies_fill_grid_pages_and_last_page_may_be_partial():
      ("pro_seite: 2\n", "repeat(1, 210mm)", "repeat(2, 148.5mm)")],
 )
 def test_grid_shape_follows_per_page_and_orientation(extra, columns, rows):
-    html = render_schild_html(_doc("A", extra))
+    html = render_material_html(_doc("A", extra))
     assert f"grid-template-columns: {columns}; grid-template-rows: {rows}" in html
 
 
 def test_cut_lines_only_on_inner_cell_edges():
-    html = render_schild_html(_doc("A", "pro_seite: 12\n"))
-    assert ".schild { border-right: 0.3mm dashed #888; border-bottom: 0.3mm dashed #888; }" in html
-    assert ".schild:nth-child(3n) { border-right: none; }" in html
-    assert ".schild:nth-child(n+10) { border-bottom: none; }" in html  # letzte Zeile: Zellen 10-12
-
-
-def test_margin_default_depends_on_grid_and_explicit_value_wins():
-    assert parse_schild(_doc("A")).options.rand_mm == 15.0
-    assert parse_schild(_doc("A", "pro_seite: 12\n")).options.rand_mm == 5.0
-    assert parse_schild(_doc("A", "pro_seite: 12\nrand: 8\n")).options.rand_mm == 8.0
-    assert parse_schild(_doc("A", "pro_seite: 12\nrand: 999\n")).options.rand_mm == 5.0
+    html = render_material_html(_doc("A", "pro_seite: 12\n"))
+    assert ".karte { border-right: 0.3mm dashed #888; border-bottom: 0.3mm dashed #888; }" in html
+    assert ".karte:nth-child(3n) { border-right: none; }" in html
+    assert ".karte:nth-child(n+10) { border-bottom: none; }" in html  # letzte Zeile: Zellen 10-12
 
 
 def test_html_formats_text_with_shared_short_text_renderer():
-    html = render_schild_html(_doc("**Wer** bin ich?\n- Auf **Zehntel**\n- zwei\n\na) eins\nb) zwei\n---\nNur Text\n"))
+    html = render_material_html(_doc("**Wer** bin ich?\n- Auf **Zehntel**\n- zwei\n\na) eins\nb) zwei\n---\nNur Text\n"))
     assert "<strong>Wer</strong> bin ich?" in html
     assert '<ul class="cell-list"><li>Auf <strong>Zehntel</strong></li><li>zwei</li></ul>' in html
     assert '<ol type="a" class="cell-list cell-gap">' in html
-    assert html.count('class="schild-text schild-text--block"') == 1  # nur das Schild mit Liste
-    assert '<div class="schild-text"><p class="cell-paragraph">Nur Text</p></div>' in html
+    assert html.count('class="fit-text fit-text--block"') == 1  # nur die Karte mit Liste
+    assert '<div class="fit-text"><p class="cell-paragraph">Nur Text</p></div>' in html
 
 
 def test_formulas_stay_literal_text():
-    # GRENZE(schild-formeln): kein MathJax in Schildern.
-    html = render_schild_html(_doc("$x^2$\n"))
+    # GRENZE(material-formeln): noch kein MathJax in Material-Karten.
+    html = render_material_html(_doc("$x^2$\n"))
     assert "$x^2$" in html and "MathJax" not in html
 
 
 def test_html_page_geometry_and_weight_follow_options():
-    portrait = render_schild_html(_doc("A"))
-    landscape = render_schild_html(_doc("A", "ausrichtung: quer\nfett: nein\nrand: 20\n"))
+    portrait = render_material_html(_doc("A"))
+    landscape = render_material_html(_doc("A", "ausrichtung: quer\nfett: nein\nrand: 20\n"))
     assert "size: A4 portrait" in portrait and "width: 210mm; height: 297mm" in portrait
     assert "font-weight: bold" in portrait
     assert "size: A4 landscape" in landscape and "width: 297mm; height: 210mm" in landscape
@@ -126,36 +150,37 @@ def test_html_page_geometry_and_weight_follow_options():
 
 
 def test_fit_script_mode_follows_schriftgroesse():
-    assert "var uniform = true;" in render_schild_html(_doc("A"))
-    assert "var uniform = false;" in render_schild_html(_doc("A", "schriftgroesse: maximal\n"))
+    assert "var uniform = true;" in render_material_html(_doc("A"))
+    assert "var uniform = false;" in render_material_html(_doc("A", "schriftgroesse: maximal\n"))
 
 
 # -- Validator ---------------------------------------------------------------------
 
 
 def test_validator_codes():
-    assert [d.code for d in inspect_schild_text(_doc("A\n---\nB\n"))] == []
-    assert [d.code for d in inspect_schild_text(_doc("\n"))] == ["SBW001"]
-    empty = inspect_schild_text(_doc("A\n---\n---\nB\n"))
-    assert [(d.code, d.line_number) for d in empty] == [("SBW002", 5)]
-    bad = inspect_schild_text(_doc("A", "ausrichtung: schräg\nrand: x\n"))
-    assert [d.code for d in bad] == ["SBW003", "SBW003"]
-    grid = inspect_schild_text(_doc("A", "pro_seite: 5\nkopien: 0\n"))
-    assert [d.code for d in grid] == ["SBW003", "SBW003"]
+    assert [d.code for d in inspect_material_text(_doc("A\n---\nB\n"))] == []
+    assert [d.code for d in inspect_material_text(_doc("\n"))] == ["MBW002"]
+    empty = inspect_material_text(_doc("A\n---\n---\nB\n"))
+    assert [(d.code, d.line_number) for d in empty] == [("MBW003", 6)]
+    bad = inspect_material_text(_doc("A", "ausrichtung: schräg\nrand: x\n"))
+    assert [d.code for d in bad] == ["MBW004", "MBW004"]
+    grid = inspect_material_text(_doc("A", "pro_seite: 5\nkopien: 0\n"))
+    assert [d.code for d in grid] == ["MBW004", "MBW004"]
     assert "pro_seite: '5' (erlaubt: 1, 2, 4, 6, 8, 9, 12, 16)" in grid[0].message
-    options = parse_schild(_doc("A", "pro_seite: 5\nkopien: ja\n")).options
+    options = parse_material(_doc("A", "pro_seite: 5\nkopien: ja\n")).options
     assert (options.pro_seite, options.kopien) == (1, 1)
 
 
-def test_document_diagnostics_dispatches_to_schild_validator():
-    result = inspect_document_text(_doc("\n"), document_type=DOCUMENT_TYPE_SCHILD)
-    assert "SBW001" in [d.code for d in result.diagnostics]
+def test_document_diagnostics_dispatches_to_material_validator():
+    result = inspect_document_text(_doc("\n"), document_type=DOCUMENT_TYPE_MATERIAL)
+    assert "MBW002" in [d.code for d in result.diagnostics]
 
 
-def test_new_document_template_is_valid():
-    text = build_new_document_content(DOCUMENT_TYPE_SCHILD, {})
-    assert inspect_document_text(text, document_type=DOCUMENT_TYPE_SCHILD).diagnostics == ()
-    assert len(parse_schild(text).schilder) == 2
+def test_new_document_template_is_valid_and_names_all_kinds():
+    text = build_new_document_content(DOCUMENT_TYPE_MATERIAL, {})
+    assert inspect_document_text(text, document_type=DOCUMENT_TYPE_MATERIAL).diagnostics == ()
+    assert len(parse_material(text).sections) == 2
+    assert f"art: schilder              # Unterart: {' | '.join(KIND_IDS)}" in text
 
 
 # -- Dispatch (PDF-Erzeugung gestubbt) ---------------------------------------------
@@ -175,19 +200,19 @@ def _fake_pdf_writer(calls):
 
 
 def _request(tmp_path) -> WorksheetBuildRequest:
-    """Minimaler Worksheet-Request; die Schilder-Pipeline darf ihn nicht nutzen."""
-    return WorksheetBuildRequest(input_path=tmp_path / "x.sbw", output_path=tmp_path / "x.pdf")
+    """Minimaler Worksheet-Request; die Material-Pipeline darf ihn nicht nutzen."""
+    return WorksheetBuildRequest(input_path=tmp_path / "x.mbw", output_path=tmp_path / "x.pdf")
 
 
-def test_preview_and_exports_use_schild_pipeline(monkeypatch, tmp_path):
+def test_preview_and_exports_use_material_pipeline(monkeypatch, tmp_path):
     calls: list[str] = []
-    monkeypatch.setattr("app.core.schild_render.write_pdf_from_html", _fake_pdf_writer(calls))
-    source = tmp_path / "x.sbw"
+    monkeypatch.setattr("app.core.material.render.write_pdf_from_html", _fake_pdf_writer(calls))
+    source = tmp_path / "x.mbw"
     source.write_text(_doc("Zweckbindung\n"), encoding="utf-8")
 
     pages, diagnostics = build_preview_images_for_document(
         source,
-        document_type=DOCUMENT_TYPE_SCHILD,
+        document_type=DOCUMENT_TYPE_MATERIAL,
         include_solutions=False,
         page_format="a4_portrait",
         contrast_profile="standard",
@@ -195,12 +220,12 @@ def test_preview_and_exports_use_schild_pipeline(monkeypatch, tmp_path):
     )
     assert len(pages) == 1 and diagnostics == []
 
-    pdf = export_document_pdf(input_path=source, output_path=tmp_path / "out", document_type=DOCUMENT_TYPE_SCHILD,
+    pdf = export_document_pdf(input_path=source, output_path=tmp_path / "out", document_type=DOCUMENT_TYPE_MATERIAL,
                               include_solutions=False, worksheet_request=_request(tmp_path))
-    html = export_document_html(input_path=source, output_path=tmp_path / "out", document_type=DOCUMENT_TYPE_SCHILD,
+    html = export_document_html(input_path=source, output_path=tmp_path / "out", document_type=DOCUMENT_TYPE_MATERIAL,
                                 include_solutions=False, worksheet_request=_request(tmp_path))
     assert pdf.suffix == ".pdf" and pdf.exists()
-    assert html.suffix == ".html" and 'class="schild"' in html.read_text(encoding="utf-8")
+    assert html.suffix == ".html" and 'class="karte"' in html.read_text(encoding="utf-8")
     assert len(calls) == 2 and all("Zweckbindung" in c for c in calls)
 
 
@@ -224,9 +249,9 @@ def _span_sizes(page) -> list[tuple[float, fitz.Rect]]:
 
 def _build_pdf(tmp_path, extra=""):
     """Baut drei Schilder als echte PDF und liefert das geöffnete Dokument."""
-    source = tmp_path / "s.sbw"
+    source = tmp_path / "s.mbw"
     source.write_text(_doc(f"Zweckbindung\n---\nRechenschaftspflicht\n---\n{LONG}\n", extra), encoding="utf-8")
-    return fitz.open(build_schild(source, tmp_path / "s.pdf"))
+    return fitz.open(build_material(source, tmp_path / "s.pdf"))
 
 
 @needs_chromium
@@ -251,9 +276,9 @@ def test_multiline_formatted_sign_stays_inside_margins(tmp_path):
     # Viele kurze Zeilen: die Höhe begrenzt, nicht das breiteste Wort. Das Fit
     # muss gegen die Inhaltsbox (ohne Rand) messen.
     lines = "\n".join(f"- Punkt {n}" for n in range(1, 15))
-    source = tmp_path / "m.sbw"
+    source = tmp_path / "m.mbw"
     source.write_text(_doc(f"**Liste**\n{lines}\n"), encoding="utf-8")
-    page = fitz.open(build_schild(source, tmp_path / "m.pdf"))[0]
+    page = fitz.open(build_material(source, tmp_path / "m.pdf"))[0]
     usable = fitz.Rect(15 * MM, 15 * MM, page.rect.width - 15 * MM, page.rect.height - 15 * MM)
     spans = _span_sizes(page)
     # Span-Boxen enthalten die volle Ober-/Unterlänge der Schrift, die bei
@@ -264,10 +289,10 @@ def test_multiline_formatted_sign_stays_inside_margins(tmp_path):
 
 @needs_chromium
 def test_twelve_copies_fill_one_page_and_stay_inside_their_cells(tmp_path):
-    source = tmp_path / "k.sbw"
+    source = tmp_path / "k.mbw"
     source.write_text(_doc("**Wer bin ich?**\n- Auf **Zehntel** 3,5\n- Auf Ganze 4\n\na) Findet alle.\n",
                            "pro_seite: 12\nkopien: 12\nfett: nein\n"), encoding="utf-8")
-    doc = fitz.open(build_schild(source, tmp_path / "k.pdf"))
+    doc = fitz.open(build_material(source, tmp_path / "k.pdf"))
     assert len(doc) == 1
     spans = _span_sizes(doc[0])
     cell_w, cell_h = 70 * MM, 74.25 * MM

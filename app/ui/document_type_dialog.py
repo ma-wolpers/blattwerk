@@ -10,12 +10,13 @@ from bw_gui.runtime import WindowShortcutBinder, ui, widgets
 from bw_gui.runtime.overlay_stack import OverlayCategory, register_overlay
 
 from .local_keys import bind_actions
+from ..core.material.kinds import KINDS
 from ..core.document_type_registry import (
     DOCUMENT_TYPE_EXAM,
     DOCUMENT_TYPE_KURZENTWURF,
     DOCUMENT_TYPE_MARKDOWN,
     DOCUMENT_TYPE_PRESENTATION,
-    DOCUMENT_TYPE_SCHILD,
+    DOCUMENT_TYPE_MATERIAL,
     DOCUMENT_TYPE_WORKSHEET,
     KNOWN_DOCUMENT_TYPES,
     spec_for_type,
@@ -26,7 +27,9 @@ _TYPE_HINTS = {
     DOCUMENT_TYPE_PRESENTATION: "Folien mit Abschnitten und Folienumbrüchen.",
     DOCUMENT_TYPE_EXAM: "Klausur mit Punkten und Lösungen, ohne Sozialform-Symbole.",
     DOCUMENT_TYPE_KURZENTWURF: "Unterrichtsentwurf mit Phasen-DSL (`Stundenthema`, `Lerngruppe`, `start`).",
-    DOCUMENT_TYPE_SCHILD: "Eine Seite pro Schild: Text groß und mittig, Schilder durch --- getrennt.",
+    DOCUMENT_TYPE_MATERIAL: (
+        "Druckbögen zum Ausschneiden, Unterart über `art:` (" + ", ".join(kind.label for kind in KINDS) + ")."
+    ),
     DOCUMENT_TYPE_MARKDOWN: "Schlichtes Markdown ohne Blattwerk-Blöcke.",
 }
 """Erklärtexte im Neu-Dialog; Reihenfolge und Endungen kommen aus der Registry."""

@@ -142,14 +142,14 @@ def test_completion_options_for_block_columns_excludes_ratio_alias():
 
 def test_frontmatter_field_completion_returns_stufe_values():
     assert get_completion_frontmatter_field_values("Stufe") == (
-        "10", "11", "12", "13", "5", "6", "7", "8", "9", "e", "q1", "q2", "sek1", "sek2",
+        "5", "6", "7", "8", "9", "10", "11", "12", "13", "e", "q1", "q2", "sek1", "sek2",
     )
 
 
 def test_frontmatter_field_completion_returns_existing_enum_fields_unaffected():
     # Regression: adding Stufe must not change already-working enum fields.
     assert get_completion_frontmatter_field_values("document_type") == (
-        "exam", "kurzentwurf", "markdown", "presentation", "schild", "worksheet",
+        "exam", "kurzentwurf", "markdown", "material", "presentation", "worksheet",
     )
 
 

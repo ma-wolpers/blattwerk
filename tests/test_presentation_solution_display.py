@@ -49,7 +49,7 @@ def test_registry_solution_display_per_type():
     displays = {spec.id: spec.solution_display for spec in DOCUMENT_TYPE_SPECS}
     assert displays["worksheet"] == displays["exam"] == SOLUTION_DISPLAY_VERSION
     assert displays["presentation"] == SOLUTION_DISPLAY_PER_BLOCK
-    assert {displays[t] for t in ("kurzentwurf", "schild", "markdown")} == {SOLUTION_DISPLAY_NONE}
+    assert {displays[t] for t in ("kurzentwurf", "material", "markdown")} == {SOLUTION_DISPLAY_NONE}
     assert not solutions_renderable("presentation") and solutions_per_block("presentation")
     assert solutions_renderable("worksheet") and not solutions_per_block("worksheet")
 

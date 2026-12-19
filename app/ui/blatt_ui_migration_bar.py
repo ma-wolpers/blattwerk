@@ -1,4 +1,4 @@
-"""Hinweisleiste für alte Blattwerk-`.md`-Dateien mit 1-Klick-Migration (Plan Phase 3).
+"""Hinweisleiste für alte Blattwerk-`.md`- und `.sbw`-Dateien mit 1-Klick-Migration (Plan Phase 3).
 
 * Klassifiziert wird der **Buffer-Text** mit derselben reinen Funktion wie im
   Batch (`migration.classify`); der Editorzustand ändert die Regel nie.
@@ -24,7 +24,15 @@ from bw_gui.runtime import widgets
 from ..bootstrap.process_locks import acquire_migration_lock, current_app_lock, default_lock_dir
 from ..core.content_hash import sha256_hex
 from ..core.document_type_registry import spec_for_type
-from ..core.migration.classify import STATUS_CONFLICT, STATUS_INVALID_MARKER, STATUS_SAFE, STATUS_UNCLEAR, classify
+from ..core.migration.classify import (
+    LEGACY_SCHILD_SUFFIX,
+    STATUS_CONFLICT,
+    STATUS_INVALID_MARKER,
+    STATUS_SAFE,
+    STATUS_UNCLEAR,
+    classify,
+    is_migration_source,
+)
 from ..core.migration.plan import plan_single_file
 from ..core.migration.runner import default_runs_dir, execute_plan, new_run_dir, undo_run, write_plan
 from ..storage.migration_side_state_store import LocalConfigSideStateStore
@@ -91,14 +99,18 @@ class BlattwerkMigrationBarMixin:
         return path.read_text(encoding="utf-8")
 
     def _refresh_migration_bar(self) -> None:
-        """Zeigt je nach Klassifikation des aktiven `.md`-Buffers Leiste, Hinweis oder nichts."""
+        """Zeigt je nach Klassifikation des aktiven `.md`/`.sbw`-Buffers Leiste, Hinweis oder nichts.
+
+        `.sbw` (ehemals Schilder) ist immer `sicher`; die Leiste sagt dann,
+        dass es die Endung nicht mehr gibt, statt von Blattwerk-Syntax zu sprechen.
+        """
         input_text = self._clean_path_text(self.input_var.get()) if hasattr(self, "input_var") else ""
         path = Path(input_text) if input_text else None
         last_run = getattr(self, "_migration_last_run", None)
         if path is not None and last_run is not None and path == last_run[1]:
             self._show_migration_bar("Datei wurde auf die neue Endung umgestellt.", "Rückgängig", self._undo_last_migration)
             return
-        if path is None or path.suffix.lower() != ".md" or not path.exists():
+        if path is None or not is_migration_source(path.name) or not path.exists():
             self._hide_migration_bar()
             return
         try:
@@ -109,8 +121,13 @@ class BlattwerkMigrationBarMixin:
         if result.status == STATUS_SAFE:
             label = spec_for_type(result.target_type)
             dirty = bool(getattr(self, "_editor_has_unsaved_changes", False))
+            reason = (
+                f"Die Endung {path.suffix} gibt es nicht mehr"
+                if path.suffix.lower() == LEGACY_SCHILD_SUFFIX
+                else "Diese Datei enthält Blattwerk-Syntax"
+            )
             self._show_migration_bar(
-                f"Diese Datei enthält Blattwerk-Syntax – als {label.extension} migrieren? "
+                f"{reason} – als {label.extension} migrieren? "
                 f"({path.name} → {path.stem.removesuffix('.kwe')}{label.extension}, {label.label})",
                 "Speichern und migrieren" if dirty else "Jetzt migrieren",
                 lambda: self._migrate_active_markdown(path),

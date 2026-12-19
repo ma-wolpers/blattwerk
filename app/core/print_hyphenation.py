@@ -24,7 +24,7 @@ Vorschau zeigt dieselben Umbrüche wie das PDF. Exportiertes HTML bleibt unverä
 Welcher Text überhaupt angefasst wird, entscheidet `document_text_pass.map_body_text`
 (hier zusätzlich ohne Code); dazu bleiben Entitäten, Internet-/Mailadressen und Wörter
 kürzer als `MIN_WORD_LENGTH` unverändert. Die Sprache kommt aus ``<html lang>``; ohne
-Wörterbuch bleibt die Seite gleich. Schilder setzen ``hyphens: none`` und trennen nie.
+Wörterbuch bleibt die Seite gleich. Material-Karten setzen ``hyphens: none`` und trennen nie.
 """
 
 from __future__ import annotations

@@ -17,7 +17,7 @@ from .render_job import stage
 from .render_stages import STAGE_RASTER
 
 PREVIEW_DPI = 150
-"""Vorschau von Arbeitsblatt, Präsentation, Klausur, Schild, Markdown, Erwartungshorizont."""
+"""Vorschau von Arbeitsblatt, Präsentation, Klausur, Material, Markdown, Erwartungshorizont."""
 
 KURZENTWURF_PREVIEW_DPI = 145
 HELP_CARD_EXPORT_DPI = 200

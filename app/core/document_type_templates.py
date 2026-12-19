@@ -15,12 +15,12 @@ from .document_type_registry import (
     DOCUMENT_TYPE_KURZENTWURF,
     DOCUMENT_TYPE_MARKDOWN,
     DOCUMENT_TYPE_PRESENTATION,
-    DOCUMENT_TYPE_SCHILD,
+    DOCUMENT_TYPE_MATERIAL,
     DOCUMENT_TYPE_WORKSHEET,
     spec_for_type,
 )
 from .inline_markup.syntax import marker_spec_by_name
-from .schild_render import DEFAULT_GRID_MARGIN_MM, DEFAULT_MARGIN_MM, PER_PAGE_CHOICES
+from .material.kinds import KIND_IDS, KIND_KEY, SCHILDER
 
 _COMMENT_DELIMITER = marker_spec_by_name("comment").levels[0].delimiter
 """`%%` aus der Inline-Syntax-Registry (eine Quelle mit Parser und Editor-Taste)."""
@@ -220,27 +220,32 @@ def _build_kurzentwurf_template(preferences: Mapping[str, object]) -> str:
     )
 
 
-def _build_schild_template(preferences: Mapping[str, object]) -> str:
-    """Neues Schilder-Dokument: Marker, alle Gestaltungsoptionen, zwei Schilder.
+def _build_material_template(preferences: Mapping[str, object]) -> str:
+    """Neues Material-Dokument: Marker, Unterart Schilder mit allen Optionen, zwei Schilder.
 
-    Alle Optionen stehen mit ihren Standardwerten drin, damit man sie ohne
-    Nachschlagen findet; die erlaubten Werte zeigt der Kommentar. `rand`
-    steht nur als Kommentar da: Sein Standard hängt von `pro_seite` ab
-    (`schild_render.resolve_options`), ein fest eingetragenes `rand: 15`
-    würde kleine Karten nach dem Umstellen von `pro_seite` winzig machen.
+    Es gibt eine Vorlage für alle Unterarten (Entscheidung 2026-12-14): Die
+    Zeile `art:` nennt im Kommentar alle Unterarten aus der Registry
+    (`material.kinds`), umgestellt wird im Editor (Vervollständigung über
+    `kinds.frontmatter_fields`). Die Optionen stehen mit den Standardwerten
+    der Schilder drin, damit man sie ohne Nachschlagen findet. `rand` steht
+    nur als Kommentar da: Sein Standard hängt von `pro_seite` ab
+    (`KindLayout.default_margin_for`), ein fest eingetragener Wert würde
+    kleine Karten nach dem Umstellen von `pro_seite` winzig machen.
     """
-    per_page = " | ".join(str(count) for count in PER_PAGE_CHOICES)
+    layout = SCHILDER.layout
+    per_page = " | ".join(str(count) for count in layout.per_page_choices)
     return (
         "---\n"
-        f"document_type: {DOCUMENT_TYPE_SCHILD}\n"
-        f"Titel: {get_new_document_title(DOCUMENT_TYPE_SCHILD, preferences)}\n"
+        f"document_type: {DOCUMENT_TYPE_MATERIAL}\n"
+        f"Titel: {get_new_document_title(DOCUMENT_TYPE_MATERIAL, preferences)}\n"
+        f"{KIND_KEY}: {SCHILDER.id}              # Unterart: {' | '.join(KIND_IDS)}\n"
         "ausrichtung: hoch          # hoch | quer\n"
-        "fett: ja                   # ja | nein\n"
+        f"fett: {'ja' if layout.default_bold else 'nein'}                   # ja | nein\n"
         "schriftgroesse: einheitlich  # einheitlich | maximal\n"
-        f"pro_seite: 1               # Schilder pro Seite: {per_page}\n"
-        "kopien: 1                  # wie oft jedes Schild gedruckt wird\n"
-        f"# rand: {DEFAULT_MARGIN_MM:g}                # Abstand Text–Schildrand in mm; ohne Angabe "
-        f"{DEFAULT_MARGIN_MM:g}, bei mehreren pro Seite {DEFAULT_GRID_MARGIN_MM:g}\n"
+        f"pro_seite: {layout.default_per_page}               # Karten pro Seite: {per_page}\n"
+        "kopien: 1                  # wie oft jede Karte gedruckt wird\n"
+        f"# rand: {layout.default_margin_mm:g}                # Abstand Text–Kartenrand in mm; ohne Angabe "
+        f"{layout.default_margin_mm:g}, bei mehreren pro Seite {layout.default_grid_margin_mm:g}\n"
         "---\n\n"
         "Erstes Schild\n\n"
         "---\n\n"
@@ -265,6 +270,6 @@ TEMPLATE_BUILDERS: dict[str, Callable[[Mapping[str, object]], str]] = {
     DOCUMENT_TYPE_PRESENTATION: _build_presentation_template,
     DOCUMENT_TYPE_EXAM: _build_exam_template,
     DOCUMENT_TYPE_KURZENTWURF: _build_kurzentwurf_template,
-    DOCUMENT_TYPE_SCHILD: _build_schild_template,
+    DOCUMENT_TYPE_MATERIAL: _build_material_template,
     DOCUMENT_TYPE_MARKDOWN: _build_markdown_template,
 }

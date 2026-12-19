@@ -15,6 +15,7 @@ from .dialog_services import messagebox
 
 from ..core.document_semantics import type_for_path, type_for_tab
 from ..core.document_type_registry import DOCUMENT_TYPE_MARKDOWN, DocumentTypeSpec, solutions_renderable, spec_for_type
+from ..core.migration.classify import is_migration_source
 
 
 class BlattwerkDocumentTypeMixin:
@@ -57,13 +58,21 @@ class BlattwerkDocumentTypeMixin:
     def _confirm_open_unknown_extension(self, input_path) -> bool:
         """Fragt bei unbekannter Endung, ob die Datei als Markdown interpretiert werden soll.
 
+        Ausnahme ohne Rückfrage: eine Migrationsquelle mit eigener Endung
+        (`.sbw`, ehemals Schilder). Sie wird als Markdown geöffnet, und die
+        Migrationsleiste (`blatt_ui_migration_bar`) bietet die Umstellung auf
+        `.mbw` an -- eine Frage nach „Markdown?“ würde dort nur verwirren.
+
         Returns:
-            ``True``, wenn geöffnet werden darf (bekannte Endung oder Zustimmung).
+            ``True``, wenn geöffnet werden darf (bekannte Endung, Migrationsquelle oder Zustimmung).
         """
         if type_for_path(input_path) is not None:
             return True
         key = self._document_type_path_key(input_path)
         if key in self._interpreted_markdown_paths():
+            return True
+        if is_migration_source(Path(input_path).name):
+            self._interpreted_markdown_paths().add(key)
             return True
         accepted = messagebox.askyesno(
             "Unbekannte Dateiendung",

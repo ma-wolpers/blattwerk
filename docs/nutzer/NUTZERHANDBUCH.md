@@ -23,7 +23,7 @@ Der Typ eines Dokuments steckt in seiner Dateiendung:
 | `.pbw` | Präsentation | Folien, keine Lösungsfassung |
 | `.kbw` | Klausur | wie Arbeitsblatt, aber ohne Sozialform-Symbole |
 | `.ebw` | Kurzentwurf | Unterrichtsentwurf mit eigener Phasen-Schreibweise |
-| `.sbw` | Schilder | eine A4-Seite pro Schild, Text mittig und so groß wie möglich (Anleitung: `ANLEITUNG_SCHILD.md`) |
+| `.mbw` | Material | Druckbögen zum Ausschneiden mit Pflicht-Unterart `art:` (z. B. Schilder: Text mittig und so groß wie möglich); Anleitung: `ANLEITUNG_MATERIAL.md`. Alte `.sbw`-Dateien stellt die Migrationsleiste um |
 | `.md` | schlichtes Markdown | Tabellen, Code und Formeln; Blattwerk-Blöcke werden nicht interpretiert |
 
 - **Neu anlegen:** `Neu` fragt nach dem Typ und schlägt die passende Endung vor.
@@ -51,7 +51,7 @@ Sicherheiten: Jede Datei wird vorher gesichert (`%APPDATA%\Blattwerk\migrations`
 
 ## 2b) Dateien aus dem Explorer öffnen („Öffnen mit")
 
-Nach einer einmaligen Einrichtung (`register-blattwerk-file-association.ps1`) lassen sich Blattwerk-Dateien (`.abw`, `.pbw`, `.kbw`, `.ebw`, `.sbw`) und `.md`-Dateien per Rechtsklick → **Öffnen mit** → **Blattwerk** öffnen. Läuft Blattwerk schon, erscheint die Datei als neuer Tab im bestehenden Fenster. Was das Skript ändert, wann man es erneut ausführt und wie man es rückgängig macht, steht in `docs/nutzer/OEFFNEN_MIT_EINRICHTEN.md`.
+Nach einer einmaligen Einrichtung (`register-blattwerk-file-association.ps1`) lassen sich Blattwerk-Dateien (`.abw`, `.pbw`, `.kbw`, `.ebw`, `.mbw`) und `.md`-Dateien per Rechtsklick → **Öffnen mit** → **Blattwerk** öffnen. Läuft Blattwerk schon, erscheint die Datei als neuer Tab im bestehenden Fenster. Was das Skript ändert, wann man es erneut ausführt und wie man es rückgängig macht, steht in `docs/nutzer/OEFFNEN_MIT_EINRICHTEN.md`.
 
 ## 2a) Einstellungen (Registerkarten)
 
@@ -72,7 +72,7 @@ Nach einer einmaligen Einrichtung (`register-blattwerk-file-association.ps1`) la
 
 Die Leiste „Vorschau-Optionen“ über der Vorschau startet eingeklappt; mit ▸ klappst du sie bei Bedarf auf (gilt bis zum Beenden). Sie zeigt nur Optionen, die zur Dokumentart passen (die Dokumentart steht in der Dateiendung):
 
-| Option | Arbeitsblatt `.abw` | Klausur `.kbw` | Präsentation `.pbw` | Kurzentwurf, Schild, Markdown |
+| Option | Arbeitsblatt `.abw` | Klausur `.kbw` | Präsentation `.pbw` | Kurzentwurf, Material, Markdown |
 |---|---|---|---|---|
 | Aufgabe / Lösung | ja | ja | – | – |
 | Erwartungshorizont | – | ja | – | – |
@@ -109,7 +109,7 @@ Alle Tasten stehen auch im Menü „Shortcuts“. Die Vorschau-Tasten gibt es zu
 - `0 / 1`: Seitenbreite / ganze Seite
 - `E / N / U`: Einzel / nebeneinander / untereinander
 - `- / +`: Zoom
-- `Tab`: nächste Ansicht – bei Arbeitsblättern Aufgabe/Lösung, bei Klausuren Aufgabe/Lösung/Erwartungshorizont (reihum); ohne Wirkung bei Präsentation, Kurzentwurf, Schild und Markdown
+- `Tab`: nächste Ansicht – bei Arbeitsblättern Aufgabe/Lösung, bei Klausuren Aufgabe/Lösung/Erwartungshorizont (reihum); ohne Wirkung bei Präsentation, Kurzentwurf, Material und Markdown
 - `Leertaste`: Vorschau aktualisieren
 - `Strg+E`: Exportdialog öffnen
 - `O`: Markdown öffnen

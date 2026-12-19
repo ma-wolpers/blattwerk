@@ -1,4 +1,4 @@
-"""Migration alter Blattwerk-`.md`-Dateien auf die typgebundenen Endungen (.abw/.pbw/.kbw/.ebw).
+"""Migration alter Blattwerk-`.md`-Dateien auf die typgebundenen Endungen (.abw/.pbw/.kbw/.ebw) und von `.sbw` auf `.mbw`.
 
 Ablauf:
     1. Dry-Run (Standard): scannt, klassifiziert, schreibt nur `plan.json` in einen

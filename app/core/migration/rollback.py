@@ -117,7 +117,7 @@ def _restore_source(ctx: ItemContext, *, parallel: bool) -> None:
     if not (ctx.reached(SOURCE_REMOVED) or ctx.reached(SOURCE_QUARANTINED) or parallel):
         return
     destination = ctx.src if not parallel else ctx.src.with_name(
-        f"{ctx.src.stem}.restored-{time.strftime('%Y%m%d-%H%M%S')}.md"
+        f"{ctx.src.stem}.restored-{time.strftime('%Y%m%d-%H%M%S')}{ctx.src.suffix}"
     )
     if not ctx.backup.exists() or identity_of(ctx.backup).sha256 != ctx.plan_identity.sha256:
         raise ConflictError("backup_missing", f"Backup fehlt oder ist beschädigt: {ctx.backup}")

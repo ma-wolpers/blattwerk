@@ -1,0 +1,200 @@
+"""Bogen-Engine: verteilt Karten auf A4-Seiten mit Raster, Schnittlinien und Auto-Fit.
+
+* **Raster:** Eine `section.bogen` ist eine A4-Seite als CSS-Grid aus
+  `pro_seite` gleich großen Zellen (`div.karte`, feste mm-Maße, `grid_shape`).
+  Ab zwei Karten pro Seite trennen gestrichelte Schnittlinien die Zellen innen.
+* **Kopien:** `expand_copies` wiederholt jede Karte `kopien`-mal direkt
+  hintereinander; erst hier, damit Diagnosen auf die Quellstelle zeigen.
+* **Felder:** Jede Karte trägt ihre Felder (`Face`) als `div.karte-feld` mit
+  dem Innenabstand `rand`; darin steht genau ein `div.fit-text`.
+
+**Warum das Auto-Fit im Browser läuft und nicht in Python:** Die größte
+passende Schriftgröße hängt davon ab, wo der Browser umbricht. Eine
+Python-Schätzung über Font-Metriken kann von Chromiums Umbruch abweichen und
+den Text dann überlaufen lassen. Deshalb misst ein Inline-Script mit der
+echten Layout-Engine (Binärsuche über ganze px) jedes `.fit-text` gegen die
+Inhaltsbox seines Felds. Headless Edge führt es vor dem Drucken aus
+(`write_pdf_from_html`); ein exportiertes HTML passt sich im Browser genauso
+an. `word-break: keep-all` macht ein zu langes Wort als horizontalen Überlauf
+messbar, statt es zu trennen; `hyphens: none` hält die weichen Trennstriche
+aus `print_hyphenation` wirkungslos -- ein Begriff wird kleiner gesetzt, nie
+getrennt.
+
+`GRENZE(material-druckrand)`: Viele Drucker drucken die äußersten ~4 mm nicht;
+bei kleinem `rand` können äußere Karten dort angeschnitten werden.
+
+`GRENZE(material-formeln)`: `$…$` bleibt wörtlicher Text -- die Bögen laden
+kein MathJax, und das Fit-Script liefe vor dem Formelsatz.
+"""
+
+from __future__ import annotations
+
+from html import escape
+
+from ..text_block_html import CELL_GAP_CLASS, render_cell_text
+from .model import Card, Face
+from .options import ORIENTATIONS, KindLayout, MaterialOptions, grid_shape
+
+PAGE_MM = {"hoch": (210, 297), "quer": (297, 210)}
+CUT_LINE = "0.3mm dashed #888"
+
+_STYLESHEET = """
+@page {{ size: A4 {page_orientation}; margin: 0; }}
+html, body {{ margin: 0; padding: 0; background: #fff; }}
+.bogen {{
+    width: {width}mm; height: {height}mm; overflow: hidden; display: grid;
+    grid-template-columns: repeat({cols}, {cell_width}mm); grid-template-rows: repeat({rows}, {cell_height}mm);
+    break-after: page; page-break-after: always;
+}}
+.bogen:last-child {{ break-after: auto; page-break-after: auto; }}
+.karte {{ box-sizing: border-box; overflow: hidden; display: flex; }}{cut_lines}
+.karte-feld {{
+    box-sizing: border-box; flex: 1 1 0; min-width: 0; padding: {margin}mm; overflow: hidden;
+    display: flex; align-items: center; justify-content: center;
+}}
+.fit-text {{
+    width: 100%; text-align: center; color: #000;
+    font-family: Arial, "Segoe UI", sans-serif; font-weight: {weight};
+    line-height: 1.2; overflow-wrap: normal; word-break: keep-all; hyphens: none;
+}}
+.fit-text--block {{ width: auto; max-width: 100%; text-align: left; }}
+.fit-text p, .fit-text ul, .fit-text ol {{ margin: 0.25em 0 0 0; }}
+.fit-text > :first-child {{ margin-top: 0; }}
+.fit-text ul, .fit-text ol {{ padding-left: 1.2em; }}
+.fit-text .{gap_class} {{ margin-top: 1.2em; }}
+"""
+
+# Binärsuche je Feld; danach im Modus "einheitlich" das Minimum für alle.
+# Synchron am Ende von <body>: läuft vor `load` und damit vor dem PDF-Druck.
+_FIT_SCRIPT = """<script>
+(function () {
+  var uniform = %s;
+  var texts = Array.prototype.slice.call(document.querySelectorAll('.fit-text'));
+  function contentBox(box) {
+    var cs = window.getComputedStyle(box);
+    return {
+      w: box.clientWidth - parseFloat(cs.paddingLeft) - parseFloat(cs.paddingRight),
+      h: box.clientHeight - parseFloat(cs.paddingTop) - parseFloat(cs.paddingBottom)
+    };
+  }
+  function fits(el) {
+    var inner = contentBox(el.parentNode);
+    return el.scrollWidth <= el.clientWidth && el.offsetWidth <= inner.w && el.scrollHeight <= inner.h;
+  }
+  var sizes = texts.map(function (el) {
+    var lo = 4, hi = 2000;
+    while (lo < hi) {
+      var mid = Math.ceil((lo + hi) / 2);
+      el.style.fontSize = mid + 'px';
+      if (fits(el)) { lo = mid; } else { hi = mid - 1; }
+    }
+    return lo;
+  });
+  var common = sizes.length ? Math.min.apply(null, sizes) : 0;
+  texts.forEach(function (el, i) { el.style.fontSize = (uniform ? common : sizes[i]) + 'px'; });
+})();
+</script>"""
+
+
+def face_from_text(text: str) -> Face:
+    """Formatiert einen Kurztext zu einem Kartenfeld.
+
+    Der Text geht durch `render_cell_text` (Absätze, `<br>`, Listen,
+    Inline-Markup; Escaping übernimmt `inline_markup` pro Run). Enthält das
+    Ergebnis eine Liste, steht das Feld als linksbündiger Block mittig.
+    """
+    html = render_cell_text(text)
+    return Face(html=html, block="<ul" in html or "<ol" in html)
+
+
+def expand_copies(cards: tuple[Card, ...], copies: int) -> tuple[Card, ...]:
+    """Alle zu druckenden Karten: jede `copies`-mal direkt hintereinander."""
+    return tuple(card for card in cards for _copy in range(copies))
+
+
+def _face_html(face: Face) -> str:
+    """Ein Feld als `div.karte-feld` mit genau einem `div.fit-text`."""
+    classes = "fit-text fit-text--block" if face.block else "fit-text"
+    return f'<div class="karte-feld"><div class="{classes}">{face.html}</div></div>'
+
+
+def _card_html(card: Card) -> str:
+    """Eine Karte als Rasterzelle `div.karte` mit ihren Feldern nebeneinander."""
+    return '<div class="karte">' + "".join(_face_html(face) for face in card.faces) + "</div>"
+
+
+def _cut_line_css(options: MaterialOptions, layout: KindLayout) -> str:
+    """CSS für gestrichelte Schnittlinien auf den inneren Zellgrenzen.
+
+    Ab zwei Karten pro Seite bekommt jede Zelle eine Linie rechts und unten
+    -- außer in der letzten Spalte bzw. Zeile, weil dort der Blattrand liegt.
+    Die Linie liegt in der Zelle (`border-box`); das Fit misst gegen die
+    Inhaltsbox des Felds und bleibt dadurch korrekt.
+
+    Returns:
+        Leerer String bei einer Karte pro Seite, sonst die CSS-Regeln.
+    """
+    if options.pro_seite == 1:
+        return ""
+    cols, rows = grid_shape(options, layout)
+    return (
+        f"\n.karte {{ border-right: {CUT_LINE}; border-bottom: {CUT_LINE}; }}"
+        f"\n.karte:nth-child({cols}n) {{ border-right: none; }}"
+        f"\n.karte:nth-child(n+{(rows - 1) * cols + 1}) {{ border-bottom: none; }}"
+    )
+
+
+def _pages_html(cards: tuple[Card, ...], per_page: int) -> str:
+    """Verteilt die Karten auf `section.bogen`-Seiten zu je `per_page` Zellen.
+
+    Die letzte Seite darf unvollständig sein; leere Zellen werden gar nicht
+    erst ausgegeben (kein Rahmen, keine Schnittlinie).
+    """
+    pages = (cards[start : start + per_page] for start in range(0, len(cards), per_page))
+    return "\n".join(
+        '<section class="bogen">' + "".join(_card_html(card) for card in page) + "</section>" for page in pages
+    )
+
+
+def sheets_stylesheet(options: MaterialOptions, layout: KindLayout) -> str:
+    """Das Stylesheet der Druckbögen für Optionen und Raster einer Unterart."""
+    width, height = PAGE_MM[options.ausrichtung]
+    cols, rows = grid_shape(options, layout)
+    return _STYLESHEET.format(
+        page_orientation="portrait" if options.ausrichtung == ORIENTATIONS[0] else "landscape",
+        width=width,
+        height=height,
+        cols=cols,
+        rows=rows,
+        cell_width=f"{width / cols:g}",
+        cell_height=f"{height / rows:g}",
+        margin=f"{options.rand_mm:g}",
+        cut_lines=_cut_line_css(options, layout),
+        weight="bold" if options.fett else "normal",
+        gap_class=CELL_GAP_CLASS,
+    )
+
+
+def fit_script(options: MaterialOptions) -> str:
+    """Das Fit-Script; `schriftgroesse: einheitlich` setzt alle Felder auf das Minimum."""
+    return _FIT_SCRIPT % ("true" if options.schriftgroesse == "einheitlich" else "false")
+
+
+def render_sheets_html(title: str, cards: tuple[Card, ...], options: MaterialOptions, layout: KindLayout) -> str:
+    """Rendert die Druckbögen als vollständiges HTML-Dokument.
+
+    Args:
+        title: HTML-Titel (wird nie gedruckt).
+        cards: Die Karten der Unterart, noch ohne Kopien.
+        options: Aufgelöste Optionen.
+        layout: Raster der Unterart.
+
+    Returns:
+        HTML mit einer `section.bogen` je A4-Seite und dem Fit-Script.
+    """
+    sections = _pages_html(expand_copies(cards, options.kopien), options.pro_seite)
+    return (
+        "<!DOCTYPE html>\n<html lang=\"de\">\n<head>\n<meta charset=\"utf-8\">\n"
+        f"<title>{escape(title)}</title>\n<style>{sheets_stylesheet(options, layout)}</style>\n</head>\n"
+        f"<body>\n{sections}\n{fit_script(options)}\n</body>\n</html>\n"
+    )
