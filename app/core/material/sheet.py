@@ -23,14 +23,21 @@ getrennt.
 `GRENZE(material-druckrand)`: Viele Drucker drucken die äußersten ~4 mm nicht;
 bei kleinem `rand` können äußere Karten dort angeschnitten werden.
 
-`GRENZE(material-formeln)`: `$…$` bleibt wörtlicher Text -- die Bögen laden
-kein MathJax, und das Fit-Script liefe vor dem Formelsatz.
+**Formeln:** `$…$` und `$$…$$` setzt MathJax inline (`PROFILE_MATERIAL`: wie im
+Kurzentwurf, aber ohne Umbruch innerhalb einer Formel -- eine zu breite Formel
+wird wie ein langes Wort kleiner gesetzt). MathJax setzt
+asynchron und braucht Schriften; deshalb misst das Fit-Script erneut nach
+`document.fonts.ready` und nach `MathJax.startup.promise` (Muster aus
+`print_hyphenation`). Die SVG-Formeln sind in `ex` bemessen und wachsen mit
+der Schriftgröße mit. Ohne Formel entfernt `prepare_html_for_print` MathJax
+vor dem Druck, der Bogen kostet dann nichts extra.
 """
 
 from __future__ import annotations
 
 from html import escape
 
+from ..mathjax_support import PROFILE_MATERIAL, mathjax_head
 from ..text_block_html import CELL_GAP_CLASS, render_cell_text
 from .model import Card, Face
 from .options import ORIENTATIONS, KindLayout, MaterialOptions, grid_shape
@@ -69,10 +76,12 @@ _FIELD_CSS = """
 """Felder und Text einer Karte; gemeinsam für Druckbögen und Übersicht (`overview.py`)."""
 
 # Binärsuche je Feld; danach im Modus "einheitlich" das Minimum für alle.
-# Synchron am Ende von <body>: läuft vor `load` und damit vor dem PDF-Druck.
+# Sofort am Ende von <body> (vor `load`, reicht ohne Formel) und erneut, sobald
+# Schriften und MathJax fertig sind -- erst dann stimmen die Maße der Formeln.
 _FIT_SCRIPT = """<script>
 (function () {
   var uniform = %s;
+  function fit() {
   var texts = Array.prototype.slice.call(document.querySelectorAll('.fit-text'));
   function contentBox(box) {
     var cs = window.getComputedStyle(box);
@@ -96,6 +105,13 @@ _FIT_SCRIPT = """<script>
   });
   var common = sizes.length ? Math.min.apply(null, sizes) : 0;
   texts.forEach(function (el, i) { el.style.fontSize = (uniform ? common : sizes[i]) + 'px'; });
+  }
+  fit();
+  window.addEventListener('load', function () {
+    if (document.fonts) { document.fonts.ready.then(fit); }
+    var mathjax = window.MathJax && window.MathJax.startup && window.MathJax.startup.promise;
+    if (mathjax) { mathjax.then(fit); }
+  });
 })();
 </script>"""
 
@@ -200,6 +216,22 @@ def fit_script(options: MaterialOptions) -> str:
     return _FIT_SCRIPT % ("true" if options.schriftgroesse == "einheitlich" else "false")
 
 
+def html_document(title: str, css: str, body: str, script: str = "") -> str:
+    """Vollständiges HTML eines Material-Dokuments (Druckbögen oder Übersicht) mit MathJax im Kopf.
+
+    Args:
+        title: HTML-Titel (wird nie gedruckt).
+        css: Stylesheet.
+        body: Fertiger Inhalt von `<body>`.
+        script: Script am Ende von `<body>` (das Fit-Script).
+    """
+    return (
+        "<!DOCTYPE html>\n<html lang=\"de\">\n<head>\n<meta charset=\"utf-8\">\n"
+        f"<title>{escape(title)}</title>\n<style>{css}</style>\n{mathjax_head(PROFILE_MATERIAL)}\n</head>\n"
+        f"<body>\n{body}\n{script}\n</body>\n</html>\n"
+    )
+
+
 def render_sheets_html(title: str, cards: tuple[Card, ...], options: MaterialOptions, layout: KindLayout) -> str:
     """Rendert die Druckbögen als vollständiges HTML-Dokument.
 
@@ -213,8 +245,4 @@ def render_sheets_html(title: str, cards: tuple[Card, ...], options: MaterialOpt
         HTML mit einer `section.bogen` je A4-Seite und dem Fit-Script.
     """
     sections = _pages_html(expand_copies(cards, options.kopien), options.pro_seite)
-    return (
-        "<!DOCTYPE html>\n<html lang=\"de\">\n<head>\n<meta charset=\"utf-8\">\n"
-        f"<title>{escape(title)}</title>\n<style>{sheets_stylesheet(options, layout)}</style>\n</head>\n"
-        f"<body>\n{sections}\n{fit_script(options)}\n</body>\n</html>\n"
-    )
+    return html_document(title, sheets_stylesheet(options, layout), sections, fit_script(options))

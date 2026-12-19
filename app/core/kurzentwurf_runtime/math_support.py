@@ -18,7 +18,7 @@ from __future__ import annotations
 
 import re
 
-from ..mathjax_support import PROFILE_KURZENTWURF, mathjax_head
+from ..mathjax_support import HTML_EXPORT_MATH_NOTICE, PROFILE_KURZENTWURF, mathjax_head
 from .model import Diagnostic
 from .region import KURZENTWURF_DOCUMENT_REGION_ID
 
@@ -81,11 +81,7 @@ def collect_math_diagnostics(source: str) -> list[Diagnostic]:
             Diagnostic(
                 code="KZF160",
                 severity="warning",
-                message=(
-                    "Enthält Formel-Syntax ($...$). Vorschau und PDF setzen Formeln auch ohne "
-                    "Internet. Eine exportierte HTML-Datei lädt MathJax beim Öffnen von einem CDN; "
-                    "ohne Internet zeigt sie die rohe Formel-Quelle als Text."
-                ),
+                message=HTML_EXPORT_MATH_NOTICE,
                 line=first_math_line,
                 region_id=KURZENTWURF_DOCUMENT_REGION_ID,
                 anchor="",

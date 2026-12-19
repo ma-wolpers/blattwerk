@@ -11,6 +11,10 @@ nicht unbemerkt bleibt, meldet dieser Validator:
   (z. B. doppeltes `---` oder `---` am Ende) -- vermutlich ein Tippfehler.
 * ``MBW004`` (Warnung): Ungültiger Wert einer Gestaltungsoption.
 * ``MBW005`` (Warnung): Option, die die gewählte Unterart nicht kennt.
+* ``MBW006`` (Warnung, nur beim HTML-Export): Das Dokument enthält Formeln;
+  eine exportierte HTML-Datei braucht für sie Internet
+  (`document_diagnostics.HTML_EXPORT_ONLY_CODES`). Einmal je Dokument, an der
+  ersten Formel.
 
 Dazu kommen die Diagnosen der Unterart (`MaterialKind.inspect`). Die
 Marker-Diagnosen (`document_type`, FM008-FM010) kommen wie bei allen Typen
@@ -20,6 +24,8 @@ zusätzlich aus `document_semantics.marker_diagnostics`.
 from __future__ import annotations
 
 from ..blatt_validator_types import BuildDiagnostic
+from ..math_span_protection import find_math_span_ranges
+from ..mathjax_support import HTML_EXPORT_MATH_NOTICE
 from .kinds import KIND_KEY
 from .options import option_problems
 from .render import missing_kind_message
@@ -63,7 +69,18 @@ def inspect_material_text(text: str) -> list[BuildDiagnostic]:
         )
     elif parsed.kind is not None and parsed.options is not None:
         diagnostics.extend(parsed.kind.inspect(parsed.sections, parsed.options))
+    diagnostics.extend(_math_notice(parsed.sections))
     return diagnostics
+
+
+def _math_notice(sections) -> list[BuildDiagnostic]:
+    """`MBW006` an der ersten Formel (`$…$`/`$$…$$`, gleiche Erkennung wie der Formelschutz), sonst nichts."""
+    for section in sections:
+        ranges = find_math_span_ranges(section.text)
+        if ranges:
+            line = section.line_number + section.text.count("\n", 0, ranges[0][0])
+            return [BuildDiagnostic(code="MBW006", message=HTML_EXPORT_MATH_NOTICE, severity="warning", line_number=line)]
+    return []
 
 
 def _option_diagnostics(parsed) -> list[BuildDiagnostic]:

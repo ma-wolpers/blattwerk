@@ -165,8 +165,10 @@ def render_material_guide(catalog: MarkdownConventionCatalog) -> str:
         "`==markiert==` usw., eine Zeile mit `- ` am Anfang ist ein Aufzählungspunkt, `1.` oder `a)` "
         "beginnen eine nummerierte Liste, eine Leerzeile beginnt einen neuen Absatz mit Abstand, "
         "`%% … %%` ist ein Kommentar, der nicht gedruckt wird. Reiner Text steht mittig; ein Feld "
-        "mit Liste steht linksbündig als Block in der Mitte. Formeln (`$…$`) werden noch nicht "
-        "gesetzt und erscheinen wörtlich.",
+        "mit Liste steht linksbündig als Block in der Mitte.\n\n"
+        "Formeln in LaTeX-Schreibweise (`$\\frac{7}{4}$`, `$2{,}35 \\approx 2{,}4$`) werden gesetzt wie im "
+        "Kurzentwurf: auch `$$…$$` steht im Text, nicht als eigene Zeile. Eine Formel wird nie umbrochen; "
+        "passt sie nicht in die Zeile, wird die Schrift kleiner, wie bei einem langen Wort.",
         "## 4. Optionen im Frontmatter\n\n" + _options_table() + "\n\n"
         "Ungültige Werte gelten als Standardwert und werden gemeldet (`MBW004`).",
         "## 5. Mehrere Karten pro Seite\n\n"
@@ -187,7 +189,9 @@ def render_material_guide(catalog: MarkdownConventionCatalog) -> str:
         "- `MBW002`: Das Dokument enthält keinen Inhalt (Fehler).\n"
         f"- `MBW003`: Leerer Abschnitt – meist ein doppeltes oder abschließendes `{SEPARATOR}`.\n"
         "- `MBW004`: Ungültiger Wert einer Option im Frontmatter.\n"
-        "- `MBW005`: Option, die die gewählte Unterart nicht kennt.",
+        "- `MBW005`: Option, die die gewählte Unterart nicht kennt.\n"
+        "- `MBW006`: Das Dokument enthält Formeln. Vorschau und PDF setzen sie auch ohne Internet; nur eine "
+        "exportierte HTML-Datei braucht beim Öffnen Internet (erscheint nur beim HTML-Export).",
         "## 9. Alte Schilder-Dateien (`.sbw`) umstellen\n\n"
         "Die Endung `.sbw` gibt es nicht mehr; Schilder sind jetzt Material mit "
         f"`{KIND_KEY}: {SCHILDER.id}`. Öffnet man eine `.sbw` in Blattwerk, bietet eine Leiste über der "

@@ -24,6 +24,7 @@ from .answer_special_selfcheck import _MAX_STEPS, _MIN_STEPS, _SCALE_GLYPH_PRESE
 from .answer_special_shared import _safe_int
 from .crossword_validation import validate_crossword_payload
 from .math_span_protection import _MATH_SPAN_PATTERN
+from .mathjax_support import HTML_EXPORT_MATH_NOTICE
 from .blatt_validator_constants import (
     ANSWER_BLOCK_TYPES,
     OPTIONAL_FRONTMATTER_FIELDS,
@@ -271,12 +272,7 @@ def _validate_block_type_specifics(
         diagnostics.append(
             BuildDiagnostic(
                 code="MJ001",
-                message=(
-                    "Enthält Formel-Syntax ($...$/$$...$$). Vorschau und PDF "
-                    "setzen Formeln auch ohne Internet. Eine exportierte HTML-Datei "
-                    "lädt MathJax beim Öffnen von einem CDN; ohne Internet zeigt "
-                    "sie die rohe Formel-Quelle als lesbaren Text."
-                ),
+                message=HTML_EXPORT_MATH_NOTICE,
                 block_index=index,
                 block_type=block_type,
                 region_id=compute_block_region_id(block_type, options),

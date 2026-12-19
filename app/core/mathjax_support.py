@@ -35,6 +35,30 @@ PROFILE_PLAIN = "plain"
 PROFILE_KURZENTWURF = "kurzentwurf"
 """Kurzentwurf: auch `$$` bleibt inline, weil die Formeln in Tabellenzellen stehen."""
 
+PROFILE_MATERIAL = "material"
+"""Material-Karten: inline wie im Kurzentwurf, aber MathJax bricht eine Formel nie um. Auf einer
+Karte setzt das Fit-Script die Schrift kleiner, bis die Formel in eine Zeile passt -- wie bei
+einem langen Wort (MathJax 4 bricht Inline-Formeln sonst an Operatoren um)."""
+
+HTML_EXPORT_MATH_NOTICE = (
+    "Enthält Formel-Syntax ($...$/$$...$$). Vorschau und PDF setzen Formeln auch ohne Internet. "
+    "Eine exportierte HTML-Datei lädt MathJax beim Öffnen von einem CDN; ohne Internet zeigt sie "
+    "die rohe Formel-Quelle als lesbaren Text."
+)
+"""Text der HTML-Export-Hinweise `MJ001` (Arbeitsblatt-Pipeline), `KZF160` (Kurzentwurf) und
+`MBW006` (Material); welche Codes nur beim HTML-Export gelten, steht in
+`document_diagnostics.HTML_EXPORT_ONLY_CODES`."""
+
+_INLINE_TEX = """
+    loader: { load: ['[tex]/boldsymbol'] },
+    tex: {
+        inlineMath: [['$$', '$$'], ['$', '$']],
+        displayMath: [],
+        processEscapes: true,
+        packages: {'[+]': ['boldsymbol']},
+    },"""
+"""TeX-Teil der Inline-Profile (Kurzentwurf, Material): `$$` wie `$` inline, keine Formelzeilen."""
+
 _PROFILES = {
     PROFILE_DOCUMENT: """{
     loader: { load: ['[tex]/boldsymbol'] },
@@ -50,16 +74,8 @@ _PROFILES = {
     tex: { inlineMath: [['$', '$']], displayMath: [['$$', '$$']], processEscapes: true },
     svg: { fontCache: 'none' }
 }""",
-    PROFILE_KURZENTWURF: """{
-    loader: { load: ['[tex]/boldsymbol'] },
-    tex: {
-        inlineMath: [['$$', '$$'], ['$', '$']],
-        displayMath: [],
-        processEscapes: true,
-        packages: {'[+]': ['boldsymbol']},
-    },
-    svg: { fontCache: 'none' }
-}""",
+    PROFILE_KURZENTWURF: "{" + _INLINE_TEX + "\n    svg: { fontCache: 'none' }\n}",
+    PROFILE_MATERIAL: "{" + _INLINE_TEX + "\n    svg: { fontCache: 'none', linebreaks: { inline: false } }\n}",
 }
 
 _MATH_TOKEN_RE = re.compile(r"\$|\\begin\{|\\ref\{|\\eqref\{")

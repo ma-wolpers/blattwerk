@@ -278,6 +278,7 @@ Validator macht sichtbar, was er stillschweigend ueberspringt oder ersetzt. Die 
 - `MBW003` (warning): Auf einen `---`-Trenner folgt ein leerer Abschnitt (doppelter oder abschliessender Trenner); mit Zeilennummer des Trenners.
 - `MBW004` (warning): Ungueltiger Wert fuer `ausrichtung`, `fett`, `schriftgroesse`, `pro_seite`, `kopien` oder `rand` (0-80 mm) -- es gilt der Standardwert der Unterart.
 - `MBW005` (warning): Option, die die gewaehlte Unterart nicht kennt; sie wird ignoriert.
+- `MBW006` (warning): Dokument enthaelt `$...$`/`$$...$$`-Formel-Syntax -- Vorschau und PDF setzen Formeln auch ohne Internet; eine exportierte HTML-Datei laedt MathJax beim Oeffnen von einem CDN (einmal pro Dokument, an der ersten Formel; erscheint nur beim HTML-Export, wie `MJ001`/`KZF160`).
 
 ## Blocking-Regel
 

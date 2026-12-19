@@ -20,7 +20,7 @@ from .kurzentwurf_runtime.validator import inspect_kurzentwerfer_text
 from .material.validator import inspect_material_text
 
 
-HTML_EXPORT_ONLY_CODES = frozenset({"MJ001", "KZF160"})
+HTML_EXPORT_ONLY_CODES = frozenset({"MJ001", "KZF160", "MBW006"})
 """Formel-Hinweise: Nur eine exportierte HTML-Datei braucht noch Internet für MathJax
 (`mathjax_support`), in Vorschau, Editor und PDF wären sie falscher Alarm."""
 

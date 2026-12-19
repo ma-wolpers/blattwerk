@@ -22,7 +22,7 @@ from math import ceil
 
 from .model import Card, Section
 from .options import KindLayout, MaterialOptions
-from .sheet import card_html, cell_size_mm, field_stylesheet, fit_script
+from .sheet import card_html, cell_size_mm, field_stylesheet, fit_script, html_document
 
 PAGE_MARGIN_MM = 15
 """Rand der Übersichtsseite; großzügig, damit kein Drucker etwas abschneidet."""
@@ -90,11 +90,7 @@ def overview_document(source: OverviewInput, details: str, body: str, *, extra_c
         f'<header class="kopf"><h1>{escape(source.title)}</h1>'
         f"<p>Übersicht · {escape(source.kind_label)} · {escape(details)}</p></header>"
     )
-    return (
-        "<!DOCTYPE html>\n<html lang=\"de\">\n<head>\n<meta charset=\"utf-8\">\n"
-        f"<title>{escape(source.title)} – Übersicht</title>\n<style>{_PAGE_CSS}{extra_css}</style>\n</head>\n"
-        f"<body>\n{head}\n{body}\n{script}\n</body>\n</html>\n"
-    )
+    return html_document(f"{source.title} – Übersicht", _PAGE_CSS + extra_css, f"{head}\n{body}", script)
 
 
 def _distinct_with_counts(cards: tuple[Card, ...]) -> list[tuple[Card, int]]:

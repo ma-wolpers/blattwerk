@@ -150,10 +150,14 @@ def test_html_formats_text_with_shared_short_text_renderer():
     assert '<div class="fit-text"><p class="cell-paragraph">Nur Text</p></div>' in html
 
 
-def test_formulas_stay_literal_text():
-    # GRENZE(material-formeln): noch kein MathJax in Material-Karten.
-    html = render_material_html(_doc("$x^2$\n"))
-    assert "$x^2$" in html and "MathJax" not in html
+def test_formulas_reach_mathjax_inline_and_are_noted_for_html_export():
+    html = render_material_html(_doc("Runde $\\frac{7}{4}$\n---\n$$x^2$$\n"))
+    assert "$\\frac{7}{4}$" in html and "$$x^2$$" in html  # Formelquelle unverändert für MathJax
+    assert "inlineMath: [['$$', '$$'], ['$', '$']]" in html and "displayMath: []" in html
+    assert "linebreaks: { inline: false }" in html  # Formel wird kleiner, nie umbrochen
+    assert "MathJax.startup.promise" in html  # Fit misst nach dem Formelsatz erneut
+    notices = [d for d in inspect_material_text(_doc("A\n---\nB\nRunde $x$\n---\n$y$\n")) if d.code == "MBW006"]
+    assert [(d.line_number, d.severity) for d in notices] == [(8, "warning")]  # nur die erste Formel
 
 
 def test_html_page_geometry_and_weight_follow_options():
@@ -386,3 +390,18 @@ def test_overview_pdf_keeps_every_card_text_inside_its_mini_card(tmp_path):
     texts = {span["text"].strip() for block in doc[0].get_text("dict")["blocks"]
              for line in block.get("lines", []) for span in line["spans"]}
     assert {str(n) for n in range(1, 11)} <= texts  # zehn verschiedene Karten, nummeriert
+
+
+@needs_chromium
+def test_fraction_is_typeset_and_fitted_inside_the_card(tmp_path):
+    source = tmp_path / "f.mbw"
+    source.write_text(_doc("**Runde** $\\frac{7}{4}$ auf Ganze\n---\nZwei\n", "pro_seite: 2\n"), encoding="utf-8")
+    page = fitz.open(build_material(source, tmp_path / "f.pdf"))[0]
+    text = page.get_text()
+    assert "Runde" in text and "frac" not in text and "$" not in text  # MathJax hat gesetzt
+    # Obere Zelle: 210 × 148,5 mm, Rand 5 mm; der Bruch ist SVG (Pfade), keine Schrift.
+    cell = fitz.Rect(5 * MM, 5 * MM, 205 * MM, 143.5 * MM)
+    glyphs = [d["rect"] for d in page.get_drawings() if d["rect"].y1 < 148 * MM and d["rect"].width < 100 * MM]
+    assert glyphs, "keine Formel-Pfade gefunden"
+    for rect in glyphs:
+        assert cell.contains(rect), rect

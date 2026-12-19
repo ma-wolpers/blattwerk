@@ -15,6 +15,7 @@ from app.core.mathjax_support import (
     MATHJAX_VERSION,
     PROFILE_DOCUMENT,
     PROFILE_KURZENTWURF,
+    PROFILE_MATERIAL,
     PROFILE_PLAIN,
     body_contains_math,
     mathjax_head,
@@ -30,7 +31,7 @@ def _page(body: str, profile: str = PROFILE_DOCUMENT) -> str:
     return f'<!DOCTYPE html><html lang="de"><head><meta charset="utf-8">{mathjax_head(profile)}</head><body>{body}</body></html>'
 
 
-@pytest.mark.parametrize("profile", [PROFILE_DOCUMENT, PROFILE_PLAIN, PROFILE_KURZENTWURF])
+@pytest.mark.parametrize("profile", [PROFILE_DOCUMENT, PROFILE_PLAIN, PROFILE_KURZENTWURF, PROFILE_MATERIAL])
 def test_every_profile_links_the_pinned_version(profile):
     assert CDN_URL in mathjax_head(profile)
 
@@ -101,7 +102,7 @@ FORMULAS = [
 
 
 @needs_chromium
-@pytest.mark.parametrize("profile", [PROFILE_DOCUMENT, PROFILE_PLAIN, PROFILE_KURZENTWURF])
+@pytest.mark.parametrize("profile", [PROFILE_DOCUMENT, PROFILE_PLAIN, PROFILE_KURZENTWURF, PROFILE_MATERIAL])
 def test_formulas_are_typeset_without_internet(monkeypatch, tmp_path, profile):
     """Regression: `\\mathbb` holte Schriftteile vom CDN und ließ die ganze Seite roh."""
     original = pdf_printers.browser_flags
