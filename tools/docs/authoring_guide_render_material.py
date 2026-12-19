@@ -132,7 +132,7 @@ def render_material_guide(catalog: MarkdownConventionCatalog) -> str:
         "## 2. Unterarten\n\n" + _kinds_table(),
         "## 3. Abschnitte trennen und formatieren\n\n"
         f"Abschnitte werden durch eine Zeile getrennt, die nur `{SEPARATOR}` enthält. Leerzeilen um "
-        "den Trenner sind egal. Bei Schildern ist jeder Abschnitt ein Schild. Ein Zeilenumbruch "
+        "den Trenner sind egal. Bei Schildern und Karten ist jeder Abschnitt eine Karte. Ein Zeilenumbruch "
         "*innerhalb* eines Abschnitts bleibt als Umbruch erhalten; sonst bricht Blattwerk nur zwischen "
         "Wörtern um – Wörter werden nie getrennt.\n\n"
         "Der Text kennt dieselbe Formatierung wie eine Kurzentwurf-Zelle: `**fett**`, `*kursiv*`, "
@@ -148,7 +148,7 @@ def render_material_guide(catalog: MarkdownConventionCatalog) -> str:
         "Seite trennen gestrichelte Schnittlinien die Felder, am Blattrand gibt es keine Linie. "
         "Mit `kopien` wird jede Karte mehrmals direkt hintereinander gedruckt, z. B. "
         "`pro_seite: 12` und `kopien: 12` für einen vollen Bogen mit derselben Karte. Die letzte "
-        "Seite darf unvollständig sein.\n\n" + _grid_table(SCHILDER) + "\n\n"
+        "Seite darf unvollständig sein. Schilder und Karten teilen dasselbe Raster:\n\n" + _grid_table(SCHILDER) + "\n\n"
         "Viele Drucker drucken die äußersten Millimeter des Blatts nicht. Bei kleinem `rand` können "
         "die äußeren Karten dort angeschnitten werden; dann `rand` etwas größer wählen.",
         "## 6. Wie die Schriftgröße bestimmt wird\n\n"

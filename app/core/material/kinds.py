@@ -14,7 +14,7 @@ from dataclasses import dataclass
 
 from ..blatt_validator_specs import FrontmatterFieldSpec
 from ..blatt_validator_types import BuildDiagnostic
-from . import kind_schilder
+from . import kind_text
 from .model import Card, Section
 from .options import (
     ALL_OPTIONS,
@@ -74,11 +74,29 @@ SCHILDER = MaterialKind(
         default_margin_mm=15.0,
         default_grid_margin_mm=5.0,
     ),
-    build_cards=kind_schilder.build_cards,
-    inspect=kind_schilder.inspect,
+    build_cards=kind_text.build_cards,
+    inspect=kind_text.inspect,
 )
 
-KINDS: tuple[MaterialKind, ...] = (SCHILDER,)
+KARTEN = MaterialKind(
+    id="karten",
+    label="Karten",
+    description="Kartenbogen zum Ausschneiden: ein Abschnitt pro Karte, mehrere Karten pro Seite, normale Schrift.",
+    options=ALL_OPTIONS,
+    layout=KindLayout(
+        per_page_choices=tuple(GRID_PORTRAIT),
+        portrait_grid=GRID_PORTRAIT,
+        default_per_page=8,
+        default_bold=False,
+        default_margin_mm=5.0,
+        default_grid_margin_mm=5.0,
+    ),
+    build_cards=kind_text.build_cards,
+    inspect=kind_text.inspect,
+)
+"""Gleiche Kartenbildung wie `SCHILDER` (`kind_text`), andere Standardwerte."""
+
+KINDS: tuple[MaterialKind, ...] = (SCHILDER, KARTEN)
 KIND_IDS: tuple[str, ...] = tuple(kind.id for kind in KINDS)
 _KINDS_BY_ID = {kind.id: kind for kind in KINDS}
 

@@ -12,7 +12,7 @@ from app.core.document_export_build import export_document_html, export_document
 from app.core.document_preview_build import build_preview_images_for_document
 from app.core.document_type_registry import DOCUMENT_TYPE_MATERIAL
 from app.core.document_type_templates import build_new_document_content
-from app.core.material.kinds import KIND_IDS, SCHILDER, frontmatter_fields, kind_for
+from app.core.material.kinds import KARTEN, KIND_IDS, SCHILDER, frontmatter_fields, kind_for
 from app.core.material.render import build_material, render_material_html
 from app.core.material.source import parse_material
 from app.core.material.validator import inspect_material_text
@@ -45,6 +45,22 @@ def test_frontmatter_fields_offer_kind_then_its_options():
     fields = {spec.name: spec for spec in frontmatter_fields(SCHILDER)}
     assert set(fields) == {"art", "ausrichtung", "fett", "schriftgroesse", "pro_seite", "kopien", "rand"}
     assert fields["pro_seite"].allowed_values == frozenset({"1", "2", "4", "6", "8", "9", "12", "16"})
+
+
+def test_karten_share_card_building_with_schilder_but_not_defaults():
+    assert KARTEN.build_cards is SCHILDER.build_cards
+    assert KARTEN.layout.portrait_grid is SCHILDER.layout.portrait_grid
+    options = parse_material(_doc("A").replace("art: schilder", "art: karten")).options
+    assert (options.pro_seite, options.fett, options.rand_mm) == (8, False, 5.0)
+    assert {spec.name: spec.default for spec in frontmatter_fields(KARTEN)}["pro_seite"] == "8"
+
+
+def test_karten_fill_a_two_by_four_sheet_with_normal_weight():
+    html = render_material_html(_doc("".join(f"K{n}\n---\n" for n in range(8))).replace("art: schilder", "art: karten"))
+    assert html.count('<section class="bogen">') == 1 and html.count('<div class="karte">') == 8
+    assert "grid-template-columns: repeat(2, 105mm); grid-template-rows: repeat(4, 74.25mm)" in html
+    assert "font-weight: normal" in html and "padding: 5mm" in html
+    assert inspect_material_text(_doc("A\n").replace("art: schilder", "art: karten")) == []
 
 
 # -- Parser ------------------------------------------------------------------------

@@ -16,7 +16,7 @@ Ein Material-Dokument (`.mbw`) erzeugt Druckbögen zum Ausschneiden. Jedes Mater
 ---
 document_type: material
 Titel: Neues Material
-art: schilder              # Unterart: schilder
+art: schilder              # Unterart: schilder | karten
 ausrichtung: hoch          # hoch | quer
 fett: ja                   # ja | nein
 schriftgroesse: einheitlich  # einheitlich | maximal
@@ -37,29 +37,30 @@ Zweites Schild
 | `art:` | Unterart | Wofür |
 | --- | --- | --- |
 | `schilder` | Schilder | Ein Schild pro Abschnitt, Text mittig und so groß wie möglich. |
+| `karten` | Karten | Kartenbogen zum Ausschneiden: ein Abschnitt pro Karte, mehrere Karten pro Seite, normale Schrift. |
 
 ## 3. Abschnitte trennen und formatieren
 
-Abschnitte werden durch eine Zeile getrennt, die nur `---` enthält. Leerzeilen um den Trenner sind egal. Bei Schildern ist jeder Abschnitt ein Schild. Ein Zeilenumbruch *innerhalb* eines Abschnitts bleibt als Umbruch erhalten; sonst bricht Blattwerk nur zwischen Wörtern um – Wörter werden nie getrennt.
+Abschnitte werden durch eine Zeile getrennt, die nur `---` enthält. Leerzeilen um den Trenner sind egal. Bei Schildern und Karten ist jeder Abschnitt eine Karte. Ein Zeilenumbruch *innerhalb* eines Abschnitts bleibt als Umbruch erhalten; sonst bricht Blattwerk nur zwischen Wörtern um – Wörter werden nie getrennt.
 
 Der Text kennt dieselbe Formatierung wie eine Kurzentwurf-Zelle: `**fett**`, `*kursiv*`, `==markiert==` usw., eine Zeile mit `- ` am Anfang ist ein Aufzählungspunkt, `1.` oder `a)` beginnen eine nummerierte Liste, eine Leerzeile beginnt einen neuen Absatz mit Abstand, `%% … %%` ist ein Kommentar, der nicht gedruckt wird. Reiner Text steht mittig; ein Feld mit Liste steht linksbündig als Block in der Mitte. Formeln (`$…$`) werden noch nicht gesetzt und erscheinen wörtlich.
 
 ## 4. Optionen im Frontmatter
 
-| Option | Werte | Standard Schilder | Wirkung |
-| --- | --- | --- | --- |
-| `ausrichtung` | `hoch` / `quer` | `hoch` | A4 hochkant oder quer. |
-| `fett` | `ja` / `nein` | `ja` | Schrift fett oder normal. |
-| `schriftgroesse` | `einheitlich` / `maximal` | `einheitlich` | `einheitlich`: alle Felder gleich groß – so groß, dass auch das längste passt. `maximal`: jedes Feld für sich so groß wie möglich. |
-| `pro_seite` | `1` / `2` / `4` / `6` / `8` / `9` / `12` / `16` | `1` | Karten pro A4-Seite (siehe Abschnitt 5). |
-| `kopien` | ganze Zahl von 1 bis 100 | `1` | Wie oft jede Karte hintereinander gedruckt wird. |
-| `rand` | Zahl in mm von 0 bis 80 | `15`, bei mehreren pro Seite `5` | Abstand zwischen Text und Kartenrand auf allen Seiten (bei einer Karte pro Seite der Blattrand). |
+| Option | Werte | Standard Schilder | Standard Karten | Wirkung |
+| --- | --- | --- | --- | --- |
+| `ausrichtung` | `hoch` / `quer` | `hoch` | `hoch` | A4 hochkant oder quer. |
+| `fett` | `ja` / `nein` | `ja` | `nein` | Schrift fett oder normal. |
+| `schriftgroesse` | `einheitlich` / `maximal` | `einheitlich` | `einheitlich` | `einheitlich`: alle Felder gleich groß – so groß, dass auch das längste passt. `maximal`: jedes Feld für sich so groß wie möglich. |
+| `pro_seite` | `1` / `2` / `4` / `6` / `8` / `9` / `12` / `16` | `1` | `8` | Karten pro A4-Seite (siehe Abschnitt 5). |
+| `kopien` | ganze Zahl von 1 bis 100 | `1` | `1` | Wie oft jede Karte hintereinander gedruckt wird. |
+| `rand` | Zahl in mm von 0 bis 80 | `15`, bei mehreren pro Seite `5` | `5` | Abstand zwischen Text und Kartenrand auf allen Seiten (bei einer Karte pro Seite der Blattrand). |
 
 Ungültige Werte gelten als Standardwert und werden gemeldet (`MBW004`).
 
 ## 5. Mehrere Karten pro Seite
 
-Mit `pro_seite` teilt Blattwerk jede A4-Seite in gleich große Felder. Ab zwei Karten pro Seite trennen gestrichelte Schnittlinien die Felder, am Blattrand gibt es keine Linie. Mit `kopien` wird jede Karte mehrmals direkt hintereinander gedruckt, z. B. `pro_seite: 12` und `kopien: 12` für einen vollen Bogen mit derselben Karte. Die letzte Seite darf unvollständig sein.
+Mit `pro_seite` teilt Blattwerk jede A4-Seite in gleich große Felder. Ab zwei Karten pro Seite trennen gestrichelte Schnittlinien die Felder, am Blattrand gibt es keine Linie. Mit `kopien` wird jede Karte mehrmals direkt hintereinander gedruckt, z. B. `pro_seite: 12` und `kopien: 12` für einen vollen Bogen mit derselben Karte. Die letzte Seite darf unvollständig sein. Schilder und Karten teilen dasselbe Raster:
 
 | `pro_seite` | hoch (Spalten × Zeilen) | quer (Spalten × Zeilen) |
 | --- | --- | --- |

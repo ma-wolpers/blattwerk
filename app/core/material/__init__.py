@@ -9,7 +9,7 @@ Module (Abhängigkeiten nur von oben nach unten):
 * `model` -- reine Datentypen (`Section`, `Face`, `Card`).
 * `options` -- Optionen, Parser, Raster-Vorgaben je Unterart (`KindLayout`).
 * `sheet` -- Bogen-Engine: Karten auf A4-Seiten, Schnittlinien, Fit-Script.
-* `kind_*` -- je Unterart die Kartenbildung (z. B. `kind_schilder`).
+* `kind_*` -- Kartenbildung der Unterarten (`kind_text` für Schilder und Karten).
 * `kinds` -- Unterart-Registry (`MaterialKind`), die einzige Quelle für
   erlaubte Unterarten, ihre Optionen, Standardwerte und Feldkataloge.
 * `source` -- Frontmatter und `---`-Abschnitte mit Zeilennummern.

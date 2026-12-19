@@ -1,8 +1,10 @@
-"""Unterart Schilder: jeder `---`-Abschnitt wird ein Schild mit einem Textfeld.
+"""Textkarten: jeder `---`-Abschnitt wird eine Karte mit einem Textfeld.
 
-Typisch sind Begriffe für eine Sortier- oder Zuordnungsaufgabe,
-Stationsschilder oder Tafelüberschriften: eine Karte pro Seite, Text so groß
-wie möglich. Mit `pro_seite`/`kopien` entsteht auch ein Kartenbogen.
+Gemeinsame Kartenbildung der Unterarten Schilder und Karten (`kinds.py`); die
+beiden unterscheiden sich nur in ihren Standardwerten (`KindLayout`).
+Schilder: Begriffe für eine Sortieraufgabe, Stationsschilder,
+Tafelüberschriften -- eine Karte pro Seite, fett. Karten: Aufgaben- oder
+Rätselkarten -- mehrere pro Seite, normale Schrift.
 """
 
 from __future__ import annotations
@@ -14,11 +16,11 @@ from .sheet import face_from_text
 
 
 def build_cards(sections: tuple[Section, ...], options: MaterialOptions) -> tuple[Card, ...]:
-    """Ein Schild je Abschnitt, in Quellreihenfolge.
+    """Eine Karte je Abschnitt, in Quellreihenfolge.
 
     Args:
         sections: Die nicht-leeren Abschnitte des Dokuments.
-        options: Aufgelöste Optionen (für Schilder nicht gebraucht; Signatur
+        options: Aufgelöste Optionen (für Textkarten nicht gebraucht; Signatur
             wie bei allen Unterarten).
     """
     del options
@@ -26,6 +28,6 @@ def build_cards(sections: tuple[Section, ...], options: MaterialOptions) -> tupl
 
 
 def inspect(sections: tuple[Section, ...], options: MaterialOptions) -> list[BuildDiagnostic]:
-    """Unterart-eigene Diagnosen: Schilder haben keine über die allgemeinen hinaus."""
+    """Unterart-eigene Diagnosen: Textkarten haben keine über die allgemeinen hinaus."""
     del sections, options
     return []
