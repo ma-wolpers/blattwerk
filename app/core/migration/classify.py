@@ -31,6 +31,7 @@ from dataclasses import dataclass, field
 
 import yaml
 
+from ..answer_line_markers import LINE_MARKER_PATTERN
 from ..blatt_kern_shared_data import CONTROL_MARKERS
 from ..blatt_kern_shared_parsing import _BLOCK_START_PATTERN
 from ..blatt_validator_constants import KNOWN_BLOCK_TYPES
@@ -71,7 +72,6 @@ _PSEUDO_BLOCK_TYPES = frozenset(spec.block_type for spec in CONTROL_MARKERS if s
 SPECIFIC_BLOCK_NAMES = frozenset(KNOWN_BLOCK_TYPES) - AMBIGUOUS_BLOCK_NAMES - _PSEUDO_BLOCK_TYPES
 
 _FENCE_RE = re.compile(r"^ {0,3}(```|~~~)")
-_LINE_MARKER_RE = re.compile(r"^[§%&](?=\s|$)")
 
 
 @dataclass(frozen=True)
@@ -190,7 +190,7 @@ def collect_signals(name: str, text: str) -> tuple[set[str], dict[str, str], boo
         signals.add("W_BLOCKS")
     if any(_control_marker_line(line) for line in lines):
         signals.add("W_CONTROL_MARKERS")
-    if any(_LINE_MARKER_RE.match(line) for line in lines):
+    if any(LINE_MARKER_PATTERN.match(line) for line in lines):
         signals.add("W_LINE_MARKERS")
     return signals, targets, has_frontmatter, yaml_ok
 

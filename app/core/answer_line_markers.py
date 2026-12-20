@@ -15,6 +15,13 @@ MARKER_SHOW_MODE = {
 }
 
 MARKER_TOKEN_PATTERN = "§%&"
+LINE_MARKER_PATTERN = re.compile(rf"^([{re.escape(MARKER_TOKEN_PATTERN)}])(?=\s|$)")
+"""Zeilenmarker am absoluten Zeilenanfang (Gruppe 1 = Marker); einzige Quelle für
+Antwortblöcke (`_extract_leading_line_marker`), Editor-Hervorhebung und Migration."""
+INDENTED_LINE_MARKER_PATTERN = re.compile(rf"^\s*([{re.escape(MARKER_TOKEN_PATTERN)}])(?=\s|$)")
+"""Zeilenmarker *nach* der Einrückung -- gilt nur im Inhalt von Diagrammblöcken
+(`diagram_text`, Editor-Hervorhebung); die VS-Code-Grammatik erzeugt
+`tools/docs/sync_diagram_grammar.py` aus `MARKER_TOKEN_PATTERN`."""
 _ESCAPED_SPACE_TOKEN = "\ufff0"
 
 
@@ -35,12 +42,12 @@ def _decode_escaped_space_tokens(text, html=False):
 
 def _extract_leading_line_marker(line):
     """Return ``(marker, remaining_line)`` when line starts with legacy marker token."""
-    match = re.match(rf"^([{MARKER_TOKEN_PATTERN}])(?=\s|$)(.*)$", line)
+    match = LINE_MARKER_PATTERN.match(line)
     if not match:
         return None, line
 
     marker = match.group(1)
-    remainder = match.group(2).lstrip()
+    remainder = line[match.end():].lstrip()
     return marker, remainder
 
 

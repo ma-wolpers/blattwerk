@@ -16,8 +16,7 @@ MathJax setzt sie clientseitig beim Rendern im Headless-Browser.
 
 from __future__ import annotations
 
-import re
-
+from ..math_span_protection import MATH_SPAN_PATTERN
 from ..mathjax_support import HTML_EXPORT_MATH_NOTICE, PROFILE_KURZENTWURF, mathjax_head
 from .model import Diagnostic
 from .region import KURZENTWURF_DOCUMENT_REGION_ID
@@ -25,18 +24,8 @@ from .region import KURZENTWURF_DOCUMENT_REGION_ID
 MATHJAX_INLINE_HEAD_HTML = mathjax_head(PROFILE_KURZENTWURF)
 """HTML-Schnipsel für den `<head>` des Kurzentwurfs (MathJax, `$$...$$` und `$...$` inline)."""
 
-_DOUBLE_DOLLAR_MATH_RE = re.compile(r"\$\$(.+?)\$\$")
-_INLINE_MATH_RE = re.compile(r"(?<!\$)\$(?![\s$])([^$\n]+?)(?<!\s)\$(?![\d$])")
-"""Inline-Formel wie in `math_span_protection.MATH_SPAN_PATTERN` (Pandoc-
-Heuristik gegen Währungstext wie `$5 und $10`), aber zeilenweise; `$$`-Spans
-erkennt `_DOUBLE_DOLLAR_MATH_RE` separat."""
-
-
-def _line_contains_math(line: str) -> bool:
-    """Prüft, ob eine Quellzeile mindestens eine `$$...$$`- oder `$...$`-Formel enthält."""
-    if _DOUBLE_DOLLAR_MATH_RE.search(line):
-        return True
-    return bool(_INLINE_MATH_RE.search(line))
+_DISPLAY_MATH_GROUP = 1
+"""Gruppe von `MATH_SPAN_PATTERN`, die nur bei `$$...$$` gesetzt ist (Inline-Formel: Gruppe 2)."""
 
 
 def collect_math_diagnostics(source: str) -> list[Diagnostic]:
@@ -55,11 +44,18 @@ def collect_math_diagnostics(source: str) -> list[Diagnostic]:
 
     Frontmatter-Zeilen werden mitgeprüft; dort kommen Formeln praktisch
     nicht vor, eine Sonderbehandlung wäre unnötige Komplexität.
+
+    Formeln erkennt dasselbe Muster wie beim Rendern (`MATH_SPAN_PATTERN`),
+    je Zeile, weil der Kurzentwurf jede Zellenzeile einzeln setzt
+    (`text_block_html.render_inline_line`).
     """
     diagnostics: list[Diagnostic] = []
     first_math_line: int | None = None
     for line_number, line in enumerate(source.splitlines(), start=1):
-        for match in _DOUBLE_DOLLAR_MATH_RE.finditer(line):
+        matches = list(MATH_SPAN_PATTERN.finditer(line))
+        for match in matches:
+            if match.group(_DISPLAY_MATH_GROUP) is None:
+                continue
             diagnostics.append(
                 Diagnostic(
                     code="KZF161",
@@ -73,7 +69,7 @@ def collect_math_diagnostics(source: str) -> list[Diagnostic]:
                     anchor=match.group(0),
                 )
             )
-        if first_math_line is None and _line_contains_math(line):
+        if first_math_line is None and matches:
             first_math_line = line_number
 
     if first_math_line is not None:

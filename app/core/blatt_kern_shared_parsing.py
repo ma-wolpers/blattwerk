@@ -336,16 +336,28 @@ def normalize_markdown(text):
         collapsed_lines.append(line)
         previous_was_blank = False
 
-    normalized = []
+    return "\n".join(insert_blank_lines_before_lists(collapsed_lines))
 
-    list_pattern = LIST_LINE_PATTERN
 
-    for line in collapsed_lines:
-        is_list_line = bool(list_pattern.match(line))
-        if is_list_line and normalized:
+def insert_blank_lines_before_lists(lines: list[str]) -> list[str]:
+    """Setzt eine Leerzeile vor jede Liste, die direkt an einen Absatz anschließt.
+
+    Python-Markdown erkennt eine Liste nur nach einer Leerzeile; ohne sie
+    würden `- a` oder `1. a` direkt unter Text zum Fließtext. Einzige
+    Umsetzung für beide `normalize_markdown`-Varianten (hier und in
+    `answer_special_shared.py`), Listenerkennung über `LIST_LINE_PATTERN`.
+
+    Args:
+        lines: Quellzeilen ohne Zeilenende.
+
+    Returns:
+        Neue Zeilenliste mit den eingefügten Leerzeilen.
+    """
+    normalized: list[str] = []
+    for line in lines:
+        if LIST_LINE_PATTERN.match(line) and normalized:
             prev = normalized[-1]
-            if prev.strip() and not list_pattern.match(prev):
+            if prev.strip() and not LIST_LINE_PATTERN.match(prev):
                 normalized.append("")
         normalized.append(line)
-
-    return "\n".join(normalized)
+    return normalized

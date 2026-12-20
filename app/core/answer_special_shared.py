@@ -4,6 +4,7 @@ from __future__ import annotations
 
 import re
 
+from .blatt_kern_shared_parsing import insert_blank_lines_before_lists
 from .markdown_factory import new_markdown
 from .math_span_protection import convert_markdown_with_math as _convert_markdown_with_math
 
@@ -72,21 +73,13 @@ def frame_requested(options):
 
 
 def normalize_markdown(text):
-    """Ergänzt Leerzeilen vor Listen für stabiles Markdown-Rendering."""
-    lines = text.splitlines()
-    normalized = []
+    """Ergänzt Leerzeilen vor Listen für stabiles Markdown-Rendering.
 
-    list_pattern = re.compile(r"^(\s*)([-*+]\s+|\d+\.\s+)")
-
-    for line in lines:
-        is_list_line = bool(list_pattern.match(line))
-        if is_list_line and normalized:
-            prev = normalized[-1]
-            if prev.strip() and not list_pattern.match(prev):
-                normalized.append("")
-        normalized.append(line)
-
-    return "\n".join(normalized)
+    Anders als `blatt_kern_shared_parsing.normalize_markdown` fasst diese
+    Variante Leerzeilenläufe nicht zusammen; die Listenregel selbst ist
+    dieselbe (`insert_blank_lines_before_lists`).
+    """
+    return "\n".join(insert_blank_lines_before_lists(text.splitlines()))
 
 
 def _parse_option_list(raw_value):

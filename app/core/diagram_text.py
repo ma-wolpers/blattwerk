@@ -33,10 +33,6 @@ TAB_WIDTH = 4
 _INNER_MARK_RE = re.compile(r"(?<=[^\W_])([*_])(?=[^\W_])")
 """`*` und `_` mitten im Wort (Buchstabe oder Ziffer davor und danach): `Kund*in`,
 `Kund_innen_nr`. Sie sind immer Zeichen, nie Formatierung (`render_cell` escapt sie)."""
-INDENTED_LINE_MARKER_RE = re.compile(r"^\s*([§%&])(?=\s|$)")
-"""Zeilenmarker *nach* der Einrückung -- gilt nur im Inhalt von Diagrammblöcken.
-Gemeinsame Quelle für Editor-Highlighting (`blatt_ui_editor_highlight.py`); die
-VSCode-Grammatik spiegelt dieselbe Regel (Guardrail 5, Marker-Konsistenz)."""
 
 
 @dataclass(frozen=True)

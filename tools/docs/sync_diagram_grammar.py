@@ -19,6 +19,7 @@ from pathlib import Path
 ROOT = Path(__file__).resolve().parents[2]
 sys.path.insert(0, str(ROOT))
 
+from app.core.answer_line_markers import MARKER_TOKEN_PATTERN  # noqa: E402
 from app.core.blatt_validator_constants import BLOCK_ALLOWED_OPTIONS, KNOWN_BLOCK_TYPES  # noqa: E402
 from app.core.diagram_block_catalog import DIAGRAM_BLOCKS  # noqa: E402
 
@@ -53,7 +54,7 @@ def _diagram_pattern() -> dict:
         "patterns": [
             {"match": "\\b([a-z_]+)\\b(?==)", "name": "variable.parameter.blattwerk"},
             {
-                "match": f"(?i)^\\s*([§%&])(?:\\s+({words})(?=\\s|$))?",
+                "match": f"(?i)^\\s*([{MARKER_TOKEN_PATTERN}])(?:\\s+({words})(?=\\s|$))?",
                 "captures": {"1": {"name": "keyword.control.blattwerk"}, "2": {"name": keyword_scope}},
             },
             {"match": f"(?i)^\\s*({words})(?=\\s|$)", "captures": {"1": {"name": keyword_scope}}},

@@ -10,17 +10,15 @@ from __future__ import annotations
 
 import re
 
-from .answer_line_markers import MARKER_TOKEN_PATTERN
+from .answer_line_markers import INDENTED_LINE_MARKER_PATTERN, LINE_MARKER_PATTERN
 from .blatt_kern_shared_parsing import LIST_LINE_PATTERN
 from .block_line_scan import BlockScan, LineKind
 from .control_markers import control_marker_line_match
 from .diagram_block_catalog import DIAGRAM_BLOCK_NAMES
-from .diagram_text import INDENTED_LINE_MARKER_RE
 from .highlight_model import HighlightSpan
 from .inline_markup.style_spans import STYLE_MARKER_REGEX
 
 _INLINE_STYLE_MARKER_PATTERN = re.compile(STYLE_MARKER_REGEX)
-_LINE_MARKER_PATTERN = re.compile(rf"^([{re.escape(MARKER_TOKEN_PATTERN)}])(?=\s|$)")
 # GRENZE: Färbt nur Zeichenpositionen. `parse_options` (shlex) liefert keine
 # Positionen, daher ein eigenes Muster; die Bedeutung der Optionen bleibt beim Parser.
 _OPTION_PATTERN = re.compile(r"([A-Za-z_][A-Za-z0-9_]*)=(\"[^\"]*\"|'[^']*'|[^\s]+)")
@@ -29,7 +27,7 @@ _OPTION_PATTERN = re.compile(r"([A-Za-z_][A-Za-z0-9_]*)=(\"[^\"]*\"|'[^']*'|[^\s
 def _diagram_content_lines(scan: BlockScan) -> set[int]:
     """Zeilennummern (1-basiert) im Inhalt geschlossener Diagrammblöcke.
 
-    Dort stehen Zeilenmarker nach der Einrückung (`INDENTED_LINE_MARKER_RE`),
+    Dort stehen Zeilenmarker nach der Einrückung (`INDENTED_LINE_MARKER_PATTERN`),
     überall sonst nur am absoluten Zeilenanfang.
     """
     lines: set[int] = set()
@@ -107,7 +105,7 @@ def worksheet_highlight_spans(
         if scanned.is_header:
             spans.extend(_header_spans(line_no, line_text, scanned.header_type))
             structure_lines.add(line_no)
-        marker_pattern = INDENTED_LINE_MARKER_RE if line_no in diagram_lines else _LINE_MARKER_PATTERN
+        marker_pattern = INDENTED_LINE_MARKER_PATTERN if line_no in diagram_lines else LINE_MARKER_PATTERN
         for match in marker_pattern.finditer(line_text):
             spans.append(HighlightSpan("syn_marker", line_no, match.start(1), match.end(1)))
         list_match = LIST_LINE_PATTERN.match(line_text)
