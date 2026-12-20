@@ -17,6 +17,7 @@ from ..core.block_line_scan import LineKind, scan_block_lines
 from ..core.diagram_block_catalog import DIAGRAM_BLOCK_NAMES
 from ..core.frontmatter import frontmatter_editing_lines
 from ..core.diagram_text import INDENTED_LINE_MARKER_RE
+from .editor_syntax_palette import SYNTAX_TAG_STYLES, THEME_TOKEN_PREFIX
 from .ui_theme import get_theme, is_dark_theme
 
 _INLINE_STYLE_MARKER_PATTERN = re.compile(STYLE_MARKER_REGEX)
@@ -76,42 +77,35 @@ class BlattwerkAppEditorHighlightMixin:
             self.editor_widget.tag_configure("diag_error", background="#ffe2e2")
 
     def _configure_editor_syntax_tags(self):
-        """Configures text tags for syntax highlighting plus search-match highlighting in markdown editor."""
+        """Konfiguriert alle Hervorhebungs-Tags aus `SYNTAX_TAG_STYLES` und legt ihre Priorität fest.
+
+        Liest je Tag die Optionen des aktiven Themes (dunkel/hell) aus der
+        Farbtabelle `editor_syntax_palette.py`; Werte mit `THEME_TOKEN_PREFIX`
+        kommen aus `get_theme`. Jeder Tag wird in Tabellenreihenfolge angehoben
+        (`tag_raise`), damit die Priorität nach jedem Theme-Wechsel wieder der
+        Tabelle entspricht; die Auswahl (`sel`) liegt danach immer oben.
+        Wird beim Aufbau des Editors und bei jedem Theme-Wechsel aufgerufen
+        (`blatt_ui_style_theme.py`).
+        """
 
         if self.editor_widget is None:
             return
 
-        theme = get_theme(self.theme_var.get() if hasattr(self, "theme_var") else None)
-        dark_theme = is_dark_theme(self.theme_var.get() if hasattr(self, "theme_var") else None)
+        theme_name = self.theme_var.get() if hasattr(self, "theme_var") else None
+        theme = get_theme(theme_name)
+        dark_theme = is_dark_theme(theme_name)
 
-        if dark_theme:
-            self.editor_widget.tag_configure("syn_frontmatter_delim", foreground="#4FC1FF")
-            self.editor_widget.tag_configure("syn_frontmatter_key", foreground="#9CDCFE")
-            self.editor_widget.tag_configure("syn_block_fence", foreground="#D7BA7D")
-            self.editor_widget.tag_configure("syn_block_type", foreground="#C586C0")
-            self.editor_widget.tag_configure("syn_option_key", foreground="#4EC9B0")
-            self.editor_widget.tag_configure("syn_option_value", foreground="#CE9178")
-            self.editor_widget.tag_configure("syn_marker", foreground="#F44747")
-            self.editor_widget.tag_configure("syn_inline_style", foreground="#DCDCAA")
-            self.editor_widget.tag_configure("syn_control", foreground="#D7BA7D")
-            self.editor_widget.tag_configure("syn_block_close_error", background="#5A1F2A", foreground="#FF9DA4")
-            self.editor_widget.tag_configure("syn_block_pair", background="#2C3744")
-            self.editor_widget.tag_configure("search_match", background="#5C4A1E")
-            self.editor_widget.tag_configure("search_match_current", background="#B36B00", foreground="#1A1A1A")
-        else:
-            self.editor_widget.tag_configure("syn_frontmatter_delim", foreground="#0b7285")
-            self.editor_widget.tag_configure("syn_frontmatter_key", foreground="#1864ab")
-            self.editor_widget.tag_configure("syn_block_fence", foreground="#b35c00")
-            self.editor_widget.tag_configure("syn_block_type", foreground="#9c36b5")
-            self.editor_widget.tag_configure("syn_option_key", foreground="#0b7285")
-            self.editor_widget.tag_configure("syn_option_value", foreground="#8d6b00")
-            self.editor_widget.tag_configure("syn_marker", foreground="#c92a2a")
-            self.editor_widget.tag_configure("syn_inline_style", foreground="#5f3dc4")
-            self.editor_widget.tag_configure("syn_control", foreground="#b35c00")
-            self.editor_widget.tag_configure("syn_block_close_error", background="#ffe2e2", foreground="#8b0000")
-            self.editor_widget.tag_configure("syn_block_pair", background=theme["accent_soft"])
-            self.editor_widget.tag_configure("search_match", background="#fff3bf")
-            self.editor_widget.tag_configure("search_match_current", background="#ffa94d", foreground="#1a1a1a")
+        for tag_name, dark_options, light_options in SYNTAX_TAG_STYLES:
+            options = dark_options if dark_theme else light_options
+            self.editor_widget.tag_configure(
+                tag_name,
+                **{
+                    key: theme[value[len(THEME_TOKEN_PREFIX):]] if value.startswith(THEME_TOKEN_PREFIX) else value
+                    for key, value in options.items()
+                },
+            )
+            self.editor_widget.tag_raise(tag_name)
+        self.editor_widget.tag_raise("sel")
 
     def _apply_editor_theme_widgets(self):
         """Applies theme colors to editor side widgets beyond the main text area."""

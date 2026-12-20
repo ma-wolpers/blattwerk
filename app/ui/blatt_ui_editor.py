@@ -63,7 +63,6 @@ class BlattwerkAppEditorMixin(BlattwerkAppEditorBlockInsertMixin, BlattwerkAppEd
 
         self._configure_editor_diagnostic_tags()
         self._configure_editor_syntax_tags()
-        self.editor_widget.tag_raise("sel")
         self._set_editor_document_state(EDITOR_DOCUMENT_NOT_LOADED)
 
     def _on_editor_focus_in(self, _event=None):
