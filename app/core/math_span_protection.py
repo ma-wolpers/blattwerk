@@ -20,7 +20,7 @@ from __future__ import annotations
 import re
 from html import escape
 
-_MATH_SPAN_PATTERN = re.compile(
+MATH_SPAN_PATTERN = re.compile(
     r"\$\$(.+?)\$\$"  # Display-Mathe -- ein starkes, eindeutiges Signal, keine Waehrungs-Verwechslungsgefahr.
     r"|\$(?!\s)(.+?)(?<!\s)\$(?!\d)",  # Inline-Mathe, Pandoc-Heuristik gegen "$5 ... $10"-Waehrungstext.
     re.DOTALL,
@@ -111,7 +111,7 @@ def protect_math_spans(text):
         spans.append(match.group(0))
         return f"{_MATH_PLACEHOLDER_START}{index}{_MATH_PLACEHOLDER_END}"
 
-    return _MATH_SPAN_PATTERN.sub(_replace, text), spans
+    return MATH_SPAN_PATTERN.sub(_replace, text), spans
 
 
 def _restore_math_spans(text, spans, escape_fn):
@@ -193,7 +193,7 @@ def restore_math_spans_as_text(text, spans):
 def find_math_span_ranges(text):
     """Liefert `(start, end)`-Zeichenoffsets (in `text`) fuer jeden `$...$`/`$$...$$`-Span.
 
-    Reiner Lesezugriff auf `_MATH_SPAN_PATTERN`, fuer Aufrufer, die nur
+    Reiner Lesezugriff auf `MATH_SPAN_PATTERN`, fuer Aufrufer, die nur
     wissen muessen WO ein Formel-Span im rohen (noch nicht geschuetzten)
     Text liegt -- z. B. `app/ui/blatt_ui_editor.py`, um vor einer
     Marker-Tasten-Aktion zu pruefen, ob die aktuelle Editor-Selektion eine
@@ -201,7 +201,7 @@ def find_math_span_ranges(text):
     """
     if not text:
         return []
-    return [match.span() for match in _MATH_SPAN_PATTERN.finditer(text)]
+    return [match.span() for match in MATH_SPAN_PATTERN.finditer(text)]
 
 
 def find_math_placeholder(text, start=0):

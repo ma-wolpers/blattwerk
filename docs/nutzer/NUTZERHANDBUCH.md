@@ -221,7 +221,9 @@ Alle Tasten stehen auch im Menü „Shortcuts“. Die Vorschau-Tasten gibt es zu
 
 ## 11) Syntax-Highlighting und Completion im Schreibbereich
 
-- Blattwerk-Syntax wird im Editor farbig dargestellt (Frontmatter, `:::`-Blockkopf, `key=value`-Optionen, Marker `§/%/&`).
+- Blattwerk-Syntax wird im Editor farbig dargestellt (Frontmatter, `:::`-Blockkopf, `key=value`-Optionen, Marker `§/%/&`, Listenzeichen).
+- In allen Dokumenttypen: `%%Kommentare%%` grau, Formeln `$…$`, Code `` `…` ``, Betonungen wie `**fett**` oder `==markiert==` (Zeichen gedimmt, Inhalt farbig) und Operatoren `!!…!!` in eigener Farbe. Die Schrift bleibt dabei gleich, nur die Farbe ändert sich.
+- Im **Kurzentwurf** (`.ebw`): jede `#phase`-Zeile mit eigenem Farbband je Phase und farbigem `t=`/`start=`; jeder Marker (`S>`, `A>`, `s<`, `U>`, `ant<`) in eigener Farbe; jede Zeile im Ton der Spalte, in die sie gehört, auch Folgezeilen ohne Marker und nach einem `|`-Wechsel; Sozialformen in `U>` getrennt nach Gespräch (`LSG`, `SSG`, `Plenum`) und Arbeitsform (`EA`, `PA`, `GA`); die Anmerkung `( … )` am Ende einer Antizipation grau; `---`, `|` und `\` gedimmt. Rot unterlegt sind `ant>`, Text hinter `A>` und ein `|` mitten in einer Zeile.
 - Für Vervollständigung im aktuellen Kontext `Strg+Leertaste` drücken.
 - Direkt nach `:::` (ohne Leerzeichen) werden automatisch alle möglichen Blocktypen vorgeschlagen.
 - `Strg+:` (auf deutscher Tastatur `Strg+Shift+.`) fügt `::: :::` ein, setzt den Cursor dazwischen und öffnet die normale Completion. Auch über `Bearbeiten > Blockpaar ::: ::: einfügen`.

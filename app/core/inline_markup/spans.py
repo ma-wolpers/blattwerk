@@ -47,7 +47,7 @@ Kommentaren und Leerraum besteht, samt Zeilenumbruch. Der Kommentarinhalt ist
 FENCE_PATTERN = re.compile(r"^```[^\n]*\n(.*?)\n^```[ \t]*$", re.DOTALL | re.MULTILINE)
 """`COMMENT_PATTERN`/`FENCE_PATTERN` sind öffentlich, weil `expectation_structure.classify_expectations`
 dieselben Bereiche wie die Render-Pipeline ausnehmen muss (keine zweite Regex)."""
-_INLINE_CODE_PATTERN = re.compile(r"(?<!\\)`([^`\n]+?)(?<!\\)`")
+INLINE_CODE_PATTERN = re.compile(r"(?<!\\)`([^`\n]+?)(?<!\\)`")
 
 _CODE_PLACEHOLDER_START = ""
 _CODE_PLACEHOLDER_END = ""
@@ -223,7 +223,7 @@ def protect_code(text: str) -> tuple[str, list[CodeSpan]]:
         spans.append(CodeSpan(text=match.group(1), is_block=False))
         return f"{_CODE_PLACEHOLDER_START}{index}{_CODE_PLACEHOLDER_END}"
 
-    without_code = _INLINE_CODE_PATTERN.sub(_replace_inline, without_fences)
+    without_code = INLINE_CODE_PATTERN.sub(_replace_inline, without_fences)
     return without_code, spans
 
 

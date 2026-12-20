@@ -77,7 +77,8 @@ def _FakeKeyEvent(keysym: str, char: str = ""):
 
 
 class _DummyEditor(BlattwerkAppEditorDiagnosticsMixin, BlattwerkAppEditorMixin):
-    def __init__(self, content: str):
+    def __init__(self, content: str, document_type: str | None = None):
+        self.document_type = document_type
         self.root = _FakeRoot()
         self.editor_widget = _FakeTextWidget(content)
         self.editor_outline_listbox = None
@@ -88,6 +89,10 @@ class _DummyEditor(BlattwerkAppEditorDiagnosticsMixin, BlattwerkAppEditorMixin):
         self._editor_block_scan = None
         self._editor_outline_items = []
         self.user_preferences = {}
+
+    def _editor_active_document_type(self):
+        """Steht in der App im Completion-Mixin (Typ über den Tab-Pfad)."""
+        return self.document_type
 
 
 _SAMPLE_DOCUMENT = "\n".join(
@@ -143,6 +148,20 @@ def test_refresh_editor_highlighting_tags_expected_positions():
     assert ("syn_option_value", "5.15", "5.17") in tags
     assert ("syn_marker", "6.0", "6.1") in tags
     assert ("syn_block_fence", "7.0", "7.3") in tags
+
+
+def test_refresh_editor_highlighting_uses_kurzentwurf_dialect_for_ebw():
+    """`.ebw` färbt die Kurzentwurf-DSL (Weiche über die Registry-Pipeline), mit Band bis `N+1.0`."""
+    app = _DummyEditor("#einstieg t=10\nS> Leitfrage", document_type="kurzentwurf")
+
+    app._refresh_editor_highlighting()
+
+    tags = app.editor_widget.tag_add_calls
+    assert ("syn_ke_band_einstieg", "1.0", "2.0") in tags
+    assert ("syn_ke_phase", "1.0", "1.9") in tags
+    assert ("syn_ke_m_S>", "2.0", "2.2") in tags
+    assert ("syn_ke_col_schritte", "2.3", "2.12") in tags
+    assert len(app.editor_widget.get_calls) == 1
 
 
 def test_refresh_editor_outline_fetches_full_text_once_not_per_line():

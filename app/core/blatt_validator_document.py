@@ -23,7 +23,7 @@ from .answer_line_markers import (
 from .answer_special_selfcheck import _MAX_STEPS, _MIN_STEPS, _SCALE_GLYPH_PRESETS, resolve_selfcheck_scale
 from .answer_special_shared import _safe_int
 from .crossword_validation import validate_crossword_payload
-from .math_span_protection import _MATH_SPAN_PATTERN
+from .math_span_protection import MATH_SPAN_PATTERN
 from .mathjax_support import HTML_EXPORT_MATH_NOTICE
 from .blatt_validator_constants import (
     ANSWER_BLOCK_TYPES,
@@ -268,7 +268,7 @@ def _validate_block_type_specifics(
     diagnostics.extend(validate_word_notes(index, block_type, options, content))
     diagnostics.extend(validate_inline_styles(index, block_type, options, content))
 
-    if _MATH_SPAN_PATTERN.search(content or ""):
+    if MATH_SPAN_PATTERN.search(content or ""):
         diagnostics.append(
             BuildDiagnostic(
                 code="MJ001",

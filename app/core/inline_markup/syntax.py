@@ -71,8 +71,23 @@ class MarkerSpec:
     """
 
     applies_to: frozenset[str]
-    """Dokumenttypen, in denen dieser Marker gerendert wird."""
+    """Pipelines (`DocumentTypeSpec.pipeline`), in denen dieser Marker gerendert wird."""
 
+    mechanism: str
+    """Wie der Marker im Quelltext erkannt wird (`MECHANISM_*`).
+
+    `stack`: gestaffelter Delimiter-Stack (`*`, `_`, siehe `emphasis.py`),
+    `pair`: Paar `D…D` (`emphasis.pair_pattern`), `prefix`: `x^y`/`x^{yz}`
+    (`emphasis.prefix_patterns`), `own`: eigene Pipeline-Stufe (Kommentar,
+    Code, Inline-Stil). Die Editor-Hervorhebung (`highlight_inline.py`) wählt
+    danach ihr Muster.
+    """
+
+
+MECHANISM_STACK = "stack"
+MECHANISM_PAIR = "pair"
+MECHANISM_PREFIX = "prefix"
+MECHANISM_OWN = "own"
 
 ALL_DOCUMENT_TYPES: frozenset[str] = frozenset({"worksheet", "kurzentwurf"})
 
@@ -89,6 +104,7 @@ MARKER_SPECS: tuple[MarkerSpec, ...] = (
         ),
         editor_shortcut=True,
         applies_to=ALL_DOCUMENT_TYPES,
+        mechanism=MECHANISM_STACK,
     ),
     MarkerSpec(
         name="emphasis_underscore",
@@ -99,6 +115,7 @@ MARKER_SPECS: tuple[MarkerSpec, ...] = (
         ),
         editor_shortcut=True,
         applies_to=ALL_DOCUMENT_TYPES,
+        mechanism=MECHANISM_STACK,
     ),
     MarkerSpec(
         name="highlight",
@@ -106,6 +123,7 @@ MARKER_SPECS: tuple[MarkerSpec, ...] = (
         levels=(EscalationLevel("==", "==Hervorhebung==", ("highlight",), "Hervorhebung"),),
         editor_shortcut=True,
         applies_to=ALL_DOCUMENT_TYPES,
+        mechanism=MECHANISM_PAIR,
     ),
     MarkerSpec(
         name="subscript",
@@ -113,6 +131,7 @@ MARKER_SPECS: tuple[MarkerSpec, ...] = (
         levels=(EscalationLevel("~", "~tief~ / ~{tief}", ("subscript",), "Tiefgestellt"),),
         editor_shortcut=True,
         applies_to=ALL_DOCUMENT_TYPES,
+        mechanism=MECHANISM_PREFIX,
     ),
     MarkerSpec(
         name="strike",
@@ -120,6 +139,7 @@ MARKER_SPECS: tuple[MarkerSpec, ...] = (
         levels=(EscalationLevel("~~", "~~durchgestrichen~~", ("strike",), "Durchgestrichen"),),
         editor_shortcut=False,
         applies_to=ALL_DOCUMENT_TYPES,
+        mechanism=MECHANISM_PAIR,
     ),
     MarkerSpec(
         name="superscript",
@@ -127,6 +147,7 @@ MARKER_SPECS: tuple[MarkerSpec, ...] = (
         levels=(EscalationLevel("^", "^hoch^ / ^{hoch}", ("superscript",), "Hochgestellt"),),
         editor_shortcut=True,
         applies_to=ALL_DOCUMENT_TYPES,
+        mechanism=MECHANISM_PREFIX,
     ),
     MarkerSpec(
         name="code",
@@ -134,6 +155,7 @@ MARKER_SPECS: tuple[MarkerSpec, ...] = (
         levels=(EscalationLevel("`", "`code`", (), "Inline-Code"),),
         editor_shortcut=True,
         applies_to=ALL_DOCUMENT_TYPES,
+        mechanism=MECHANISM_OWN,
     ),
     MarkerSpec(
         name="fenced_code",
@@ -141,6 +163,7 @@ MARKER_SPECS: tuple[MarkerSpec, ...] = (
         levels=(EscalationLevel("```", "``` / code / ```", (), "Codeblock (mehrzeilig)"),),
         editor_shortcut=False,
         applies_to=ALL_DOCUMENT_TYPES,
+        mechanism=MECHANISM_OWN,
     ),
     MarkerSpec(
         name="spoiler",
@@ -150,6 +173,7 @@ MARKER_SPECS: tuple[MarkerSpec, ...] = (
         ),
         editor_shortcut=True,
         applies_to=ALL_DOCUMENT_TYPES,
+        mechanism=MECHANISM_PAIR,
     ),
     MarkerSpec(
         name="comment",
@@ -157,6 +181,7 @@ MARKER_SPECS: tuple[MarkerSpec, ...] = (
         levels=(EscalationLevel("%%", "%%Kommentar%%", (), "Kommentar (kein sichtbarer Output)"),),
         editor_shortcut=True,
         applies_to=ALL_DOCUMENT_TYPES,
+        mechanism=MECHANISM_OWN,
     ),
     MarkerSpec(
         name="operator",
@@ -168,6 +193,7 @@ MARKER_SPECS: tuple[MarkerSpec, ...] = (
         ),
         editor_shortcut=False,
         applies_to=ALL_DOCUMENT_TYPES,
+        mechanism=MECHANISM_PAIR,
     ),
     MarkerSpec(
         name="word_note",
@@ -182,6 +208,7 @@ MARKER_SPECS: tuple[MarkerSpec, ...] = (
         ),
         editor_shortcut=False,
         applies_to=frozenset({"worksheet"}),
+        mechanism=MECHANISM_PAIR,
     ),
     MarkerSpec(
         name="inline_style",
@@ -196,6 +223,7 @@ MARKER_SPECS: tuple[MarkerSpec, ...] = (
         ),
         editor_shortcut=False,
         applies_to=frozenset({"worksheet"}),
+        mechanism=MECHANISM_OWN,
     ),
 )
 

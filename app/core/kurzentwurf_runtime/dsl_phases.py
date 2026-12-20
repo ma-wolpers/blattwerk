@@ -13,7 +13,7 @@ from dataclasses import dataclass
 
 from .model import Diagnostic, RawPhaseBlock, RawSegment
 
-_PHASE_ATTR_RE = re.compile(r"(?P<key>t|start)\s*=\s*(?P<value>[^\s]+)", re.IGNORECASE)
+PHASE_ATTR_RE = re.compile(r"(?P<key>t|start)\s*=\s*(?P<value>[^\s]+)", re.IGNORECASE)
 
 
 @dataclass
@@ -32,7 +32,7 @@ def _build_phase_from_header(
     diagnostics: list[Diagnostic],
 ) -> _PhaseBuilder:
     content = stripped_header_line[1:].strip()
-    attr_matches = list(_PHASE_ATTR_RE.finditer(content))
+    attr_matches = list(PHASE_ATTR_RE.finditer(content))
 
     attr_values: dict[str, str] = {}
     for match in attr_matches:

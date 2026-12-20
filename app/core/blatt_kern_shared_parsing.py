@@ -22,7 +22,7 @@ from .math_span_protection import convert_markdown_with_math as _convert_markdow
 
 _BLOCK_START_PATTERN = re.compile(r"^:::(\w+)(.*)$")
 _SELF_CLOSING_BLOCK_PATTERN = re.compile(r"^:::(\w+)(.*?):::$")
-_LIST_LINE_PATTERN = re.compile(r"^(\s*)([-*+]\s+|\d+\.\s+)")
+LIST_LINE_PATTERN = re.compile(r"^(\s*)([-*+]\s+|\d+\.\s+)")
 
 _SOFT_SECTION_BREAK_LITERAL = next(
     marker.literal_or_regex
@@ -338,7 +338,7 @@ def normalize_markdown(text):
 
     normalized = []
 
-    list_pattern = _LIST_LINE_PATTERN
+    list_pattern = LIST_LINE_PATTERN
 
     for line in collapsed_lines:
         is_list_line = bool(list_pattern.match(line))

@@ -3,7 +3,7 @@
 Zwei syntaktische Varianten teilen sich dieselbe Key-Kanonisierung
 (`_canonical_meta_key`): ein YAML-`---`-Frontmatterblock am Dokumentanfang
 (`_parse_front_matter`) und einzelne `@title:`/`@start:`-Metazeilen
-innerhalb des Dokuments (in `dsl.py` per `_META_RE` erkannt). Beide
+innerhalb des Dokuments (in `dsl.py` per `META_RE` erkannt). Beide
 akzeptieren dieselben deutschen/englischen Alias-Keys.
 
 `TITLE_KEYS`/`SUBTITLE_KEYS`/`START_KEYS` sind öffentlich benannt (statt
@@ -18,7 +18,7 @@ import re
 
 from .model import Diagnostic
 
-_META_RE = re.compile(
+META_RE = re.compile(
     r"^@(?P<key>title|subtitle|start|start_time|stundenthema|lerngruppe|startuhrzeit|startzeit)\s*:\s*(?P<value>.+?)\s*$",
     re.IGNORECASE,
 )

@@ -27,7 +27,7 @@ MATHJAX_INLINE_HEAD_HTML = mathjax_head(PROFILE_KURZENTWURF)
 
 _DOUBLE_DOLLAR_MATH_RE = re.compile(r"\$\$(.+?)\$\$")
 _INLINE_MATH_RE = re.compile(r"(?<!\$)\$(?![\s$])([^$\n]+?)(?<!\s)\$(?![\d$])")
-"""Inline-Formel wie in `math_span_protection._MATH_SPAN_PATTERN` (Pandoc-
+"""Inline-Formel wie in `math_span_protection.MATH_SPAN_PATTERN` (Pandoc-
 Heuristik gegen Währungstext wie `$5 und $10`), aber zeilenweise; `$$`-Spans
 erkennt `_DOUBLE_DOLLAR_MATH_RE` separat."""
 

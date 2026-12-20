@@ -199,6 +199,27 @@ def _expand_runs(runs: list[Run], matcher) -> list[Run]:
     return expanded
 
 
+def pair_pattern(delimiter: str) -> re.Pattern[str]:
+    """Muster eines Paar-Markers `D…D` (nicht escaped); Gruppe 1 ist der Inhalt.
+
+    Einzige Definition für den Parser (`_simple_pair_matcher`) und die
+    Editor-Hervorhebung (`highlight_inline.py`).
+    """
+    return re.compile(r"(?<!\\)" + re.escape(delimiter) + r"(.+?)(?<!\\)" + re.escape(delimiter))
+
+
+def prefix_patterns(marker_char: str) -> tuple[re.Pattern[str], re.Pattern[str]]:
+    """Muster der Präfix-Mechanik von `~`/`^`: ``(x^{yz}, x^y)``; Gruppe 1 ist der Inhalt.
+
+    Einzige Definition für den Parser (`_prefix_matcher`) und die
+    Editor-Hervorhebung (`highlight_inline.py`).
+    """
+    escaped = re.escape(marker_char)
+    brace_pattern = re.compile(r"(?<!\\)" + escaped + r"\{([^{}]+?)\}")
+    bare_pattern = re.compile(r"(?<!\\)" + escaped + r"(?!" + escaped + r")([^\s" + escaped + r"{}])")
+    return brace_pattern, bare_pattern
+
+
 def _simple_pair_matcher(delimiter: str, **flags: bool):
     """Baut einen Matcher für einfache, nicht-eskalierende Paar-Marker (`==`, `~~`, `||`, `@@`).
 
@@ -207,7 +228,7 @@ def _simple_pair_matcher(delimiter: str, **flags: bool):
     `operator=True` (semantische Markierung für `operator_legend.py`), im
     Gegensatz zu `==`/`~~`/`||`, die je nur ein Flag setzen.
     """
-    pattern = re.compile(r"(?<!\\)" + re.escape(delimiter) + r"(.+?)(?<!\\)" + re.escape(delimiter))
+    pattern = pair_pattern(delimiter)
 
     def matcher(text: str) -> list[Run]:
         result: list[Run] = []
@@ -228,9 +249,7 @@ def _simple_pair_matcher(delimiter: str, **flags: bool):
 
 def _prefix_matcher(marker_char: str, flag_name: str):
     """Baut einen Matcher für die Präfix-Mechanik von `~`/`^`: `x^y` oder `x^{yz}` -- kein schließendes Zeichen bei Einzelzeichen."""
-    escaped = re.escape(marker_char)
-    brace_pattern = re.compile(r"(?<!\\)" + escaped + r"\{([^{}]+?)\}")
-    bare_pattern = re.compile(r"(?<!\\)" + escaped + r"(?!" + escaped + r")([^\s" + escaped + r"{}])")
+    brace_pattern, bare_pattern = prefix_patterns(marker_char)
 
     def matcher(text: str) -> list[Run]:
         result: list[Run] = []

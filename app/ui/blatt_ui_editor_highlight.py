@@ -1,62 +1,26 @@
 """Schreibbereich: Tags, Syntax- und Blockpaar-Hervorhebung, Theme-Farben (BlattwerkApp-Mixin).
 
-Aus ``blatt_ui_editor.py`` ausgelagert (300-Zeilen-Regel), Methoden unverändert."""
+Die Hervorhebungsregeln selbst liegen Tk-frei im Kern (`app/core/highlight_document.py`
+und die Dialekt-/Inline-Highlighter dahinter); dieser Mixin holt den Text einmal,
+übersetzt die gelieferten Spans in Tk-Indizes und setzt die Tags. Farben und
+Priorität kommen aus `editor_syntax_palette.py`."""
 
 from __future__ import annotations
-
-import re
 
 from bw_libs.shared_gui_core import ensure_bw_gui_on_path
 
 ensure_bw_gui_on_path()
 from bw_gui.runtime import ui
 
-from ..core.control_markers import control_marker_line_match
-from ..core.inline_markup.style_spans import STYLE_MARKER_REGEX
-from ..core.block_line_scan import LineKind, scan_block_lines
-from ..core.diagram_block_catalog import DIAGRAM_BLOCK_NAMES
-from ..core.frontmatter import frontmatter_editing_lines
-from ..core.diagram_text import INDENTED_LINE_MARKER_RE
-from .editor_syntax_palette import SYNTAX_TAG_STYLES, THEME_TOKEN_PREFIX
+from ..core.block_line_scan import scan_block_lines
+from ..core.document_type_registry import PIPELINE_WORKSHEET, spec_for_type
+from ..core.highlight_document import document_highlight_spans
+from ..core.highlight_worksheet import header_token_end
+from .editor_syntax_palette import SEARCH_TAGS, SYNTAX_TAG_STYLES, THEME_TOKEN_PREFIX
 from .ui_theme import get_theme, is_dark_theme
 
-_INLINE_STYLE_MARKER_PATTERN = re.compile(STYLE_MARKER_REGEX)
-_LINE_MARKER_PATTERN = re.compile(r"^([§%&])(?=\s|$)")
-
-
-def _diagram_content_lines(scan):
-    """Zeilennummern (1-basiert) im Inhalt geschlossener Diagrammblöcke.
-
-    Dort stehen Zeilenmarker nach der Einrückung (`INDENTED_LINE_MARKER_RE`),
-    überall sonst nur am absoluten Zeilenanfang. `scan` ist die Blockstruktur
-    aus `scan_block_lines`.
-    """
-    lines = set()
-    for span in scan.spans:
-        if span.close_line is not None and span.block_type in DIAGRAM_BLOCK_NAMES:
-            lines.update(range(span.open_line + 1, span.close_line))
-    return lines
-
-
-def _header_token_end(line_text: str, block_type: str) -> tuple[int, int]:
-    """`(Anfang, Ende)` des Tokens `:::name` in einer Kopfzeile (Einrückung berücksichtigt)."""
-    start = len(line_text) - len(line_text.lstrip())
-    return start, start + 3 + len(block_type)
-
-
-_SYNTAX_TAGS = (
-    "syn_frontmatter_delim",
-    "syn_frontmatter_key",
-    "syn_block_fence",
-    "syn_block_type",
-    "syn_option_key",
-    "syn_option_value",
-    "syn_marker",
-    "syn_inline_style",
-    "syn_control",
-    "syn_block_close_error",
-    "syn_block_pair",
-)
+_HIGHLIGHT_TAGS = tuple(tag_name for tag_name, _dark, _light in SYNTAX_TAG_STYLES if tag_name not in SEARCH_TAGS)
+"""Alle Tags, die eine Hervorhebungs-Aktualisierung neu setzt (Suchtreffer verwaltet `blatt_ui_editor_search.py`)."""
 
 
 class BlattwerkAppEditorHighlightMixin:
@@ -166,135 +130,43 @@ class BlattwerkAppEditorHighlightMixin:
             self._refresh_editor_highlighting,
         )
 
+    def _editor_highlight_pipeline(self) -> str:
+        """Pipeline des aktiven Dokuments (`DocumentTypeSpec.pipeline`) für die Dialektweiche.
+
+        Ohne bekannten Typ (z. B. noch kein Pfad) gilt der Blockdialekt wie bisher.
+        """
+        document_type = self._editor_active_document_type()
+        return spec_for_type(document_type).pipeline if document_type else PIPELINE_WORKSHEET
+
     def _refresh_editor_highlighting(self):
-        """Applies lightweight syntax highlighting to frontmatter and block headers."""
+        """Setzt alle Hervorhebungs-Tags neu (Frontmatter, Dialekt, Inline-Ebene).
+
+        Holt den Text genau einmal (`get("1.0", "end-1c")`, unabhängig von der
+        Dokumentlänge), merkt sich die Blockstruktur für die Blockpaar-Hervorhebung
+        und lässt `document_highlight_spans` alle Spans berechnen. Jeder Span wird
+        in Tk-Indizes übersetzt: `end=None` wird `N.end`, `through_newline`
+        reicht bis `N+1.0` (ganzzeilige Hintergründe).
+        """
 
         self._editor_highlighting_after_id = None
         if self.editor_widget is None:
             return
 
-        for tag_name in _SYNTAX_TAGS:
+        for tag_name in _HIGHLIGHT_TAGS:
             self.editor_widget.tag_remove(tag_name, "1.0", "end")
 
         full_text = self.editor_widget.get("1.0", "end-1c")
         scan = scan_block_lines(full_text)
         self._editor_block_scan = scan
 
-        last_line = int(self.editor_widget.index("end-1c").split(".")[0] or 1)
-        # Both `full_text` and `last_line` come from the same "end-1c" Tk index
-        # taken here, so `text_lines` always has exactly `last_line` entries --
-        # no per-line widget round-trip needed (verified: `full_text.split("\n")`
-        # matches `widget.get(f"{n}.0", f"{n}.end")` line-for-line, including for
-        # an empty buffer and a trailing newline).
-        text_lines = full_text.split("\n")
-        diagram_lines = _diagram_content_lines(scan)
-        frontmatter_lines = frontmatter_editing_lines(full_text)
-        # Öffnungs- und (falls schon geschrieben) Schlusszeile; nie eine `---`-Trennlinie im Rumpf.
-        frontmatter_delims = {frontmatter_lines.start, frontmatter_lines.stop} if frontmatter_lines else set()
-
-        for line_no in range(1, max(1, last_line) + 1):
-            line_start = f"{line_no}.0"
-            line_end = f"{line_no}.end"
-            line_text = text_lines[line_no - 1]
-            scanned = scan.line(line_no)
-
-            if line_no in frontmatter_delims:
-                self.editor_widget.tag_add("syn_frontmatter_delim", line_start, line_end)
-                continue
-
-            if line_no in frontmatter_lines:
-                # GRENZE: Nur die Position des Schlüssels zum Färben; YAML selbst liest `frontmatter.py`.
-                key_match = re.match(r"^(\s*)([^:\s][^:]*)(\s*:)", line_text)
-                if key_match:
-                    key_start = len(key_match.group(1))
-                    key_end = key_start + len(key_match.group(2))
-                    self.editor_widget.tag_add(
-                        "syn_frontmatter_key",
-                        f"{line_no}.{key_start}",
-                        f"{line_no}.{key_end}",
-                    )
-                continue
-
-            if scanned.kind in (LineKind.CLOSE, LineKind.MALFORMED):
-                marker_col = line_text.find(":::")
-                self.editor_widget.tag_add(
-                    "syn_block_fence",
-                    f"{line_no}.{marker_col}",
-                    f"{line_no}.{marker_col + 3}",
-                )
-
-                if scanned.kind is LineKind.MALFORMED:
-                    content_end = len(line_text)
-                    error_start = marker_col + 3
-                    while error_start < content_end and line_text[error_start].isspace():
-                        error_start += 1
-                    if error_start < content_end:
-                        self.editor_widget.tag_add(
-                            "syn_block_close_error",
-                            f"{line_no}.{error_start}",
-                            f"{line_no}.{content_end}",
-                        )
-                continue
-
-            # Kontrollmarker (`--hm`, `--!`, `--# …` …): abgeleitet aus `CONTROL_MARKERS`.
-            control_match = control_marker_line_match(line_text)
-            if control_match:
-                self.editor_widget.tag_add("syn_control", f"{line_no}.{control_match.start(2)}", f"{line_no}.{control_match.end(2)}")
-                continue
-
-            if scanned.is_header:
-                token_start, token_end = _header_token_end(line_text, scanned.header_type)
-                self.editor_widget.tag_add(
-                    "syn_block_fence",
-                    f"{line_no}.{token_start}",
-                    f"{line_no}.{min(token_start + 3, token_end)}",
-                )
-                self.editor_widget.tag_add(
-                    "syn_block_type",
-                    f"{line_no}.{min(token_start + 3, token_end)}",
-                    f"{line_no}.{token_end}",
-                )
-
-                options_part = line_text[token_end:]
-                options_offset = token_end
-                # GRENZE: Färbt nur Zeichenpositionen. `parse_options` (shlex) liefert keine
-                # Positionen, daher ein eigenes Muster; die Bedeutung der Optionen bleibt beim Parser.
-                for option_match in re.finditer(
-                    r"([A-Za-z_][A-Za-z0-9_]*)=(\"[^\"]*\"|'[^']*'|[^\s]+)",
-                    options_part,
-                ):
-                    key_start = options_offset + option_match.start(1)
-                    key_end = options_offset + option_match.end(1)
-                    value_start = options_offset + option_match.start(2)
-                    value_end = options_offset + option_match.end(2)
-                    self.editor_widget.tag_add(
-                        "syn_option_key",
-                        f"{line_no}.{key_start}",
-                        f"{line_no}.{key_end}",
-                    )
-                    self.editor_widget.tag_add(
-                        "syn_option_value",
-                        f"{line_no}.{value_start}",
-                        f"{line_no}.{value_end}",
-                    )
-
-            marker_pattern = INDENTED_LINE_MARKER_RE if line_no in diagram_lines else _LINE_MARKER_PATTERN
-            for marker_match in marker_pattern.finditer(line_text):
-                marker_start = marker_match.start(1)
-                marker_end = marker_match.end(1)
-                self.editor_widget.tag_add(
-                    "syn_marker",
-                    f"{line_no}.{marker_start}",
-                    f"{line_no}.{marker_end}",
-                )
-
-            # Inline-Stile `-<SPEC>`/`-<>`: dieselbe Regex wie der Parser (`style_spans.py`).
-            for style_match in _INLINE_STYLE_MARKER_PATTERN.finditer(line_text):
-                self.editor_widget.tag_add(
-                    "syn_inline_style",
-                    f"{line_no}.{style_match.start()}",
-                    f"{line_no}.{style_match.end()}",
-                )
+        for span in document_highlight_spans(full_text, scan, self._editor_highlight_pipeline()):
+            if span.through_newline:
+                end_index = f"{span.line + 1}.0"
+            elif span.end is None:
+                end_index = f"{span.line}.end"
+            else:
+                end_index = f"{span.line}.{span.end}"
+            self.editor_widget.tag_add(span.tag, f"{span.line}.{span.start}", end_index)
 
         self._refresh_editor_block_pair_highlight()
 
@@ -346,7 +218,7 @@ class BlattwerkAppEditorHighlightMixin:
 
         line_text = self.editor_widget.get(f"{line_no}.0", f"{line_no}.end")
         if block_type is not None:
-            start_col, end_col = _header_token_end(line_text, block_type)
+            start_col, end_col = header_token_end(line_text, block_type)
         else:
             start_col = line_text.find(":::")
             end_col = start_col + 3

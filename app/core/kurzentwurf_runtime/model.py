@@ -46,7 +46,7 @@ ALLOWED_PHASES: tuple[str, ...] = tuple(spec.display_name for spec in PHASE_SPEC
 
 @dataclass(frozen=True)
 class LineMarkerSpec:
-    """Ein von `_MARKER_RE` (`dsl_segments.py`) erkannter Zeilenmarker -- rein strukturelle Fakten.
+    """Ein von `LINE_MARKER_RE` (`dsl_segments.py`) erkannter Zeilenmarker -- rein strukturelle Fakten.
 
     `target_field` ist das `RawSegment`-Feld, in das der Marker schreibt.
     `accepts_inline_value` ist `False` für `A>`: Inhalt auf derselben Zeile

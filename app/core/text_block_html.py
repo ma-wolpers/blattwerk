@@ -192,26 +192,50 @@ def render_cell_text(text: str, line_renderer: Callable[[str], str] | None = Non
     return "".join(blocks)
 
 
-def extract_bullet_text(line: str) -> tuple[str, str | None] | None:
-    """Returns (text, ordered_type) or None.
+def _match_bullet(line: str) -> tuple[int, str, str | None] | None:
+    """Einzige Erkennung eines Aufzählungs-/Nummernzeichens am Anfang von `line`.
 
-    ordered_type is None for bullet lists, '1' for digit-ordered,
-    'a'/'A' for lower-/upper-alpha ordered lists.
+    Returns:
+        ``(Ende des Zeichens samt Leerraum, Text, ordered_type)`` oder ``None``;
+        `ordered_type` wie bei `extract_bullet_text`.
     """
     if not line:
         return None
 
     for marker in ("- ", "* ", "• "):
         if line.startswith(marker):
-            return line[len(marker):].strip(), None
+            return len(marker), line[len(marker):].strip(), None
 
     digit_match = _ORDERED_DIGIT_RE.match(line)
     if digit_match:
-        return digit_match.group(1).strip(), "1"
+        return digit_match.start(1), digit_match.group(1).strip(), "1"
 
     alpha_match = _ORDERED_ALPHA_RE.match(line)
     if alpha_match:
         ordered_type = "a" if alpha_match.group(1).islower() else "A"
-        return alpha_match.group(2).strip(), ordered_type
+        return alpha_match.start(2), alpha_match.group(2).strip(), ordered_type
 
     return None
+
+
+def extract_bullet_text(line: str) -> tuple[str, str | None] | None:
+    """Returns (text, ordered_type) or None.
+
+    ordered_type is None for bullet lists, '1' for digit-ordered,
+    'a'/'A' for lower-/upper-alpha ordered lists.
+    """
+    matched = _match_bullet(line)
+    return None if matched is None else (matched[1], matched[2])
+
+
+def bullet_marker_end(line: str) -> int | None:
+    """Spalte hinter dem Aufzählungszeichen (samt Leerraum) einer schon links getrimmten Zeile.
+
+    Gleiche Erkennung wie beim Rendern (`extract_bullet_text`), aber mit
+    Position, z. B. für die Editor-Hervorhebung von `- `, `1.` und `a)`.
+
+    Returns:
+        Endspalte des Zeichens oder ``None``, wenn die Zeile kein Listenpunkt ist.
+    """
+    matched = _match_bullet(line)
+    return None if matched is None else matched[0]

@@ -24,8 +24,8 @@ from .model import (
 )
 from .region import compute_phase_region_id
 
-_MARKER_RE = re.compile(r"^(?P<marker>S>|A>|U>|s<|ant<|ant>)\s*(?P<value>.*)$", re.IGNORECASE)
-_SOCIAL_FORM_WORD_RE = re.compile(r"[\w-]+")
+LINE_MARKER_RE = re.compile(r"^(?P<marker>S>|A>|U>|s<|ant<|ant>)\s*(?P<value>.*)$", re.IGNORECASE)
+SOCIAL_FORM_WORD_RE = re.compile(r"[\w-]+")
 _ACTIVITY_KEY_KINDS = {"aktivitaeten": ACTIVITY_KIND_STUDENT, "antizipiert": ACTIVITY_KIND_ANTICIPATION}
 """Spaltenschlüssel, die in `_SegmentBuilder.activities` statt in ein Textfeld schreiben."""
 
@@ -40,7 +40,7 @@ def expects_anticipation(umgebung: str | None) -> bool:
     wird erinnert. Die erkannten Schreibweisen stehen nur in
     `model.SOCIAL_FORM_SPECS`.
     """
-    words = {word.casefold() for word in _SOCIAL_FORM_WORD_RE.findall(str(umgebung or ""))}
+    words = {word.casefold() for word in SOCIAL_FORM_WORD_RE.findall(str(umgebung or ""))}
     if words & CONVERSATION_SOCIAL_FORM_TOKENS:
         return True
     return not words & WORK_SOCIAL_FORM_TOKENS

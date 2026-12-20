@@ -31,7 +31,7 @@ _DOUBLE_QUOTES = "„“”\"»«"
 """Doppelte Anführungszeichen: vorn bzw. hinten jeweils einzeln entfernt."""
 _SINGLE_QUOTES = "‚‘’'"
 """Einfache Anführungszeichen: nur als Paar entfernt (ein Apostroph wie in `Moritz'` bleibt)."""
-_TRAILING_NOTE_RE = re.compile(r"^(?P<text>.*\S)\s*(?P<note>\([^()]*\))$")
+TRAILING_NOTE_RE = re.compile(r"^(?P<text>.*\S)\s*(?P<note>\([^()]*\))$")
 
 
 @dataclass(frozen=True)
@@ -52,7 +52,7 @@ def split_utterance(item: str) -> Utterance:
     """
     text = strip_hard_break(item).strip()
     note = ""
-    match = _TRAILING_NOTE_RE.match(text)
+    match = TRAILING_NOTE_RE.match(text)
     if match:
         text, note = match.group("text").strip(), match.group("note")
     unquoted = _strip_quotes(text)
