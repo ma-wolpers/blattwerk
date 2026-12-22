@@ -75,7 +75,7 @@ def expand_derived_block(name: str, options, content, include_solutions: bool = 
 
     Returns:
         Die Optionen für den Elternblock (nur geerbte, mit eigenem Standard) und das
-        Modell des Elternblocks.
+        Modell des Elternblocks; `None` als Modell heißt: nichts zu setzen (leerer Block).
     """
     spec = DERIVED_BLOCKS_BY_NAME[name]
     module = _module(name)
@@ -87,14 +87,14 @@ def render_derived_block(name: str, options, content, include_solutions: bool = 
     """Rendert einen abgeleiteten Block mit dem Renderer seines Elternblocks."""
     spec = DERIVED_BLOCKS_BY_NAME[name]
     inherited, payload = expand_derived_block(name, options, content, include_solutions)
-    return _hooks(spec.parent).render(payload, inherited, include_solutions)
+    return "" if payload is None else _hooks(spec.parent).render(payload, inherited, include_solutions)
 
 
 def estimate_derived_weight(name: str, options, content) -> float:
     """Layoutgewicht für automatische Spaltenbreiten, berechnet am übersetzten Modell."""
     spec = DERIVED_BLOCKS_BY_NAME[name]
     _inherited, payload = expand_derived_block(name, options, content)
-    return _hooks(spec.parent).estimate_weight(payload)
+    return 0.0 if payload is None else _hooks(spec.parent).estimate_weight(payload)
 
 
 def validate_derived_blocks(blocks) -> list[BuildDiagnostic]:
@@ -128,6 +128,7 @@ def validate_derived_blocks(blocks) -> list[BuildDiagnostic]:
             continue
         collect = DiagnosticCollector(index, block_type, options, spec.title)
         inherited, payload = expand_derived_block(block_type, options, content)
-        _hooks(spec.parent).check(collect, inherited, payload)
+        if payload is not None:
+            _hooks(spec.parent).check(collect, inherited, payload)
         diagnostics.extend(collect.diagnostics)
     return diagnostics

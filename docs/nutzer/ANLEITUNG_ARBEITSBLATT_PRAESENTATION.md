@@ -929,18 +929,26 @@ Setzt den aktuellen Abschnittsnamen für die Präsentations-Footer-Navigation --
 
 Offene Selbsteinschätzung ohne feste Lösung: der Blockinhalt ist eine Liste von Aussagen (eine pro Zeile), jede mit einer `steps`-stufigen Symbol-Skala ohne markierte "richtige" Antwort. Optional (`dual=true`, Standard aus) zwei unabhängige Skalen-Spalten pro Aussage (z. B. Selbst-/Fremdeinschätzung oder früher/später), über `label1=`/`label2=` beschriftbar (Standard: keine Beschriftung). Kein Arbeitsblatt-/Lösungs-Unterschied.
 
+Gesetzt wird die Selbsteinschätzung als Tabelle (sie erbt von `table`). Ihre Spalten sind Aussage, Skala (bei `dual=true` zwei Skalen) und, falls es Verweise gibt, "Aufgaben"; `widths` nennt einen Wert je Spalte, z. B. `widths="5 2 1"`. Ohne `widths` nimmt die Aussage den freien Platz, Skalen und Verweise sind so schmal wie ihr Inhalt.
+
 Eine eingerückte Zeile ohne Aufzählungszeichen direkt unter einer Aussage ist deren Erklärung in einfacher Sprache und erscheint etwas kleiner darunter. `-> id1, id2` am Ende einer Aussage verweist auf Aufgaben mit dieser `id=` (`:::task`/`:::subtask`): Rechts erscheint dann eine Spalte "Aufgaben" mit deren aktuellen Nummern (z. B. `2, 4b`), passend zum Motto „Wenn du diese Aufgaben kannst, kannst du das“. Eine unbekannte `id` ist ein Fehler (`TR001`) und erscheint als `?`. Beispiel einer Zeile: `- Graphen zuordnen. -> zuordnen, steckbrief`, darunter eingerückt `  Du erkennst am Exponenten, wie der Graph aussieht.`
+
+Erbt von [`table`](#table): gesetzt wird der Block wie `table`, geerbte Optionen bedeuten dasselbe wie dort (`show`, `mode`, `width`, `widths`, `alignment`, `row_height`). Ein abweichender Standard steht in der Optionstabelle.
 
 | Option | Art | Erlaubte Werte | Geprüft? | Standard | Erklärung |
 |---|---|---|---|---|---|
 | `align` | Enum | `b`, `block`, `blocksatz`, `c`, `center`, `centre`, `j`, `justify`, `l`, `left`, `links`, `linksbuendig`, `linksbundig`, `m`, `middle`, `mitte`, `r`, `rechts`, `rechtsbuendig`, `rechtsbundig`, `right`, `zentriert` | ja | -- | Horizontale Ausrichtung des Blockinhalts: `left`/`links`, `right`/`rechts`, `center`/`mitte`/`zentriert` oder `block`/`blocksatz` (deutsche und englische Schreibweisen gleichwertig, Kurzformen `l`, `r`, `c`/`m`, `j`/`b`). |
+| `alignment` | Enum | `c`, `center`, `j`, `justify`, `l`, `left`, `r`, `right` | nein | -- | Eigene, von der generischen `align`-Option unabhängige Semantik: steuert die Textausrichtung je Tabellenspalte, auch als Kurzform pro Spalte (z. B. `alignment="l r c c"` mit `l`/`r`/`c`/`j` für links/rechts/zentriert/Blocksatz). Aktuell nicht vom Validator geprüft. |
 | `dual` | Bool | -- | ja | `False` | Zeigt zwei unabhängige Skalen-Spalten je Aussage statt einer (Standard: aus). |
 | `label1` | Text | -- | nein | -- | Beschriftung der ersten Skalen-Spalte, nur wirksam bei `dual=true` (Standard: keine Beschriftung). |
 | `label2` | Text | -- | nein | -- | Beschriftung der zweiten Skalen-Spalte, nur wirksam bei `dual=true` (Standard: keine Beschriftung). |
 | `mode` | Enum | `solution`, `worksheet` | ja | -- | Blockweite Fassung, Nachfolger von `show`. In Arbeitsblatt und Klausur Sichtbarkeit: `worksheet` blendet den Block nur im Arbeitsblatt ein, `solution` nur in der Lösung; ohne `mode` **und** ohne `show` ist der Block in beiden Ausgaben sichtbar. In Präsentationen ist jeder Block sichtbar; dort wählt `mode` nur an Antwort- und Diagrammblöcken, ob ihre Lösungen eingetragen erscheinen (`solution`) oder leer bleiben (`worksheet`, Standard), und ist an allen anderen Blöcken wirkungslos (`OP004`). |
+| `row_height` | CSS-Länge | -- | ja | `0.5cm` | Zeilenhöhe als CSS-Länge. |
 | `scale` | Enum | `ampel`, `smiley`, `sterne`, `zahlen` | nein | `smiley` | Symbolsatz der Skala: `smiley` (Standard), `ampel`, `sterne` oder `zahlen`. Im Schwarz-Weiß-Profil sind die Ampelfarben kaum unterscheidbar (Warnung `SC002`). |
 | `show` | Enum | `both`, `solution`, `worksheet` | ja | `both` | Steuert die Sichtbarkeit des Blocks: `worksheet` (nur Arbeitsblatt), `solution` (nur Lösung) oder `both` (Standard, in beiden Ausgaben sichtbar). **Veraltet:** Neue Dokumente sollten stattdessen `mode=worksheet|solution` verwenden (`show` löst dafür die Warnung `OP003` aus, bleibt aber weiterhin funktionsfähig). |
 | `steps` | Ganzzahl | -- | ja | `3` | Anzahl der Skalenstufen (2-7, Standard `3`). |
+| `width` | CSS-Länge | -- | ja | -- | Breite des Blocks als CSS-Länge (`70%`, `12cm`, ...); Standard ist die volle Zeilenbreite. *Besonderheit bei `table`:* Gesamtbreite der Tabelle als CSS-Länge (z. B. `12cm`, `60%`); ohne Angabe die volle Breite. Breiter als die Zeile wird die Tabelle nie, `widths` teilt die Breite auf die Spalten auf. |
+| `widths` | Text | -- | nein | -- | Relative Breiten (Gewichte, z. B. `"2 1"`) oder feste CSS-Breiten für die Spalten/Elemente dieses Blocks. |
 
 **Beispiel** (identisch mit dem Menü "Einfügen" (Alt+I, dann Ü) im Editor):
 

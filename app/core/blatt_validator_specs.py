@@ -145,6 +145,11 @@ class DerivedBlockSpec:
         defaults: Paare ``(option, wert)``: eigener Standard einer geerbten Option. Er
             steht in der Doku und wird dem Elternblock übergeben, wenn die Option fehlt.
         options: Blockeigene Optionen, die der Elternblock nicht kennt.
+        common: Namen blockübergreifender Optionen (etwa `align`), deren gemeinsame Spec
+            `blatt_validator_constants` einsetzt; so gibt es sie nur einmal.
+        solution_variant: Ob der Block wie sein Elternblock Lösungen eintragen kann
+            (`SOLUTION_VARIANT_BLOCK_TYPES`). `False` für Blöcke ohne Lösung, etwa
+            `selfcheck`: dort bleibt `mode` in Präsentationen wirkungslos (`OP004`).
     """
 
     name: str
@@ -156,3 +161,5 @@ class DerivedBlockSpec:
     inherit: tuple[str, ...] = ()
     defaults: tuple[tuple[str, object], ...] = ()
     options: tuple[BlockOptionSpec, ...] = ()
+    common: tuple[str, ...] = ()
+    solution_variant: bool = True

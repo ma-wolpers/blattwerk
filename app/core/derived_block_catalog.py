@@ -15,7 +15,8 @@ Vertrag eines Moduls `app.core.<module>`:
 * `parse(content) -> (modell, issues)`: fehlertolerant; ein leeres Modell ist falsy.
 * `expand(options, modell, include_solutions) -> payload`: übersetzt das Modell in das
   Modell des Elternblocks (für `table`: `TableLayout`). Rein, wirft nie wegen
-  Nutzereingaben.
+  Nutzereingaben. `None` heißt: nichts zu setzen (der Block erscheint nicht). Die
+  vollständigen Blockoptionen kommen an, auch vom Kern ergänzte (Aufgabenverweise).
 * optional `check(collect, options, modell)`: fachliche Prüfungen des Blocks.
 * optional `is_empty(options, modell) -> bool`, sonst gilt ``not modell``.
 
@@ -27,7 +28,7 @@ from __future__ import annotations
 
 from dataclasses import replace
 
-from .blatt_validator_specs import BlockOptionSpec, DerivedBlockSpec
+from .blatt_validator_specs import MISSING, BlockOptionSpec, DerivedBlockSpec
 
 
 _TABLE_LOOK = ("show", "mode", "width", "widths", "alignment", "row_height", "column_headers", "row_headers")
@@ -50,6 +51,31 @@ DERIVED_BLOCKS: tuple[DerivedBlockSpec, ...] = (
         inherit=_TABLE_LOOK,
         defaults=(("alignment", "center"), ("row_height", "1.1cm")),
         options=(BlockOptionSpec("totals", "enum", frozenset({"both", "rows", "columns"}), True, "both"),),
+    ),
+    DerivedBlockSpec(
+        name="selfcheck",
+        parent="table",
+        title="Selbsteinschätzung",
+        module="answer_special_selfcheck",
+        snippet=(
+            ":::selfcheck scale=smiley steps=3\n"
+            "[[CURSOR]]- Ich kann das Thema erklären.\n"
+            "- Ich kann Aufgaben dazu lösen.\n"
+            ":::\n"
+        ),
+        empty_code="AN050",
+        # Spaltenzahl und Kopfzeile folgen aus `dual`, `label1/2` und den Verweisen.
+        inherit=("show", "mode", "width", "widths", "alignment", "row_height"),
+        defaults=(("row_height", "0.5cm"),),  # Mindesthöhe; die Zeilenhöhe ergibt sich aus der Polsterung wie früher
+        options=(
+            BlockOptionSpec("scale", "enum", frozenset({"smiley", "ampel", "sterne", "zahlen"}), False, "smiley"),
+            BlockOptionSpec("steps", "integer", None, False, 3),
+            BlockOptionSpec("dual", "boolean", None, False, False),
+            BlockOptionSpec("label1", "text", None, False, MISSING),
+            BlockOptionSpec("label2", "text", None, False, MISSING),
+        ),
+        common=("align",),
+        solution_variant=False,
     ),
 )
 """Alle abgeleiteten Blöcke, in Menü-Reihenfolge."""

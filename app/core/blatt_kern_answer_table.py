@@ -162,8 +162,12 @@ def render_table_layout(layout, options, include_solutions):
             else:
                 source_entry = None
 
+            cell_html = None
+            cell_class = ""
             if isinstance(source_entry, dict):
                 source_text = str(source_entry.get("text") or "")
+                cell_html = source_entry.get("html")  # fertiges HTML, nur von abgeleiteten Bloecken
+                cell_class = str(source_entry.get("class") or "")
                 requested_colspan = max(1, _safe_int(source_entry.get("colspan", 1), 1))
                 requested_rowspan = max(1, _safe_int(source_entry.get("rowspan", 1), 1))
             else:
@@ -180,11 +184,14 @@ def render_table_layout(layout, options, include_solutions):
             colspan = min(requested_colspan, max_free_colspan)
             rowspan = min(requested_rowspan, rows - row_index)
 
-            cell_content = (
-                render_solution_marked_cell_text(source_text, include_solutions)
-                if source_text
-                else ""
-            )
+            if cell_html is not None:
+                cell_content = str(cell_html)
+            else:
+                cell_content = (
+                    render_solution_marked_cell_text(source_text, include_solutions)
+                    if source_text
+                    else ""
+                )
 
             span_attrs = ""
             style_attr = ""
@@ -195,8 +202,9 @@ def render_table_layout(layout, options, include_solutions):
 
             if column_alignments:
                 style_attr = f" style='text-align:{escape(column_alignments[col_index])}'"
+            class_attr = f" class='{escape(cell_class)}'" if cell_class else ""
 
-            cells.append(f"<td{span_attrs}{style_attr}>{cell_content}</td>")
+            cells.append(f"<td{class_attr}{span_attrs}{style_attr}>{cell_content}</td>")
 
             if rowspan > 1:
                 for span_col in range(col_index, col_index + colspan):
@@ -212,7 +220,7 @@ def render_table_layout(layout, options, include_solutions):
     if table_width:
         style_parts.append(f"--table-width:{table_width}")
     table_html = (
-        f"<div class='answer table-answer' style='{escape(';'.join(style_parts))}'>"
+        f"<div class='{escape(' '.join(filter(None, ('answer table-answer', layout.css_class))))}' style='{escape(';'.join(style_parts))}'>"
         f"<table class='answer-table'>{colgroup}{thead}<tbody>{''.join(body_rows)}</tbody></table>"
         "</div>"
     )

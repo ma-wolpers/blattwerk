@@ -1892,31 +1892,49 @@ h1 {
     font-weight: 700;
 }
 
-.selfcheck-block {
-    margin-bottom: 0.45em;
+/* Selbsteinschätzung: eine `table`-Tabelle (`answer_special_selfcheck.expand`) mit
+   eigener Optik. Nur waagerechte Linien, jede zweite Zeile leicht getönt (folgt
+   „Flächen tönen“), damit das Auge von der Aussage zur Skala derselben Zeile findet.
+   Die Aussagespalte nimmt den Rest, Skalen und Verweise sind so schmal wie ihr Inhalt;
+   `widths=` überschreibt das wie bei `table`. */
+.selfcheck-table .answer-table {
+    table-layout: auto;
+    border: 0;
 }
 
-/* Zeilen mit Luft: Aussage, Skala und Verweisspalte mit deutlichem Abstand.
-   Mit Erklärung ist eine Zeile mehrzeilig; sie bleibt auf einer Seite. */
-.selfcheck-row {
-    display: flex;
-    align-items: center;
-    justify-content: space-between;
-    gap: 1em;
+.selfcheck-table .answer-table th,
+.selfcheck-table .answer-table td {
+    border-width: 0 0 var(--field-border-width) 0;
     padding: 0.55em 0.5em;
-    border-bottom: var(--field-border-width) solid var(--field-border-color);
+    vertical-align: middle;
     break-inside: avoid-page;
     page-break-inside: avoid;
 }
 
-.selfcheck-row:last-child {
+.selfcheck-table .answer-table tbody tr:last-child td {
     border-bottom: 0;
 }
 
-/* Jede zweite Zeile leicht getönt (folgt „Flächen tönen“), damit das Auge von der
-   Aussage zur Skala und zu den Aufgaben derselben Zeile findet. */
-.selfcheck-row:nth-child(even of .selfcheck-row) {
+.selfcheck-table .answer-table tbody tr:nth-child(even) td {
     background: color-mix(in srgb, var(--theme-accent-secondary-soft, #f3f3f3) calc(45% * var(--tint, 1)), white);
+}
+
+.selfcheck-table .answer-table th {
+    padding: 0.3em 0.5em;
+    text-align: center;
+    font-size: 0.8em;
+    color: var(--header-color);
+}
+
+.selfcheck-table td.selfcheck-scale-cell,
+.selfcheck-table td.selfcheck-refs {
+    width: 1%;
+    white-space: nowrap;
+    text-align: center;
+}
+
+.selfcheck-table td.selfcheck-scale-cell + td.selfcheck-scale-cell {
+    border-left: var(--field-border-width) solid var(--field-border-color);
 }
 
 .selfcheck-statement p {
@@ -1924,9 +1942,8 @@ h1 {
 }
 
 .selfcheck-scale {
-    display: flex;
+    display: inline-flex;
     gap: 0.45em;
-    flex: 0 0 auto;
 }
 
 .selfcheck-glyph {
@@ -1938,40 +1955,9 @@ h1 {
     font-size: 1.1em;
 }
 
-.selfcheck-scale-group {
-    display: flex;
-    align-items: center;
-    gap: 0.6em;
-    flex: 0 0 auto;
-}
-
-.selfcheck-scale-group .selfcheck-scale:first-child {
-    padding-right: 0.6em;
-    border-right: var(--field-border-width) solid var(--field-border-color);
-}
-
-/* Kopfzeile: Fläche aus der gemeinsamen Tabellenkopf-Regel (`.answer-table th, …`). */
-.selfcheck-header-row {
-    display: flex;
-    align-items: center;
-    justify-content: space-between;
-    gap: 1em;
-    padding: 0.3em 0.5em;
-    border-bottom: var(--field-border-width) solid var(--field-border-color);
-}
-
-.selfcheck-scale-label {
-    flex: 1;
-    text-align: center;
-    font-size: 0.8em;
-    font-weight: 600;
-    color: var(--header-color);
-}
-
 /* Aussage mit Erklärung: Aussage normal, darunter die Erklärung in einfacher
    Sprache etwas kleiner (selfcheck_items.parse_selfcheck_items). */
 .selfcheck-statement {
-    flex: 1 1 auto;
     line-height: 1.35;
 }
 
@@ -1985,24 +1971,10 @@ h1 {
     margin: 0;
 }
 
-/* Verweisspalte „Aufgaben“ (aufgelöste task-/subtask-ids). Feste Breite, damit
-   Kopf und Zeilen untereinander stehen. */
-.selfcheck-refs {
-    flex: 0 0 5.5em;
-    text-align: center;
+/* Verweisspalte „Aufgaben“ (aufgelöste task-/subtask-ids). */
+.selfcheck-table td.selfcheck-refs {
+    min-width: 5.5em;
     font-size: 0.9em;
-}
-
-.selfcheck-header-row .selfcheck-refs {
-    font-size: 0.8em;
-    font-weight: 600;
-    color: var(--header-color);
-}
-
-/* Unsichtbare Kopie der Skala im Kopf: hält deren Breite frei. */
-.selfcheck-scale-spacer {
-    visibility: hidden;
-    flex: 0 0 auto;
 }
 
 .writebox-block {
@@ -2102,7 +2074,6 @@ pre,
 .subtask-content table:not(.answer-table) th,
 .info table:not(.answer-table) th,
 .solution table:not(.answer-table) th,
-.selfcheck-header-row,
 .diagram-table th,
 .evaluation-table th,
 .ws-hit-0, .ws-hit-1, .ws-hit-2, .ws-hit-3, .ws-hit-4, .ws-hit-5, .ws-hit-6, .ws-hit-7,
@@ -2628,14 +2599,13 @@ pre,
 }
 
 /* Ein Tabellenkopf-Ton für alle Tabellen: Antwort-Tabellen, gewöhnliche Markdown-Tabellen
-   in Material/Aufgabe/Info/Lösung und die Kopfzeile der Selbsteinschätzung. */
+   in Material/Aufgabe/Info/Lösung (auch die Selbsteinschätzung ist eine Antwort-Tabelle). */
 .answer-table th,
 .material table:not(.answer-table) th,
 .task table:not(.answer-table) th,
 .subtask-content table:not(.answer-table) th,
 .info table:not(.answer-table) th,
-.solution table:not(.answer-table) th,
-.selfcheck-header-row {
+.solution table:not(.answer-table) th {
     background: color-mix(in srgb, var(--theme-accent-secondary-soft, #f3f3f3) calc(100% * var(--tint, 1)), white);
     font-weight: 600;
 }

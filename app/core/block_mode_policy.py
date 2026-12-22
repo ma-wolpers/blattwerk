@@ -29,9 +29,10 @@ from .document_type_registry import solutions_per_block
 
 _BASE_SOLUTION_VARIANT_TYPES = frozenset(ANSWER_BLOCK_TYPES) | DIAGRAM_BLOCK_NAMES
 SOLUTION_VARIANT_BLOCK_TYPES = _BASE_SOLUTION_VARIANT_TYPES | {
-    spec.name for spec in DERIVED_BLOCKS if spec.parent in _BASE_SOLUTION_VARIANT_TYPES
+    spec.name for spec in DERIVED_BLOCKS if spec.solution_variant and spec.parent in _BASE_SOLUTION_VARIANT_TYPES
 }
-"""Abgeleitete Blöcke gehören dazu, wenn ihr Elternblock dazugehört (`derived_block_catalog`)."""
+"""Abgeleitete Blöcke gehören dazu, wenn ihr Elternblock dazugehört und sie Lösungen haben
+(`DerivedBlockSpec.solution_variant`, `derived_block_catalog`)."""
 """Blöcke mit Lösungsvariante; jeder hat `mode` im Spec (Guardrail-Test)."""
 
 SHOW_MODE_WORKSHEET = "worksheet"

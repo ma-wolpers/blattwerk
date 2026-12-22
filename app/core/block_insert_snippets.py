@@ -181,12 +181,6 @@ BLOCK_INSERT_SNIPPETS: dict[str, str] = {
         "[[CURSOR]]Thema\n"
         ":::\n"
     ),
-    "selfcheck": (
-        ":::selfcheck scale=smiley steps=3\n"
-        "[[CURSOR]]- Ich kann das Thema erklären.\n"
-        "- Ich kann Aufgaben dazu lösen.\n"
-        ":::\n"
-    ),
     "writebox": (
         ":::writebox style=frame lines=5\n"
         "[[CURSOR]]Schreibimpuls hier…\n"

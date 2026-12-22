@@ -30,7 +30,6 @@ from .derived_block_dispatch import render_derived_block
 from .diagram_block_dispatch import render_diagram_block
 from .document_language import label, language_from_options
 from .document_type_registry import content_heading_offset
-from .answer_special_selfcheck import render_selfcheck_block
 from .answer_special_writebox import render_writebox_block
 from .blatt_kern_answer_dispatch import _render_answer_block
 from .blatt_kern_task_header_render import _render_subtask_block, _render_task_block
@@ -253,11 +252,6 @@ def _render_block_body(
         # Roher `content`: das Blockmodul liest seine eigene Zeilensyntax.
         return _wrap_with_object_alignment(
             render_derived_block(block_type, options, content, include_solutions), object_alignment
-        )
-
-    if block_type == "selfcheck":
-        return _wrap_with_object_alignment(
-            render_selfcheck_block(options, normalized_content), object_alignment
         )
 
     if block_type == "writebox":

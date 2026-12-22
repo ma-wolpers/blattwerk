@@ -62,7 +62,6 @@ KNOWN_BLOCK_TYPES = {
     "ordering",
     "checkgrid",
     "mindmap",
-    "selfcheck",
     "writebox",
     "solution",
     "expectation",
@@ -349,6 +348,9 @@ _DIAGRAM_COMMON_OPTIONS = (
     _OPT_ALIGN,
 )
 """Optionen jedes Diagrammblocks, hinter dessen eigenen aus `diagram_block_catalog`."""
+_COMMON_OPTION_SPECS = {spec.name: spec for spec in (_OPT_ALIGN, _OPT_ID)}
+"""Blockübergreifende Optionen, die ein abgeleiteter Block über `DerivedBlockSpec.common` beim Namen nennt."""
+
 
 
 BLOCK_OPTION_SPECS: dict[str, tuple[BlockOptionSpec, ...]] = {
@@ -569,16 +571,6 @@ BLOCK_OPTION_SPECS: dict[str, tuple[BlockOptionSpec, ...]] = {
         BlockOptionSpec("subbranches", "integer", None, False, 0),
         _OPT_ALIGN,
     ),
-    "selfcheck": (
-        _OPT_SHOW,
-        _OPT_MODE,
-        BlockOptionSpec("scale", "enum", frozenset({"smiley", "ampel", "sterne", "zahlen"}), False, "smiley"),
-        BlockOptionSpec("steps", "integer", None, False, 3),
-        BlockOptionSpec("dual", "boolean", None, False, False),
-        BlockOptionSpec("label1", "text", None, False, MISSING),
-        BlockOptionSpec("label2", "text", None, False, MISSING),
-        _OPT_ALIGN,
-    ),
     "writebox": (
         _OPT_SHOW,
         _OPT_MODE,
@@ -646,7 +638,9 @@ BLOCK_OPTION_SPECS: dict[str, tuple[BlockOptionSpec, ...]] = {
 }
 BLOCK_OPTION_SPECS |= {spec.name: spec.options + _DIAGRAM_COMMON_OPTIONS for spec in DIAGRAM_BLOCKS}
 BLOCK_OPTION_SPECS |= {
-    spec.name: derive_option_specs(BLOCK_OPTION_SPECS[spec.parent], spec) for spec in DERIVED_BLOCKS
+    spec.name: derive_option_specs(BLOCK_OPTION_SPECS[spec.parent], spec)
+    + tuple(_COMMON_OPTION_SPECS[name] for name in spec.common)
+    for spec in DERIVED_BLOCKS
 }
 # Abgeleitete Blöcke: geerbte Optionen (mit eigenem Standard) plus eigene, siehe `derived_block_catalog`.
 """Vollständiger normativer Optionskatalog je Blocktyp (alle `KNOWN_BLOCK_TYPES`

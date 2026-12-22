@@ -23,7 +23,7 @@ from .answer_special_wordsearch import parse_wordsearch_words
 from .blatt_kern_answer_choice import _normalize_word_position, _parse_multiple_choice_content
 from .cloze_gaps import find_cloze_gaps, split_cloze_distractors, strip_cloze_gaps
 from .blatt_validator_answers_math import check_geometry, check_numberline, check_table
-from .blatt_validator_structure import check_document_structure, check_mindmap, check_selfcheck, check_task_title, check_help
+from .blatt_validator_structure import check_document_structure, check_mindmap, check_task_title, check_help
 from .diagram_validation import DiagnosticCollector
 
 _CHECKBOX_RE = re.compile(r"^\s*[-*+]\s+\[[ xX]?\]\s")
@@ -151,7 +151,6 @@ _CHECKS = {
     "table": ("Tabelle", check_table),
     "numberline": ("Zahlengerade", check_numberline),
     "geometry": ("Koordinatensystem", check_geometry),
-    "selfcheck": ("Selbsteinschätzung", check_selfcheck),
     "mindmap": ("Mindmap", check_mindmap),
     "help": ("Lernhilfe", check_help),
     "task": ("Aufgabe", check_task_title),

@@ -1,10 +1,15 @@
-"""Self-assessment/reflection-scale block renderer -- open-ended (no answer).
+"""`:::selfcheck` (Selbsteinschätzung), ein von `:::table` abgeleiteter Block.
 
-Reuses `mc`'s glyph-based option rendering *idea* (a row of selectable
-symbols), but with no "correct" one -- there is no worksheet/solution
-divergence, so this is dispatched directly like `material`/`info`, not
-through `_render_answer_block()` (see `answer_special_mindmap.py`'s
-module docstring for the same rationale in more detail).
+Eine Tabellenzeile je Aussage: Aussage (mit optionaler Erklärung), eine Skala aus
+wählbaren Symbolen ohne „richtiges“ (bei `dual=true` zwei), rechts optional die
+Nummern der Aufgaben aus `-> id`. Gesetzt wird mit dem Tabellenrenderer
+(`derived_block_dispatch`), so gelten `width`, `widths`, `row_height` und `alignment`
+wie bei `table`; die eigene Optik (Zebrastreifen, keine senkrechten Linien) hängt an
+der Klasse `selfcheck-table`. Keine Lösungsfassung (`solution_variant=False`).
+
+Modulvertrag siehe `derived_block_catalog`; Prüfungen `AN050`/`AN051` hier,
+`SC001` (`blatt_validator_document`), `SC002` (`selfcheck_bw_warning`), `TR001`/`TR002`
+(`blatt_validator_task_references`).
 """
 
 from __future__ import annotations
@@ -17,7 +22,8 @@ from .answer_special_shared import (
     _safe_int,
     convert_markdown_with_math,
 )
-from .selfcheck_items import TASK_REF_HEADER_OPTION, TASK_REF_LABELS_OPTION, parse_selfcheck_items
+from .answer_table_layout import TableLayout
+from .selfcheck_items import TASK_REF_HEADER_OPTION, TASK_REF_LABELS_OPTION, SelfcheckItem, parse_selfcheck_items
 
 _MIN_STEPS, _MAX_STEPS, _DEFAULT_STEPS = 2, 7, 3
 AMPEL_SCALE = "ampel"
@@ -80,90 +86,81 @@ def _render_statement_cell(md, item):
     )
 
 
-def _render_header_row(scale_html, scale_labels, refs_header):
-    """Kopfzeile über den Spalten, oder ``""``, wenn es nichts zu beschriften gibt.
-
-    `scale_labels` sind die `label1`/`label2`-Texte (nur bei `dual=true`, sonst
-    ``None``). Ohne Skalenbeschriftung, aber mit Verweisspalte, hält eine
-    unsichtbare Kopie der Skala deren Breite frei, damit „Aufgaben“ genau über
-    den Verweisen steht.
-    """
-    if not scale_labels and refs_header is None:
-        return ""
-    if scale_labels:
-        scale_header = (
-            "<span class='selfcheck-scale-group'>"
-            + "".join(f"<span class='selfcheck-scale-label'>{escape(text)}</span>" for text in scale_labels)
-            + "</span>"
-        )
-    else:
-        scale_header = f"<span class='selfcheck-scale-spacer' aria-hidden='true'>{scale_html}</span>"
-    refs_cell = "" if refs_header is None else f"<span class='selfcheck-refs'>{escape(refs_header)}</span>"
-    return (
-        "<div class='selfcheck-header-row'>"
-        "<span class='selfcheck-statement'></span>"
-        f"{scale_header}{refs_cell}"
-        "</div>"
-    )
+def parse(content) -> tuple[list[SelfcheckItem], list]:
+    """Liest die Aussagen (`selfcheck_items.parse_selfcheck_items`); Strukturfehler gibt es nicht."""
+    return parse_selfcheck_items(content), []
 
 
-def render_selfcheck_block(options, content):
-    """Renders a `:::selfcheck` block: one row per statement, each with a
-    `steps`-wide scale of selectable symbols and no marked "correct" one.
+def is_empty(_options, _items) -> bool:
+    """Nie „leer“ im Sinne der gemeinsamen Meldung: `check` meldet `AN050` mit eigenem Text."""
+    return False
 
-    `dual=true` renders **two** independent instances of the same scale per
-    row (e.g. a self-assessment and a teacher-assessment column, or an
-    earlier/later self-assessment -- the two use cases the option was
-    requested for) instead of picking one fixed pair of labels. `label1`/
-    `label2` optionally caption the two columns via a header row; without
-    either set (the default), the two columns render unlabeled.
 
-    Einträge kommen aus `selfcheck_items.parse_selfcheck_items`: eine
-    eingerückte Erklärung erscheint kleiner unter der Aussage. Hat
-    `annotate_selfcheck_task_references` Verweistexte gesetzt
-    (`TASK_REF_LABELS_OPTION`), folgt rechts eine Spalte „Aufgaben“ mit den
-    aufgelösten Nummern; sonst sieht der Block aus wie bisher.
-    """
-    items = parse_selfcheck_items(content)
+def check(collect, options, items) -> None:
+    """Selbsteinschätzung: Aussagen vorhanden, Spaltennamen nur mit `dual` (`AN050`, `AN051`)."""
     if not items:
-        return ""
+        collect.add("AN050", "Der Block enthält keine Aussagen.")
+    dual = _option_is_enabled(options.get("dual"), default=False)
+    if (options.get("label1") or options.get("label2")) and not dual:
+        collect.add("AN051", "`label1`/`label2` wirken nur zusammen mit `dual=true`.")
 
-    options = options or {}
+
+def _scale_cell_html(options) -> str:
+    """Eine Skala als HTML: `steps` Symbole der gewählten `scale` nebeneinander."""
     scale = resolve_selfcheck_scale(options)
     steps = max(_MIN_STEPS, min(_MAX_STEPS, _safe_int(options.get("steps"), _DEFAULT_STEPS)))
     glyphs = _resolve_scale_glyphs(scale, steps)
     glyphs_html = "".join(f"<span class='selfcheck-glyph'>{escape(glyph)}</span>" for glyph in glyphs)
+    return f"<span class='selfcheck-scale'>{glyphs_html}</span>"
 
+
+def _column_headers(scale_count: int, scale_labels, refs_header) -> list[str]:
+    """Kopfzeile: leer über der Aussage, Skalenbeschriftung, „Aufgaben“; `[]` ohne Kopf.
+
+    Einen Kopf gibt es nur, wenn etwas zu beschriften ist (`label1`/`label2` bei
+    `dual=true` oder eine Verweisspalte), wie bisher.
+    """
+    if not scale_labels and refs_header is None:
+        return []
+    labels = list(scale_labels) if scale_labels else [""] * scale_count
+    return ["", *labels, *([] if refs_header is None else [str(refs_header)])]
+
+
+def expand(options, items, include_solutions) -> TableLayout | None:
+    """Übersetzt die Aussagen in ein `TableLayout` mit HTML-Zellen; `None` ohne Aussagen.
+
+    Args:
+        options: Vollständige Blockoptionen, auch die vom Kern ergänzten Verweistexte
+            (`TASK_REF_LABELS_OPTION`, `TASK_REF_HEADER_OPTION`).
+        items: Die Aussagen aus `parse`.
+        include_solutions: Ohne Wirkung; eine Selbsteinschätzung hat keine Lösung.
+    """
+    del include_solutions
+    if not items:
+        return None
     dual = _option_is_enabled(options.get("dual"), default=False)
-    single_scale_html = f"<span class='selfcheck-scale'>{glyphs_html}</span>"
-    if dual:
-        scale_html = f"<span class='selfcheck-scale-group'>{single_scale_html}{single_scale_html}</span>"
-    else:
-        scale_html = single_scale_html
-
+    scale_count = 2 if dual else 1
     scale_labels = None
     if dual:
-        label1 = str(options.get("label1") or "").strip()
-        label2 = str(options.get("label2") or "").strip()
-        if label1 or label2:
-            scale_labels = (label1, label2)
-
+        labels = (str(options.get("label1") or "").strip(), str(options.get("label2") or "").strip())
+        scale_labels = labels if any(labels) else None
     ref_texts = options.get(TASK_REF_LABELS_OPTION)
     refs_header = options.get(TASK_REF_HEADER_OPTION) if ref_texts else None
-    header_html = _render_header_row(scale_html, scale_labels, refs_header)
 
     md = _new_markdown_converter()
+    scale_html = _scale_cell_html(options)
     rows = []
     for index, item in enumerate(items):
-        refs_html = ""
+        row = [{"html": _render_statement_cell(md, item), "class": "selfcheck-statement-cell"}]
+        row += [{"html": scale_html, "class": "selfcheck-scale-cell"}] * scale_count
         if ref_texts:
             ref_text = ref_texts[index] if index < len(ref_texts) else ""
-            refs_html = f"<span class='selfcheck-refs'>{escape(ref_text)}</span>"
-        rows.append(
-            "<div class='selfcheck-row'>"
-            f"{_render_statement_cell(md, item)}"
-            f"{scale_html}{refs_html}"
-            "</div>"
-        )
-
-    return f"<div class='selfcheck-block'>{header_html}{''.join(rows)}</div>"
+            row.append({"html": escape(ref_text), "class": "selfcheck-refs"})
+        rows.append(row)
+    return TableLayout(
+        rows=len(rows),
+        cols=len(rows[0]),
+        column_headers=_column_headers(scale_count, scale_labels, refs_header),
+        cells=rows,
+        css_class="selfcheck-table",
+    )

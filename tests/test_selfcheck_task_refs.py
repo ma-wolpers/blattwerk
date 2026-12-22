@@ -54,28 +54,28 @@ def test_parser_keeps_legacy_lines_without_bullets_as_statements():
 def test_refs_resolve_to_current_task_numbers():
     """`eins` ist Aufgabe 1, `zwei_b` die Teilaufgabe 2b -- Spalte „Aufgaben“ zeigt „1, 2b“."""
     html = _render(DOC_BODY)
-    assert "<span class='selfcheck-refs'>1, 2b</span>" in html
-    assert "<span class='selfcheck-refs'>Aufgaben</span>" in html
+    assert "<td class='selfcheck-refs'>1, 2b</td>" in html
+    assert "<th>Aufgaben</th>" in html
     assert "<span class='selfcheck-explanation'>" in html
 
 
 def test_refs_follow_reordering():
     """Steht eine neue Aufgabe davor, verschieben sich die Verweise mit."""
     html = _render(":::task title=\"Neu\"\nN\n:::\n" + DOC_BODY)
-    assert "<span class='selfcheck-refs'>2, 3b</span>" in html
+    assert "<td class='selfcheck-refs'>2, 3b</td>" in html
 
 
 def test_header_uses_document_language():
     """Die Spaltenüberschrift kommt aus den Dokument-Labels (pt-BR: „Questões“)."""
     html = _render(DOC_BODY, meta={"Titel": "T", "Sprache": "pt-BR"})
-    assert "<span class='selfcheck-refs'>Questões</span>" in html
+    assert "<th>Questões</th>" in html
 
 
 def test_selfcheck_without_refs_renders_as_before():
     """Ohne Verweise gibt es weder Verweisspalte noch Kopfzeile."""
     html = _render(":::selfcheck\n- Ich kann A.\n:::\n")
-    assert "<span class='selfcheck-refs'>" not in html
-    assert "<div class='selfcheck-header-row'>" not in html
+    assert "<td class='selfcheck-refs'>" not in html
+    assert "<thead>" not in html
 
 
 def test_valid_references_produce_no_tr_codes():

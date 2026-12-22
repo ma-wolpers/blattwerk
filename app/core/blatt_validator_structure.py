@@ -10,22 +10,12 @@ import re
 
 from .answer_special_mindmap import BRANCH_LIMITS, SUBBRANCH_LIMITS
 from .answer_special_shared import _safe_int
-from .selfcheck_items import parse_selfcheck_items
 from .answer_table_layout import width_tokens
 from .blatt_validator_region import compute_block_region_id
 from .blatt_validator_types import BuildDiagnostic
 
 _TITLE_NUMBER_RE = re.compile(r"^\s*(?:Aufgabe|Teilaufgabe|Nr\.?)\s*\d+", re.IGNORECASE)
 _HELP_LEVELS = (1, 99)
-
-
-def check_selfcheck(collect, options, content) -> None:
-    """Selbsteinschätzung: Aussagen vorhanden, Spaltennamen nur mit `dual` (`AN050`, `AN051`)."""
-    if not parse_selfcheck_items(content):
-        collect.add("AN050", "Der Block enthält keine Aussagen.")
-    dual = str(options.get("dual") or "").strip().lower() in {"1", "true", "yes", "on"}
-    if (options.get("label1") or options.get("label2")) and not dual:
-        collect.add("AN051", "`label1`/`label2` wirken nur zusammen mit `dual=true`.")
 
 
 def check_mindmap(collect, options, content) -> None:

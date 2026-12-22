@@ -110,7 +110,10 @@ def _insert_derived_blocks(families) -> None:
     So steht etwa die Summentabelle neben „Tabelle“, ohne dass ihr Menüplatz ein
     zweites Mal gepflegt wird (`derived_block_catalog` ist die einzige Quelle).
     """
+    listed = {key for _family, entries in families for _title, key, _letter in entries}
     for spec in DERIVED_BLOCKS:
+        if spec.name in listed:
+            continue  # steht schon fest im Menü (eigener Kennbuchstabe, z. B. selfcheck)
         for _family, entries in families:
             keys = [key for _title, key, _letter in entries]
             if spec.parent in keys:

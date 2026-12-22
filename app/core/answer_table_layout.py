@@ -29,7 +29,13 @@ _RATIO_RE = re.compile(r"(\d+(?:\.\d+)?)(?:fr)?")
 
 @dataclass
 class TableLayout:
-    """Aufgeloeste Tabellenform: Groesse, Kopfzeilen und Zellmatrix."""
+    """Aufgeloeste Tabellenform: Groesse, Kopfzeilen und Zellmatrix.
+
+    Eine Zelle ist Text (mit `§%&`-Markern) oder ein Dict mit `text` und optional
+    `colspan`/`rowspan`. Abgeleitete Bloecke (`derived_block_catalog`) duerfen statt
+    `text` fertiges `html` liefern und eine Zellklasse `class` setzen; `css_class`
+    haengt eine Klasse an die ganze Tabelle (eigene Optik, z. B. `selfcheck-table`).
+    """
 
     rows: int
     cols: int
@@ -37,6 +43,7 @@ class TableLayout:
     row_headers: list[str] = field(default_factory=list)
     cells: list = field(default_factory=list)
     extra_solution_text: str = ""
+    css_class: str = ""
 
     @property
     def has_row_header_column(self) -> bool:

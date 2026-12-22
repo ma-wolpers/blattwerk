@@ -74,6 +74,15 @@ Smileys, Ampel, Sterne und Zahlen, dazu zwei Spalten mit eigener Beschriftung:
 
 --
 
+Tabellenmaße wie bei `:::table` (geerbt): schmaler, höhere Zeilen zum Ankreuzen.
+
+:::selfcheck scale=ampel steps=3 width=13cm row_height=1.2cm
+- Ich kann meine Meinung begründen.
+- Ich kann einen Kompromiss finden.
+:::
+
+--
+
 # Schreibrahmen `:::writebox`
 
 Alle Stile, mit und ohne Impuls:
