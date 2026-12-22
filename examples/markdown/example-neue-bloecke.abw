@@ -1,0 +1,117 @@
+---
+document_type: worksheet
+Titel: Neue Blöcke im Überblick
+Fach: Methoden
+Thema: Alle Blöcke und Funktionen aus der Wunschliste „blöcke“
+show_student_header: false
+---
+
+# Neue Funktionen bestehender Blöcke
+
+## Formeln in Lückentext-Lücken
+
+:::cloze words=below
+Sechs Zehntel schreibt man als {{$\frac{6}{10}$}}, gekürzt als {{$\frac{3}{5}$}}.
+~ $\frac{6}{5}$
+:::
+
+Die Zeile `~ …` ergänzt die Wortbank um einen Ablenker.
+
+--
+
+## Ablenker in Reihenfolge und Zuordnung
+
+:::ordering
+- Teig anrühren
+- ~ Auto waschen
+- Backen
+- Servieren
+:::
+
+:::matching layout=vertical
+top:
+  - "Liter"
+  - "Meter"
+bottom:
+  - "Länge"
+  - "Volumen"
+  - "~ Temperatur"
+matches:
+  - "1-2"
+  - "2-1"
+:::
+
+--
+
+# Abgeleitete Blöcke (erben von `:::table`)
+
+## Summentabelle `:::sumtable`
+
+:::sumtable column_headers="B|nicht B|Summe" row_headers="A|nicht A|Summe" width=12cm
+12|%{8}|20
+?|15|=
+=|?|50
+:::
+
+--
+
+## Selbsteinschätzung `:::selfcheck` mit Tabellenmaßen
+
+:::selfcheck scale=ampel steps=3 width=13cm row_height=1.2cm
+- Ich kann eine Summentabelle ausfüllen.
+- Ich kann einen Kreislauf beschreiben.
+:::
+
+--
+
+# Diagramme
+
+## Kreislauf `:::cycle`
+
+:::cycle center="Wasserkreislauf"
+Verdunstung
+Kondensation zu Wolken
+Niederschlag
+% Versickerung im Boden
+:::
+
+--
+
+## Pyramide/Stufen `:::pyramid`
+
+:::pyramid
+Selbstverwirklichung
+Anerkennung
+Soziale Bedürfnisse
+Sicherheit
+% Grundbedürfnisse
+:::
+
+:::pyramid shape=stairs
+Anwenden in neuen Situationen
+Erklären
+Wiedergeben
+:::
+
+--
+
+# Methoden und Vorlagen
+
+## SWOT-Analyse `:::swot`
+
+:::swot topic="Schulkiosk"
+S: günstige Preise
+W: kleine Auswahl
+O: Pausenverkauf ausweiten
+% T: Supermarkt nebenan
+:::
+
+--
+
+## Frayer-Modell `:::frayer`
+
+:::frayer term="Primzahl"
+definition: natürliche Zahl mit genau zwei Teilern
+beispiele: 2, 3, 5, 7, 11
+% gegenbeispiele: 1 (nur ein Teiler), 9 = 3 · 3
+:::

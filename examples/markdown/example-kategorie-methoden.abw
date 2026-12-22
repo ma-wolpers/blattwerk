@@ -24,3 +24,13 @@ Als leere Vorlage mit mehr Schreibraum:
 
 :::swot height=4cm
 :::
+
+## Frayer-Modell `:::frayer`
+
+Zwei Felder vorgegeben, die Gegenbeispiele als Lücke, die Eigenschaften zum Ausfüllen:
+
+:::frayer term="Primzahl"
+definition: natürliche Zahl mit genau zwei Teilern
+beispiele: 2, 3, 5, 7, 11
+% gegenbeispiele: 1 (nur ein Teiler), 9 = 3 · 3
+:::

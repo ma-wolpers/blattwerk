@@ -2773,15 +2773,23 @@ pre,
     page-break-after: auto;
 }
 
-/* SWOT-Analyse (`diagram_swot.py`): 2×2-Raster als HTML, Felder sind Schreibraum.
-   Feldköpfe flach getönt aus den Datenfarben; im Schwarz-Weiß-Profil grau. */
-.diagram-swot .swot-topic { font-weight: 700; text-align: center; margin-bottom: 0.3em; }
-.diagram-swot .swot-grid { display: grid; grid-template-columns: 1fr 1fr; border: 1px solid var(--diagram-ink); }
-.diagram-swot .swot-field { border: 1px solid var(--diagram-ink); box-sizing: border-box; break-inside: avoid; }
-.diagram-swot .swot-head { padding: 0.15em 0.5em; border-bottom: 1px solid var(--diagram-ink); }
-.diagram-swot .swot-hint { font-size: 0.8em; opacity: 0.75; }
-.diagram-swot .swot-field ul { margin: 0.3em 0; padding-left: 1.4em; }
-.diagram-swot .swot-s .swot-head { background: color-mix(in srgb, var(--diagram-data-1, var(--diagram-tone-fallback)) calc(100% * var(--tint, 1)), white); }
-.diagram-swot .swot-w .swot-head { background: color-mix(in srgb, var(--diagram-data-2, var(--diagram-tone-fallback)) calc(100% * var(--tint, 1)), white); }
-.diagram-swot .swot-o .swot-head { background: color-mix(in srgb, var(--diagram-data-3, var(--diagram-tone-fallback)) calc(100% * var(--tint, 1)), white); }
-.diagram-swot .swot-t .swot-head { background: color-mix(in srgb, var(--diagram-data-4, var(--diagram-tone-fallback)) calc(100% * var(--tint, 1)), white); }
+/* Feldraster der Methodenblöcke (`diagram_field_grid.py`: swot, frayer): 2×2 als HTML,
+   Felder sind Schreibraum. Feldköpfe flach getönt aus den Datenfarben; im S/W-Profil grau. */
+.field-topic { font-weight: 700; text-align: center; margin-bottom: 0.3em; }
+.field-grid { position: relative; display: grid; grid-template-columns: 1fr 1fr; border: 1px solid var(--diagram-ink); }
+.field-cell { border: 1px solid var(--diagram-ink); box-sizing: border-box; break-inside: avoid; }
+.field-head { padding: 0.15em 0.5em; border-bottom: 1px solid var(--diagram-ink); font-weight: 600; }
+.field-hint { font-size: 0.8em; font-weight: 400; opacity: 0.75; }
+.field-cell ul { margin: 0.3em 0; padding-left: 1.4em; }
+.field-1 .field-head { background: color-mix(in srgb, var(--diagram-data-1, var(--diagram-tone-fallback)) calc(100% * var(--tint, 1)), white); }
+.field-2 .field-head { background: color-mix(in srgb, var(--diagram-data-2, var(--diagram-tone-fallback)) calc(100% * var(--tint, 1)), white); }
+.field-3 .field-head { background: color-mix(in srgb, var(--diagram-data-3, var(--diagram-tone-fallback)) calc(100% * var(--tint, 1)), white); }
+.field-4 .field-head { background: color-mix(in srgb, var(--diagram-data-4, var(--diagram-tone-fallback)) calc(100% * var(--tint, 1)), white); }
+/* Frayer: der Begriff liegt als Oval mittig über der Rasterkreuzung. */
+.field-center {
+    position: absolute; left: 50%; top: 50%; transform: translate(-50%, -50%);
+    padding: 0.4em 1.2em; border: 1.5px solid var(--diagram-ink); border-radius: 50%;
+    background: var(--diagram-paper); font-weight: 700; text-align: center; max-width: 40%;
+}
+.diagram-frayer .field-cell:nth-child(2) .field-head,
+.diagram-frayer .field-cell:nth-child(4) .field-head { text-align: right; }

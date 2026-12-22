@@ -41,6 +41,13 @@ DIAGRAM_PROSE_SECTIONS: dict[str, str] = {
     ),
     "block:swot.topic": ("Überschrift über dem Raster, etwa `topic=\"Schulkiosk\"`."),
     "block:swot.height": ("Mindesthöhe jedes Felds, z. B. `height=5cm` für mehr Schreibraum."),
+    "block:frayer": (
+        "Frayer-Modell zum Klären eines Begriffs: Der Begriff steht in der Mitte, darum vier Felder. Je Zeile ein "
+        "Eintrag mit Feld vorn: `definition: …`, `eigenschaften: …`, `beispiele: …`, `gegenbeispiele: …` (Einzahl "
+        "geht auch). Felder ohne Eintrag sind Schreibraum, `%` am Zeilenanfang macht einen Eintrag zur Lücke."
+    ),
+    "block:frayer.term": ("Der Begriff in der Mitte, etwa `term=\"Primzahl\"`; `term=\"%{Primzahl}\"` macht ihn zur Lücke (Begriff erraten)."),
+    "block:frayer.height": ("Mindesthöhe jedes Felds, z. B. `height=5cm`."),
     "block:chart": (
         "Statistikdiagramme aus kurzen Datenzeilen. `%` am Zeilenanfang lässt einen Wert im Arbeitsblatt "
         "weg. Beim Boxplot sind die Quartile die Mediane der unteren und oberen Hälfte ohne den Median, "

@@ -31,7 +31,9 @@ EXAMPLE_FILES = {
 }
 LAYOUT_FILE = "example-kategorie-layout.abw"
 LAYOUT_BLOCKS = {block for _title, block, _letter in BLOCK_INSERT_STANDALONE} | {"nextcol", "endcolumns"}
-ALL_FILES = [*EXAMPLE_FILES.values(), LAYOUT_FILE]
+NEW_BLOCKS_FILE = "example-neue-bloecke.abw"
+"""Sammeldatei aller Blöcke und Funktionen aus der Wunschliste „blöcke“ (zusätzlich zu den Kategoriedateien)."""
+ALL_FILES = [*EXAMPLE_FILES.values(), LAYOUT_FILE, NEW_BLOCKS_FILE]
 INFORMATIONAL_CODES = {"MJ001", "AN005"}
 """Kein Mangel des Beispiels: `MJ001` weist auf Formeln im HTML-Export hin, `AN005` auf leere
 Antwortfelder, und genau die zeigt die Antwortfeld-Datei."""

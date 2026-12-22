@@ -329,6 +329,18 @@ DIAGRAM_BLOCKS: tuple[DiagramBlockSpec, ...] = (
         ),
         family=METHODS_FAMILY,
     ),
+    DiagramBlockSpec(
+        name="frayer",
+        title="Frayer-Modell",
+        module="diagram_frayer",
+        snippet=':::frayer term="Primzahl"\ndefinition: hat genau zwei Teiler\neigenschaften: größer als 1\nbeispiele: 2, 3, 5, 7\n% gegenbeispiele: 1, 4, 9[[CURSOR]]\n:::\n',
+        empty_code="FY001",
+        options=(
+            BlockOptionSpec("term", "text", None, False, MISSING),
+            BlockOptionSpec("height", "css_length", None, False, "3.5cm"),
+        ),
+        family=METHODS_FAMILY,
+    ),
 )
 
 DIAGRAM_BLOCKS_BY_NAME = {spec.name: spec for spec in DIAGRAM_BLOCKS}

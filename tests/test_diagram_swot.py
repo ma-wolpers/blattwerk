@@ -29,7 +29,7 @@ def test_unknown_field_is_an_error_and_empty_block_is_a_template():
     assert "SW002" in _codes("X: etwas")
     assert not [code for code in _codes("") if code.startswith("SW")]
     html = render_diagram_block("swot", {}, "", include_solutions=False)
-    assert html.count("swot-field") == 4 and "<li" not in html
+    assert html.count("field-cell") == 4 and "<li" not in html
 
 
 def test_gap_and_height():
