@@ -74,6 +74,19 @@ DIAGRAM_PROSE_SECTIONS: dict[str, str] = {
     ),
     "block:fractions.shape": ("Form: `circle` oder `bar`."),
     "block:fractions.filled": ("`false` lässt alle Teile leer, zum Selbstausmalen."),
+    "block:sumtable": (
+        "Tabelle mit Summenzeile und/oder Summenspalte, etwa die Vierfeldertafel. Eine Zeile pro Tabellenzeile, "
+        "Zellen mit `|` getrennt; Summenzeile und -spalte stehen mit im Raster (Vierfeldertafel = 3 × 3). "
+        "Jede Zelle ist eine Zahl (`12`, `0,25`, `3/4`, `50%`), eine Lücke mit Wert `%{8}` (der Wert wird gegen "
+        "die Summen geprüft), `?` (Lücke, Blattwerk rechnet den Wert für die Lösung aus) oder `=` (Blattwerk "
+        "rechnet, die Zahl steht auf beiden Fassungen). Geht eine Summe nicht auf, ist das ein Fehler (`SU005`); "
+        "folgt ein Wert nicht eindeutig, eine Warnung (`SU006`). Beschriftet wird mit `column_headers` und "
+        "`row_headers` wie bei `table`; `rows`/`cols` gibt es nicht, die Größe folgt aus dem Raster."
+    ),
+    "block:sumtable.totals": (
+        "Welche Summen gelten: `both` (letzte Zeile und letzte Spalte), `rows` (letzte Spalte = Summe ihrer "
+        "Zeile) oder `columns` (letzte Zeile = Summe ihrer Spalte)."
+    ),
     "block:placevalue": (
         "Stellenwerttafel wie im Schulbuch: dicker Strich nach den Einern, Komma hinter jeder Einerziffer. "
         "Eine Zeile pro Zahl, `52,34` oder `52.34`; einzelne Ziffern als Lücke mit `%{…}` (`5%{2},3%{4}`), "

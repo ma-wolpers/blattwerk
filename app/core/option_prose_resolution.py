@@ -14,6 +14,10 @@ mit). Teilt ein Block diese Mehrheit, gilt der generische
 `option:<name>`-Prosa-Key (ein `block:<block>.<name>`-Supplement darf
 zusätzlich existieren); weicht er ab (oder gibt es keine Mehrheit), gilt
 **nur** der block-eigene `block:<block>.<name>`-Key.
+
+Geerbte Optionen abgeleiteter Blöcke (`derived_block_catalog`) zählen bei der
+Mehrheit nicht mit und nutzen die Erklärung ihres Elternblocks: Sie bedeuten dort
+dasselbe, ein zweiter Text wäre eine Kopie.
 """
 
 from __future__ import annotations
@@ -23,6 +27,7 @@ from dataclasses import dataclass
 from typing import Mapping
 
 from .blatt_validator_constants import BlockOptionSpec
+from .derived_block_catalog import DERIVED_BLOCKS_BY_NAME
 from .markdown_conventions import MarkdownConventionCatalog, collect_markdown_conventions
 
 
@@ -30,10 +35,18 @@ from .markdown_conventions import MarkdownConventionCatalog, collect_markdown_co
 class OptionProseResolution:
     """Welcher Prosa-Key gilt für eine Block-Option, und darf zusätzlich ein
     block-spezifisches Supplement existieren? Ersetzt ein früheres
-    `tuple[str, bool]` durch ein benanntes Ergebnisobjekt."""
+    `tuple[str, bool]` durch ein benanntes Ergebnisobjekt.
+
+    `block` ist der Block, dessen `block:<block>.<name>`-Supplement gilt: bei geerbten
+    Optionen der Elternblock, sonst der Block selbst."""
 
     key: str
     allow_block_supplement: bool
+    block: str = ""
+
+    def supplement_key(self, option_name: str) -> str | None:
+        """Schlüssel des erlaubten Supplements, `None`, wenn keines erlaubt ist."""
+        return f"block:{self.block}.{option_name}" if self.allow_block_supplement else None
 
 
 def _option_variant_key(spec: BlockOptionSpec) -> tuple:
@@ -63,6 +76,8 @@ def build_majority_variant_map(catalog: MarkdownConventionCatalog) -> Mapping[st
     counters: dict[str, Counter] = {}
     for block in catalog.blocks:
         for spec in block.options:
+            if spec.name in block.inherited_options:
+                continue  # geerbt: zählt beim Elternblock, nicht doppelt
             counters.setdefault(spec.name, Counter())[_option_variant_key(spec)] += 1
 
     majority: dict[str, tuple] = {}
@@ -110,10 +125,13 @@ def resolve_option_prose_key(
     (Doku-Generator-Tests), müssen ihre eigene Mehrheitsvariante explizit
     übergeben, statt sich auf diesen Default zu verlassen.
     """
+    derived = DERIVED_BLOCKS_BY_NAME.get(block_name)
+    if derived is not None and spec.name in derived.inherit:
+        return resolve_option_prose_key(derived.parent, spec, majority_variants=majority_variants)
     variants = majority_variants if majority_variants is not None else _default_majority_variants()
     generic_key = f"option:{spec.name}"
     specific_key = f"block:{block_name}.{spec.name}"
 
     if variants.get(spec.name) == _option_variant_key(spec):
-        return OptionProseResolution(key=generic_key, allow_block_supplement=True)
-    return OptionProseResolution(key=specific_key, allow_block_supplement=False)
+        return OptionProseResolution(key=generic_key, allow_block_supplement=True, block=block_name)
+    return OptionProseResolution(key=specific_key, allow_block_supplement=False, block=block_name)

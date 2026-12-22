@@ -1089,6 +1089,34 @@ Teilaufgabe hier…
 :::
 ```
 
+### `sumtable`
+
+Tabelle mit Summenzeile und/oder Summenspalte, etwa die Vierfeldertafel. Eine Zeile pro Tabellenzeile, Zellen mit `|` getrennt; Summenzeile und -spalte stehen mit im Raster (Vierfeldertafel = 3 × 3). Jede Zelle ist eine Zahl (`12`, `0,25`, `3/4`, `50%`), eine Lücke mit Wert `%{8}` (der Wert wird gegen die Summen geprüft), `?` (Lücke, Blattwerk rechnet den Wert für die Lösung aus) oder `=` (Blattwerk rechnet, die Zahl steht auf beiden Fassungen). Geht eine Summe nicht auf, ist das ein Fehler (`SU005`); folgt ein Wert nicht eindeutig, eine Warnung (`SU006`). Beschriftet wird mit `column_headers` und `row_headers` wie bei `table`; `rows`/`cols` gibt es nicht, die Größe folgt aus dem Raster.
+
+Erbt von [`table`](#table): gesetzt wird der Block wie `table`, geerbte Optionen bedeuten dasselbe wie dort (`show`, `mode`, `width`, `widths`, `alignment`, `row_height`, `column_headers`, `row_headers`). Ein abweichender Standard steht in der Optionstabelle.
+
+| Option | Art | Erlaubte Werte | Geprüft? | Standard | Erklärung |
+|---|---|---|---|---|---|
+| `alignment` | Enum | `c`, `center`, `j`, `justify`, `l`, `left`, `r`, `right` | nein | `center` | Eigene, von der generischen `align`-Option unabhängige Semantik: steuert die Textausrichtung je Tabellenspalte, auch als Kurzform pro Spalte (z. B. `alignment="l r c c"` mit `l`/`r`/`c`/`j` für links/rechts/zentriert/Blocksatz). Aktuell nicht vom Validator geprüft. |
+| `column_headers` | Text | -- | nein | -- | Spaltenüberschriften, `|`-getrennt (z. B. `column_headers="A|B|C"`); leere Positionen (z. B. `"A||C"`) lassen einzelne Kopfzellen bewusst leer. |
+| `mode` | Enum | `solution`, `worksheet` | ja | -- | Blockweite Fassung, Nachfolger von `show`. In Arbeitsblatt und Klausur Sichtbarkeit: `worksheet` blendet den Block nur im Arbeitsblatt ein, `solution` nur in der Lösung; ohne `mode` **und** ohne `show` ist der Block in beiden Ausgaben sichtbar. In Präsentationen ist jeder Block sichtbar; dort wählt `mode` nur an Antwort- und Diagrammblöcken, ob ihre Lösungen eingetragen erscheinen (`solution`) oder leer bleiben (`worksheet`, Standard), und ist an allen anderen Blöcken wirkungslos (`OP004`). |
+| `row_headers` | Text | -- | nein | -- | Zeilenbeschriftungen in einer eigenen, zusätzlichen ersten Spalte, `|`-getrennt (z. B. `row_headers="Zeile 1|Zeile 2"`); zählt zusätzlich zur Spaltenanzahl und kollidiert nie mit `cells:`-Inhalten. Sind `column_headers` und `row_headers` beide gesetzt, bleibt die Eck-Zelle oben links automatisch leer. |
+| `row_height` | CSS-Länge | -- | ja | `1.1cm` | Zeilenhöhe als CSS-Länge. |
+| `show` | Enum | `both`, `solution`, `worksheet` | ja | `both` | Steuert die Sichtbarkeit des Blocks: `worksheet` (nur Arbeitsblatt), `solution` (nur Lösung) oder `both` (Standard, in beiden Ausgaben sichtbar). **Veraltet:** Neue Dokumente sollten stattdessen `mode=worksheet|solution` verwenden (`show` löst dafür die Warnung `OP003` aus, bleibt aber weiterhin funktionsfähig). |
+| `totals` | Enum | `both`, `columns`, `rows` | ja | `both` | Welche Summen gelten: `both` (letzte Zeile und letzte Spalte), `rows` (letzte Spalte = Summe ihrer Zeile) oder `columns` (letzte Zeile = Summe ihrer Spalte). |
+| `width` | CSS-Länge | -- | ja | -- | Breite des Blocks als CSS-Länge (`70%`, `12cm`, ...); Standard ist die volle Zeilenbreite. *Besonderheit bei `table`:* Gesamtbreite der Tabelle als CSS-Länge (z. B. `12cm`, `60%`); ohne Angabe die volle Breite. Breiter als die Zeile wird die Tabelle nie, `widths` teilt die Breite auf die Spalten auf. |
+| `widths` | Text | -- | nein | -- | Relative Breiten (Gewichte, z. B. `"2 1"`) oder feste CSS-Breiten für die Spalten/Elemente dieses Blocks. |
+
+**Beispiel** (identisch mit dem Menü "Einfügen" (Alt+I) im Editor):
+
+```markdown
+:::sumtable column_headers="B|nicht B|Summe" row_headers="A|nicht A|Summe"
+12|%{8}|20
+?|15|=
+=|?|50
+:::
+```
+
 ### `syntaxdiagram`
 
 Syntaxdiagramme aus EBNF-ähnlichen Zeilen wie `Zahl = [ "-" ] Ziffer { Ziffer }`. `"x"` ist ein Terminal (rund), ein Name ein Nichtterminal (eckig), `|` trennt Alternativen, `[ … ]` ist optional, `{ … }` wiederholt sich, `( … )` gruppiert.

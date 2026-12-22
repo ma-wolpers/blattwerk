@@ -30,7 +30,28 @@ from dataclasses import replace
 from .blatt_validator_specs import BlockOptionSpec, DerivedBlockSpec
 
 
-DERIVED_BLOCKS: tuple[DerivedBlockSpec, ...] = ()
+_TABLE_LOOK = ("show", "mode", "width", "widths", "alignment", "row_height", "column_headers", "row_headers")
+"""Tabellenoptionen, die Aussehen und Sichtbarkeit bestimmen; Größe und Zellen kommen vom Kind."""
+
+DERIVED_BLOCKS: tuple[DerivedBlockSpec, ...] = (
+    DerivedBlockSpec(
+        name="sumtable",
+        parent="table",
+        title="Summentabelle",
+        module="derived_sumtable",
+        snippet=(
+            ':::sumtable column_headers="B|nicht B|Summe" row_headers="A|nicht A|Summe"\n'
+            "12|%{8}|20\n"
+            "?|15|=\n"
+            "=|?|50[[CURSOR]]\n"
+            ":::\n"
+        ),
+        empty_code="SU001",
+        inherit=_TABLE_LOOK,
+        defaults=(("alignment", "center"), ("row_height", "1.1cm")),
+        options=(BlockOptionSpec("totals", "enum", frozenset({"both", "rows", "columns"}), True, "both"),),
+    ),
+)
 """Alle abgeleiteten Blöcke, in Menü-Reihenfolge."""
 
 DERIVED_BLOCKS_BY_NAME = {spec.name: spec for spec in DERIVED_BLOCKS}

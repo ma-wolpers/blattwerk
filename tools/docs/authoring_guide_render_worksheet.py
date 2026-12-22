@@ -45,12 +45,9 @@ def _option_explanation(catalog: MarkdownConventionCatalog, block_name: str, spe
         block_name, spec, majority_variants=build_majority_variant_map(catalog)
     )
     text = _prose(resolution.key)
-    if not resolution.allow_block_supplement:
-        return text
-
-    supplement_key = f"block:{block_name}.{spec.name}"
+    supplement_key = resolution.supplement_key(spec.name)
     if supplement_key in authoring_guide_prose.PROSE_SECTIONS:
-        text += f" *Besonderheit bei `{block_name}`:* {_prose(supplement_key)}"
+        text += f" *Besonderheit bei `{resolution.block}`:* {_prose(supplement_key)}"
     return text
 
 

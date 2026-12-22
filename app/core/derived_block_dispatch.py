@@ -100,9 +100,9 @@ def estimate_derived_weight(name: str, options, content) -> float:
 def validate_derived_blocks(blocks) -> list[BuildDiagnostic]:
     """Prüft alle abgeleiteten Blöcke: eigene Syntax und Fachprüfung, dann Elternprüfungen.
 
-    Die Elternprüfungen laufen nur, wenn der Block nicht leer ist und seine eigene
-    Prüfung keinen Fehler fand: Ein fehlerhafter Inhalt ergäbe sonst Folgemeldungen zu
-    einer Tabelle, die so nicht gemeint war.
+    Stufen mit Abbruch, damit ein Fehler keine Folgemeldungen erzeugt: Strukturfehler
+    beim Lesen überspringen die Fachprüfung (`check`), jeder Fehler und ein leerer Block
+    überspringen die Elternprüfungen (sie beträfen eine Tabelle, die so nicht gemeint war).
     """
     diagnostics: list[BuildDiagnostic] = []
     for index, (block_type, options, content) in enumerate(blocks):
@@ -110,6 +110,8 @@ def validate_derived_blocks(blocks) -> list[BuildDiagnostic]:
             continue
         spec = DERIVED_BLOCKS_BY_NAME[block_type]
         module = _module(block_type)
+        _model, issues = module.parse(content)
+        structurally_broken = any(issue.severity == "error" for issue in issues)
         own = validate_block(
             index,
             block_type,
@@ -117,7 +119,7 @@ def validate_derived_blocks(blocks) -> list[BuildDiagnostic]:
             content,
             title=spec.title,
             parse=module.parse,
-            check=getattr(module, "check", None),
+            check=None if structurally_broken else getattr(module, "check", None),
             empty_code=spec.empty_code,
             is_empty=getattr(module, "is_empty", None),
         )

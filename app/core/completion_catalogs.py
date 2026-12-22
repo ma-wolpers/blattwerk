@@ -411,10 +411,10 @@ def _resolve_block_option_description(block_type: str, option_key: str, spec: Bl
     if description is None:
         return None
 
-    if resolution.allow_block_supplement:
-        supplement = authoring_guide_prose.PROSE_SECTIONS.get(f"block:{block_type}.{option_key}")
-        if supplement:
-            description = f"{description} *Besonderheit bei `{block_type}`:* {supplement}"
+    supplement_key = resolution.supplement_key(option_key)
+    supplement = authoring_guide_prose.PROSE_SECTIONS.get(supplement_key) if supplement_key else None
+    if supplement:
+        description = f"{description} *Besonderheit bei `{resolution.block}`:* {supplement}"
 
     return description
 

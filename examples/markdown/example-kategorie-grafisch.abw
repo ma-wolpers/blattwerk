@@ -32,6 +32,31 @@ cells:
 
 --
 
+# Summentabelle `:::sumtable`
+
+Vierfeldertafel: Blattwerk rechnet `?` und `=` aus und prüft, ob alle Summen aufgehen.
+
+:::task
+**Vervollständige** die Vierfeldertafel. A: trägt eine Brille, B: hat ein Haustier.
+:::
+
+:::sumtable column_headers="B|nicht B|Summe" row_headers="A|nicht A|Summe" width=12cm
+12|%{8}|20
+?|15|=
+=|?|50
+:::
+
+--
+
+Nur Zeilensummen, etwa für einen Einkaufszettel:
+
+:::sumtable totals=rows column_headers="Montag|Dienstag|Woche" row_headers="Äpfel|Birnen" width=10cm
+3|%{4}|7
+2,5|1,5|?
+:::
+
+--
+
 # Koordinatensystem `:::geometry`
 
 Echte Achsen mit Punkten, Funktionen und Beschriftung der Achsen:
