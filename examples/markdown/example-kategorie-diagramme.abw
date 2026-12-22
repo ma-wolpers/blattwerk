@@ -639,3 +639,14 @@ Maßstäblich, mit `v. Chr.` und genauem Datum:
 800: Kaiserkrönung Karls des Großen
 14.07.1789: Sturm auf die Bastille
 :::
+
+## Kreislauf `:::cycle`
+
+Vier Schritte im Uhrzeigersinn, einer als Lücke:
+
+:::cycle center="Wasserkreislauf"
+Verdunstung
+Kondensation zu Wolken
+Niederschlag
+% Versickerung im Boden
+:::

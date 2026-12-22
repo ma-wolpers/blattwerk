@@ -22,6 +22,12 @@ DIAGRAM_PROSE_SECTIONS: dict[str, str] = {
         "die Marke bleibt."
     ),
     "block:timeline.scale": ("`even` verteilt die Ereignisse gleichmäßig, `proportional` maßstäblich."),
+    "block:cycle": (
+        "Kreislauf mit einem Schritt pro Zeile, der erste oben, die übrigen im Uhrzeigersinn; der letzte "
+        "Pfeil führt zurück zum ersten. `%` am Zeilenanfang blendet einen Schritt im Arbeitsblatt aus, "
+        "`%{…}` nur einen Teil. Höchstens 12 Schritte."
+    ),
+    "block:cycle.center": ("Titel in der Mitte des Kreises, etwa `center=\"Wasserkreislauf\"`."),
     "block:chart": (
         "Statistikdiagramme aus kurzen Datenzeilen. `%` am Zeilenanfang lässt einen Wert im Arbeitsblatt "
         "weg. Beim Boxplot sind die Quartile die Mediane der unteren und oberen Hälfte ohne den Median, "

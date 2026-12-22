@@ -221,6 +221,14 @@ DIAGRAM_BLOCKS: tuple[DiagramBlockSpec, ...] = (
         options=(BlockOptionSpec("scale", "enum", frozenset({"even", "proportional"}), True, "even"),),
     ),
     DiagramBlockSpec(
+        name="cycle",
+        title="Kreislauf",
+        module="diagram_cycle",
+        snippet=':::cycle center="Wasserkreislauf"\nVerdunstung\nKondensation\nNiederschlag\n% Versickerung[[CURSOR]]\n:::\n',
+        empty_code="CY001",
+        options=(BlockOptionSpec("center", "text", None, False, MISSING),),
+    ),
+    DiagramBlockSpec(
         name="chart",
         title="Statistikdiagramm",
         module="diagram_chart",
