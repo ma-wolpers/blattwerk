@@ -1172,6 +1172,30 @@ Erbt von [`table`](#table): gesetzt wird der Block wie `table`, geerbte Optionen
 :::
 ```
 
+### `swot`
+
+SWOT-Analyse als 2×2-Raster: Stärken und Schwächen (intern), Chancen und Risiken (extern). Je Zeile ein Eintrag mit Feldkürzel, `S: …`, `W: …`, `O: …`, `T: …` oder deutsch `Stärken: …`, `Schwächen: …`, `Chancen: …`, `Risiken: …`. Felder ohne Eintrag sind Schreibraum; ein Block ganz ohne Zeilen ist die leere Vorlage. `%` am Zeilenanfang macht einen Eintrag im Arbeitsblatt zur Lücke.
+
+| Option | Art | Erlaubte Werte | Geprüft? | Standard | Erklärung |
+|---|---|---|---|---|---|
+| `align` | Enum | `b`, `block`, `blocksatz`, `c`, `center`, `centre`, `j`, `justify`, `l`, `left`, `links`, `linksbuendig`, `linksbundig`, `m`, `middle`, `mitte`, `r`, `rechts`, `rechtsbuendig`, `rechtsbundig`, `right`, `zentriert` | ja | -- | Horizontale Ausrichtung des Blockinhalts: `left`/`links`, `right`/`rechts`, `center`/`mitte`/`zentriert` oder `block`/`blocksatz` (deutsche und englische Schreibweisen gleichwertig, Kurzformen `l`, `r`, `c`/`m`, `j`/`b`). |
+| `height` | CSS-Länge | -- | ja | `3cm` | Höhe des Antwortfelds als CSS-Länge mit Einheit (z. B. `4cm`, `2,5cm`, `120px`). Bei Schreibfeldern ist sie nur die Mindesthöhe: Braucht der Inhalt mehr Platz, wird das Feld größer. Der genaue Standardwert hängt vom Blocktyp ab (siehe Tabelle: Spalte "Standard"). *Besonderheit bei `swot`:* Mindesthöhe jedes Felds, z. B. `height=5cm` für mehr Schreibraum. |
+| `mode` | Enum | `solution`, `worksheet` | ja | -- | Blockweite Fassung, Nachfolger von `show`. In Arbeitsblatt und Klausur Sichtbarkeit: `worksheet` blendet den Block nur im Arbeitsblatt ein, `solution` nur in der Lösung; ohne `mode` **und** ohne `show` ist der Block in beiden Ausgaben sichtbar. In Präsentationen ist jeder Block sichtbar; dort wählt `mode` nur an Antwort- und Diagrammblöcken, ob ihre Lösungen eingetragen erscheinen (`solution`) oder leer bleiben (`worksheet`, Standard), und ist an allen anderen Blöcken wirkungslos (`OP004`). |
+| `show` | Enum | `both`, `solution`, `worksheet` | ja | `both` | Steuert die Sichtbarkeit des Blocks: `worksheet` (nur Arbeitsblatt), `solution` (nur Lösung) oder `both` (Standard, in beiden Ausgaben sichtbar). **Veraltet:** Neue Dokumente sollten stattdessen `mode=worksheet|solution` verwenden (`show` löst dafür die Warnung `OP003` aus, bleibt aber weiterhin funktionsfähig). |
+| `topic` | Text | -- | nein | -- | Überschrift über dem Raster, etwa `topic="Schulkiosk"`. |
+| `width` | CSS-Länge | -- | ja | `100%` | Breite des Blocks als CSS-Länge (`70%`, `12cm`, ...); Standard ist die volle Zeilenbreite. |
+
+**Beispiel** (identisch mit dem Menü "Einfügen" (Alt+I) im Editor):
+
+```markdown
+:::swot topic="Schulkiosk"
+S: günstige Preise
+W: kleine Auswahl
+O: Pausenverkauf ausweiten
+% T: Supermarkt nebenan
+:::
+```
+
 ### `syntaxdiagram`
 
 Syntaxdiagramme aus EBNF-ähnlichen Zeilen wie `Zahl = [ "-" ] Ziffer { Ziffer }`. `"x"` ist ein Terminal (rund), ein Name ein Nichtterminal (eckig), `|` trennt Alternativen, `[ … ]` ist optional, `{ … }` wiederholt sich, `( … )` gruppiert.

@@ -113,6 +113,7 @@ class DiagramBlockSpec:
         empty_code: Warnungscode für einen leeren Block.
         keywords: Schlüsselwörter am Zeilenanfang (für die Hervorhebung).
         options: Blockeigene Optionen; `width`, `show`, `mode`, `align` kommen immer dazu.
+        family: Untermenü im Einfügemenü (`DIAGRAM_FAMILIES`); so bleibt „Diagramme“ überschaubar.
     """
 
     name: str
@@ -122,6 +123,7 @@ class DiagramBlockSpec:
     empty_code: str
     keywords: tuple[str, ...] = ()
     options: tuple[BlockOptionSpec, ...] = ()
+    family: str = "Diagramme"
 
 
 @dataclass(frozen=True)

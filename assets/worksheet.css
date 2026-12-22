@@ -2772,3 +2772,16 @@ pre,
     break-after: auto;
     page-break-after: auto;
 }
+
+/* SWOT-Analyse (`diagram_swot.py`): 2×2-Raster als HTML, Felder sind Schreibraum.
+   Feldköpfe flach getönt aus den Datenfarben; im Schwarz-Weiß-Profil grau. */
+.diagram-swot .swot-topic { font-weight: 700; text-align: center; margin-bottom: 0.3em; }
+.diagram-swot .swot-grid { display: grid; grid-template-columns: 1fr 1fr; border: 1px solid var(--diagram-ink); }
+.diagram-swot .swot-field { border: 1px solid var(--diagram-ink); box-sizing: border-box; break-inside: avoid; }
+.diagram-swot .swot-head { padding: 0.15em 0.5em; border-bottom: 1px solid var(--diagram-ink); }
+.diagram-swot .swot-hint { font-size: 0.8em; opacity: 0.75; }
+.diagram-swot .swot-field ul { margin: 0.3em 0; padding-left: 1.4em; }
+.diagram-swot .swot-s .swot-head { background: color-mix(in srgb, var(--diagram-data-1, var(--diagram-tone-fallback)) calc(100% * var(--tint, 1)), white); }
+.diagram-swot .swot-w .swot-head { background: color-mix(in srgb, var(--diagram-data-2, var(--diagram-tone-fallback)) calc(100% * var(--tint, 1)), white); }
+.diagram-swot .swot-o .swot-head { background: color-mix(in srgb, var(--diagram-data-3, var(--diagram-tone-fallback)) calc(100% * var(--tint, 1)), white); }
+.diagram-swot .swot-t .swot-head { background: color-mix(in srgb, var(--diagram-data-4, var(--diagram-tone-fallback)) calc(100% * var(--tint, 1)), white); }

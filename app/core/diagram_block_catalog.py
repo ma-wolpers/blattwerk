@@ -31,6 +31,11 @@ LABEL_STYLES = ("none", "numbers", "letters")
 
 _STRUCTOGRAM_KEYWORDS = ("wenn", "sonst", "auswahl", "fall", "solange", "für", "wiederhole", "bis", "rückgabe", "eingabe")
 
+METHODS_FAMILY = "Methoden/Vorlagen"
+"""Menügruppe für Unterrichtsmethoden und Vorlagen (SWOT, Placemat, Lernleiter …)."""
+DIAGRAM_FAMILIES = ("Diagramme", METHODS_FAMILY)
+"""Untermenüs der Diagrammblöcke in Menüreihenfolge; `DiagramBlockSpec.family` nennt eines davon."""
+
 DIAGRAM_BLOCKS: tuple[DiagramBlockSpec, ...] = (
     DiagramBlockSpec(
         name="structogram",
@@ -311,6 +316,18 @@ DIAGRAM_BLOCKS: tuple[DiagramBlockSpec, ...] = (
         snippet=":::memorydiagram\nreihung r: 3, 5, 7\nvariable x: %{5}\nreferenz p -> r[[CURSOR]]\n:::\n",
         empty_code="MM001",
         keywords=("reihung", "variable", "referenz", "stapel", "schlange"),
+    ),
+    DiagramBlockSpec(
+        name="swot",
+        title="SWOT-Analyse",
+        module="diagram_swot",
+        snippet=':::swot topic="Schulkiosk"\nS: günstige Preise\nW: kleine Auswahl\nO: Pausenverkauf ausweiten\n% T: Supermarkt nebenan[[CURSOR]]\n:::\n',
+        empty_code="SW001",
+        options=(
+            BlockOptionSpec("topic", "text", None, False, MISSING),
+            BlockOptionSpec("height", "css_length", None, False, "3cm"),
+        ),
+        family=METHODS_FAMILY,
     ),
 )
 

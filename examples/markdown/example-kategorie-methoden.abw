@@ -1,0 +1,26 @@
+---
+document_type: worksheet
+Titel: Blockkatalog Methoden und Vorlagen
+Fach: Politik
+Thema: Alle Methoden- und Vorlagenblöcke
+show_student_header: false
+---
+
+# Methoden und Vorlagen
+
+## SWOT-Analyse `:::swot`
+
+Teilweise vorgegeben, ein Risiko als Lücke:
+
+:::swot topic="Schulkiosk"
+S: günstige Preise
+S: kurze Wege
+W: kleine Auswahl
+O: Pausenverkauf ausweiten
+% T: Supermarkt nebenan
+:::
+
+Als leere Vorlage mit mehr Schreibraum:
+
+:::swot height=4cm
+:::

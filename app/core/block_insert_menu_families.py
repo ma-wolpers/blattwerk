@@ -33,7 +33,7 @@ Einfüge-Vorlagen bleiben einzig in `block_insert_snippets.py`.
 from __future__ import annotations
 
 from .derived_block_catalog import DERIVED_BLOCKS
-from .diagram_block_catalog import DIAGRAM_BLOCKS
+from .diagram_block_catalog import DIAGRAM_BLOCKS, DIAGRAM_FAMILIES
 
 INSERT_MENU_LABEL = "Einfügen"
 """Titel des Menüs in der Menüleiste (auch in der generierten Anleitung genannt)."""
@@ -93,7 +93,7 @@ BLOCK_INSERT_FAMILIES: list[tuple[str, list[InsertEntry]]] = [
             ("Zuordnung", "matching", "Z"),
         ],
     ),
-    ("Diagramme", [(spec.title, spec.name, None) for spec in DIAGRAM_BLOCKS]),
+    *((family, [(spec.title, spec.name, None) for spec in DIAGRAM_BLOCKS if spec.family == family]) for family in DIAGRAM_FAMILIES),
     (
         "Offen/Reflexion",
         [

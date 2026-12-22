@@ -33,6 +33,14 @@ DIAGRAM_PROSE_SECTIONS: dict[str, str] = {
         "`%` am Zeilenanfang blendet eine Ebene im Arbeitsblatt aus, `%{…}` nur einen Teil. Höchstens 10 Ebenen."
     ),
     "block:pyramid.shape": ("`pyramid` teilt ein Dreieck in Bänder, `stairs` zeichnet eine Treppe, die nach rechts oben steigt."),
+    "block:swot": (
+        "SWOT-Analyse als 2×2-Raster: Stärken und Schwächen (intern), Chancen und Risiken (extern). Je Zeile ein "
+        "Eintrag mit Feldkürzel, `S: …`, `W: …`, `O: …`, `T: …` oder deutsch `Stärken: …`, `Schwächen: …`, "
+        "`Chancen: …`, `Risiken: …`. Felder ohne Eintrag sind Schreibraum; ein Block ganz ohne Zeilen ist die leere "
+        "Vorlage. `%` am Zeilenanfang macht einen Eintrag im Arbeitsblatt zur Lücke."
+    ),
+    "block:swot.topic": ("Überschrift über dem Raster, etwa `topic=\"Schulkiosk\"`."),
+    "block:swot.height": ("Mindesthöhe jedes Felds, z. B. `height=5cm` für mehr Schreibraum."),
     "block:chart": (
         "Statistikdiagramme aus kurzen Datenzeilen. `%` am Zeilenanfang lässt einen Wert im Arbeitsblatt "
         "weg. Beim Boxplot sind die Quartile die Mediane der unteren und oberen Hälfte ohne den Median, "

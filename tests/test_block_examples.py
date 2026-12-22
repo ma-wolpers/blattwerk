@@ -26,6 +26,7 @@ EXAMPLE_FILES = {
     "Textbasierte Übungen": "example-kategorie-textuebungen.abw",
     "Grafische/räumliche Übungen": "example-kategorie-grafisch.abw",
     "Diagramme": "example-kategorie-diagramme.abw",
+    "Methoden/Vorlagen": "example-kategorie-methoden.abw",
     "Offen/Reflexion": "example-kategorie-offen.abw",
 }
 LAYOUT_FILE = "example-kategorie-layout.abw"
