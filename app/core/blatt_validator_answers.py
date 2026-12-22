@@ -21,13 +21,13 @@ from .answer_special_ordering import parse_ordering_items
 from .answer_special_shared import _normalize_keyword, _parse_option_list
 from .answer_special_wordsearch import parse_wordsearch_words
 from .blatt_kern_answer_choice import _parse_multiple_choice_content
+from .cloze_gaps import find_cloze_gaps, strip_cloze_gaps
 from .blatt_validator_answers_math import check_geometry, check_numberline, check_table
 from .blatt_validator_structure import check_document_structure, check_mindmap, check_selfcheck, check_task_title, check_help
 from .diagram_validation import DiagnosticCollector
 
 _CHECKBOX_RE = re.compile(r"^\s*[-*+]\s+\[[ xX]?\]\s")
 _TF_VALUES = {"1", "true", "yes", "on", "tf", "richtigfalsch", "richtig_false"}
-_GAP_RE = re.compile(r"\{\{\s*[^{}]+?\s*\}\}")
 
 
 def check_mc(collect, options, content) -> None:
@@ -97,10 +97,10 @@ def check_cloze(collect, _options, content) -> None:
     text = content or ""
     if not text.strip():
         return
-    without_gaps = _GAP_RE.sub("", text)
+    without_gaps = strip_cloze_gaps(text)
     if "{{" in without_gaps or "}}" in without_gaps:
-        collect.add("AN046", "Eine Lücke ist nicht korrekt geschlossen, erwartet wird `{{Wort}}`.", severity="error")
-    elif not _GAP_RE.search(text):
+        collect.add("AN046", "Eine Lücke ist nicht korrekt geschlossen, erwartet wird `{{Wort}}`. Geschweifte Klammern gehen in einer Lücke nur innerhalb einer Formel (`{{$\\frac{6}{10}$}}`).", severity="error")
+    elif not find_cloze_gaps(text):
         collect.add("AN045", "Der Text enthält keine Lücke (`{{Wort}}`).")
 
 

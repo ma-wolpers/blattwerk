@@ -585,7 +585,9 @@ PROSE_SECTIONS: dict[str, str] = {
     ),
     "block:cloze": (
         "Lückentext-Antwortfeld. `gap`/`gap_length` steuert den Lückenmodus/-länge, `words`/"
-        "`words_multi` die Wortbank-Optionen, `layout` das Layout der Wortbank-Position."
+        "`words_multi` die Wortbank-Optionen, `layout` das Layout der Wortbank-Position. "
+        "Eine Lücke darf eine Formel enthalten: `{{$\\frac{6}{10}$}}`; geschweifte Klammern "
+        "sind in einer Lücke nur innerhalb von `$…$` erlaubt."
     ),
     "block:matching": (
         "Zuordnungs-Antwortfeld (YAML-only) mit zwei Seiten (`left`/`right` oder `top`/`bottom`, je "

@@ -17,6 +17,7 @@ from .answer_special import (
     estimate_ordering_weight,
     estimate_wordsearch_weight,
 )
+from .cloze_gaps import find_cloze_gaps
 from .answer_grid_frame import resolve_geometry_frame
 from .answer_special_mindmap import estimate_mindmap_weight
 from .diagram_block_catalog import DIAGRAM_BLOCK_NAMES
@@ -126,7 +127,7 @@ def estimate_block_weight(
             return min(4.2, max(1.0, base))
 
         if block_type == "cloze":
-            gap_count = len(re.findall(r"\{\{\s*[^{}]+\s*\}\}", content or ""))
+            gap_count = len(find_cloze_gaps(content))
             base = 1.0 + (gap_count * 0.45) + (text_length / 240.0)
             return min(4.8, max(1.0, base))
 

@@ -14,6 +14,7 @@ from .blatt_kern_shared import (
     _safe_int,
     convert_markdown_with_math,
 )
+from .cloze_gaps import find_cloze_gaps, visible_length
 from .document_language import label as document_label, language_from_options
 from .wordbank_position import normalize_wordbank_position, wrap_with_wordbank_position
 
@@ -268,8 +269,7 @@ def _deduplicate_words_preserve_order(words):
 
 def _render_cloze_answer(md, options, content, include_solutions):
     """Rendert Lückentext mit optionaler Wortbank und Lösungsausgabe."""
-    cloze_pattern = re.compile(r"\{\{\s*([^{}]+?)\s*\}\}")
-    matches = list(cloze_pattern.finditer(content or ""))
+    matches = find_cloze_gaps(content)
 
     if not matches:
         return ""
@@ -294,7 +294,7 @@ def _render_cloze_answer(md, options, content, include_solutions):
             if gap_mode == "fixed":
                 gap_length = fixed_gap_length * gap_length_multiplier
             else:
-                gap_length = max(8, min(52, (len(solution_word) + 2) * gap_length_multiplier))
+                gap_length = max(8, min(52, (visible_length(solution_word) + 2) * gap_length_multiplier))
             replacement_html = f"<span class='cloze-gap cloze-empty' style='--gap-ch:{gap_length}'></span>"
 
         replacements.append((placeholder, solution_word, replacement_html))
