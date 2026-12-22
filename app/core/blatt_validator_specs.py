@@ -122,3 +122,37 @@ class DiagramBlockSpec:
     empty_code: str
     keywords: tuple[str, ...] = ()
     options: tuple[BlockOptionSpec, ...] = ()
+
+
+@dataclass(frozen=True)
+class DerivedBlockSpec:
+    """Ein Block, der von einem bestehenden Block erbt (Mechanismus: `derived_block_catalog`).
+
+    Der abgeleitete Block hat eigene Syntax im Inhalt, wird aber vom Elternblock gesetzt:
+    sein Modul übersetzt den Inhalt in das Modell des Elternblocks (bei `table` ein
+    `TableLayout`). Dadurch gelten Rendering, Optionsbedeutung und Elternprüfungen
+    (etwa `AN020` für `widths`) ohne Kopie.
+
+    Attributes:
+        name: Blockname (englisch, ohne Alias).
+        parent: Name des Elternblocks; muss in `derived_block_dispatch` einen Anschluss haben.
+        title: Deutscher Anzeigename für Menü und Meldungen.
+        module: Modulname unter `app.core` (Vertrag siehe `derived_block_catalog`).
+        snippet: Einfügevorlage mit `[[CURSOR]]` als Cursor-Platzhalter.
+        empty_code: Warnungscode für einen leeren Block.
+        inherit: Namen der Elternoptionen, die gelten; alle anderen sind gesperrt
+            (eine gesperrte Option meldet der Validator als unbekannt, `OP001`).
+        defaults: Paare ``(option, wert)``: eigener Standard einer geerbten Option. Er
+            steht in der Doku und wird dem Elternblock übergeben, wenn die Option fehlt.
+        options: Blockeigene Optionen, die der Elternblock nicht kennt.
+    """
+
+    name: str
+    parent: str
+    title: str
+    module: str
+    snippet: str
+    empty_code: str
+    inherit: tuple[str, ...] = ()
+    defaults: tuple[tuple[str, object], ...] = ()
+    options: tuple[BlockOptionSpec, ...] = ()

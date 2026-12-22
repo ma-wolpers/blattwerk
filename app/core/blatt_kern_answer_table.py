@@ -64,19 +64,38 @@ def _parse_table_alignment(raw_value, expected_cols):
 def _render_table_answer(options, content, include_solutions):
     """Rendert eine ausfüllbare Tabelle mit optionalen Spalten-/Zeilenüberschriften.
 
+    Löst Größe, Kopfzeilen und Zellen aus Optionen und `cells:` auf
+    (`answer_table_layout.resolve_table_layout`) und setzt sie mit `render_table_layout`.
+
     Args:
-        options: Blockoptionen. Maße: `row_height` (Zeilenhöhe, Standard `1.9cm`), `width`
-            (Gesamtbreite als CSS-Länge; ohne Angabe die volle Zeilenbreite, im CSS auf die
-            Zeilenbreite begrenzt), `widths` (Spaltenanteile innerhalb dieser Breite, Regel in
-            `answer_table_layout`). Ungültige Längen fallen still zurück; `OP006` meldet sie.
+        options: Blockoptionen (Bedeutung siehe `render_table_layout`).
         content: Blockinhalt mit optionalen `cells:` und freiem Lösungstext.
         include_solutions: Lösungsfassung (Zelllösungen und Zusatztext sichtbar).
 
     Returns:
         HTML der Tabelle, mit Lösungstext darüber, falls vorhanden.
     """
+    return render_table_layout(resolve_table_layout(options, content), options, include_solutions)
 
-    layout = resolve_table_layout(options, content)
+
+def render_table_layout(layout, options, include_solutions):
+    """Setzt ein aufgelöstes `TableLayout` als ausfüllbare Tabelle.
+
+    Einstieg auch für abgeleitete Blöcke (`derived_block_dispatch`): Sie liefern das
+    Layout aus eigener Syntax und erben so Maße, Breitenregel und Lösungsdarstellung.
+
+    Args:
+        layout: Größe, Kopfzeilen, Zellmatrix und freier Lösungstext.
+        options: Blockoptionen. Maße: `row_height` (Zeilenhöhe, Standard `1.9cm`), `width`
+            (Gesamtbreite als CSS-Länge; ohne Angabe die volle Zeilenbreite, im CSS auf die
+            Zeilenbreite begrenzt), `widths` (Spaltenanteile innerhalb dieser Breite, Regel in
+            `answer_table_layout`), `alignment` (global oder je Spalte). Ungültige Längen
+            fallen still zurück; `OP006` meldet sie.
+        include_solutions: Lösungsfassung (Zelllösungen und Zusatztext sichtbar).
+
+    Returns:
+        HTML der Tabelle, mit Lösungstext darüber, falls vorhanden.
+    """
     rows, cols = layout.rows, layout.cols
     column_headers, row_headers = layout.column_headers, layout.row_headers
     cells_matrix, extra_solution_text = layout.cells, layout.extra_solution_text

@@ -20,7 +20,9 @@ from .answer_special import (
 from .cloze_gaps import find_cloze_gaps
 from .answer_grid_frame import resolve_geometry_frame
 from .answer_special_mindmap import estimate_mindmap_weight
+from .derived_block_catalog import DERIVED_BLOCK_NAMES
 from .diagram_block_catalog import DIAGRAM_BLOCK_NAMES
+from .derived_block_dispatch import estimate_derived_weight
 from .diagram_block_dispatch import estimate_diagram_weight
 from .answer_special_writebox import estimate_writebox_weight
 from .blatt_kern_shared import _safe_int, should_render_block
@@ -102,6 +104,9 @@ def estimate_block_weight(
 
     if block_type in DIAGRAM_BLOCK_NAMES:
         return estimate_diagram_weight(block_type, options, content)
+
+    if block_type in DERIVED_BLOCK_NAMES:
+        return estimate_derived_weight(block_type, options, content)
 
     if block_type == "writebox":
         return estimate_writebox_weight(options, content)

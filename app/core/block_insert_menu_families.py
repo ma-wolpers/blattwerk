@@ -32,6 +32,7 @@ Einfüge-Vorlagen bleiben einzig in `block_insert_snippets.py`.
 
 from __future__ import annotations
 
+from .derived_block_catalog import DERIVED_BLOCKS
 from .diagram_block_catalog import DIAGRAM_BLOCKS
 
 INSERT_MENU_LABEL = "Einfügen"
@@ -102,6 +103,23 @@ BLOCK_INSERT_FAMILIES: list[tuple[str, list[InsertEntry]]] = [
         ],
     ),
 ]
+
+def _insert_derived_blocks(families) -> None:
+    """Setzt jeden abgeleiteten Block direkt hinter seinen Elternblock (ohne Kennbuchstaben).
+
+    So steht etwa die Summentabelle neben „Tabelle“, ohne dass ihr Menüplatz ein
+    zweites Mal gepflegt wird (`derived_block_catalog` ist die einzige Quelle).
+    """
+    for spec in DERIVED_BLOCKS:
+        for _family, entries in families:
+            keys = [key for _title, key, _letter in entries]
+            if spec.parent in keys:
+                entries.insert(keys.index(spec.parent) + 1, (spec.title, spec.name, None))
+                break
+
+
+_insert_derived_blocks(BLOCK_INSERT_FAMILIES)
+
 
 BLOCK_INSERT_STANDALONE: list[InsertEntry] = [
     ("Spalten-Layout", "columns", "C"),

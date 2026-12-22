@@ -24,7 +24,9 @@ from .blatt_kern_shared import (
 )
 from .answer_special_mindmap import render_mindmap_block
 from .blatt_validator_constants import ANSWER_BLOCK_TYPES
+from .derived_block_catalog import DERIVED_BLOCK_NAMES
 from .diagram_block_catalog import DIAGRAM_BLOCK_NAMES
+from .derived_block_dispatch import render_derived_block
 from .diagram_block_dispatch import render_diagram_block
 from .document_language import label, language_from_options
 from .document_type_registry import content_heading_offset
@@ -245,6 +247,12 @@ def _render_block_body(
         # Roher `content`: `normalize_markdown` würde die Einrückung (= Schachtelung) verfälschen.
         return _wrap_with_object_alignment(
             render_diagram_block(block_type, options, content, include_solutions), object_alignment
+        )
+
+    if block_type in DERIVED_BLOCK_NAMES:
+        # Roher `content`: das Blockmodul liest seine eigene Zeilensyntax.
+        return _wrap_with_object_alignment(
+            render_derived_block(block_type, options, content, include_solutions), object_alignment
         )
 
     if block_type == "selfcheck":

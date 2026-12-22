@@ -108,11 +108,24 @@ def _render_block_insert_example(block) -> str:
     return f'\n\n**Beispiel** (identisch mit dem Menü "{INSERT_MENU_LABEL}" ({keys}) im Editor):\n\n' + _fenced(cleaned)
 
 
+def _render_inheritance_note(block) -> str:
+    """Hinweis „erbt von …“ für abgeleitete Blöcke (`derived_block_catalog`), sonst leer."""
+    if not block.parent:
+        return ""
+    inherited = ", ".join(f"`{name}`" for name in block.inherited_options) or "keine"
+    return (
+        f"Erbt von [`{block.parent}`](#{block.parent}): gesetzt wird der Block wie `{block.parent}`, "
+        f"geerbte Optionen bedeuten dasselbe wie dort ({inherited}). "
+        "Ein abweichender Standard steht in der Optionstabelle.\n\n"
+    )
+
+
 def _render_block_reference(catalog: MarkdownConventionCatalog) -> str:
     parts = []
     for block in catalog.blocks:
         parts.append(
             f"### `{block.name}`\n\n{_prose(f'block:{block.name}')}\n\n"
+            + _render_inheritance_note(block)
             + _render_option_table(catalog, block)
             + _render_block_insert_example(block)
         )

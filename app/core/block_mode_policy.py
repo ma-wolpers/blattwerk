@@ -23,10 +23,15 @@ Aufgabentext erscheinen in Präsentationen deshalb nie (`AN055`).
 from __future__ import annotations
 
 from .blatt_validator_constants import ANSWER_BLOCK_TYPES
+from .derived_block_catalog import DERIVED_BLOCKS
 from .diagram_block_catalog import DIAGRAM_BLOCK_NAMES
 from .document_type_registry import solutions_per_block
 
-SOLUTION_VARIANT_BLOCK_TYPES = frozenset(ANSWER_BLOCK_TYPES) | DIAGRAM_BLOCK_NAMES
+_BASE_SOLUTION_VARIANT_TYPES = frozenset(ANSWER_BLOCK_TYPES) | DIAGRAM_BLOCK_NAMES
+SOLUTION_VARIANT_BLOCK_TYPES = _BASE_SOLUTION_VARIANT_TYPES | {
+    spec.name for spec in DERIVED_BLOCKS if spec.parent in _BASE_SOLUTION_VARIANT_TYPES
+}
+"""Abgeleitete Blöcke gehören dazu, wenn ihr Elternblock dazugehört (`derived_block_catalog`)."""
 """Blöcke mit Lösungsvariante; jeder hat `mode` im Spec (Guardrail-Test)."""
 
 SHOW_MODE_WORKSHEET = "worksheet"

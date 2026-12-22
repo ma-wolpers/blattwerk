@@ -56,6 +56,7 @@ from dataclasses import dataclass
 from .answer_grid_entries import GEOMETRY_ENTRY_ALLOWED_KEYS
 from .blatt_kern_shared_data import CONTROL_MARKERS, ControlMarkerSpec
 from .block_insert_snippets import BLOCK_INSERT_SNIPPETS
+from .derived_block_catalog import DERIVED_BLOCKS_BY_NAME
 from .blatt_validator_constants import (
     BLOCK_OPTION_SPECS,
     KNOWN_ACTION_VALUES,
@@ -93,12 +94,16 @@ class BlockSpec:
     ein *minimales, bequemes Beispiel* (dasselbe, das der Editor über das
     Menü "Einfügen" einfügt), keine vollständige
     Grammatikspezifikation; `None`, wenn der Blocktyp keinen Eintrag im
-    Einfügemenü hat.
+    Einfügemenü hat. `parent` ist der Elternblock eines abgeleiteten Blocks
+    (`derived_block_catalog`), sonst `None`; `inherited_options` sind dann die
+    Namen der geerbten Optionen.
     """
 
     name: str
     options: tuple[BlockOptionSpec, ...]
     insert_snippet: str | None
+    parent: str | None = None
+    inherited_options: tuple[str, ...] = ()
 
 
 @dataclass(frozen=True)
@@ -183,6 +188,8 @@ def collect_markdown_conventions() -> MarkdownConventionCatalog:
             name=block_name,
             options=tuple(BLOCK_OPTION_SPECS.get(block_name, ())),
             insert_snippet=BLOCK_INSERT_SNIPPETS.get(block_name),
+            parent=getattr(DERIVED_BLOCKS_BY_NAME.get(block_name), "parent", None),
+            inherited_options=getattr(DERIVED_BLOCKS_BY_NAME.get(block_name), "inherit", ()),
         )
         for block_name in sorted(KNOWN_BLOCK_TYPES)
         if block_name != "raw"

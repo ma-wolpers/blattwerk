@@ -35,6 +35,7 @@ from .blatt_validator_constants import (
 from .block_mode_policy import deprecated_ignored_options, deprecated_option_reason
 from .blatt_validator_region import compute_block_region_id
 from .blatt_validator_specs import FORM_CHECKED_KINDS
+from .derived_block_catalog import base_block_type
 from .diagram_block_catalog import DIAGRAM_BLOCK_NAMES
 from .blatt_validator_types import BuildDiagnostic
 from .wordbank_position import normalize_wordbank_position
@@ -292,7 +293,7 @@ def _validate_block_options(diagnostics, index, block_type, options, allowed_opt
             )
         elif (
             option_key in {"align", "alignment"}
-            and block_type not in {"matching", "table"}
+            and base_block_type(block_type) not in {"matching", "table"}
             and not _is_valid_object_align(option_value)
         ):
             diagnostics.append(

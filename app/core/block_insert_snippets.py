@@ -24,6 +24,7 @@ Einträge sind kein Fehler, `markdown_conventions.py` re-verpackt sie als
 
 from __future__ import annotations
 
+from .derived_block_catalog import DERIVED_BLOCKS
 from .diagram_block_catalog import DIAGRAM_BLOCKS
 
 BLOCK_INSERT_SNIPPETS: dict[str, str] = {
@@ -207,6 +208,7 @@ BLOCK_INSERT_SNIPPETS: dict[str, str] = {
 }
 
 BLOCK_INSERT_SNIPPETS.update({spec.name: spec.snippet for spec in DIAGRAM_BLOCKS})
+BLOCK_INSERT_SNIPPETS.update({spec.name: spec.snippet for spec in DERIVED_BLOCKS})
 
 IMAGE_INSERT_SNIPPET = '![Bildbeschreibung](bild.png "w=80% align=center")\n[[CURSOR]]'
 """Vorlage für den Eintrag „Bild“ im Menü „Einfügen“. Kein `:::`-Block, darum nicht in

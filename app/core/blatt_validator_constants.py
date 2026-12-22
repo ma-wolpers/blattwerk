@@ -14,6 +14,7 @@ from __future__ import annotations
 
 from .blatt_kern_shared_data import CONTROL_MARKERS, JA_NEIN_BOOLEAN_TOKENS
 from .crossword_symbol_presets import SYMBOL_THEME_NAMES
+from .derived_block_catalog import DERIVED_BLOCK_NAMES, DERIVED_BLOCKS, derive_option_specs
 from .diagram_block_catalog import DIAGRAM_BLOCK_NAMES, DIAGRAM_BLOCKS
 from .object_alignment import OBJECT_ALIGN_ALIASES
 from .page_fill_blocks import FILL_OPTION, FILL_VALUES
@@ -83,7 +84,7 @@ KNOWN_BLOCK_TYPES = {
 REMOVED_BLOCK_NAMES = {"hilfe": "help", "struktogramm": "structogram"}
 """Frühere deutsche Blocknamen und ihr Ersatz (Fehler `BL013`, Umstellung per
 `tools/migrate_block_names.py`). Blocknamen sind einheitlich englisch, ohne Aliase."""
-KNOWN_BLOCK_TYPES |= DIAGRAM_BLOCK_NAMES
+KNOWN_BLOCK_TYPES |= DIAGRAM_BLOCK_NAMES | DERIVED_BLOCK_NAMES
 BODYLESS_BLOCK_TYPES = frozenset(
     {spec.block_type for spec in CONTROL_MARKERS if spec.block_type}
     | {"columns", "nextcol", "endcolumns", "evaluation", "operators", "qrcode"}
@@ -644,6 +645,10 @@ BLOCK_OPTION_SPECS: dict[str, tuple[BlockOptionSpec, ...]] = {
     ),  # als `:::vspacer height=...`-Blockoption unvalidiert; nur die `-=<länge>`-Kurzform (Control-Marker) wird per `BL006` geprüft
 }
 BLOCK_OPTION_SPECS |= {spec.name: spec.options + _DIAGRAM_COMMON_OPTIONS for spec in DIAGRAM_BLOCKS}
+BLOCK_OPTION_SPECS |= {
+    spec.name: derive_option_specs(BLOCK_OPTION_SPECS[spec.parent], spec) for spec in DERIVED_BLOCKS
+}
+# Abgeleitete Blöcke: geerbte Optionen (mit eigenem Standard) plus eigene, siehe `derived_block_catalog`.
 """Vollständiger normativer Optionskatalog je Blocktyp (alle `KNOWN_BLOCK_TYPES`
 außer `"raw"`, inklusive optionsloser Blöcke als leere Tupel). `kind`/
 `validated`/`default` sind für die validierten Optionen (`show`, `mode`,
