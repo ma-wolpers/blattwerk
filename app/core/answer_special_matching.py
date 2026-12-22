@@ -166,6 +166,7 @@ def render_matching_answer(options, content, include_solutions):
         height_mode,
         align,
         lane_align,
+        _distractors,
     ) = _parse_matching_content(options, content)
     if not first_items or not second_items:
         return ""

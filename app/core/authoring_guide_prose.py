@@ -587,14 +587,18 @@ PROSE_SECTIONS: dict[str, str] = {
         "Lückentext-Antwortfeld. `gap`/`gap_length` steuert den Lückenmodus/-länge, `words`/"
         "`words_multi` die Wortbank-Optionen, `layout` das Layout der Wortbank-Position. "
         "Eine Lücke darf eine Formel enthalten: `{{$\\frac{6}{10}$}}`; geschweifte Klammern "
-        "sind in einer Lücke nur innerhalb von `$…$` erlaubt."
+        "sind in einer Lücke nur innerhalb von `$…$` erlaubt. Eine eigene Zeile `~ Wort` ist ein "
+        "Wortbank-Ablenker: Er erscheint nur gemischt in der Wortbank (`words=below` o. Ä.), nie im Text "
+        "und nie in der Lösung; ohne Wortbank warnt `AN058`."
     ),
     "block:matching": (
         "Zuordnungs-Antwortfeld (YAML-only) mit zwei Seiten (`left`/`right` oder `top`/`bottom`, je "
         "nach `layout`/`orientation`) und den Verbindungen in `matches`. `worksheet_matches` zeigt "
         "optional Beispielverbindungen bereits im Arbeitsblatt. `height_mode=content|uniform`, "
         "`lane_align` und `show_guides` steuern das Layout; ein Seiten-Verhältnis von genau einem "
-        "Element (1↔N) löst die Warnung `MA001` aus."
+        "Element (1↔N) löst die Warnung `MA001` aus. Ein Eintrag mit `~ ` davor (`\"~ Einhorn\"`) ist ein "
+        "Ablenker ohne Partner: Er erscheint ohne `~`, und die Warnung `AN029` entfällt; steht er "
+        "doch in einer Verbindung, ist das ein Fehler (`AN057`)."
     ),
     "block:wordsearch": (
         "Wortsuchrätsel-Antwortfeld. `words` listet die zu versteckenden Wörter, "
@@ -613,7 +617,9 @@ PROSE_SECTIONS: dict[str, str] = {
         "*richtigen* Reihenfolge; im Arbeitsblatt erscheinen sie gemischt mit leeren Nummernfeldern, "
         "in der Lösung mit der korrekten Rangnummer -- in derselben (gemischten) Reihenfolge wie im "
         "Arbeitsblatt, damit Zeile für Zeile verglichen werden kann. `numbering=numeric|letters` "
-        "(Standard `numeric`) wählt Zahlen oder Buchstaben (A, B, C, ...) als Rangbezeichnung."
+        "(Standard `numeric`) wählt Zahlen oder Buchstaben (A, B, C, ...) als Rangbezeichnung. "
+        "Ablenker, die nicht in die Reihenfolge gehören, stehen mit `- ~ Text` in der Liste: Sie werden "
+        "mitgemischt, zählen beim Nummerieren nicht mit und behalten in der Lösung ein leeres Kästchen."
     ),
     "block:crossword": (
         "Kreuzworträtsel-Antwortfeld. Der Inhalt ist eine YAML-Liste unter `words:` mit je "

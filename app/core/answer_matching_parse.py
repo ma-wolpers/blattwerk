@@ -10,7 +10,7 @@ import re
 
 import yaml
 
-from .answer_special_shared import _as_text_list, _normalize_keyword, _parse_option_list
+from .answer_special_shared import _as_text_list, _normalize_keyword, _parse_option_list, split_distractor
 
 
 def _normalize_matching_layout(options, payload):
@@ -139,6 +139,9 @@ def _parse_matching_content(options, content):
     if not second_items:
         second_items = _as_text_list(options.get("right") or options.get("bottom"))
 
+    first_items, first_distractors = _split_side(first_items)
+    second_items, second_distractors = _split_side(second_items)
+
     raw_pairs = (
         payload.get("matches")
         or payload.get("links")
@@ -196,17 +199,34 @@ def _parse_matching_content(options, content):
         height_mode,
         align,
         lane_align,
+        (first_distractors, second_distractors),
     )
 
 
-def parse_matching_sources(options, content) -> tuple[list, list, list, list]:
+def _split_side(items) -> tuple[list[str], frozenset[int]]:
+    """Anzeigetexte einer Seite und die 1-basierten Positionen ihrer Ablenker (`~ Text`).
+
+    Ein Ablenker hat bewusst keinen Partner; die Warnung `AN029` entfällt für ihn.
+    """
+    texts: list[str] = []
+    distractors: set[int] = set()
+    for position, raw in enumerate(items, start=1):
+        text, is_distractor = split_distractor(raw)
+        texts.append(text)
+        if is_distractor:
+            distractors.add(position)
+    return texts, frozenset(distractors)
+
+
+def parse_matching_sources(options, content) -> tuple[list, list, list, list, tuple]:
     """Seiten und alle Verbindungen, auch die, die der Renderer als ungültig übergeht.
 
     Returns:
-        `(erste_seite, zweite_seite, matches, worksheet_matches)`; die Verbindungen sind
-        ungefilterte `(links, rechts)`-Paare.
+        `(erste_seite, zweite_seite, matches, worksheet_matches, ablenker)`; die Verbindungen
+        sind ungefilterte `(links, rechts)`-Paare, `ablenker` ist `(positionen_links,
+        positionen_rechts)` der mit `~` markierten Einträge (1-basiert).
     """
-    _layout, first, second, _valid, _worksheet, *_rest = _parse_matching_content(options, content)
+    _layout, first, second, _valid, _worksheet, *_rest, distractors = _parse_matching_content(options, content)
     try:
         parsed = yaml.safe_load(content or "")
     except yaml.YAMLError:
@@ -222,4 +242,4 @@ def parse_matching_sources(options, content) -> tuple[list, list, list, list]:
     def as_pairs(raw) -> list:
         return _parse_matching_pairs(_parse_option_list(raw) if isinstance(raw, str) else raw if isinstance(raw, list) else [])
 
-    return first, second, as_pairs(raw_matches), as_pairs(raw_worksheet)
+    return first, second, as_pairs(raw_matches), as_pairs(raw_worksheet), distractors

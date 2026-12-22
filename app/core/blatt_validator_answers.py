@@ -17,11 +17,11 @@ import yaml
 
 from .answer_matching_parse import parse_matching_sources
 from .answer_special_checkgrid import parse_checkgrid_payload
-from .answer_special_ordering import parse_ordering_items
+from .answer_special_ordering import parse_ordering_entries, parse_ordering_items
 from .answer_special_shared import _normalize_keyword, _parse_option_list
 from .answer_special_wordsearch import parse_wordsearch_words
-from .blatt_kern_answer_choice import _parse_multiple_choice_content
-from .cloze_gaps import find_cloze_gaps, strip_cloze_gaps
+from .blatt_kern_answer_choice import _normalize_word_position, _parse_multiple_choice_content
+from .cloze_gaps import find_cloze_gaps, split_cloze_distractors, strip_cloze_gaps
 from .blatt_validator_answers_math import check_geometry, check_numberline, check_table
 from .blatt_validator_structure import check_document_structure, check_mindmap, check_selfcheck, check_task_title, check_help
 from .diagram_validation import DiagnosticCollector
@@ -70,10 +70,14 @@ def check_checkgrid(collect, _options, content) -> None:
 
 
 def check_matching(collect, options, content) -> None:
-    """Prüft Zuordnungen auf Widersprüche und Positionslösungen (`AN027`-`AN031`)."""
-    first, second, pairs, worksheet_pairs = parse_matching_sources(options, content)
+    """Prüft Zuordnungen auf Widersprüche und Positionslösungen (`AN027`-`AN031`, Ablenker `AN057`)."""
+    first, second, pairs, worksheet_pairs, distractors = parse_matching_sources(options, content)
     if not first or not second:
         return
+    for side, items, index in (("links", first, 0), ("rechts", second, 1)):
+        for position in sorted(distractors[index]):
+            if any(pair[index] == position for pair in pairs + worksheet_pairs):
+                collect.add("AN057", f"„{items[position - 1]}“ ({side}) ist mit `~` als Ablenker markiert, steht aber in einer Verbindung.", severity="error", anchor=f"AN057:{side}:{position}")
     for left, right in pairs + worksheet_pairs:
         if not (1 <= left <= len(first) and 1 <= right <= len(second)):
             collect.add("AN027", f"Die Verbindung `{left}-{right}` zeigt auf einen Eintrag, den es nicht gibt.", severity="error", anchor=f"AN027:{left}-{right}")
@@ -83,7 +87,7 @@ def check_matching(collect, options, content) -> None:
         return
     for side, items, index in (("links", first, 0), ("rechts", second, 1)):
         for position, item in enumerate(items, start=1):
-            if position not in {pair[index] for pair in valid}:
+            if position not in {pair[index] for pair in valid} and position not in distractors[index]:
                 collect.add("AN029", f"„{item}“ ({side}) hat keine Verbindung.", anchor=f"AN029:{side}:{position}")
     if len(valid) >= 2 and all(left == right for left, right in valid):
         collect.add("AN030", "Alle Verbindungen laufen gerade (`1-1`, `2-2`, …). Die Aufgabe lässt sich ohne Inhalt nur über die Position lösen.")
@@ -92,11 +96,16 @@ def check_matching(collect, options, content) -> None:
             collect.add("AN031", f"`worksheet_matches` zeigt `{pair[0]}-{pair[1]}`, das steht aber nicht in `matches`.", severity="error", anchor=f"AN031:{pair}")
 
 
-def check_cloze(collect, _options, content) -> None:
-    """Prüft Lückentexte: mindestens eine Lücke, jede Klammer geschlossen (`AN045`, `AN046`)."""
-    text = content or ""
+def check_cloze(collect, options, content) -> None:
+    """Prüft Lückentexte: mindestens eine Lücke, jede Klammer geschlossen (`AN045`, `AN046`).
+
+    Wortbank-Ablenker (`~ Wort`) ohne Wortbank bleiben unsichtbar: Warnung `AN058`.
+    """
+    text, distractors = split_cloze_distractors(content)
     if not text.strip():
         return
+    if distractors and _normalize_word_position((options or {}).get("words")) == "none":
+        collect.add("AN058", "Die Ablenker mit `~` erscheinen nur in einer Wortbank. Ohne `words=` (z. B. `words=below`) sieht man sie nicht.")
     without_gaps = strip_cloze_gaps(text)
     if "{{" in without_gaps or "}}" in without_gaps:
         collect.add("AN046", "Eine Lücke ist nicht korrekt geschlossen, erwartet wird `{{Wort}}`. Geschweifte Klammern gehen in einer Lücke nur innerhalb einer Formel (`{{$\\frac{6}{10}$}}`).", severity="error")
@@ -105,13 +114,17 @@ def check_cloze(collect, _options, content) -> None:
 
 
 def check_ordering(collect, _options, content) -> None:
-    """Prüft Reihenfolgen: Es gibt etwas zu ordnen, und jede Position ist eindeutig (`AN047`, `AN048`)."""
-    items = parse_ordering_items(content)
-    if not items:
+    """Prüft Reihenfolgen: Es gibt etwas zu ordnen, und jede Position ist eindeutig (`AN047`, `AN048`).
+
+    Ablenker (`- ~ Text`) zählen nicht als Element. Ein Ablenker mit demselben Text wie
+    ein Element ist ebenfalls doppelt: Niemand kann sagen, welcher der beiden dazugehört.
+    """
+    entries = parse_ordering_entries(content)
+    if not entries:
         return
-    if len(items) < 2:
-        collect.add("AN047", "Mit einem Element gibt es nichts zu ordnen.")
-    repeated = [item for item, count in Counter(items).items() if count > 1]
+    if len(parse_ordering_items(content)) < 2:
+        collect.add("AN047", "Mit weniger als zwei Elementen gibt es nichts zu ordnen (Ablenker mit `~` zählen nicht mit).")
+    repeated = [text for text, count in Counter(entry.text for entry in entries).items() if count > 1]
     if repeated:
         collect.add("AN048", f"`{repeated[0]}` steht doppelt, damit ist die richtige Reihenfolge nicht eindeutig.")
 

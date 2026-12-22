@@ -177,6 +177,36 @@ def parse_bullet_list_lines(content):
     return items
 
 
+DISTRACTOR_PREFIX_RE = re.compile(r"^~\s+")
+"""Ablenker-Markierung `~ ` vor einem Eintrag (`ordering`, `matching`, `cloze`-Wortbank).
+
+Das Leerzeichen ist Pflicht: `~~durchgestrichen~~` am Eintragsanfang ist Formatierung,
+kein Ablenker."""
+
+
+def split_distractor(text) -> tuple[str, bool]:
+    """Trennt die Ablenker-Markierung `~ ` vom Eintrag.
+
+    Einzige Regel für Ablenker in allen Antwortblöcken: Ein Ablenker steht mit im
+    Arbeitsblatt, gehört aber zu keiner Lösung (keine Nummer, kein Partner, keine Lücke).
+
+    Args:
+        text: Eintrag, wie er im Blockinhalt steht (ohne Listenzeichen).
+
+    Returns:
+        ``(anzeigetext, ist_ablenker)``.
+
+    Example:
+        >>> split_distractor("~ Auto waschen"), split_distractor("~~alt~~ neu"), split_distractor("Backen")
+        (('Auto waschen', True), ('~~alt~~ neu', False), ('Backen', False))
+    """
+    value = str(text)
+    match = DISTRACTOR_PREFIX_RE.match(value)
+    if match:
+        return value[match.end():].strip(), True
+    return value, False
+
+
 def _as_text_list(value):
     """Normalisiert Werte zu einer nicht-leeren Liste aus Strings."""
     if value is None:

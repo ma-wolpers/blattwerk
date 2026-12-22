@@ -14,7 +14,7 @@ from .blatt_kern_shared import (
     _safe_int,
     convert_markdown_with_math,
 )
-from .cloze_gaps import find_cloze_gaps, visible_length
+from .cloze_gaps import find_cloze_gaps, split_cloze_distractors, visible_length
 from .document_language import label as document_label, language_from_options
 from .wordbank_position import normalize_wordbank_position, wrap_with_wordbank_position
 
@@ -268,7 +268,12 @@ def _deduplicate_words_preserve_order(words):
     return unique_words
 
 def _render_cloze_answer(md, options, content, include_solutions):
-    """Rendert Lückentext mit optionaler Wortbank und Lösungsausgabe."""
+    """Rendert Lückentext mit optionaler Wortbank und Lösungsausgabe.
+
+    Zeilen `~ Wort` sind Wortbank-Ablenker (`cloze_gaps.split_cloze_distractors`): Sie
+    fehlen im Text und erscheinen nur gemischt in der Wortbank des Arbeitsblatts.
+    """
+    content, distractor_words = split_cloze_distractors(content)
     matches = find_cloze_gaps(content)
 
     if not matches:
@@ -305,7 +310,7 @@ def _render_cloze_answer(md, options, content, include_solutions):
 
     word_bank_html = ""
     if not include_solutions and word_position != "none":
-        word_bank_words = [solution_word for _placeholder, solution_word, _ in replacements]
+        word_bank_words = [solution_word for _placeholder, solution_word, _ in replacements] + distractor_words
         if not words_multi:
             word_bank_words = _deduplicate_words_preserve_order(word_bank_words)
         shuffled_words = _shuffle_word_bank(word_bank_words)

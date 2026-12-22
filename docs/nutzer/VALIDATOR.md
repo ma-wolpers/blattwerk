@@ -216,8 +216,9 @@ Subprozess siehe `tests/test_blatt_diagnostics_cli.py` (Validator) sowie
 - `AN037`-`AN039` (`numberline`): `AN037` Wert außerhalb des Bereichs (Warnung); `AN038` `min` nicht kleiner als `max`, `AN039` `tick_step` nicht positiv (Fehler).
 - `AN040`, `AN041` (`geometry`): `AN040` Punkt außerhalb der Fläche (Warnung) -- auch ein Punkt im Randbereich (`margin`), der zwar gezeichnet wird, aber nicht zur Fläche zählt; Größe und Koordinaten wie im Renderer, also auch mit Standardgröße 20×5; `AN041` Term nicht auswertbar (Fehler).
 - `AN043`, `AN044` (`wordsearch`): `AN043` Wort doppelt (Warnung); `AN044` alle Richtungen aus (Fehler).
-- `AN045`, `AN046` (`cloze`): `AN045` keine Lücke (Warnung); `AN046` Lücke nicht geschlossen oder geschweifte Klammer außerhalb einer Formel (Fehler); `{{$\frac{6}{10}$}}` ist gültig.
-- `AN047`, `AN048` (`ordering`, Warnungen): weniger als zwei Elemente; Element doppelt.
+- `AN045`, `AN046` (`cloze`): `AN045` keine Lücke (Warnung); `AN046` Lücke nicht geschlossen oder geschweifte Klammer außerhalb einer Formel (Fehler); `{{$\frac{6}{10}$}}` ist gültig. `AN058` (`cloze`, Warnung): Wortbank-Ablenker `~ Wort` ohne Wortbank.
+- `AN047`, `AN048` (`ordering`, Warnungen): weniger als zwei Elemente (Ablenker `- ~ Text` zählen nicht); Element doppelt, auch gleich einem Ablenker.
+- `AN057` (`matching`, Fehler): ein mit `~` markierter Ablenker steht in `matches` oder `worksheet_matches`. Ablenker ohne Verbindung lösen kein `AN029` aus.
 - `AN050`, `AN051` (`selfcheck`, Warnungen): keine Aussagen; `label1`/`label2` ohne `dual=true`.
 - `AN052`, `AN053` (`mindmap`, Warnungen): kein Thema; Zweigzahl außerhalb des Bereichs. `AN054` (`help`, Warnung): `level` außerhalb von 1 bis 99.
 - `BL014`: `widths` passt nicht zu `cols` bei `columns`. `BL015`: Teilaufgabe ohne Aufgabe davor. `BL016`: Nummer im Aufgabentitel (Warnungen).
