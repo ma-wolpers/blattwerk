@@ -916,6 +916,30 @@ Blau: %{2/3}
 :::
 ```
 
+### `pyramid`
+
+Pyramide oder Stufen mit einer Ebene pro Zeile, von oben nach unten: Die erste Zeile ist die Spitze. `%` am Zeilenanfang blendet eine Ebene im Arbeitsblatt aus, `%{…}` nur einen Teil. Höchstens 10 Ebenen.
+
+| Option | Art | Erlaubte Werte | Geprüft? | Standard | Erklärung |
+|---|---|---|---|---|---|
+| `align` | Enum | `b`, `block`, `blocksatz`, `c`, `center`, `centre`, `j`, `justify`, `l`, `left`, `links`, `linksbuendig`, `linksbundig`, `m`, `middle`, `mitte`, `r`, `rechts`, `rechtsbuendig`, `rechtsbundig`, `right`, `zentriert` | ja | -- | Horizontale Ausrichtung des Blockinhalts: `left`/`links`, `right`/`rechts`, `center`/`mitte`/`zentriert` oder `block`/`blocksatz` (deutsche und englische Schreibweisen gleichwertig, Kurzformen `l`, `r`, `c`/`m`, `j`/`b`). |
+| `mode` | Enum | `solution`, `worksheet` | ja | -- | Blockweite Fassung, Nachfolger von `show`. In Arbeitsblatt und Klausur Sichtbarkeit: `worksheet` blendet den Block nur im Arbeitsblatt ein, `solution` nur in der Lösung; ohne `mode` **und** ohne `show` ist der Block in beiden Ausgaben sichtbar. In Präsentationen ist jeder Block sichtbar; dort wählt `mode` nur an Antwort- und Diagrammblöcken, ob ihre Lösungen eingetragen erscheinen (`solution`) oder leer bleiben (`worksheet`, Standard), und ist an allen anderen Blöcken wirkungslos (`OP004`). |
+| `shape` | Enum | `pyramid`, `stairs` | ja | `pyramid` | `pyramid` teilt ein Dreieck in Bänder, `stairs` zeichnet eine Treppe, die nach rechts oben steigt. |
+| `show` | Enum | `both`, `solution`, `worksheet` | ja | `both` | Steuert die Sichtbarkeit des Blocks: `worksheet` (nur Arbeitsblatt), `solution` (nur Lösung) oder `both` (Standard, in beiden Ausgaben sichtbar). **Veraltet:** Neue Dokumente sollten stattdessen `mode=worksheet|solution` verwenden (`show` löst dafür die Warnung `OP003` aus, bleibt aber weiterhin funktionsfähig). |
+| `width` | CSS-Länge | -- | ja | `100%` | Breite des Blocks als CSS-Länge (`70%`, `12cm`, ...); Standard ist die volle Zeilenbreite. |
+
+**Beispiel** (identisch mit dem Menü "Einfügen" (Alt+I) im Editor):
+
+```markdown
+:::pyramid
+Selbstverwirklichung
+Anerkennung
+Soziale Bedürfnisse
+Sicherheit
+% Grundbedürfnisse
+:::
+```
+
 ### `qrcode`
 
 Klickbarer QR-Code-Link. `url` ist Pflicht (http/https-Link oder relativer Pfad ohne Leerzeichen). Größenoptionen `w`/`h`/`maxw` (auch `width`/`height`/`max-width`) folgen derselben CSS-Größen-Logik wie Markdown-Bilder (z. B. `3cm`, `120px`, `60%`, `auto`).

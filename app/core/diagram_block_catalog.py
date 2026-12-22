@@ -229,6 +229,14 @@ DIAGRAM_BLOCKS: tuple[DiagramBlockSpec, ...] = (
         options=(BlockOptionSpec("center", "text", None, False, MISSING),),
     ),
     DiagramBlockSpec(
+        name="pyramid",
+        title="Pyramide/Stufen",
+        module="diagram_pyramid",
+        snippet=":::pyramid\nSelbstverwirklichung\nAnerkennung\nSoziale Bedürfnisse\nSicherheit\n% Grundbedürfnisse[[CURSOR]]\n:::\n",
+        empty_code="PY001",
+        options=(BlockOptionSpec("shape", "enum", frozenset({"pyramid", "stairs"}), True, "pyramid"),),
+    ),
+    DiagramBlockSpec(
         name="chart",
         title="Statistikdiagramm",
         module="diagram_chart",

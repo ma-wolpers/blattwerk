@@ -650,3 +650,23 @@ Kondensation zu Wolken
 Niederschlag
 % Versickerung im Boden
 :::
+
+## Pyramide/Stufen `:::pyramid`
+
+Als Pyramide, die unterste Ebene als Lücke:
+
+:::pyramid
+Selbstverwirklichung
+Anerkennung
+Soziale Bedürfnisse
+Sicherheit
+% Grundbedürfnisse
+:::
+
+Als Treppe:
+
+:::pyramid shape=stairs
+Anwenden in neuen Situationen
+Erklären
+Wiedergeben
+:::

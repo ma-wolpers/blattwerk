@@ -28,6 +28,11 @@ DIAGRAM_PROSE_SECTIONS: dict[str, str] = {
         "`%{…}` nur einen Teil. Höchstens 12 Schritte."
     ),
     "block:cycle.center": ("Titel in der Mitte des Kreises, etwa `center=\"Wasserkreislauf\"`."),
+    "block:pyramid": (
+        "Pyramide oder Stufen mit einer Ebene pro Zeile, von oben nach unten: Die erste Zeile ist die Spitze. "
+        "`%` am Zeilenanfang blendet eine Ebene im Arbeitsblatt aus, `%{…}` nur einen Teil. Höchstens 10 Ebenen."
+    ),
+    "block:pyramid.shape": ("`pyramid` teilt ein Dreieck in Bänder, `stairs` zeichnet eine Treppe, die nach rechts oben steigt."),
     "block:chart": (
         "Statistikdiagramme aus kurzen Datenzeilen. `%` am Zeilenanfang lässt einen Wert im Arbeitsblatt "
         "weg. Beim Boxplot sind die Quartile die Mediane der unteren und oberen Hälfte ohne den Median, "
