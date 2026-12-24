@@ -40,7 +40,7 @@ def _check_authoring_guides_sync(errors: list[str]) -> None:
         return
 
     try:
-        fresh_guides = guide_generator.generate_guides()
+        fresh_guides = guide_generator.generate_all()
     except guide_generator.ProseCoverageError as exc:
         errors.append(f"tools/docs/generate_authoring_guides.py: {exc}")
         return

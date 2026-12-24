@@ -56,6 +56,8 @@ __all__ = [
     "render_material_guide",
     "render_worksheet_presentation_guide",
     "generate_guides",
+    "generate_regions",
+    "generate_all",
     "main",
 ]
 
@@ -66,8 +68,9 @@ MATERIAL_GUIDE_PATH = ROOT / "docs" / "nutzer" / "ANLEITUNG_MATERIAL.md"
 
 
 def generate_guides() -> dict[Path, str]:
-    """Rendert die Anleitungen frisch aus dem aktuellen Katalogstand, dazu die Blockliste
-    in `GRAMMAR.md` (nur der markierte Bereich, der Rest der Datei bleibt von Hand gepflegt)."""
+    """Rendert die vollständig generierten Anleitungen frisch aus dem aktuellen Katalogstand.
+
+    Jede trägt den Autogen-Kopf. Teilweise generierte Dateien liefert `generate_regions`."""
     catalog = collect_markdown_conventions()
     assert_prose_coverage(catalog)
     return {
@@ -75,8 +78,21 @@ def generate_guides() -> dict[Path, str]:
         KURZENTWURF_GUIDE_PATH: render_kurzentwurf_guide(catalog),
         EXAM_GUIDE_PATH: render_exam_guide(catalog),
         MATERIAL_GUIDE_PATH: render_material_guide(catalog),
-        GRAMMAR_PATH: render_grammar(GRAMMAR_PATH.read_text(encoding="utf-8")),
     }
+
+
+def generate_regions() -> dict[Path, str]:
+    """Dateien, in denen nur ein markierter Bereich generiert ist (Rest von Hand gepflegt).
+
+    Bisher `GRAMMAR.md` mit der Regel `block_name` (`grammar_block_names.py`). Ergebnis ist
+    der ganze neue Dateiinhalt, damit Schreiben und `--check` wie bei den Anleitungen laufen.
+    """
+    return {GRAMMAR_PATH: render_grammar(GRAMMAR_PATH.read_text(encoding="utf-8"))}
+
+
+def generate_all() -> dict[Path, str]:
+    """Alles, was `main` schreibt bzw. mit `--check` vergleicht: Anleitungen und Bereiche."""
+    return {**generate_guides(), **generate_regions()}
 
 
 def main(argv: list[str] | None = None) -> int:
@@ -84,7 +100,7 @@ def main(argv: list[str] | None = None) -> int:
     check_only = "--check" in args
 
     try:
-        guides = generate_guides()
+        guides = generate_all()
     except ProseCoverageError as error:
         print(f"Fehler: {error}")
         return 1

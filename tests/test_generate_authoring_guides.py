@@ -32,6 +32,15 @@ def test_generated_guides_are_nonempty_and_carry_autogen_header():
         assert len(content) > 500
 
 
+def test_grammar_block_list_is_generated_from_known_block_types():
+    """Die Regel `block_name` in `GRAMMAR.md` nennt jeden schreibbaren Blocktyp."""
+    from app.core.blatt_validator_constants import KNOWN_BLOCK_TYPES
+
+    (content,) = guide_generator.generate_regions().values()
+    for name in KNOWN_BLOCK_TYPES - {"raw"}:
+        assert f'"{name}"' in content
+
+
 def test_prose_coverage_passes_for_real_catalog():
     catalog = collect_markdown_conventions()
     guide_generator.assert_prose_coverage(catalog)
@@ -137,6 +146,7 @@ def test_main_check_mode_passes_against_freshly_written_guides(tmp_path, monkeyp
         }
 
     monkeypatch.setattr(guide_generator, "generate_guides", fake_generate_guides)
+    monkeypatch.setattr(guide_generator, "generate_regions", dict)
 
     assert guide_generator.main(["--check"]) == 1  # Dateien existieren noch nicht.
     assert guide_generator.main([]) == 0
