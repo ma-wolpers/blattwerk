@@ -135,6 +135,17 @@ DIAGRAM_PROSE_SECTIONS: dict[str, str] = {
     ),
     "block:conceptcartoon.statement": ("Die Ausgangssituation über den Blasen, z. B. `statement=\"Schwere Körper fallen schneller.\"`."),
     "block:conceptcartoon.own": ("Ergänzt eine Figur „Ich“ mit leerer Blase „Und du?“ für die eigene Meinung."),
+    "block:solid": (
+        "Körpernetze und Schrägbilder, eine Zeile je Körper: `würfel 3`, `quader 4 x 3 x 2` (Länge x Breite x "
+        "Höhe), `prisma dreieck 3 4 5 h=6` (Dreiecksseiten und Körperhöhe) oder `zylinder r=2 h=5`. Das Schrägbild "
+        "ist eine Kavalierperspektive (Tiefe unter 45°, halbiert), verdeckte Kanten sind gestrichelt. Gezeichnet "
+        "wird maßstabsgetreu wie bei `grid` und `geometry`: Mit `scale=1cm` ist jede Maßeinheit ein echter "
+        "Zentimeter, zum Nachmessen und Ausschneiden. `%` am Zeilenanfang macht die Maße zu Lücken. Pyramiden und "
+        "Kegel gibt es nicht."
+    ),
+    "block:solid.view": ("`both` (Standard) Netz und Schrägbild, `net` nur das Netz, `oblique` nur das Schrägbild."),
+    "block:solid.scale": ("Länge einer Maßeinheit auf dem Papier (Standard `1cm`, also Maße in echten Zentimetern); breiter als 17 cm wird verkleinert (`SO004`)."),
+    "block:solid.unit": ("Einheit an den Maßen (Standard `cm`), z. B. `unit=m` für ein verkleinertes Modell."),
     "block:chart": (
         "Statistikdiagramme aus kurzen Datenzeilen. `%` am Zeilenanfang lässt einen Wert im Arbeitsblatt "
         "weg. Beim Boxplot sind die Quartile die Mediane der unteren und oberen Hälfte ohne den Median, "

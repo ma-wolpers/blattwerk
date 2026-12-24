@@ -1367,6 +1367,28 @@ Blendet Mini-Header/Footer auf der aktuellen Folie aus -- siehe Control-Marker `
 
 Keine Optionen.
 
+### `solid`
+
+Körpernetze und Schrägbilder, eine Zeile je Körper: `würfel 3`, `quader 4 x 3 x 2` (Länge x Breite x Höhe), `prisma dreieck 3 4 5 h=6` (Dreiecksseiten und Körperhöhe) oder `zylinder r=2 h=5`. Das Schrägbild ist eine Kavalierperspektive (Tiefe unter 45°, halbiert), verdeckte Kanten sind gestrichelt. Gezeichnet wird maßstabsgetreu wie bei `grid` und `geometry`: Mit `scale=1cm` ist jede Maßeinheit ein echter Zentimeter, zum Nachmessen und Ausschneiden. `%` am Zeilenanfang macht die Maße zu Lücken. Pyramiden und Kegel gibt es nicht.
+
+| Option | Art | Erlaubte Werte | Geprüft? | Standard | Erklärung |
+|---|---|---|---|---|---|
+| `align` | Enum | `b`, `block`, `blocksatz`, `c`, `center`, `centre`, `j`, `justify`, `l`, `left`, `links`, `linksbuendig`, `linksbundig`, `m`, `middle`, `mitte`, `r`, `rechts`, `rechtsbuendig`, `rechtsbundig`, `right`, `zentriert` | ja | -- | Horizontale Ausrichtung des Blockinhalts: `left`/`links`, `right`/`rechts`, `center`/`mitte`/`zentriert` oder `block`/`blocksatz` (deutsche und englische Schreibweisen gleichwertig, Kurzformen `l`, `r`, `c`/`m`, `j`/`b`). |
+| `mode` | Enum | `solution`, `worksheet` | ja | -- | Blockweite Fassung, Nachfolger von `show`. In Arbeitsblatt und Klausur Sichtbarkeit: `worksheet` blendet den Block nur im Arbeitsblatt ein, `solution` nur in der Lösung; ohne `mode` **und** ohne `show` ist der Block in beiden Ausgaben sichtbar. In Präsentationen ist jeder Block sichtbar; dort wählt `mode` nur an Antwort- und Diagrammblöcken, ob ihre Lösungen eingetragen erscheinen (`solution`) oder leer bleiben (`worksheet`, Standard), und ist an allen anderen Blöcken wirkungslos (`OP004`). |
+| `scale` | CSS-Länge | -- | ja | `1cm` | Zellgröße als CSS-Länge, z. B. `scale=0.4cm` oder `scale=6mm` (Standard variiert je Blocktyp, siehe Besonderheit unten). *Besonderheit bei `solid`:* Länge einer Maßeinheit auf dem Papier (Standard `1cm`, also Maße in echten Zentimetern); breiter als 17 cm wird verkleinert (`SO004`). |
+| `show` | Enum | `both`, `solution`, `worksheet` | ja | `both` | Steuert die Sichtbarkeit des Blocks: `worksheet` (nur Arbeitsblatt), `solution` (nur Lösung) oder `both` (Standard, in beiden Ausgaben sichtbar). **Veraltet:** Neue Dokumente sollten stattdessen `mode=worksheet|solution` verwenden (`show` löst dafür die Warnung `OP003` aus, bleibt aber weiterhin funktionsfähig). |
+| `unit` | Text | -- | nein | `cm` | Einheit an den Maßen (Standard `cm`), z. B. `unit=m` für ein verkleinertes Modell. |
+| `view` | Enum | `both`, `net`, `oblique` | ja | `both` | `both` (Standard) Netz und Schrägbild, `net` nur das Netz, `oblique` nur das Schrägbild. |
+| `width` | CSS-Länge | -- | ja | `100%` | Breite des Blocks als CSS-Länge (`70%`, `12cm`, ...); Standard ist die volle Zeilenbreite. |
+
+**Beispiel** (identisch mit dem Menü "Einfügen" (Alt+I) im Editor):
+
+```markdown
+:::solid view=both scale=1cm
+quader 4 x 2 x 3
+:::
+```
+
 ### `solution`
 
 Musterlösungstext, im Arbeitsblatt und in der Klausur nur in der Lösungsfassung sichtbar, in Präsentationen immer (dort gibt es keine eigene Lösungsfassung). `label=true|false` (Standard `true`) blendet das Label "Lösung" ein/aus. Der Inhalt ist gewöhnliches Markdown (Rechenwege, Sätze, Listen) und wird nie bewertet: Teilpunkte und Erwartungen gehören in `:::expectation`. Steht in einer Lösung noch eine Punktangabe wie `(1P)`, warnt `SL024`; `target=` ist an `:::solution` veraltet und wird ignoriert (`OP004`).

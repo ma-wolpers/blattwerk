@@ -392,6 +392,19 @@ DIAGRAM_BLOCKS: tuple[DiagramBlockSpec, ...] = (
         options=WRITTEN_CALC_OPTIONS,
     ),
     DiagramBlockSpec(
+        name="solid",
+        title="Körpernetz/Schrägbild",
+        module="diagram_solid",
+        snippet=":::solid view=both scale=1cm\nquader 4 x 2 x 3[[CURSOR]]\n:::\n",
+        empty_code="SO001",
+        options=(
+            BlockOptionSpec("view", "enum", frozenset({"both", "net", "oblique"}), True, "both"),
+            BlockOptionSpec("scale", "css_length", None, False, "1cm"),
+            BlockOptionSpec("unit", "text", None, False, "cm"),
+        ),
+        keywords=("körper", "netz", "schrägbild", "würfel", "quader", "prisma", "zylinder"),
+    ),
+    DiagramBlockSpec(
         name="memorydiagram",
         title="Speicherbild",
         module="diagram_memory",
