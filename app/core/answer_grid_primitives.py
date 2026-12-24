@@ -6,7 +6,10 @@ Konsumiert die geparsten Einträge aus `answer_grid_entries.py`/
 einzigen SVG-Overlay zusammen, das über dem Hintergrund-Raster
 (`answer_grid_svg_frame.py`) liegt.
 
-Jeder Section-Renderer liefert `(shapes, label_specs, obstacles)`: SVG der
+Die Sektionsrenderer liegen in `answer_grid_sections.py` (Punkte, Folgen, Strecken,
+Funktionen), `answer_grid_shapes.py`/`answer_grid_circles.py` und
+`answer_grid_construction.py` (Konstruktionen). Jeder liefert
+`(shapes, label_specs, obstacles)`: SVG der
 Objekte, Beschreibungen ihrer Labels (`LabelSpec`, Standardposition = bisheriger
 fester Versatz) und die Hindernisse fürs Label-Layout
 (`answer_grid_label_model`). `layout_geometry_scene` ist der eine Szenenaufbau
@@ -25,145 +28,30 @@ from .answer_grid_axis import (
     _resolve_axis_name,
 )
 from .answer_grid_axis_names import _render_axis_arrowheads_and_names
-from .answer_grid_coords import to_svg
-from .answer_grid_entries import (
-    _parse_functions,
-    _parse_pairs,
-    _parse_points,
-    _parse_sequence,
-)
-from .answer_grid_frame import resolve_coordinate_system
-from .answer_grid_function_eval import _sample_function_points
-from .answer_grid_label_layout import LabelPlacement, layout_labels
-from .answer_grid_label_model import (
-    TIER_AXIS,
-    TIER_LINE,
-    LabelSpec,
-    Obstacle,
-    emit_label,
-    point_cross_obstacles,
-    polyline_obstacles,
-    stroke_pad,
-)
 from .answer_grid_circles import _render_circles_section
+from .answer_grid_construction import render_construction_section
+from .answer_grid_coords import to_svg
+from .answer_grid_frame import resolve_coordinate_system
+from .answer_grid_label_layout import LabelPlacement, layout_labels
+from .answer_grid_label_model import TIER_AXIS, LabelSpec, Obstacle, emit_label, stroke_pad
+from .answer_grid_sections import (
+    render_functions_section,
+    render_pairs_section,
+    render_points_section,
+    render_sequence_section,
+)
 from .answer_grid_shapes import _render_polygons_section
-from .answer_grid_svg_style import _svg_fill_style_attr, _svg_stroke_style_attr
-
-_CROSS_HALF = 0.18
-
-
-def _point_cross_svg(px, py, mode, stroke_style):
-    """Die beiden Linien eines Punktkreuzes (unverändertes Markup)."""
-    h = _CROSS_HALF
-    return [
-        f"<line class='grid-point grid-mode-{mode}'{stroke_style} x1='{px - h:.4f}' y1='{py - h:.4f}' x2='{px + h:.4f}' y2='{py + h:.4f}' />",
-        f"<line class='grid-point grid-mode-{mode}'{stroke_style} x1='{px - h:.4f}' y1='{py + h:.4f}' x2='{px + h:.4f}' y2='{py - h:.4f}' />",
-    ]
-
-
-def _point_label(label, color, mode, px, py):
-    """LabelSpec eines Punktlabels (Standard: rechts oberhalb des Kreuzes)."""
-    return LabelSpec(
-        text=label, css_class=f"grid-point-label grid-mode-{mode}", x=px + 0.24, y=py - 0.24,
-        kind="point", anchor=(px, py), style_attr=_svg_fill_style_attr(color),
-    )
-
-
-def _render_points_section(raw_entries, coord_system, frame, include_solutions):
-    """Section-Renderer für `points`: liefert `(shapes, label_specs, obstacles)`; Punkte im Randbereich werden gezeichnet."""
-    entries = _parse_points(raw_entries, coord_system, include_solutions)
-    shapes, labels, obstacles = [], [], []
-    for math_x, math_y, label, color, thickness, mode in entries:
-        if not frame.is_visible(math_x, math_y):
-            continue
-        px, py = to_svg(math_x, math_y, frame.height_units)
-        shapes.extend(_point_cross_svg(px, py, mode, _svg_stroke_style_attr(color, thickness)))
-        obstacles.extend(point_cross_obstacles(px, py, thickness or 1.15))
-        if label:
-            labels.append(_point_label(label, color, mode, px, py))
-    return shapes, labels, obstacles
-
-
-def _render_sequence_section(raw_entries, coord_system, frame, include_solutions):
-    """Section-Renderer für `sequence`: Verbindungs-Polylinie und Punkt-Kreuze sind beide "Shapes" dieser Sektion."""
-    entries = _parse_sequence(raw_entries, coord_system, include_solutions)
-    rows = frame.height_units
-    visible = [(*to_svg(x, y, rows), *rest) for x, y, *rest in entries if frame.is_visible(x, y)]
-
-    shapes, labels, obstacles = [], [], []
-    if len(visible) >= 2:
-        seq_color, seq_thickness, seq_mode = visible[0][3], visible[0][4], visible[0][5]
-        ordered = sorted(visible, key=lambda item: item[0])
-        points_attr = " ".join(f"{x:.4f},{y:.4f}" for x, y, _label, _color, _thickness, _mode in ordered)
-        stroke_style = _svg_stroke_style_attr(seq_color, seq_thickness)
-        shapes.append(
-            f"<polyline class='grid-sequence-line grid-mode-{seq_mode}'{stroke_style} points='{points_attr}' />"
-        )
-        obstacles.extend(polyline_obstacles([(x, y) for x, y, *_rest in ordered], TIER_LINE, stroke_pad(seq_thickness or 1.5)))
-
-    for px, py, label, color, thickness, mode in visible:
-        shapes.extend(_point_cross_svg(px, py, mode, _svg_stroke_style_attr(color, thickness)))
-        obstacles.extend(point_cross_obstacles(px, py, thickness or 1.15))
-        if label:
-            labels.append(_point_label(label, color, mode, px, py))
-    return shapes, labels, obstacles
-
-
-def _render_pairs_section(raw_entries, coord_system, frame, include_solutions):
-    """Section-Renderer für `pairs` (Standard-Label: rechts oberhalb der Streckenmitte)."""
-    entries = _parse_pairs(raw_entries, coord_system, include_solutions)
-    rows = frame.height_units
-    shapes, labels, obstacles = [], [], []
-    for math_x1, math_y1, math_x2, math_y2, label, color, thickness, mode, line_style in entries:
-        gx1, gy1 = to_svg(math_x1, math_y1, rows)
-        gx2, gy2 = to_svg(math_x2, math_y2, rows)
-        stroke_style = _svg_stroke_style_attr(color, thickness)
-        shapes.append(
-            f"<line class='grid-segment grid-segment-{line_style} grid-mode-{mode}'{stroke_style} x1='{gx1:.4f}' y1='{gy1:.4f}' x2='{gx2:.4f}' y2='{gy2:.4f}' />"
-        )
-        mid_x, mid_y = (gx1 + gx2) / 2, (gy1 + gy2) / 2
-        obstacles.append(Obstacle(TIER_LINE, "segment", (gx1, gy1, gx2, gy2), stroke_pad(thickness or 2.5), ("segment", (mid_x, mid_y))))
-        if label:
-            labels.append(LabelSpec(
-                text=label, css_class=f"grid-segment-label grid-mode-{mode}", x=mid_x + 0.16, y=mid_y - 0.16,
-                kind="segment", anchor=(mid_x, mid_y), style_attr=_svg_fill_style_attr(color),
-            ))
-    return shapes, labels, obstacles
-
-
-def _render_functions_section(raw_entries, coord_system, frame, include_solutions):
-    """Section-Renderer für `functions`; der Graph läuft bis in den Randbereich, Hindernisse nutzen exakt die gezeichneten Samples."""
-    entries = _parse_functions(raw_entries, coord_system.axis_active, include_solutions)
-    shapes, labels, obstacles = [], [], []
-    for expr, x_min, x_max, label, color, thickness, mode, line_style in entries:
-        samples = _sample_function_points(expr, x_min, x_max, coord_system, frame)
-        if len(samples) < 2:
-            continue
-        poly_points = [to_svg(x, y, frame.height_units) for x, y in samples]
-        points_attr = " ".join(f"{x:.4f},{y:.4f}" for x, y in poly_points)
-        stroke_style = _svg_stroke_style_attr(color, thickness)
-        shapes.append(
-            f"<polyline class='grid-function-line grid-function-line-{line_style} grid-mode-{mode}'{stroke_style} points='{points_attr}' />"
-        )
-        obstacles.extend(polyline_obstacles(poly_points, TIER_LINE, stroke_pad(thickness or 1.1), owner=("function", poly_points[-1])))
-        if label:
-            end_x, end_y = poly_points[-1]
-            labels.append(LabelSpec(
-                text=label, css_class=f"grid-function-label grid-mode-{mode}", x=end_x + 0.16, y=end_y - 0.16,
-                kind="function", anchor=(end_x, end_y), style_attr=_svg_fill_style_attr(color),
-            ))
-    return shapes, labels, obstacles
-
 
 _SECTION_RENDERERS = {
-    "points": _render_points_section,
-    "sequence": _render_sequence_section,
-    "pairs": _render_pairs_section,
+    "points": render_points_section,
+    "sequence": render_sequence_section,
+    "pairs": render_pairs_section,
     "polygons": _render_polygons_section,
     "circles": _render_circles_section,
-    "functions": _render_functions_section,
+    "functions": render_functions_section,
+    "construction": render_construction_section,
 }
-"""Dispatch-Tabelle Sektionsname -> `(raw_entries, coord_system, frame, include_solutions) -> (shapes, label_specs, obstacles)`.
+"""Dispatch-Tabelle Sektionsname -> `(raw_entries, coord_system, frame, include_solutions, options) -> (shapes, label_specs, obstacles)`.
 
 `build_geometry_scene` iteriert `payload.items()` in YAML-Dokumentreihenfolge
 und schlägt hier nach, statt die Sektionen in einer im Code fest verdrahteten
@@ -239,7 +127,7 @@ def build_geometry_scene(options, payload, frame, include_solutions):
             renderer = _SECTION_RENDERERS.get(section)
             if renderer is None:
                 continue
-            section_shapes, section_labels, section_obstacles = renderer(raw_entries, coord_system, frame, include_solutions)
+            section_shapes, section_labels, section_obstacles = renderer(raw_entries, coord_system, frame, include_solutions, options)
             scene.shapes.extend(section_shapes)
             scene.labels.extend(section_labels)
             scene.obstacles.extend(section_obstacles)

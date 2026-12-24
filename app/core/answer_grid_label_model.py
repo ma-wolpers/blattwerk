@@ -49,6 +49,7 @@ LABEL_ANCHORS = {
     "grid-function-label": ("start", "middle", 0.60),
     "grid-polygon-label": ("middle", "middle", 0.60),
     "grid-circle-label": ("middle", "middle", 0.60),
+    "grid-angle-label": ("middle", "middle", 0.60),
     "grid-axis-label": ("middle", "hanging", 0.66),
     "grid-axis-label-y": ("end", "middle", 0.66),
     "grid-axis-name": ("middle", "hanging", 0.78),  # Ausrichtung kommt immer als SVG-Attribut

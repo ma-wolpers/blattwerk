@@ -124,8 +124,32 @@ def _parse_polygons(raw_polygons, coord_system, include_solutions):
     return parsed
 
 
-def _render_polygons_section(raw_entries, coord_system, frame, include_solutions):
-    """Section-Renderer für `polygons`: liefert `(shapes, label_specs, obstacles)` (siehe Z-Order-Regel).
+def _render_polygons_section(raw_entries, coord_system, frame, include_solutions, _options=None):
+    """Section-Renderer für `polygons`: liest die Einträge und zeichnet jeden mit `draw_polygon`.
+
+    Args:
+        raw_entries: YAML-Liste der Sektion.
+        coord_system: Umrechnung Objekt- → Mathe-Rasterkoordinaten.
+        frame: Rahmen.
+        include_solutions: ``True`` für die Lösung.
+        _options: Blockoptionen (ungenutzt, gemeinsamer Vertrag).
+
+    Returns:
+        ``(shapes, labels, obstacles)``.
+    """
+    shapes, labels, obstacles = [], [], []
+    for polygon in _parse_polygons(raw_entries, coord_system, include_solutions):
+        polygon_shapes, polygon_labels, polygon_obstacles = draw_polygon(polygon, frame.height_units)
+        shapes.extend(polygon_shapes)
+        labels.extend(polygon_labels)
+        obstacles.extend(polygon_obstacles)
+    return shapes, labels, obstacles
+
+
+def draw_polygon(polygon, rows, label_mode=None):
+    """Zeichnet ein Vieleck; liefert `(shapes, label_specs, obstacles)` (siehe Z-Order-Regel).
+
+    Gemeinsamer Baustein der Sektion `polygons` und der Konstruktionen.
 
     Immer als geschlossene Fläche gerendert (SVG `<polygon>` verbindet
     automatisch den letzten mit dem ersten Punkt) -- selbstüberschneidende
@@ -133,25 +157,26 @@ def _render_polygons_section(raw_entries, coord_system, frame, include_solutions
     angegeben (keine komplexe Geometrieprüfung, bewusste Produktentscheidung).
     Das Label ist ein Flächenlabel (Standard: Schwerpunkt); die Kanten sind
     Linien-Hindernisse.
+
+    Args:
+        polygon: Das Vieleck in Mathe-Rasterkoordinaten.
+        rows: Höhe des Rasters (für `to_svg`).
+        label_mode: Abweichende Sichtbarkeit nur fürs Label (Konstruktion: Label mit
+            Lösungsteil in der Lösungsfarbe).
     """
-    entries = _parse_polygons(raw_entries, coord_system, include_solutions)
-    rows = frame.height_units
-    shapes, labels, obstacles = [], [], []
-    for polygon in entries:
-        vertices = tuple(to_svg(vx, vy, rows) for vx, vy in polygon.vertices)
-        points_attr = " ".join(f"{vx:.4f},{vy:.4f}" for vx, vy in vertices)
-        style = _svg_shape_style_attr(polygon.color, polygon.thickness, polygon.fill)
-        shapes.append(
-            f"<polygon class='grid-polygon grid-mode-{polygon.mode}'{style} points='{points_attr}' />"
-        )
-        label_x, label_y = to_svg(*_polygon_centroid(polygon.vertices), rows)
-        obstacles.extend(polyline_obstacles(
-            vertices, TIER_LINE, stroke_pad(polygon.thickness or 1.1), closed=True, owner=("area", (label_x, label_y))
+    vertices = tuple(to_svg(vx, vy, rows) for vx, vy in polygon.vertices)
+    points_attr = " ".join(f"{vx:.4f},{vy:.4f}" for vx, vy in vertices)
+    style = _svg_shape_style_attr(polygon.color, polygon.thickness, polygon.fill)
+    shapes = [f"<polygon class='grid-polygon grid-mode-{polygon.mode}'{style} points='{points_attr}' />"]
+    label_x, label_y = to_svg(*_polygon_centroid(polygon.vertices), rows)
+    obstacles = list(polyline_obstacles(
+        vertices, TIER_LINE, stroke_pad(polygon.thickness or 1.1), closed=True, owner=("area", (label_x, label_y))
+    ))
+    labels = []
+    if polygon.label:
+        labels.append(LabelSpec(
+            text=polygon.label, css_class=f"grid-polygon-label grid-mode-{label_mode or polygon.mode}", x=label_x, y=label_y,
+            kind="area", anchor=(label_x, label_y), style_attr=_svg_fill_style_attr(polygon.color),
+            area=vertices,
         ))
-        if polygon.label:
-            labels.append(LabelSpec(
-                text=polygon.label, css_class=f"grid-polygon-label grid-mode-{polygon.mode}", x=label_x, y=label_y,
-                kind="area", anchor=(label_x, label_y), style_attr=_svg_fill_style_attr(polygon.color),
-                area=vertices,
-            ))
     return shapes, labels, obstacles

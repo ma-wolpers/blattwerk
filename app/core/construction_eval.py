@@ -26,8 +26,8 @@ from dataclasses import dataclass
 from .construction_commands import COMMANDS_BY_KEY, call_command, find_command
 from .construction_command_types import keyword_key
 from .construction_math import same
-from .construction_objects import ConstructionError, GPoint, GPolygon, as_number
-from .construction_syntax import Statement, Style, parse_construction
+from .construction_objects import TYPE_NAMES, ConstructionError, GAngle, GCircle, GLine, GPoint, GPolygon, as_number, measure_of, type_key
+from .construction_syntax import LABEL_SHOW, LABEL_SOLVE, Statement, Style, parse_construction
 from .diagram_expression import Expr
 from .diagram_text import ParseIssue
 
@@ -63,6 +63,34 @@ class ConstructionResult:
 
     objects: tuple[Built, ...]
     issues: tuple[ParseIssue, ...]
+
+
+def style_problems(style: Style, value) -> list[str]:
+    """Stilangaben, die zum Objekttyp nicht passen (Warnung `GK009` statt stillem Ignorieren).
+
+    Args:
+        style: Der Stil der Anweisung.
+        value: Das berechnete Objekt.
+
+    Returns:
+        Begründungen; leer, wenn alles passt.
+
+    Example:
+        >>> style_problems(Style(marks=2, label="="), GLine((0.0, 0.0), (1.0, 0.0), "line"))
+        ['`marks` gibt es nur für Strecken, Vektoren und Winkel.', 'Eine Gerade hat kein Maß für `label==`/`label=?`.']
+    """
+    problems = []
+    if style.marks and not ((isinstance(value, GLine) and value.kind in ("segment", "vector")) or isinstance(value, GAngle)):
+        problems.append("`marks` gibt es nur für Strecken, Vektoren und Winkel.")
+    if style.arcs and not (isinstance(value, GCircle) and value.is_full):
+        problems.append("`arcs` gibt es nur für Vollkreise.")
+    if style.fill and not (isinstance(value, (GPolygon, GAngle)) or (isinstance(value, GCircle) and (value.is_full or value.sector))):
+        problems.append("`fill` gibt es nur für Vielecke, Kreise, Kreissektoren und Winkel.")
+    if style.label in (LABEL_SHOW, LABEL_SOLVE) and measure_of(value) is None:
+        name = TYPE_NAMES[type_key(value)]
+        article = "Ein" if name in ("Punkt", "Strahl", "Kreisbogen") else "Eine"
+        problems.append(f"{article} {name} hat kein Maß für `label==`/`label=?`.")
+    return problems
 
 
 def _references(expr: Expr) -> set[str]:
@@ -246,6 +274,9 @@ class _Evaluator:
         depends_on_solution = any(self.solution_only.get(name, False) for name in references)
         for name, value in results:
             self._bind(statement, name, value, depends_on_solution)
+        drawn = [value for _name, value in results if not isinstance(value, float)]
+        for problem in style_problems(statement.style, drawn[0]) if drawn else []:
+            self.issues.append(ParseIssue("GK009", "warning", statement.line, problem))
         if depends_on_solution and statement.show != "solution" and not statement.style.hidden and any(not isinstance(v, float) for _n, v in results):
             source = next(name for name in sorted(references) if self.solution_only.get(name))
             self.issues.append(ParseIssue("GK012", "warning", statement.line, f"Das Objekt ist im Arbeitsblatt sichtbar, hängt aber von `{source}` ab, das nur in der Lösung steht; so verrät es die Lösung."))

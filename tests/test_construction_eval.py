@@ -137,6 +137,11 @@ def test_line_markers_set_visibility():
     ("A = (0, 0) | wobble", "GK009"),
     ("A = (0, 0) | color=nicht;farbe", "GK009"),
     ("A = (0, 0) | marks=4", "GK009"),
+    ("A = (0, 0) | marks=2", "GK009"),
+    ("A = (0, 0) | label==", "GK009"),
+    ("k = Kreis((0, 0), 2) | marks=1", "GK009"),
+    ("g = Gerade((0, 0), (1, 0)) | arcs", "GK009"),
+    ("g = Gerade((0, 0), (1, 0)) | fill=#eeeeee", "GK009"),
     ("% M = (0, 0)\nk = Kreis(M, 2)", "GK012"),
 ])
 def test_diagnostic_codes(text, code):

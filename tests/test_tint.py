@@ -19,8 +19,8 @@ NEUTRAL_VALUES = re.compile(
     re.IGNORECASE,
 )
 SURFACE_RE = re.compile(r"(background(?:-color)?|fill)\s*:\s*([^;]+);")
-TEXT_FILL_SELECTOR = re.compile(r"label|text|arrowhead|grid-point|grid-axis|numberline")
-"""SVG-Text und Pfeilspitzen färben Schrift und Linien, keine Flächen."""
+TEXT_FILL_SELECTOR = re.compile(r"label|text|arrowhead|grid-point|grid-axis|grid-angle-dot|numberline")
+"""SVG-Text, Pfeilspitzen und der Punkt im rechten Winkel färben Schrift und Linien, keine Flächen."""
 
 
 def _rules(css: str):

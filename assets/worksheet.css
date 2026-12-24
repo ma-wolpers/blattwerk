@@ -1267,6 +1267,80 @@ h1 {
     fill: var(--solution-accent-strong, #205840);
 }
 
+.grid-line {
+    fill: none;
+    stroke: var(--theme-accent-main);
+    stroke-width: 1.1;
+    vector-effect: non-scaling-stroke;
+}
+
+.grid-line.grid-line-dashed {
+    stroke-dasharray: var(--grid-object-dash);
+}
+
+.grid-line.grid-mode-worksheet,
+.grid-mark.grid-mode-worksheet,
+.grid-angle.grid-mode-worksheet,
+.grid-sector.grid-mode-worksheet {
+    stroke: var(--theme-accent-secondary);
+}
+
+.grid-line.grid-mode-solution,
+.grid-mark.grid-mode-solution,
+.grid-angle.grid-mode-solution,
+.grid-sector.grid-mode-solution {
+    stroke: var(--solution-accent-strong, #205840);
+}
+
+.grid-mark,
+.grid-angle,
+.grid-sector {
+    fill: none;
+    stroke: var(--theme-accent-main);
+    stroke-width: 1.1;
+    vector-effect: non-scaling-stroke;
+}
+
+.grid-angle-fill {
+    stroke: none;
+}
+
+.grid-dashed > * {
+    stroke-dasharray: var(--grid-object-dash);
+}
+
+.grid-vector-arrowhead,
+.grid-angle-dot {
+    fill: var(--theme-accent-main);
+    stroke: none;
+}
+
+.grid-vector-arrowhead.grid-mode-worksheet,
+.grid-angle-dot.grid-mode-worksheet {
+    fill: var(--theme-accent-secondary);
+}
+
+.grid-vector-arrowhead.grid-mode-solution,
+.grid-angle-dot.grid-mode-solution {
+    fill: var(--solution-accent-strong, #205840);
+}
+
+.grid-angle-label {
+    fill: var(--theme-accent-main);
+    font-size: 0.60px;
+    font-weight: 600;
+    text-anchor: middle;
+    dominant-baseline: middle;
+}
+
+.grid-angle-label.grid-mode-worksheet {
+    fill: var(--theme-accent-secondary);
+}
+
+.grid-angle-label.grid-mode-solution {
+    fill: var(--solution-accent-strong, #205840);
+}
+
 .answer.dots {
     --dot-step: var(--dot-spacing);
     border: var(--field-border-width) dotted var(--dot-border-color);
