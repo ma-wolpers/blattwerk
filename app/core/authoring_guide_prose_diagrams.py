@@ -55,6 +55,16 @@ DIAGRAM_PROSE_SECTIONS: dict[str, str] = {
     ),
     "block:placemat.students": ("Anzahl der Personen, 2 bis 6. Bei 4 laufen die Grenzen in die Ecken."),
     "block:placemat.height": ("Höhe des Placemats, z. B. `height=15cm` für mehr Schreibraum."),
+    "block:feedbacktarget": (
+        "Feedback-Zielscheibe: eine Zeile je Kriterium, jedes bekommt einen Sektor (das erste oben, dann im "
+        "Uhrzeigersinn). Schüler:innen markieren je Sektor einen Punkt: Die Ringe sind von außen (1) nach "
+        "innen nummeriert, die Mitte heißt „trifft voll zu“. `%` macht ein Kriterium zur Lücke."
+    ),
+    "block:feedbacktarget.steps": ("Anzahl der Ringe, 2 bis 10."),
+    "block:feedbacktarget.levels": (
+        "Namen der Stufen von außen nach innen, z. B. `levels=\"nie, selten, oft, immer\"`; sie stehen als "
+        "Legende unter der Scheibe. Ohne `steps` folgt die Ringzahl aus der Skala, mit `steps` muss sie passen."
+    ),
     "block:chart": (
         "Statistikdiagramme aus kurzen Datenzeilen. `%` am Zeilenanfang lässt einen Wert im Arbeitsblatt "
         "weg. Beim Boxplot sind die Quartile die Mediane der unteren und oberen Hälfte ohne den Median, "

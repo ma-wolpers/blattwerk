@@ -46,3 +46,14 @@ Einigt euch auf drei Punkte.
 
 :::placemat students=3 height=9cm
 :::
+
+## Feedback-Zielscheibe `:::feedbacktarget`
+
+Vier Kriterien mit benannter Skala, darunter eine Lücke als eigenes Kriterium:
+
+:::feedbacktarget levels="nie, selten, oft, immer"
+Ich habe mitgearbeitet.
+Ich habe anderen geholfen.
+Ich habe das Ziel erreicht.
+% Ich habe sauber dokumentiert.
+:::

@@ -353,6 +353,18 @@ DIAGRAM_BLOCKS: tuple[DiagramBlockSpec, ...] = (
         ),
         family=METHODS_FAMILY,
     ),
+    DiagramBlockSpec(
+        name="feedbacktarget",
+        title="Feedback-Zielscheibe",
+        module="diagram_feedbacktarget",
+        snippet=":::feedbacktarget steps=4\nIch habe mitgearbeitet.\nIch habe anderen geholfen.\nIch habe das Ziel erreicht.[[CURSOR]]\n:::\n",
+        empty_code="FT001",
+        options=(
+            BlockOptionSpec("steps", "integer", None, False, 4),
+            BlockOptionSpec("levels", "text", None, False, MISSING),
+        ),
+        family=METHODS_FAMILY,
+    ),
 )
 
 DIAGRAM_BLOCKS_BY_NAME = {spec.name: spec for spec in DIAGRAM_BLOCKS}

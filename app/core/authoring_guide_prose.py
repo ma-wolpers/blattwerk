@@ -857,6 +857,9 @@ PROSE_SECTIONS: dict[str, str] = {
         "Zellgröße als CSS-Länge, z. B. `scale=0.4cm` oder `scale=6mm` (Standard variiert je Blocktyp, "
         "siehe Besonderheit unten)."
     ),
+    "option:steps": (
+        "Anzahl der Stufen einer Skala (Standard und erlaubter Bereich je Blocktyp, siehe Besonderheit unten)."
+    ),
     "option:rows": (
         "Anzahl Zeilen des Rasters/der Linien. Der genaue Standardwert und ob eine fehlende Angabe "
         "automatisch berechnet wird, hängt vom Blocktyp ab (siehe Tabelle: Spalte \"Standard\")."

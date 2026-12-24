@@ -412,6 +412,29 @@ Erwartung hier… (1P)
 :::
 ```
 
+### `feedbacktarget`
+
+Feedback-Zielscheibe: eine Zeile je Kriterium, jedes bekommt einen Sektor (das erste oben, dann im Uhrzeigersinn). Schüler:innen markieren je Sektor einen Punkt: Die Ringe sind von außen (1) nach innen nummeriert, die Mitte heißt „trifft voll zu“. `%` macht ein Kriterium zur Lücke.
+
+| Option | Art | Erlaubte Werte | Geprüft? | Standard | Erklärung |
+|---|---|---|---|---|---|
+| `align` | Enum | `b`, `block`, `blocksatz`, `c`, `center`, `centre`, `j`, `justify`, `l`, `left`, `links`, `linksbuendig`, `linksbundig`, `m`, `middle`, `mitte`, `r`, `rechts`, `rechtsbuendig`, `rechtsbundig`, `right`, `zentriert` | ja | -- | Horizontale Ausrichtung des Blockinhalts: `left`/`links`, `right`/`rechts`, `center`/`mitte`/`zentriert` oder `block`/`blocksatz` (deutsche und englische Schreibweisen gleichwertig, Kurzformen `l`, `r`, `c`/`m`, `j`/`b`). |
+| `levels` | Text | -- | nein | -- | Namen der Stufen von außen nach innen, z. B. `levels="nie, selten, oft, immer"`; sie stehen als Legende unter der Scheibe. Ohne `steps` folgt die Ringzahl aus der Skala, mit `steps` muss sie passen. |
+| `mode` | Enum | `solution`, `worksheet` | ja | -- | Blockweite Fassung, Nachfolger von `show`. In Arbeitsblatt und Klausur Sichtbarkeit: `worksheet` blendet den Block nur im Arbeitsblatt ein, `solution` nur in der Lösung; ohne `mode` **und** ohne `show` ist der Block in beiden Ausgaben sichtbar. In Präsentationen ist jeder Block sichtbar; dort wählt `mode` nur an Antwort- und Diagrammblöcken, ob ihre Lösungen eingetragen erscheinen (`solution`) oder leer bleiben (`worksheet`, Standard), und ist an allen anderen Blöcken wirkungslos (`OP004`). |
+| `show` | Enum | `both`, `solution`, `worksheet` | ja | `both` | Steuert die Sichtbarkeit des Blocks: `worksheet` (nur Arbeitsblatt), `solution` (nur Lösung) oder `both` (Standard, in beiden Ausgaben sichtbar). **Veraltet:** Neue Dokumente sollten stattdessen `mode=worksheet|solution` verwenden (`show` löst dafür die Warnung `OP003` aus, bleibt aber weiterhin funktionsfähig). |
+| `steps` | Ganzzahl | -- | ja | `4` | Anzahl der Stufen einer Skala (Standard und erlaubter Bereich je Blocktyp, siehe Besonderheit unten). *Besonderheit bei `feedbacktarget`:* Anzahl der Ringe, 2 bis 10. |
+| `width` | CSS-Länge | -- | ja | `100%` | Breite des Blocks als CSS-Länge (`70%`, `12cm`, ...); Standard ist die volle Zeilenbreite. |
+
+**Beispiel** (identisch mit dem Menü "Einfügen" (Alt+I) im Editor):
+
+```markdown
+:::feedbacktarget steps=4
+Ich habe mitgearbeitet.
+Ich habe anderen geholfen.
+Ich habe das Ziel erreicht.
+:::
+```
+
 ### `flowchart`
 
 Flussdiagramm für logische Abläufe, mit genau derselben Syntax wie `structogram`: Derselbe Text lässt sich als beide Diagramme darstellen. Bedingungen und Schleifen werden zu Rauten, Anweisungen zu Rechtecken, dazu Start- und Endmarke. `signature=` ist hier freiwillig.
@@ -1039,7 +1062,7 @@ Erbt von [`table`](#table): gesetzt wird der Block wie `table`, geerbte Optionen
 | `row_height` | CSS-Länge | -- | ja | `0.5cm` | Zeilenhöhe als CSS-Länge. |
 | `scale` | Enum | `ampel`, `smiley`, `sterne`, `zahlen` | nein | `smiley` | Symbolsatz der Skala: `smiley` (Standard), `ampel`, `sterne` oder `zahlen`. Im Schwarz-Weiß-Profil sind die Ampelfarben kaum unterscheidbar (Warnung `SC002`). |
 | `show` | Enum | `both`, `solution`, `worksheet` | ja | `both` | Steuert die Sichtbarkeit des Blocks: `worksheet` (nur Arbeitsblatt), `solution` (nur Lösung) oder `both` (Standard, in beiden Ausgaben sichtbar). **Veraltet:** Neue Dokumente sollten stattdessen `mode=worksheet|solution` verwenden (`show` löst dafür die Warnung `OP003` aus, bleibt aber weiterhin funktionsfähig). |
-| `steps` | Ganzzahl | -- | ja | `3` | Anzahl der Skalenstufen (2-7, Standard `3`). |
+| `steps` | Ganzzahl | -- | ja | `3` | Anzahl der Stufen einer Skala (Standard und erlaubter Bereich je Blocktyp, siehe Besonderheit unten). *Besonderheit bei `selfcheck`:* Anzahl der Skalenstufen (2-7, Standard `3`). |
 | `width` | CSS-Länge | -- | ja | -- | Breite des Blocks als CSS-Länge (`70%`, `12cm`, ...); Standard ist die volle Zeilenbreite. *Besonderheit bei `table`:* Gesamtbreite der Tabelle als CSS-Länge (z. B. `12cm`, `60%`); ohne Angabe die volle Breite. Breiter als die Zeile wird die Tabelle nie, `widths` teilt die Breite auf die Spalten auf. |
 | `widths` | Text | -- | nein | -- | Relative Breiten (Gewichte, z. B. `"2 1"`) oder feste CSS-Breiten für die Spalten/Elemente dieses Blocks. |
 
