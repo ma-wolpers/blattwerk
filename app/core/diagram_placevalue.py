@@ -44,7 +44,7 @@ from .diagram_placevalue_model import (
     row_value,
 )
 from .diagram_svg import width_style
-from .diagram_text import Cell, catalog_choice, make_cell, option_flag, render_cell, row_label
+from .diagram_text import Cell, catalog_choice, make_cell, option_flag, option_int, render_cell, row_label
 from .document_language import label, language_from_options
 from ..styles.diagram_palette import PLACE_VALUE_HUES
 
@@ -54,15 +54,9 @@ _TONE_COUNT = 8
 _PLACE_COLOR_COUNT = len(PLACE_VALUE_HUES)
 
 
-def _min_rows(options) -> int | None:
-    """`rows` als Zahl ab 0; ``None``, wenn die Angabe fehlt oder keine Zahl ist."""
-    raw = str((options or {}).get("rows") or "").strip()
-    return int(raw) if raw.isdigit() else None
-
-
 def is_empty(options, table: Table) -> bool:
     """Leer ist die Tafel nur ohne Zeilen *und* ohne `rows` (leere Vorlage ist nicht leer)."""
-    return not table and not (_min_rows(options) or 0)
+    return not table and not option_int(options, "rows", 0)
 
 
 def _tone(exponent: int, colors: str) -> str:
@@ -210,7 +204,7 @@ def render(options, content, include_solutions=False) -> str:
         return ""
     columns = resolve_columns(options, table)
     rows: list[Row | None] = list(table.rows)
-    rows += [None] * max(0, (_min_rows(options) or 0) - len(rows))
+    rows += [None] * max(0, option_int(options, "rows", 0) - len(rows))
     body = "".join(_body_row(index, row, columns, options, include_solutions) for index, row in enumerate(rows))
     labeled = " pv-labeled" if catalog_choice(options, "placevalue", "labels") != "none" else ""
     # Mit Bruchspalte höhere Zeilen: Ein handgeschriebener Bruch braucht Zähler, Strich und Nenner.
@@ -236,7 +230,7 @@ def check(collect, options, table: Table) -> None:
                 "error",
                 f"PV003:{row.line}",
             )
-    if str(options.get("rows") or "").strip() and _min_rows(options) is None:
+    if str(options.get("rows") or "").strip() and option_int(options, "rows", None) is None:
         collect.add("PV007", "`rows` muss eine ganze Zahl ab 0 sein.")
 
 
@@ -244,5 +238,5 @@ def estimate_weight(options, content) -> float:
     """Layoutgewicht: wächst mit Spalten- und Zeilenzahl (auch für leere Vorlagen)."""
     table, _issues = parse(content)
     columns = resolve_columns(options or {}, table)
-    rows = max(len(table.rows), _min_rows(options) or 0)
+    rows = max(len(table.rows), option_int(options, "rows", 0))
     return 0.6 + 0.12 * len(columns.exponents) + 0.18 * rows

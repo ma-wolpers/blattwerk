@@ -195,7 +195,7 @@ def option_flag(options, key: str) -> bool | None:
     return None
 
 
-def option_int(options, key: str, default: int) -> int:
+def option_int(options, key: str, default: int | None) -> int | None:
     """Liest eine ganzzahlige Blockoption ab 0 eines Diagrammblocks.
 
     Ungültige Werte meldet der Validator aus dem Katalog; der Renderer nimmt dann `default`.
@@ -203,7 +203,8 @@ def option_int(options, key: str, default: int) -> int:
     Args:
         options: Blockoptionen.
         key: Optionsname.
-        default: Ergebnis bei fehlendem, negativem oder unlesbarem Wert.
+        default: Ergebnis bei fehlendem, negativem oder unlesbarem Wert; ``None`` lässt
+            den Aufrufer „fehlt/unlesbar“ von einer echten Zahl unterscheiden (z. B. `PV007`).
 
     Example:
         >>> option_int({"count": "4"}, "count", 3), option_int({"count": "viele"}, "count", 3)
