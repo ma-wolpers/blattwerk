@@ -195,3 +195,16 @@ Wasser -> Pflanze: über die Wurzeln
 Sauerstoff -> Tiere: zum Atmen
 Tiere -> Kohlenstoffdioxid: atmen aus
 :::
+
+--
+
+## Wirkungsgefüge `:::causalloop`
+
+Markt mit zwei Rückkopplungen, ein Zeichen als Lücke:
+
+:::causalloop loops=true
+Preis -> Nachfrage: -
+Nachfrage -> Preis: +
+Preis -> Angebot: +
+Angebot -> Preis: %{-}
+:::

@@ -250,6 +250,18 @@ DIAGRAM_BLOCKS: tuple[DiagramBlockSpec, ...] = (
         keywords=("concept map", "begriffslandkarte", "netz"),
     ),
     DiagramBlockSpec(
+        name="causalloop",
+        title="Wirkungsgefüge",
+        module="diagram_causalloop",
+        snippet=":::causalloop loops=true\nPreis -> Nachfrage: -\nNachfrage -> Preis: +\nPreis -> Angebot: %{+}[[CURSOR]]\n:::\n",
+        empty_code="CL001",
+        options=(
+            BlockOptionSpec("layout", "enum", frozenset({"circle", "layers"}), True, "circle"),
+            BlockOptionSpec("loops", "boolean", None, False, False),
+        ),
+        keywords=("ursache", "wirkung", "rückkopplung", "regelkreis", "mystery"),
+    ),
+    DiagramBlockSpec(
         name="chart",
         title="Statistikdiagramm",
         module="diagram_chart",

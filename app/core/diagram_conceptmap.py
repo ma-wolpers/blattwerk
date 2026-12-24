@@ -14,6 +14,7 @@ from .diagram_edges import parse_edge_line
 from .diagram_graph_edges import DrawnEdge, draw_edge
 from .diagram_graph_model import GraphModel
 from .diagram_layout import layered_layout
+from .diagram_layout_tree import circle_layout
 from .diagram_route import Box, box_exit, curve_points, rects_overlap, segment_hits_rect
 from .diagram_svg import LINE_HEIGHT, Canvas, balanced_lines, text_width
 from .diagram_text import ParseIssue, iter_source_lines
@@ -95,19 +96,25 @@ def _draw_labels(canvas: Canvas, labels, boxes) -> None:
         canvas.label(label, rect[0], rect[1], width)
 
 
-def draw_boxed_graph(name: str, options, model: GraphModel, include_solutions: bool, signs=None) -> str:
-    """Zeichnet Kästen und Kanten im Ebenen-Layout; gemeinsam mit `causalloop`.
+def draw_boxed_graph(name: str, options, model: GraphModel, include_solutions: bool, *, circle: bool = False, signs=None, decorate=None) -> str:
+    """Zeichnet Kästen und Kanten; gemeinsam mit `causalloop`.
 
     Args:
         name: Blockname für die SVG-Klasse.
         options: Blockoptionen (Breite).
         model: Begriffe und Kanten.
         include_solutions: Lösungsfassung.
-        signs: Optional ``callable(canvas, edge, drawn)`` je Kante, etwa für ein Zeichen an der Spitze.
+        circle: Kästen auf einem Kreis statt in Ebenen von oben nach unten.
+        signs: Optional ``callable(canvas, edge, drawn)`` je Kante, etwa für ein Zeichen an der
+            Spitze; dann entfallen die Beschriftungen in der Linienmitte.
+        decorate: Optional ``callable(canvas, boxes)`` vor den Kästen, etwa für Schleifenmarken.
     """
     sizes = {node: box_size(cell.text) for node, cell in model.nodes.items()}
     edges = [(edge.source, edge.target) for edge in model.edges if edge.source != edge.target]
-    layout = layered_layout(sizes, edges, gap_major=5.0 * LINE_HEIGHT, gap_minor=90.0, margin=16.0)
+    if circle:
+        layout = circle_layout(sizes, margin=24.0, gap=150.0)
+    else:
+        layout = layered_layout(sizes, edges, gap_major=5.0 * LINE_HEIGHT, gap_minor=90.0, margin=16.0)
     boxes = {node: Box(*layout.centers[node], *sizes[node]) for node in model.nodes}
     canvas = Canvas(include_solutions)
     pairs = {(edge.source, edge.target) for edge in model.edges}
@@ -122,9 +129,11 @@ def draw_boxed_graph(name: str, options, model: GraphModel, include_solutions: b
         drawn = draw_edge(canvas, ((first.cx, first.cy), (second.cx, second.cy)), exits, directed=edge.directed, label=None, bend=bend)
         if signs is not None:
             signs(canvas, edge, drawn)
-        if edge.label is not None:
+        elif edge.label is not None:
             labels.append((edge.label, drawn))
     _draw_labels(canvas, labels, list(boxes.values()))
+    if decorate is not None:
+        decorate(canvas, boxes)
     for node, cell in model.nodes.items():
         box = boxes[node]
         canvas.rect(box.cx, box.cy, box.width, box.height, radius=6.0, css="diagram-tone-3")

@@ -86,6 +86,16 @@ DIAGRAM_PROSE_SECTIONS: dict[str, str] = {
         "ohne Verbindung. `%{…}` macht eine Beschriftung zur Lücke, `%` am Zeilenanfang die ganze Zeile. "
         "Angeordnet wird in Ebenen von oben nach unten, der erste Begriff steht oben."
     ),
+    "block:causalloop": (
+        "Wirkungsgefüge: je Zeile eine Wirkung wie `Preis -> Nachfrage: -`. Hinter dem Doppelpunkt steht nur das "
+        "Zeichen: `+` heißt „je mehr, desto mehr“, `-` (gesetzt als −) „je mehr, desto weniger“. Es steht an der "
+        "Pfeilspitze; `%{-}` macht es zur Lücke, etwa als Weiterarbeit nach einem Mystery."
+    ),
+    "block:causalloop.layout": ("`circle` (Standard) setzt die Begriffe auf einen Kreis, `layers` in Ebenen von oben nach unten."),
+    "block:causalloop.loops": (
+        "Markiert jede Rückkopplungsschleife in ihrer Mitte als „verstärkend (+)“ (gerade Zahl von −) oder "
+        "„ausgleichend (−)“ (ungerade). Enthält die Schleife eine Lücke, ist auch die Marke eine."
+    ),
     "block:chart": (
         "Statistikdiagramme aus kurzen Datenzeilen. `%` am Zeilenanfang lässt einen Wert im Arbeitsblatt "
         "weg. Beim Boxplot sind die Quartile die Mediane der unteren und oberen Hälfte ohne den Median, "
