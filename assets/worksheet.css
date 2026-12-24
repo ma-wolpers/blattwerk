@@ -2839,3 +2839,44 @@ pre,
 .cartoon-head { fill: var(--diagram-paper); stroke: var(--diagram-ink); stroke-width: 1; }
 .cartoon-hair { fill: none; stroke: var(--diagram-ink); stroke-width: 1.6; stroke-linecap: round; }
 .cartoon-person figcaption { font-size: 0.9em; font-weight: 600; }
+
+/* Schriftliche Rechenblöcke (`diagram_written_render.py`): Rechenheft-Kästchen in der
+   Rasterfarbe von `:::grid`, Ziffern kästchengroß, gedachte Nullen grau, Ziffernlücken mit
+   Rahmen statt der gestrichelten Diagrammlücke. */
+.diagram-svg .written-grid {
+    stroke: var(--grid-line-color);
+    stroke-width: 0.6;
+}
+
+.diagram-svg .written-rule {
+    stroke-width: 1.4;
+}
+
+.diagram-svg .written-gap {
+    fill: none;
+    stroke: var(--diagram-ink);
+    stroke-width: 1.2;
+}
+
+.written-glyph {
+    font-size: 15px;
+}
+
+.written-ghost {
+    color: #8a8a8a;
+}
+
+/* Kommas sitzen klein unten rechts im Kästchen; fett und größer, damit sie im Druck auffallen.
+   Auch das Komma vor gedachten Nullen ist schwarz, nur die Nullen bleiben blass. */
+.written-comma {
+    font-size: 20px;
+    font-weight: bold;
+}
+
+.written-ghost.written-comma {
+    color: var(--diagram-ink);
+}
+
+.written-glyph.diagram-gap > span {
+    border-bottom: none;
+}

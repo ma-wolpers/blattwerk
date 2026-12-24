@@ -869,6 +869,7 @@ PROSE_SECTIONS: dict[str, str] = {
         "aus verfügbarer Breite berechnet wird, hängt vom Blocktyp ab (siehe Tabelle: Spalte "
         "\"Standard\")."
     ),
+    "option:labels": ("`numbers` beschriftet die Zeilen bzw. Aufgaben mit 1), 2) …, `letters` mit a), b) …, `none` gar nicht."),
     "option:height": (
         "Höhe des Antwortfelds als CSS-Länge mit Einheit (z. B. `4cm`, `2,5cm`, `120px`). Bei Schreibfeldern ist sie nur "
         "die Mindesthöhe: Braucht der Inhalt mehr Platz, wird das Feld größer. Der genaue "

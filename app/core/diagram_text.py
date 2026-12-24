@@ -195,6 +195,24 @@ def option_flag(options, key: str) -> bool | None:
     return None
 
 
+def option_int(options, key: str, default: int) -> int:
+    """Liest eine ganzzahlige Blockoption ab 0 eines Diagrammblocks.
+
+    Ungültige Werte meldet der Validator aus dem Katalog; der Renderer nimmt dann `default`.
+
+    Args:
+        options: Blockoptionen.
+        key: Optionsname.
+        default: Ergebnis bei fehlendem, negativem oder unlesbarem Wert.
+
+    Example:
+        >>> option_int({"count": "4"}, "count", 3), option_int({"count": "viele"}, "count", 3)
+        (4, 3)
+    """
+    raw = str((options or {}).get(key) or "").strip()
+    return int(raw) if raw.isdigit() else default
+
+
 def option_choice(options, key: str, allowed: tuple[str, ...], default: str | None) -> str | None:
     """Liest eine Enum-Blockoption eines Diagrammblocks, klein geschrieben.
 

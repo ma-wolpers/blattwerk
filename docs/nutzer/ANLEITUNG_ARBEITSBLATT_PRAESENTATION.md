@@ -855,6 +855,37 @@ Q = (A und B) oder nicht C
 :::
 ```
 
+### `longdivision`
+
+Schriftliche Division im Rechenkästchen-Raster (ein Kästchen = 5 mm): eine Zeile pro Aufgabe, `433 : 4` (auch `/` oder `÷`). Blattwerk rechnet das ganze Schema selbst: Start mit der kürzesten Ziffernfolge, in die der Divisor passt, Produkte mit Minus, Differenzen, heruntergeholte Ziffern, Zwischennullen. Der Dividend darf ein Komma haben, der Divisor nicht (Komma vorher verschieben). `= 108 R 1` hinter der Aufgabe wird geprüft. Einzelne Ziffern der Aufgabe als Lücke mit `%{…}` (`4%{3}2 : 4`), `%` am Zeilenanfang zeigt die ganze Rechnung erst in der Lösung. Die Schreibweise bleibt auch bei `Sprache: pt-BR` deutsch.
+
+| Option | Art | Erlaubte Werte | Geprüft? | Standard | Erklärung |
+|---|---|---|---|---|---|
+| `align` | Enum | `b`, `block`, `blocksatz`, `c`, `center`, `centre`, `j`, `justify`, `l`, `left`, `links`, `linksbuendig`, `linksbundig`, `m`, `middle`, `mitte`, `r`, `rechts`, `rechtsbuendig`, `rechtsbundig`, `right`, `zentriert` | ja | -- | Horizontale Ausrichtung des Blockinhalts: `left`/`links`, `right`/`rechts`, `center`/`mitte`/`zentriert` oder `block`/`blocksatz` (deutsche und englische Schreibweisen gleichwertig, Kurzformen `l`, `r`, `c`/`m`, `j`/`b`). |
+| `arrows` | Bool | -- | ja | `False` | `true` zeichnet beim Herunterholen einen Pfeil von der Ziffer zu ihrem neuen Platz. |
+| `colors` | Bool | -- | ja | `False` | `true` tönt jede Runde (Ergebnisziffer, Produkt, Differenz) in einer eigenen Farbe, im Schwarz-Weiß-Profil in Grautönen. |
+| `cols` | Ganzzahl | -- | ja | -- | Anzahl Spalten des Rasters. Der genaue Standardwert und ob eine fehlende Angabe automatisch aus verfügbarer Breite berechnet wird, hängt vom Blocktyp ab (siehe Tabelle: Spalte "Standard"). *Besonderheit bei `longdivision`:* Aufgaben je Zeile; ohne Angabe so viele, wie in die Druckbreite passen. |
+| `comma` | Enum | `gap`, `show` | ja | `show` | `gap` lässt das Komma im Ergebnis immer offen (ohne Rahmen), `show` zeigt es immer. |
+| `count` | Ganzzahl | -- | ja | `3` | Wie viele Ziffern `gaps=digits` je Aufgabe ausblendet. |
+| `gaps` | Enum | `all`, `digits`, `none`, `result`, `steps` | ja | `none` | Was im Arbeitsblatt fehlt: `result` das Ergebnis, `steps` die Zwischenrechnung, `all` beides (das Kästchenfeld ist dann für alle Aufgaben gleich groß), `digits` einzelne Ziffern aus Zwischenrechnung und Ergebnis (umrandet). Bei `steps`/`all` fehlen auch Striche, Farben, Pfeile und gedachte Nullen. |
+| `grid` | Bool | -- | ja | `True` | `false` lässt das Kästchenraster weg. |
+| `labels` | Enum | `letters`, `none`, `numbers` | ja | `none` | `numbers` beschriftet die Zeilen bzw. Aufgaben mit 1), 2) …, `letters` mit a), b) …, `none` gar nicht. |
+| `mode` | Enum | `solution`, `worksheet` | ja | -- | Blockweite Fassung, Nachfolger von `show`. In Arbeitsblatt und Klausur Sichtbarkeit: `worksheet` blendet den Block nur im Arbeitsblatt ein, `solution` nur in der Lösung; ohne `mode` **und** ohne `show` ist der Block in beiden Ausgaben sichtbar. In Präsentationen ist jeder Block sichtbar; dort wählt `mode` nur an Antwort- und Diagrammblöcken, ob ihre Lösungen eingetragen erscheinen (`solution`) oder leer bleiben (`worksheet`, Standard), und ist an allen anderen Blöcken wirkungslos (`OP004`). |
+| `places` | Ganzzahl | -- | ja | `3` | Höchstens so viele Nachkommastellen bei `result=decimal`; geht es dann nicht auf, endet das Ergebnis mit `…`. |
+| `result` | Enum | `decimal`, `remainder` | ja | `remainder` | `remainder` schreibt den Rest als `R 1`, `decimal` rechnet mit Komma weiter: grau gedachte Nullen im Dividenden, aus denen je eine Null heruntergeholt wird. |
+| `seed` | Ganzzahl | -- | ja | `0` | Andere Zahl, andere Auswahl der Ziffern bei `gaps=digits` (gleiche Zahl, gleiche Auswahl). |
+| `show` | Enum | `both`, `solution`, `worksheet` | ja | `both` | Steuert die Sichtbarkeit des Blocks: `worksheet` (nur Arbeitsblatt), `solution` (nur Lösung) oder `both` (Standard, in beiden Ausgaben sichtbar). **Veraltet:** Neue Dokumente sollten stattdessen `mode=worksheet|solution` verwenden (`show` löst dafür die Warnung `OP003` aus, bleibt aber weiterhin funktionsfähig). |
+| `width` | CSS-Länge | -- | ja | `100%` | Breite des Blocks als CSS-Länge (`70%`, `12cm`, ...); Standard ist die volle Zeilenbreite. |
+
+**Beispiel** (identisch mit dem Menü "Einfügen" (Alt+I) im Editor):
+
+```markdown
+:::longdivision result=decimal gaps=digits
+433 : 4
+% 756 : 8
+:::
+```
+
 ### `matching`
 
 Zuordnungs-Antwortfeld (YAML-only) mit zwei Seiten (`left`/`right` oder `top`/`bottom`, je nach `layout`/`orientation`) und den Verbindungen in `matches`. `worksheet_matches` zeigt optional Beispielverbindungen bereits im Arbeitsblatt. `height_mode=content|uniform`, `lane_align` und `show_guides` steuern das Layout; ein Seiten-Verhältnis von genau einem Element (1↔N) löst die Warnung `MA001` aus. Ein Eintrag mit `~ ` davor (`"~ Einhorn"`) ist ein Ablenker ohne Partner: Er erscheint ohne `~`, und die Warnung `AN029` entfällt; steht er doch in einer Verbindung, ist das ein Fehler (`AN057`).
@@ -1151,7 +1182,7 @@ Stellenwerttafel wie im Schulbuch: dicker Strich nach den Einern, Komma hinter j
 | `fraction_gap` | Bool | -- | ja | `False` | `true` lässt die ganze Bruchspalte im Arbeitsblatt offen (Tafel gegeben, Bruch gesucht). |
 | `fraction_reduced` | Bool | -- | ja | `False` | `true` nimmt im Nenner die kleinstmögliche Zehnerpotenz (2,20 als 22/10 statt 220/100). |
 | `from` | Text | -- | nein | -- | Erste (größte) Spalte, z. B. `Z`; ohne Angabe passend zu den Zahlen. |
-| `labels` | Enum | `letters`, `none`, `numbers` | ja | `none` | `numbers` beschriftet die Zeilen mit 1), 2) …, `letters` mit a), b) … |
+| `labels` | Enum | `letters`, `none`, `numbers` | ja | `none` | `numbers` beschriftet die Zeilen bzw. Aufgaben mit 1), 2) …, `letters` mit a), b) …, `none` gar nicht. |
 | `mode` | Enum | `solution`, `worksheet` | ja | -- | Blockweite Fassung, Nachfolger von `show`. In Arbeitsblatt und Klausur Sichtbarkeit: `worksheet` blendet den Block nur im Arbeitsblatt ein, `solution` nur in der Lösung; ohne `mode` **und** ohne `show` ist der Block in beiden Ausgaben sichtbar. In Präsentationen ist jeder Block sichtbar; dort wählt `mode` nur an Antwort- und Diagrammblöcken, ob ihre Lösungen eingetragen erscheinen (`solution`) oder leer bleiben (`worksheet`, Standard), und ist an allen anderen Blöcken wirkungslos (`OP004`). |
 | `rows` | Ganzzahl | -- | ja | -- | Anzahl Zeilen des Rasters/der Linien. Der genaue Standardwert und ob eine fehlende Angabe automatisch berechnet wird, hängt vom Blocktyp ab (siehe Tabelle: Spalte "Standard"). *Besonderheit bei `placevalue`:* Mindestzahl an Zeilen; fehlende bleiben leer. Mit `from`/`to` ohne Inhalt eine leere Vorlage. |
 | `show` | Enum | `both`, `solution`, `worksheet` | ja | `both` | Steuert die Sichtbarkeit des Blocks: `worksheet` (nur Arbeitsblatt), `solution` (nur Lösung) oder `both` (Standard, in beiden Ausgaben sichtbar). **Veraltet:** Neue Dokumente sollten stattdessen `mode=worksheet|solution` verwenden (`show` löst dafür die Warnung `OP003` aus, bleibt aber weiterhin funktionsfähig). |

@@ -204,7 +204,7 @@ class Canvas:
         else:
             self.polygon([left, tip, right], "diagram-shape")
 
-    def label(self, content, cx, cy, width, height=LINE_HEIGHT, align: str = "center", wrap: bool = False, weight: str = "", anchor: str = "", rotate: float = 0.0) -> None:
+    def label(self, content, cx, cy, width, height=LINE_HEIGHT, align: str = "center", wrap: bool = False, weight: str = "", anchor: str = "", rotate: float = 0.0, css: str = "") -> None:
         """Beschriftung als `foreignObject`, zentriert um `(cx, cy)`.
 
         Args:
@@ -220,6 +220,7 @@ class Canvas:
                 Beschriftungen auf gleicher Höhe beginnen, auch wenn das Feld höher ist als nötig.
             rotate: Drehung in Grad um `(cx, cy)` im Uhrzeigersinn, etwa damit Text zum Rand hin
                 lesbar ist (Placemat); `width`/`height` gelten vor der Drehung.
+            css: Zusätzliche Klassen des Felds, etwa `written-ghost` für grau gesetzte Ziffern.
         """
         cell = content if isinstance(content, Cell) else plain_cell(str(content))
         html, has_gap = render_cell(cell, self.include_solutions)
@@ -235,6 +236,8 @@ class Canvas:
             classes.append(f"diagram-anchor-{anchor}")
         if has_gap:
             classes.append("diagram-gap")
+        if css:
+            classes.append(css)
         turn = f"<g transform='rotate({_attr(rotate)} {_attr(cx)} {_attr(cy)})'>" if rotate else ""
         self.parts.append(
             f"{turn}<foreignObject x='{_attr(cx - width / 2)}' y='{_attr(cy - height / 2)}' width='{_attr(width)}' height='{_attr(height)}'>"

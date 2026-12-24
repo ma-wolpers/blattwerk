@@ -32,6 +32,30 @@ LABEL_STYLES = ("none", "numbers", "letters")
 NUMBERWALL_OPERATIONS = ("plus", "mal")
 """Rechenarten der Zahlenmauer (`op`), Standard zuerst; `diagram_numberwall` liest sie von hier."""
 
+WRITTEN_GAP_MODES = ("none", "result", "steps", "all", "digits")
+"""Werte von `gaps` der schriftlichen Rechenblöcke (`diagram_written_gaps`)."""
+WRITTEN_COMMA_MODES = ("show", "gap")
+"""Werte von `comma`: Komma im Ergebnis immer sichtbar oder immer offen."""
+LONGDIVISION_RESULT_MODES = ("remainder", "decimal")
+"""Werte von `result` bei `longdivision`: Rest stehen lassen oder mit Komma weiterrechnen."""
+WRITTEN_DEFAULT_COUNT = 3
+"""Standard von `count`: so viele Ziffern blendet `gaps=digits` je Aufgabe aus."""
+LONGDIVISION_DEFAULT_PLACES = 3
+"""Standard von `places`: höchstens so viele Nachkommastellen bei `result=decimal`."""
+
+WRITTEN_CALC_OPTIONS = (
+    BlockOptionSpec("gaps", "enum", frozenset(WRITTEN_GAP_MODES), True, "none"),
+    BlockOptionSpec("comma", "enum", frozenset(WRITTEN_COMMA_MODES), True, "show"),
+    BlockOptionSpec("count", "integer", None, False, WRITTEN_DEFAULT_COUNT),
+    BlockOptionSpec("seed", "integer", None, False, 0),
+    BlockOptionSpec("colors", "boolean", None, False, False),
+    BlockOptionSpec("arrows", "boolean", None, False, False),
+    BlockOptionSpec("grid", "boolean", None, False, True),
+    BlockOptionSpec("labels", "enum", frozenset(LABEL_STYLES), True, "none"),
+    BlockOptionSpec("cols", "integer", None, False, MISSING),
+)
+"""Gemeinsame Optionen der schriftlichen Rechenblöcke (`diagram_written_render`)."""
+
 _STRUCTOGRAM_KEYWORDS = ("wenn", "sonst", "auswahl", "fall", "solange", "für", "wiederhole", "bis", "rückgabe", "eingabe")
 
 METHODS_FAMILY = "Methoden/Vorlagen"
@@ -348,6 +372,18 @@ DIAGRAM_BLOCKS: tuple[DiagramBlockSpec, ...] = (
         empty_code="ZM001",
         options=(BlockOptionSpec("op", "enum", frozenset(NUMBERWALL_OPERATIONS), True, "plus"),),
         keywords=("rechenmauer", "zahlenmauer", "addieren"),
+    ),
+    DiagramBlockSpec(
+        name="longdivision",
+        title="Schriftliche Division",
+        module="diagram_longdivision",
+        snippet=":::longdivision result=decimal gaps=digits\n433 : 4\n% 756 : 8[[CURSOR]]\n:::\n",
+        empty_code="LD001",
+        options=(
+            *WRITTEN_CALC_OPTIONS,
+            BlockOptionSpec("result", "enum", frozenset(LONGDIVISION_RESULT_MODES), True, "remainder"),
+            BlockOptionSpec("places", "integer", None, False, LONGDIVISION_DEFAULT_PLACES),
+        ),
     ),
     DiagramBlockSpec(
         name="memorydiagram",

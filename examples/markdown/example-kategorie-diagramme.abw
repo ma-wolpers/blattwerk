@@ -484,6 +484,23 @@ Wie im Schulbuch, mit Zeilen a) b) c), einer Lücke und der Bruchspalte. Darunte
 
 --
 
+## Schriftliche Division `:::longdivision`
+
+Mit Rest, Farben, Pfeilen und einer Lücke in der Aufgabe (geprüftes Ergebnis). Darunter mit Komma, einzelnen Ziffernlücken und offenem Komma; die letzte Aufgabe steht erst in der Lösung.
+
+:::longdivision colors=true arrows=true labels=letters
+4%{3}3 : 4 = 108 R 1
+1248 : 6
+:::
+
+:::longdivision result=decimal gaps=digits count=4 comma=gap labels=letters
+27 : 4
+46 : 5
+% 3 : 8
+:::
+
+--
+
 ## Venn-Diagramm `:::venn`
 
 Zwei Mengen mit einer Lücke:

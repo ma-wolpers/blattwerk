@@ -235,12 +235,40 @@ DIAGRAM_PROSE_SECTIONS: dict[str, str] = {
         "Schwarz-Weiß-Profil alles Grau)."
     ),
     "block:placevalue.comma": ("`false` lässt das Komma in leeren Einerzellen weg (sonst vorgedruckt)."),
-    "block:placevalue.labels": ("`numbers` beschriftet die Zeilen mit 1), 2) …, `letters` mit a), b) …"),
     "block:placevalue.fraction": (
         "Zusatzspalte mit dem Wert als Bruch mit Nenner 10, 100, 1000 …: `mixed` gemischt (2,02 als 2 2/100), "
         "`improper` als ein Bruch (202/100). Hat die Zeile eine Lücke, ist auch der Bruch offen."
     ),
     "block:placevalue.fraction_gap": ("`true` lässt die ganze Bruchspalte im Arbeitsblatt offen (Tafel gegeben, Bruch gesucht)."),
+    "block:longdivision": (
+        "Schriftliche Division im Rechenkästchen-Raster (ein Kästchen = 5 mm): eine Zeile pro Aufgabe, "
+        "`433 : 4` (auch `/` oder `÷`). Blattwerk rechnet das ganze Schema selbst: Start mit der kürzesten "
+        "Ziffernfolge, in die der Divisor passt, Produkte mit Minus, Differenzen, heruntergeholte Ziffern, "
+        "Zwischennullen. Der Dividend darf ein Komma haben, der Divisor nicht (Komma vorher verschieben). "
+        "`= 108 R 1` hinter der Aufgabe wird geprüft. Einzelne Ziffern der Aufgabe als Lücke mit `%{…}` "
+        "(`4%{3}2 : 4`), `%` am Zeilenanfang zeigt die ganze Rechnung erst in der Lösung. Die Schreibweise "
+        "bleibt auch bei `Sprache: pt-BR` deutsch."
+    ),
+    "block:longdivision.result": (
+        "`remainder` schreibt den Rest als `R 1`, `decimal` rechnet mit Komma weiter: grau gedachte Nullen im "
+        "Dividenden, aus denen je eine Null heruntergeholt wird."
+    ),
+    "block:longdivision.places": ("Höchstens so viele Nachkommastellen bei `result=decimal`; geht es dann nicht auf, endet das Ergebnis mit `…`."),
+    "block:longdivision.gaps": (
+        "Was im Arbeitsblatt fehlt: `result` das Ergebnis, `steps` die Zwischenrechnung, `all` beides (das "
+        "Kästchenfeld ist dann für alle Aufgaben gleich groß), `digits` einzelne Ziffern aus Zwischenrechnung "
+        "und Ergebnis (umrandet). Bei `steps`/`all` fehlen auch Striche, Farben, Pfeile und gedachte Nullen."
+    ),
+    "block:longdivision.comma": ("`gap` lässt das Komma im Ergebnis immer offen (ohne Rahmen), `show` zeigt es immer."),
+    "block:longdivision.count": ("Wie viele Ziffern `gaps=digits` je Aufgabe ausblendet."),
+    "block:longdivision.seed": ("Andere Zahl, andere Auswahl der Ziffern bei `gaps=digits` (gleiche Zahl, gleiche Auswahl)."),
+    "block:longdivision.colors": (
+        "`true` tönt jede Runde (Ergebnisziffer, Produkt, Differenz) in einer eigenen Farbe, im "
+        "Schwarz-Weiß-Profil in Grautönen."
+    ),
+    "block:longdivision.arrows": ("`true` zeichnet beim Herunterholen einen Pfeil von der Ziffer zu ihrem neuen Platz."),
+    "block:longdivision.grid": ("`false` lässt das Kästchenraster weg."),
+    "block:longdivision.cols": ("Aufgaben je Zeile; ohne Angabe so viele, wie in die Druckbreite passen."),
     "block:placevalue.fraction_reduced": (
         "`true` nimmt im Nenner die kleinstmögliche Zehnerpotenz (2,20 als 22/10 statt 220/100)."
     ),
