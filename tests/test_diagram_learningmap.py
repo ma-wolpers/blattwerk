@@ -26,15 +26,15 @@ def test_branches_attach_to_previous_station():
 
 @pytest.mark.parametrize("content", ["  Abzweig zuerst\nA", "A\n  A1\n    zu tief"])
 def test_bad_indentation_is_lm002(content):
-    """Abzweig ohne Station davor oder zu tief eingerückt ergibt `LM002`."""
-    assert "LM002" in _codes(content)
+    """Abzweig ohne Station davor oder zu tief eingerückt ergibt `LK002`."""
+    assert "LK002" in _codes(content)
 
 
 def test_limits():
-    """Leer `LM001`, zu viele Themen `LM003`, ungültiges `per_row` `LM004`."""
-    assert "LM001" in _codes("")
-    assert "LM003" in _codes("\n".join(f"T{index}" for index in range(25)))
-    assert "LM004" in _codes("A\nB", "per_row=9")
+    """Leer `LK001`, zu viele Themen `LK003`, ungültiges `per_row` `LK004`."""
+    assert "LK001" in _codes("")
+    assert "LK003" in _codes("\n".join(f"T{index}" for index in range(25)))
+    assert "LK004" in _codes("A\nB", "per_row=9")
 
 
 def test_snake_layout_reverses_every_second_row():

@@ -757,3 +757,16 @@ Eine Mauer zum Addieren, eine zum Multiplizieren; `?` rechnet Blattwerk für die
 ?
 2 %{6}
 :::
+
+## Körpernetze/Schrägbilder `:::solid`
+
+Maßstabsgetreu (1 Einheit = 1 cm): Quader als Netz und Schrägbild, ein Prisma mit Maßen zum Nachmessen, ein Zylinder nur als Netz:
+
+:::solid
+quader 3 x 1,5 x 2
+% prisma dreieck 3 4 5 h=3
+:::
+
+:::solid view=net scale=0.8cm
+zylinder r=1,5 h=4
+:::
