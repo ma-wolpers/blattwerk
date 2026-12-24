@@ -11,11 +11,10 @@ from __future__ import annotations
 from dataclasses import dataclass
 
 from .diagram_svg import DATA_TONES, LINE_HEIGHT, Canvas, balanced_lines, text_width
-from .diagram_text import Cell, ParseIssue, iter_source_lines, make_cell, option_choice
+from .diagram_text import Cell, ParseIssue, iter_source_lines, catalog_choice, make_cell
 
 MAX_LEVELS = 10
 """Mehr Ebenen ergeben zu flache Bänder."""
-SHAPES = ("pyramid", "stairs")
 _PAD = 12.0
 _MARGIN = 10.0
 _LINE_LIMIT = 150.0
@@ -107,7 +106,7 @@ def render(options, content, include_solutions=False) -> str:
     options = options or {}
     canvas = Canvas(include_solutions)
     band = _band_height(levels)
-    if option_choice(options, "shape", SHAPES, "pyramid") == "stairs":
+    if catalog_choice(options, "pyramid", "shape") == "stairs":
         width, height = _draw_stairs(canvas, levels, band)
     else:
         width, height = _draw_pyramid(canvas, levels, band)

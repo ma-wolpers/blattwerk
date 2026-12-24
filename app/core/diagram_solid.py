@@ -37,9 +37,8 @@ from .diagram_solid_geometry import (
     prism_oblique,
 )
 from .diagram_svg import Canvas
-from .diagram_text import ParseIssue, iter_source_lines, make_cell, option_choice
+from .diagram_text import ParseIssue, iter_source_lines, catalog_choice, make_cell
 
-VIEWS = ("both", "net", "oblique")
 PX_PER_CM = 96 / 2.54
 """CSS-Pixel je Zentimeter; im Druck sind CSS-Pixel absolute Längen."""
 PAGE_CM = 17.0
@@ -100,7 +99,7 @@ def _cells(solid: Solid, unit: str) -> list:
 
 def drawings(options, solids: list[Solid]) -> list[Drawing]:
     """Alle Zeichnungen in Reihenfolge (je Körper Netz, dann Schrägbild)."""
-    view = option_choice(options, "view", VIEWS, "both")
+    view = catalog_choice(options, "solid", "view")
     unit_px = _unit_px(options)
     unit = str((options or {}).get("unit") or "cm").strip()
     result: list[Drawing] = []

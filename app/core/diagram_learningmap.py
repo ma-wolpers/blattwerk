@@ -39,8 +39,8 @@ class Station:
 def parse(content) -> tuple[list[Station], list[ParseIssue]]:
     """Stationen und Abzweige aus der Einrückung (Grundlinie: die kleinste im Block).
 
-    `LM002` (Fehler): Abzweig vor der ersten Station oder tiefer als eine Ebene.
-    `LM003` (Fehler): mehr als `MAX_STATIONS` Kreise insgesamt.
+    `LK002` (Fehler): Abzweig vor der ersten Station oder tiefer als eine Ebene.
+    `LK003` (Fehler): mehr als `MAX_STATIONS` Kreise insgesamt.
     """
     stations: list[Station] = []
     issues: list[ParseIssue] = []
@@ -50,14 +50,14 @@ def parse(content) -> tuple[list[Station], list[ParseIssue]]:
     total = 0
     for source in sources:
         if total == MAX_STATIONS:
-            issues.append(ParseIssue("LM003", "error", source.number, f"Höchstens {MAX_STATIONS} Themen passen auf eine Lernlandkarte."))
+            issues.append(ParseIssue("LK003", "error", source.number, f"Höchstens {MAX_STATIONS} Themen passen auf eine Lernlandkarte."))
             break
         cell = make_cell(source.text, source.show)
         if source.width <= base:
             stations.append(Station(cell))
             branch_width = None
         elif not stations or (branch_width is not None and source.width != branch_width):
-            issues.append(ParseIssue("LM002", "error", source.number, "Ein Abzweig gehört eine Ebene unter ein Thema; tiefer eingerückt geht nicht."))
+            issues.append(ParseIssue("LK002", "error", source.number, "Ein Abzweig gehört eine Ebene unter ein Thema; tiefer eingerückt geht nicht."))
             continue
         else:
             branch_width = source.width
@@ -79,9 +79,9 @@ def _per_row(options) -> int | None:
 
 
 def check(collect, options, _model) -> None:
-    """`LM004` (Fehler), wenn `per_row` nicht zwischen 2 und 6 liegt."""
+    """`LK004` (Fehler), wenn `per_row` nicht zwischen 2 und 6 liegt."""
     if _per_row(options) is None:
-        collect.add("LM004", f"`per_row` muss eine Zahl von {MIN_PER_ROW} bis {MAX_PER_ROW} sein.", anchor="LM004")
+        collect.add("LK004", f"`per_row` muss eine Zahl von {MIN_PER_ROW} bis {MAX_PER_ROW} sein.", anchor="LK004")
 
 
 def _layout(stations: list[Station], per_row: int) -> tuple[list[tuple[float, float]], float]:

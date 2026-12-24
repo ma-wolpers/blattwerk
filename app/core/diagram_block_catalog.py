@@ -484,7 +484,7 @@ DIAGRAM_BLOCKS: tuple[DiagramBlockSpec, ...] = (
         title="Lernlandkarte",
         module="diagram_learningmap",
         snippet=":::learningmap per_row=4\nZahlen ordnen\nAddieren\n  Knobelaufgaben\nSubtrahieren\nTest[[CURSOR]]\n:::\n",
-        empty_code="LM001",
+        empty_code="LK001",
         options=(BlockOptionSpec("per_row", "integer", None, False, 4),),
         family=METHODS_FAMILY,
     ),

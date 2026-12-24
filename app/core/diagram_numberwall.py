@@ -15,9 +15,8 @@ from __future__ import annotations
 import re
 
 from .computed_cells import CellToken, Constraint, SolveResult, cell_text, parse_cell_token, solve
-from .diagram_block_catalog import NUMBERWALL_OPERATIONS as OPERATIONS
 from .diagram_svg import Canvas, text_width
-from .diagram_text import ParseIssue, iter_source_lines, make_cell, option_choice
+from .diagram_text import ParseIssue, iter_source_lines, catalog_choice, make_cell
 
 MAX_ROWS = 8
 _SPLIT = re.compile(r"[|\s]+")
@@ -51,7 +50,7 @@ def parse(content) -> tuple[Wall, list[ParseIssue]]:
 
 def solve_wall(options, wall: Wall) -> SolveResult:
     """Löst die Mauer: Stein (r, c) = Stein (r+1, c) ∘ Stein (r+1, c+1)."""
-    op = "product" if option_choice(options, "op", OPERATIONS, "plus") == "mal" else "sum"
+    op = "product" if catalog_choice(options, "numberwall", "op") == "mal" else "sum"
     constraints = [Constraint((r, c), ((r + 1, c), (r + 1, c + 1)), op) for r in range(len(wall) - 1) for c in range(r + 1)]
     cells = {(r, c): token for r, row in enumerate(wall) for c, token in enumerate(row)}
     known = {key: token.value for key, token in cells.items() if token.value is not None}
@@ -65,7 +64,7 @@ def _name(key) -> str:
 def check(collect, options, wall: Wall) -> None:
     """Widersprüche (`ZM004`, Fehler) und nicht eindeutige Steine (`ZM005`, Warnung)."""
     result = solve_wall(options, wall)
-    sign = "·" if option_choice(options, "op", OPERATIONS, "plus") == "mal" else "+"
+    sign = "·" if catalog_choice(options, "numberwall", "op") == "mal" else "+"
     for constraint in result.contradictions:
         below = f" {sign} ".join(_name(key) for key in constraint.terms)
         collect.add("ZM004", f"Die Mauer geht nicht auf: {below} ergibt nicht {_name(constraint.target)}.", "error", f"ZM004:{constraint.target}")

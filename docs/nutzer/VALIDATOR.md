@@ -210,7 +210,7 @@ Subprozess siehe `tests/test_blatt_diagnostics_cli.py` (Validator) sowie
 - `PM002` (`placemat`): `students` nicht zwischen 2 und 6 (Fehler). Ein Block ohne Inhalt ist die leere Vorlage.
 - `FT001`-`FT004` (`feedbacktarget`): `FT001` leerer Block (Warnung); `FT002` mehr als 12 Kriterien, `FT003` `steps` nicht zwischen 2 und 10 oder `levels` passt nicht dazu (Fehler); `FT004` nur ein Kriterium (Warnung).
 - `LL001`-`LL002` (`learningladder`): `LL001` leerer Block (Warnung); `LL002` mehr als 10 Stufen (Fehler). Verweise `-> id` prüfen `TR001`/`TR002` wie bei `selfcheck`.
-- `LM001`-`LM004` (`learningmap`): `LM001` leerer Block (Warnung); `LM002` Abzweig vor dem ersten Thema oder tiefer als eine Ebene eingerückt, `LM003` mehr als 24 Themen, `LM004` `per_row` nicht zwischen 2 und 6 (Fehler).
+- `LK001`-`LK004` (`learningmap`): `LK001` leerer Block (Warnung); `LK002` Abzweig vor dem ersten Thema oder tiefer als eine Ebene eingerückt, `LK003` mehr als 24 Themen, `LK004` `per_row` nicht zwischen 2 und 6 (Fehler).
 - `CM001`-`CM004` (`conceptmap`): `CM001` leerer Block (Warnung); `CM002` Zeile passt nicht zur Syntax (Fehler); `CM003` Verbindung ohne Beschriftung, `CM004` Verbindung doppelt (Warnungen).
 - `CL001`-`CL004` (`causalloop`): `CL001` leerer Block (Warnung); `CL002` Zeile ohne Wirkung `A -> B: …`, `CL003` Zeichen fehlt oder ist nicht `+`/`-` (Fehler); `CL004` Wirkung doppelt (Warnung).
 - `HI001`-`HI003` (`hierarchy`): `HI001` leerer Block (Warnung); `HI002` eingerückte Zeile ohne Kasten darüber, `HI003` mehr als eine Zeile ganz links (Fehler).
