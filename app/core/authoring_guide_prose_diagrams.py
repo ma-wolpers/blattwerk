@@ -72,6 +72,13 @@ DIAGRAM_PROSE_SECTIONS: dict[str, str] = {
         "`id=`; Blattwerk setzt deren Nummern ein, sie bleiben beim Umsortieren richtig."
     ),
     "block:learningladder.goal": ("Ziel über der obersten Stufe, z. B. `goal=\"Ich kann Brüche addieren.\"`."),
+    "block:learningmap": (
+        "Lernlandkarte: eine Zeile je Thema in der Reihenfolge der Einheit. Die Themen liegen als Stationen auf "
+        "einem Weg, der Zeile für Zeile schlangenförmig läuft; jede Station ist ein Kreis zum Abhaken, die letzte "
+        "ist als Ziel doppelt umrandet. Eine eingerückte Zeile ist ein Abzweig (Zusatz- oder Wahlthema) unter der "
+        "Station davor. `%` macht ein Thema zur Lücke."
+    ),
+    "block:learningmap.per_row": ("Stationen nebeneinander, 2 bis 6."),
     "block:chart": (
         "Statistikdiagramme aus kurzen Datenzeilen. `%` am Zeilenanfang lässt einen Wert im Arbeitsblatt "
         "weg. Beim Boxplot sind die Quartile die Mediane der unteren und oberen Hälfte ohne den Median, "

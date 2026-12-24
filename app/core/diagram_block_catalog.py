@@ -374,6 +374,15 @@ DIAGRAM_BLOCKS: tuple[DiagramBlockSpec, ...] = (
         options=(BlockOptionSpec("goal", "text", None, False, MISSING),),
         family=METHODS_FAMILY,
     ),
+    DiagramBlockSpec(
+        name="learningmap",
+        title="Lernlandkarte",
+        module="diagram_learningmap",
+        snippet=":::learningmap per_row=4\nZahlen ordnen\nAddieren\n  Knobelaufgaben\nSubtrahieren\nTest[[CURSOR]]\n:::\n",
+        empty_code="LM001",
+        options=(BlockOptionSpec("per_row", "integer", None, False, 4),),
+        family=METHODS_FAMILY,
+    ),
 )
 
 DIAGRAM_BLOCKS_BY_NAME = {spec.name: spec for spec in DIAGRAM_BLOCKS}

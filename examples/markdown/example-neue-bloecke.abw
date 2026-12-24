@@ -163,3 +163,20 @@ Erweitere $\frac{2}{3}$ auf Zwölftel.
 :::task id=addieren
 Berechne $\frac{1}{2} + \frac{1}{3}$.
 :::
+
+--
+
+## Lernlandkarte `:::learningmap`
+
+Sechs Themen mit zwei Abzweigen, eines als Lücke:
+
+:::learningmap
+Zahlen bis 1000
+Addieren
+  Rechentricks
+Subtrahieren
+% Schriftlich rechnen
+  Knobelaufgaben
+Sachaufgaben
+Test
+:::
