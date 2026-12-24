@@ -15,6 +15,7 @@ Konvention) statt hier -- Details dort.
 
 from __future__ import annotations
 
+from .answer_line_markers import marker_show_mode, show_mode_visible
 from .answer_special_shared import _safe_float, parse_svg_color, parse_svg_thickness
 from .blatt_validator_constants import KNOWN_GRID_LINE_STYLES
 
@@ -106,39 +107,6 @@ def _entry_coordinates(item, section, coord_system):
     return x, y
 
 
-def _normalize_show_mode(show_value):
-    """Normalisiert Marker-Sichtbarkeit (`§`/`%`/`&`) auf `worksheet|solution|both`.
-
-    Ein nicht erkannter Wert liefert `"invalid"` statt eines Fehlers —
-    die eigentliche Diagnose für ungültige `show`-Werte übernimmt der
-    Validator (`AN007`); diese Funktion muss beim Rendern robust bleiben,
-    auch wenn ein Dokument (noch) nicht valide ist.
-    """
-    normalized = str(show_value or "&").strip()
-    if normalized == "§":
-        return "worksheet"
-    if normalized == "%":
-        return "solution"
-    if normalized == "&":
-        return "both"
-    return "invalid"
-
-
-def _is_visible(show_value, include_solutions):
-    """Wertet Marker-basierte Sichtbarkeit (`§`, `%`, `&`) für den aktuellen Renderlauf aus."""
-    if show_value in {"worksheet", "solution", "both", "invalid"}:
-        normalized = show_value
-    else:
-        normalized = _normalize_show_mode(show_value)
-    if normalized == "worksheet":
-        return not include_solutions
-    if normalized == "solution":
-        return include_solutions
-    if normalized == "both":
-        return True
-    return False
-
-
 def _parse_points(raw_points, coord_system, include_solutions):
     """Parst `points`-Einträge zu Grid-Tupeln `(x, y, label, color, thickness, mode)`.
 
@@ -157,8 +125,8 @@ def _parse_points(raw_points, coord_system, include_solutions):
     for item in raw_points:
         if not isinstance(item, dict):
             continue
-        mode = _normalize_show_mode(item.get("show"))
-        if not _is_visible(mode, include_solutions):
+        mode = marker_show_mode(item.get("show"))
+        if not show_mode_visible(mode, include_solutions):
             continue
 
         coordinates = _entry_coordinates(item, "points", coord_system)
@@ -190,8 +158,8 @@ def _parse_sequence(raw_sequence, coord_system, include_solutions):
     for item in raw_sequence:
         if not isinstance(item, dict):
             continue
-        mode = _normalize_show_mode(item.get("show"))
-        if not _is_visible(mode, include_solutions):
+        mode = marker_show_mode(item.get("show"))
+        if not show_mode_visible(mode, include_solutions):
             continue
         coordinates = _entry_coordinates(item, "sequence", coord_system)
         if coordinates is None:
@@ -222,8 +190,8 @@ def _parse_pairs(raw_pairs, coord_system, include_solutions):
     for item in raw_pairs:
         if not isinstance(item, dict):
             continue
-        mode = _normalize_show_mode(item.get("show"))
-        if not _is_visible(mode, include_solutions):
+        mode = marker_show_mode(item.get("show"))
+        if not show_mode_visible(mode, include_solutions):
             continue
         x1 = _safe_float(item.get("x1"))
         y1 = _safe_float(item.get("y1"))
@@ -255,8 +223,8 @@ def _parse_functions(raw_functions, axis_enabled, include_solutions):
     for item in raw_functions:
         if not isinstance(item, dict):
             continue
-        mode = _normalize_show_mode(item.get("show"))
-        if not _is_visible(mode, include_solutions):
+        mode = marker_show_mode(item.get("show"))
+        if not show_mode_visible(mode, include_solutions):
             continue
 
         expr = str(item.get("expr", "")).strip()

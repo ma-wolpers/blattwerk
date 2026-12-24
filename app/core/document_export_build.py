@@ -17,6 +17,7 @@ from .block_computation_cache import BlockComputationCache
 from .help_cards_appendix import HELP_APPENDIX_NONE
 from .build_requests import WorksheetBuildRequest, build_worksheet_from_request
 from .document_preview_build import build_preview_images_for_document
+from .kurzentwurf_build_diagnostics import kurzentwurf_error_summary, to_build_diagnostic
 from .kurzentwurf_settings import resolve_kurzentwurf_runtime_options
 from .document_type_registry import (
     PIPELINE_KURZENTWURF,
@@ -242,10 +243,10 @@ def _export_kurzentwurf_pdf(
     # Ein Fehler (ValueError) im Block verhindert den Publish; das Ziel bleibt unberuehrt.
     with staged_export(target_path, target_policy) as staged:
         success, inspection = export_pdf_from_source(source, staged.work_path, **runtime_options)
-        diagnostics = [_to_build_diagnostic(diag) for diag in inspection.diagnostics]
+        diagnostics = [to_build_diagnostic(diag) for diag in inspection.diagnostics]
         _extend_diagnostics(diagnostics_out, diagnostics)
         if not success:
-            raise ValueError(_format_kurzentwurf_export_error(diagnostics, "PDF"))
+            raise ValueError(kurzentwurf_error_summary(diagnostics, "Kurzentwurf konnte nicht als PDF exportiert werden"))
     return staged.published_path
 
 
@@ -265,10 +266,10 @@ def _export_kurzentwurf_html(
     source = input_path.read_text(encoding="utf-8")
     runtime_options = resolve_kurzentwurf_runtime_options(kurzentwurf_options)
     html, inspection = render_html_from_source(source, **runtime_options)
-    diagnostics = [_to_build_diagnostic(diag) for diag in inspection.diagnostics]
+    diagnostics = [to_build_diagnostic(diag) for diag in inspection.diagnostics]
     _extend_diagnostics(diagnostics_out, diagnostics)
     if html is None:
-        raise ValueError(_format_kurzentwurf_export_error(diagnostics, "HTML"))
+        raise ValueError(kurzentwurf_error_summary(diagnostics, "Kurzentwurf konnte nicht als HTML exportiert werden"))
     target_path.write_text(html, encoding="utf-8")
     return target_path
 
@@ -314,26 +315,3 @@ def _extend_diagnostics(target: list[BuildDiagnostic] | None, diagnostics: list[
     if target is None or not diagnostics:
         return
     target.extend(diagnostics)
-
-
-def _to_build_diagnostic(diagnostic) -> BuildDiagnostic:
-    line_number = getattr(diagnostic, "line", None)
-    return BuildDiagnostic(
-        code=str(getattr(diagnostic, "code", "KZF000") or "KZF000"),
-        message=str(getattr(diagnostic, "message", "Kurzentwurf-Fehler") or "Kurzentwurf-Fehler"),
-        severity=str(getattr(diagnostic, "severity", "warning") or "warning"),
-        line_number=int(line_number) if isinstance(line_number, int) else None,
-    )
-
-
-def _format_kurzentwurf_export_error(diagnostics: list[BuildDiagnostic], export_kind: str) -> str:
-    if not diagnostics:
-        return f"Kurzentwurf konnte nicht als {export_kind} exportiert werden."
-
-    error_diagnostics = [diag for diag in diagnostics if str(diag.severity or "").lower() == "error"]
-    relevant = error_diagnostics or diagnostics
-    lines = []
-    for diagnostic in relevant[:5]:
-        location = f" Zeile {diagnostic.line_number}" if diagnostic.line_number is not None else ""
-        lines.append(f"- {diagnostic.code}{location}: {diagnostic.message}")
-    return f"Kurzentwurf konnte nicht als {export_kind} exportiert werden:\n\n" + "\n".join(lines)

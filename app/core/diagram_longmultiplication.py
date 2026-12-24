@@ -27,7 +27,7 @@ from fractions import Fraction
 
 from .diagram_text import option_flag
 from .diagram_written_model import MAX_DIGITS, Arrow, Glyph, Rule, Scheme, Task, given_marks, number_glyphs, parse_tasks, plain_number
-from .diagram_written_render import check_common, estimate_common, render_common
+from .diagram_written_render import check_common, estimate_block, render_block
 
 __all__ = ["build", "check", "estimate_weight", "parse", "render"]
 
@@ -98,9 +98,7 @@ def _builder(options):
 
 def render(options, content, include_solutions=False) -> str:
     """Rendert alle Multiplikationen des Blocks; nicht rechenbare Zeilen fallen weg."""
-    options = options or {}
-    tasks, _issues = parse(content)
-    return render_common("longmultiplication", options, tasks, [_builder(options)(task) for task in tasks], include_solutions)
+    return render_block("longmultiplication", options, content, include_solutions, parse, _builder)
 
 
 def check(collect, options, tasks) -> None:
@@ -117,6 +115,4 @@ def check(collect, options, tasks) -> None:
 
 def estimate_weight(options, content) -> float:
     """Layoutgewicht aus der Höhe aller Kästchenzeilen."""
-    options = options or {}
-    tasks, _issues = parse(content)
-    return estimate_common(options, [_builder(options)(task) for task in tasks])
+    return estimate_block(options, content, parse, _builder)

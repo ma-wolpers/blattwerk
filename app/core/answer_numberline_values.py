@@ -31,30 +31,3 @@ def _parse_numberline_positive_float(value, default):
     if parsed is None or parsed <= 0:
         return default
     return parsed
-
-
-def _is_visible(show_value, include_solutions):
-    """Evaluate marker-based visibility for numberline elements."""
-    if show_value in {"worksheet", "solution", "both", "invalid"}:
-        normalized = show_value
-    else:
-        normalized = _normalize_show_mode(show_value)
-    if normalized == "worksheet":
-        return not include_solutions
-    if normalized == "solution":
-        return include_solutions
-    if normalized == "both":
-        return True
-    return False
-
-
-def _normalize_show_mode(show_value):
-    """Normalize marker visibility to internal `worksheet|solution|both` mode."""
-    normalized = str(show_value or "&").strip()
-    if normalized == "§":
-        return "worksheet"
-    if normalized == "%":
-        return "solution"
-    if normalized == "&":
-        return "both"
-    return "invalid"

@@ -9,12 +9,27 @@ from __future__ import annotations
 from collections.abc import Callable
 from dataclasses import dataclass
 
-from .diagram_route import curve_points, edge_label_center
+from .diagram_route import curve_points, edge_label_center, ellipse_exit
 from .diagram_svg import LINE_HEIGHT, Canvas, text_width
 from .diagram_text import Cell
 
 Exit = Callable[[tuple[float, float]], tuple[float, float]]
 """Punkt auf dem Knotenrand in Richtung eines Zielpunkts."""
+
+
+def circle_exit(center: tuple[float, float], radius: float) -> Exit:
+    """Austrittsfunktion eines kreisförmigen Knotens (`graph`, `statediagram`).
+
+    Args:
+        center: Mittelpunkt des Kreises.
+        radius: Radius.
+
+    Example:
+        >>> circle_exit((0.0, 0.0), 10.0)((20.0, 0.0))
+        (10.0, 0.0)
+    """
+    cx, cy = center
+    return lambda toward: ellipse_exit(cx, cy, radius, radius, toward)
 
 
 @dataclass(frozen=True)

@@ -14,6 +14,7 @@ import re
 from dataclasses import dataclass
 from typing import Callable
 
+from .diagram_expression import TokenCursor
 from .diagram_svg import LINE_HEIGHT, Canvas, text_width
 from .diagram_text import ParseIssue, iter_source_lines, plain_cell
 
@@ -47,17 +48,8 @@ class Rule:
     expression: Node
 
 
-class _Reader:
+class _Reader(TokenCursor):
     """Rekursiver Abstieg über die Token einer Regel."""
-
-    def __init__(self, tokens: list[str]):
-        """Merkt sich die Token."""
-        self.tokens = tokens
-        self.pos = 0
-
-    def peek(self) -> str | None:
-        """Nächstes Token oder `None`."""
-        return self.tokens[self.pos] if self.pos < len(self.tokens) else None
 
     def alternatives(self) -> Node:
         """`a | b | c`."""

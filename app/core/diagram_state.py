@@ -21,8 +21,9 @@ from dataclasses import dataclass, field
 from html import escape
 
 from .diagram_edges import parse_edge_line
+from .diagram_graph_edges import circle_exit, draw_edge
 from .diagram_layout import layered_layout
-from .diagram_route import curve_points, edge_label_center, ellipse_exit
+from .diagram_route import edge_label_center
 from .diagram_svg import LINE_HEIGHT, Canvas, text_width
 from .diagram_text import Cell, ParseIssue, iter_source_lines, make_cell
 
@@ -295,23 +296,16 @@ def _draw_loop(canvas: Canvas, transition: Transition, cx: float, cy: float, rad
 
 
 def _draw_transition(canvas: Canvas, transition: Transition, centers, radii, bend: float) -> None:
-    """Gerade Kante oder Bogen (bei Hin- und Rückweg), Beschriftung neben der Mitte."""
-    ax, ay = centers[transition.source]
-    bx, by = centers[transition.target]
-    ra, rb = radii[transition.source], radii[transition.target]
-    if bend:
-        control, apex = curve_points((ax, ay), (bx, by), bend)
-        start = ellipse_exit(ax, ay, ra, ra, control)
-        end = ellipse_exit(bx, by, rb, rb, control)
-        canvas.path(f"M {start[0]:.1f} {start[1]:.1f} Q {control[0]:.1f} {control[1]:.1f} {end[0]:.1f} {end[1]:.1f}")
-        canvas.arrow(end, control, "solid")
-        middle = apex
-    else:
-        start = ellipse_exit(ax, ay, ra, ra, (bx, by))
-        end = ellipse_exit(bx, by, rb, rb, (ax, ay))
-        canvas.line(*start, *end)
-        canvas.arrow(end, start, "solid")
-        middle = ((start[0] + end[0]) / 2, (start[1] + end[1]) / 2)
+    """Gerade Kante oder Bogen (bei Hin- und Rückweg), Beschriftung neben der Mitte.
+
+    Die Kante selbst zeichnet `diagram_graph_edges.draw_edge` wie bei `graph`; eigen ist nur
+    die gestapelte Beschriftung (mehrere Eingaben untereinander), die beim Bogen seitlich
+    vom Scheitel steht.
+    """
+    source, target = centers[transition.source], centers[transition.target]
+    exits = (circle_exit(source, radii[transition.source]), circle_exit(target, radii[transition.target]))
+    drawn = draw_edge(canvas, (source, target), exits, directed=True, label=None, bend=bend)
+    start, end, middle = drawn.start, drawn.end, drawn.middle
     if not transition.labels:
         return
     width, height = _stack_size(transition.labels)

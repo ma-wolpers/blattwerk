@@ -12,7 +12,7 @@ from __future__ import annotations
 
 from decimal import Decimal
 
-from .blatt_validator_region import compute_block_region_id
+from .blatt_validator_region import block_diagnostic, compute_block_region_id
 from .blatt_validator_types import BuildDiagnostic
 from .exam_analysis import iter_scored_leaves, parse_afb
 from .exam_parts import PART_KIND_CHOICE, PART_SPLIT_BLOCKS, resolve_exam_parts
@@ -32,17 +32,13 @@ _PART_PROBLEMS = {
 """Meldung und Schwere je Strukturproblem; Fehler blockieren den Export (nie still „kein Split“)."""
 
 
-def _diag(code, message, blocks, index, severity="warning") -> BuildDiagnostic:
+def _part_region(blocks, index) -> str | None:
+    """Eigene Region je Teilblock (`PART_SPLIT_BLOCKS`), damit gleich aussehende
+    Teil-Trenner einzeln bestätigt werden; sonst die übliche Region (``None``)."""
     block_type, options, _content = blocks[index]
-    return BuildDiagnostic(
-        code=code,
-        message=message,
-        severity=severity,
-        block_index=index,
-        block_type=block_type,
-        region_id=compute_block_region_id(block_type, options) + f":{index}" if block_type in PART_SPLIT_BLOCKS else compute_block_region_id(block_type, options),
-        anchor=code,
-    )
+    if block_type not in PART_SPLIT_BLOCKS:
+        return None
+    return compute_block_region_id(block_type, options) + f":{index}"
 
 
 def validate_exam(blocks, document_type: str = "worksheet") -> list[BuildDiagnostic]:
@@ -51,7 +47,7 @@ def validate_exam(blocks, document_type: str = "worksheet") -> list[BuildDiagnos
     resolution = resolve_exam_parts(blocks, document_type)
     for problem in resolution.problems:
         severity, message = _PART_PROBLEMS[problem.code]
-        diagnostics.append(_diag(problem.code, message, blocks, problem.block_index, severity))
+        diagnostics.append(block_diagnostic(blocks, problem.block_index, problem.code, message, severity=severity, region_id=_part_region(blocks, problem.block_index)))
     if document_type != "exam":
         return diagnostics
 
@@ -61,23 +57,20 @@ def validate_exam(blocks, document_type: str = "worksheet") -> list[BuildDiagnos
         diagnostics.extend(_untitled_choice_parts(resolution.layout, blocks))
     for _unit, leaf, _reason in iter_scored_leaves(units):
         if leaf is not None and leaf.afb is None:
-            diagnostics.append(_diag("KL003", f"{leaf.label}: Anforderungsbereich fehlt (`afb=1|2|3`).", blocks, leaf.block_index))
+            diagnostics.append(block_diagnostic(blocks, leaf.block_index, "KL003", f"{leaf.label}: Anforderungsbereich fehlt (`afb=1|2|3`).", region_id=_part_region(blocks, leaf.block_index)))
     for unit in units:
         if unit.subtasks_pointed:
             continue
         for sub in unit.subtasks:
             if parse_afb(sub.options) is not None:
-                diagnostics.append(_diag(
-                    "KL006", f"Aufgabe {unit.number}{sub.letter or ''}: `afb` wirkt nicht, weil die Teilaufgaben keine eigenen Punkte haben.",
-                    blocks, sub.block_index,
-                ))
+                diagnostics.append(block_diagnostic(blocks, sub.block_index, "KL006", f"Aufgabe {unit.number}{sub.letter or ''}: `afb` wirkt nicht, weil die Teilaufgaben keine eigenen Punkte haben.", region_id=_part_region(blocks, sub.block_index)))
     return diagnostics
 
 
 def _untitled_choice_parts(layout, blocks) -> list[BuildDiagnostic]:
     """`KL014`: Jeder Wahlteil soll einen Titel tragen (Warnung, der Export läuft trotzdem)."""
     return [
-        _diag("KL014", f"{part.label} hat keinen Titel (`--w Titel`); die Überschrift zeigt dann nur die Nummer.", blocks, part.marker_block)
+        block_diagnostic(blocks, part.marker_block, "KL014", f"{part.label} hat keinen Titel (`--w Titel`); die Überschrift zeigt dann nur die Nummer.", region_id=_part_region(blocks, part.marker_block))
         for part in layout.parts
         if part.kind == PART_KIND_CHOICE and not str(blocks[part.marker_block][1].get("title") or "").strip()
     ]
@@ -101,8 +94,5 @@ def _unequal_choice_points(layout, units, blocks) -> list[BuildDiagnostic]:
         else:
             if len(set(sums.values())) > 1:
                 listing = ", ".join(f"{parts[part_id].label}: {points_text(value)}" for part_id, value in sums.items())
-                diagnostics.append(_diag(
-                    "KL011", f"Die Wahlteile eines Bereichs müssen gleich viele Punkte haben ({listing}).",
-                    blocks, parts[group.part_ids[0]].marker_block, "error",
-                ))
+                diagnostics.append(block_diagnostic(blocks, parts[group.part_ids[0]].marker_block, "KL011", f"Die Wahlteile eines Bereichs müssen gleich viele Punkte haben ({listing}).", severity="error", region_id=_part_region(blocks, parts[group.part_ids[0]].marker_block)))
     return diagnostics

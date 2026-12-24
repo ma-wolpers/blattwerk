@@ -34,7 +34,7 @@ from __future__ import annotations
 
 from decimal import Decimal
 
-from .blatt_validator_region import compute_block_region_id
+from .blatt_validator_region import block_diagnostic
 from .blatt_validator_types import BuildDiagnostic
 from .points_model import (
     STATUS_INCONSISTENT,
@@ -51,20 +51,6 @@ from .expectation_items import collect_expectation_targets, expectation_points_t
 from .document_type_registry import has_points
 
 
-def _diag(code, message, blocks, index, severity="warning") -> BuildDiagnostic:
-    """Diagnose am Block `index` mit Region und Anker wie alle Block-Diagnosen."""
-    block_type, options, _content = blocks[index]
-    return BuildDiagnostic(
-        code=code,
-        message=message,
-        severity=severity,
-        block_index=index,
-        block_type=block_type,
-        region_id=compute_block_region_id(block_type, options),
-        anchor=code,
-    )
-
-
 def validate_points(blocks, document_type: str = "worksheet") -> list[BuildDiagnostic]:
     """Prüft Punktangaben und Erwartungen (nur Typen mit Capability `points`: Arbeitsblatt, Klausur)."""
     if not has_points(document_type):
@@ -74,16 +60,12 @@ def validate_points(blocks, document_type: str = "worksheet") -> list[BuildDiagn
     targets, issues = collect_expectation_targets(blocks)
     for issue in issues:
         severity = "error" if issue.code == "SL008" else "warning"
-        diagnostics.append(_diag(issue.code, issue.message, blocks, issue.block_index, severity))
+        diagnostics.append(block_diagnostic(blocks, issue.block_index, issue.code, issue.message, severity=severity))
     for target in targets:
         diagnostics.extend(_target_diagnostics(target, units[target.unit_index], blocks))
     diagnostics.extend(
-        _diag(
-            "SL024",
-            "Punktangaben in `:::solution` zählen nicht -- Erwartungen mit Teilpunkten gehören in einen "
-            "`:::expectation`-Block.",
-            blocks, index,
-        )
+        block_diagnostic(blocks, index, "SL024", "Punktangaben in `:::solution` zählen nicht -- Erwartungen mit Teilpunkten gehören in einen "
+            "`:::expectation`-Block.")
         for index, (block_type, _options, content) in enumerate(blocks)
         if block_type == "solution" and solution_has_points(content)
     )
@@ -96,19 +78,11 @@ def _unit_diagnostics(unit: TaskUnit, blocks) -> list[BuildDiagnostic]:
     result = []
     if "PK001" in unit.codes:
         total = sum((sub.value for sub in unit.subtasks), Decimal(0))
-        result.append(_diag(
-            "PK001",
-            f"{label}: `points={unit.raw}` passt nicht zur Summe der Teilaufgaben ({format_points(total)}).",
-            blocks, unit.block_index, "error",
-        ))
+        result.append(block_diagnostic(blocks, unit.block_index, "PK001", f"{label}: `points={unit.raw}` passt nicht zur Summe der Teilaufgaben ({format_points(total)}).", severity="error"))
     if "PK004" in unit.codes:
-        result.append(_diag(
-            "PK004",
-            f"{label}: Nur ein Teil der Teilaufgaben hat Punkte -- entweder alle oder keine bepunkten.",
-            blocks, unit.block_index, "error",
-        ))
+        result.append(block_diagnostic(blocks, unit.block_index, "PK004", f"{label}: Nur ein Teil der Teilaufgaben hat Punkte -- entweder alle oder keine bepunkten.", severity="error"))
     if "PK003" in unit.codes:
-        result.append(_diag("PK003", f"{label}: Punktangabe ist keine Zahl.", blocks, unit.block_index))
+        result.append(block_diagnostic(blocks, unit.block_index, "PK003", f"{label}: Punktangabe ist keine Zahl."))
     return result
 
 
@@ -122,58 +96,31 @@ def _target_diagnostics(target, unit: TaskUnit, blocks) -> list[BuildDiagnostic]
         return result + unreadable
     for item in target.items:
         if item.kind_token and item.kind is None:
-            result.append(_diag(
-                "SL017",
-                f"Erwartung zu {label}: unbekannter Erwartungstyp `{item.kind_token}` in `{item.suffix_text}`. "
-                f"Gültig (Name oder Kürzel): {valid_kinds_hint()}.",
-                blocks, anchor_index,
-            ))
+            result.append(block_diagnostic(blocks, anchor_index, "SL017", f"Erwartung zu {label}: unbekannter Erwartungstyp `{item.kind_token}` in `{item.suffix_text}`. "
+                f"Gültig (Name oder Kürzel): {valid_kinds_hint()}."))
         if is_deduction_only_kind(item.kind) and not item.is_deduction:
-            result.append(_diag(
-                "SL023",
-                f"Erwartung zu {label}: Erwartungstyp `{item.kind_token}` gilt nur als Abzug -- "
-                f"Minuszeichen ergänzen, z. B. `(−1P {item.kind_token})`.",
-                blocks, anchor_index,
-            ))
+            result.append(block_diagnostic(blocks, anchor_index, "SL023", f"Erwartung zu {label}: Erwartungstyp `{item.kind_token}` gilt nur als Abzug -- "
+                f"Minuszeichen ergänzen, z. B. `(−1P {item.kind_token})`."))
         if item.is_deduction and item.path:
-            result.append(_diag(
-                "SL016",
-                f"Erwartung zu {label}: Abzug `{item.suffix_text}` mit Weg-Buchstabe -- Abzüge gelten für die ganze "
-                "(Teil-)Aufgabe, der Buchstabe wird ignoriert.",
-                blocks, anchor_index,
-            ))
+            result.append(block_diagnostic(blocks, anchor_index, "SL016", f"Erwartung zu {label}: Abzug `{item.suffix_text}` mit Weg-Buchstabe -- Abzüge gelten für die ganze "
+                "(Teil-)Aufgabe, der Buchstabe wird ignoriert."))
     paths = sorted({item.path for item in target.items if item.path and not item.is_deduction})
     if len(paths) == 1:
-        result.append(_diag(
-            "SL015",
-            f"Erwartung zu {label}: Nur {path_label(paths[0])} (`{paths[0]}`) ist markiert -- ohne zweiten Weg gibt es keine Alternative.",
-            blocks, anchor_index,
-        ))
+        result.append(block_diagnostic(blocks, anchor_index, "SL015", f"Erwartung zu {label}: Nur {path_label(paths[0])} (`{paths[0]}`) ist markiert -- ohne zweiten Weg gibt es keine Alternative."))
     annotated = [item.points for item in target.items if item.points is not None]
     if not annotated:
         return result
     if target.is_task_level and unit.subtasks_pointed:
-        result.append(_diag(
-            "PK005",
-            f"Erwartung zu {label}: Teilpunkte auf Aufgabenebene, obwohl die Teilaufgaben bepunktet sind.",
-            blocks, anchor_index, "error",
-        ))
+        result.append(block_diagnostic(blocks, anchor_index, "PK005", f"Erwartung zu {label}: Teilpunkte auf Aufgabenebene, obwohl die Teilaufgaben bepunktet sind.", severity="error"))
         return result
     if len(annotated) < len(target.items):
-        result.append(_diag(
-            "SL006",
-            f"Erwartung zu {label}: Nur ein Teil der Erwartungen hat Punkte -- keine Summenprüfung.",
-            blocks, anchor_index,
-        ))
+        result.append(block_diagnostic(blocks, anchor_index, "SL006", f"Erwartung zu {label}: Nur ein Teil der Erwartungen hat Punkte -- keine Summenprüfung."))
         return result
     expected = unit.effective if target.is_task_level else subtask_effective(unit, unit.subtasks[target.subtask_position])
     if expected is None:
         if unit.status in (STATUS_INCONSISTENT, STATUS_NON_NUMERIC):
             return result  # Punktfehler der Aufgabe ist bereits gemeldet
-        result.append(_diag(
-            "PK006", f"Erwartung zu {label}: Teilpunkte vergeben, aber {label} hat keine eigene Punktzahl.",
-            blocks, anchor_index,
-        ))
+        result.append(block_diagnostic(blocks, anchor_index, "PK006", f"Erwartung zu {label}: Teilpunkte vergeben, aber {label} hat keine eigene Punktzahl."))
         return result
     total = expectation_points_total(target.items)
     option_problems = _option_diagnostics(target, total, label, blocks, anchor_index)
@@ -181,12 +128,8 @@ def _target_diagnostics(target, unit: TaskUnit, blocks) -> list[BuildDiagnostic]
     if any(d.severity == "error" for d in option_problems):
         return result
     if total.total != expected and unit.status == STATUS_OK:
-        result.append(_diag(
-            "PK002",
-            f"Erwartung zu {label}: Summe der Teilpunkte ({_total_text(total)}) "
-            f"weicht von der Punktzahl ({format_points(expected)}) ab.",
-            blocks, anchor_index, "error",
-        ))
+        result.append(block_diagnostic(blocks, anchor_index, "PK002", f"Erwartung zu {label}: Summe der Teilpunkte ({_total_text(total)}) "
+            f"weicht von der Punktzahl ({format_points(expected)}) ab.", severity="error"))
     return result
 
 
@@ -195,11 +138,7 @@ def _unreadable_suffix_diagnostics(target, label: str, blocks, anchor_index: int
     result = []
     for item in target.items:
         if item.suffix_status == SUFFIX_INVALID:
-            result.append(_diag(
-                "SL018",
-                f"Erwartung zu {label}: Punktangabe `{item.suffix_text}` ist nicht lesbar. Erlaubt: {SUFFIX_GRAMMAR_HINT}.",
-                blocks, anchor_index, "error",
-            ))
+            result.append(block_diagnostic(blocks, anchor_index, "SL018", f"Erwartung zu {label}: Punktangabe `{item.suffix_text}` ist nicht lesbar. Erlaubt: {SUFFIX_GRAMMAR_HINT}.", severity="error"))
     return result
 
 
@@ -230,24 +169,17 @@ def _option_diagnostics(target, total, label: str, blocks, anchor_index: int) ->
         return []
     if len(total.option_caps) > 1:
         caps = ", ".join(format_points(cap) for cap in sorted(total.option_caps))
-        return [_diag(
-            "SL019", f"Erwartung zu {label}: Optionen mit verschiedenen Höchstwerten ({caps}) -- alle `(x/kP)` "
-            "eines Ziels brauchen dasselbe k.", blocks, anchor_index, "error",
-        )]
+        return [block_diagnostic(blocks, anchor_index, "SL019", f"Erwartung zu {label}: Optionen mit verschiedenen Höchstwerten ({caps}) -- alle `(x/kP)` "
+            "eines Ziels brauchen dasselbe k.", severity="error")]
     cap = next(iter(total.option_caps))
     result = [
-        _diag("SL020", f"Erwartung zu {label}: Option `{item.suffix_text}` bringt mehr als den Höchstwert {format_points(cap)}.",
-              blocks, anchor_index, "error")
+        block_diagnostic(blocks, anchor_index, "SL020", f"Erwartung zu {label}: Option `{item.suffix_text}` bringt mehr als den Höchstwert {format_points(cap)}.", severity="error")
         for item in target.items if item.is_option and item.points > cap
     ]
     if total.options < cap:
-        result.append(_diag(
-            "SL021", f"Erwartung zu {label}: Die Optionen ergeben zusammen nur {format_points(total.options)} von "
-            f"höchstens {format_points(cap)} Punkten -- der Höchstwert ist nicht erreichbar.", blocks, anchor_index, "error",
-        ))
+        result.append(block_diagnostic(blocks, anchor_index, "SL021", f"Erwartung zu {label}: Die Optionen ergeben zusammen nur {format_points(total.options)} von "
+            f"höchstens {format_points(cap)} Punkten -- der Höchstwert ist nicht erreichbar.", severity="error"))
     elif total.options == cap:
-        result.append(_diag(
-            "SL022", f"Erwartung zu {label}: Die Optionen ergeben genau den Höchstwert {format_points(cap)} -- jede wird "
-            "gebraucht, `(xP)` genügt statt `(x/kP)`.", blocks, anchor_index,
-        ))
+        result.append(block_diagnostic(blocks, anchor_index, "SL022", f"Erwartung zu {label}: Die Optionen ergeben genau den Höchstwert {format_points(cap)} -- jede wird "
+            "gebraucht, `(xP)` genügt statt `(x/kP)`."))
     return result

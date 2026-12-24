@@ -168,6 +168,29 @@ def check_common(collect, options, tasks: list[Task], build: Callable[[Task], Sc
                 collect.add(codes["ambiguous"], f"`{task.text}`: Die Lücken in den Zahlen der Aufgabe haben {matches} mögliche Lösungen.", "warning", codes["ambiguous"] + line)
 
 
+def render_block(name: str, options, content, include_solutions: bool, parse, builder) -> str:
+    """Einstieg `render` eines schriftlichen Rechenblocks: lesen, Schemata bauen, zeichnen.
+
+    Args:
+        name: Blockname für CSS und Beschriftung (`longdivision`, `longmultiplication`).
+        options: Blockoptionen.
+        content: Blockinhalt.
+        include_solutions: Lösungsfassung.
+        parse: `parse(content) -> (tasks, issues)` des Blocks.
+        builder: `builder(options) -> (task -> Scheme | None)`, der Rechenweg des Blocks.
+    """
+    options = options or {}
+    tasks, _issues = parse(content)
+    return render_common(name, options, tasks, [builder(options)(task) for task in tasks], include_solutions)
+
+
+def estimate_block(options, content, parse, builder) -> float:
+    """Einstieg `estimate_weight` eines schriftlichen Rechenblocks (Argumente wie `render_block`)."""
+    options = options or {}
+    tasks, _issues = parse(content)
+    return estimate_common(options, [builder(options)(task) for task in tasks])
+
+
 def estimate_common(options, schemes: list[Scheme | None]) -> float:
     """Layoutgewicht: wächst mit der Kästchenhöhe aller Aufgaben (grob, untereinander gerechnet)."""
     rows = sum(scheme.rows + 1 for scheme in schemes if scheme is not None)

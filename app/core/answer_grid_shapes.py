@@ -6,7 +6,7 @@ prädikate (`_polygon_vertices_are_valid` u. a.) leben in einem eigenen,
 ebenfalls neutralen Modul (`answer_grid_validity.py`), damit der Validator
 sie importieren kann, ohne von diesem Renderer-Modul abzuhängen. Nutzt
 dieselben Bausteine wie die übrigen `_parse_*`-Funktionen
-(`_normalize_show_mode`, `_is_visible` aus `answer_grid_entries.py`;
+(`marker_show_mode`, `show_mode_visible` aus `answer_line_markers.py`;
 `_GeometryCoordinateSystem` aus `answer_grid_coords.py`; `_safe_float`, `parse_svg_color`/`parse_svg_thickness` aus
 `answer_special_shared.py`; `_svg_shape_style_attr`/`_svg_fill_style_attr`
 aus `answer_grid_svg_style.py`) statt eine zweite Kopie dieser
@@ -17,8 +17,8 @@ from __future__ import annotations
 
 from dataclasses import dataclass
 
+from .answer_line_markers import marker_show_mode, show_mode_visible
 from .answer_grid_coords import to_svg
-from .answer_grid_entries import _is_visible, _normalize_show_mode
 from .answer_grid_label_model import TIER_LINE, LabelSpec, polyline_obstacles, stroke_pad
 from .answer_grid_svg_style import _svg_fill_style_attr, _svg_shape_style_attr
 from .answer_grid_validity import _polygon_vertices_are_valid
@@ -100,8 +100,8 @@ def _parse_polygons(raw_polygons, coord_system, include_solutions):
     for item in raw_polygons:
         if not isinstance(item, dict):
             continue
-        mode = _normalize_show_mode(item.get("show"))
-        if not _is_visible(mode, include_solutions):
+        mode = marker_show_mode(item.get("show"))
+        if not show_mode_visible(mode, include_solutions):
             continue
 
         raw_vertices = item.get("vertices")

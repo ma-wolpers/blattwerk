@@ -25,7 +25,7 @@ den Export blockiert.
 
 from __future__ import annotations
 
-from .blatt_validator_region import compute_block_region_id
+from .blatt_validator_region import block_diagnostic
 from .blatt_validator_types import BuildDiagnostic
 from .document_type_registry import shows_operator_legend
 from .operator_legend_blocks import (
@@ -34,14 +34,6 @@ from .operator_legend_blocks import (
     operator_block_coverages,
     operator_marker_indices,
 )
-
-
-def _diag(blocks, code: str, message: str, index: int, severity: str = "warning") -> BuildDiagnostic:
-    block_type, options, _content = blocks[index]
-    return BuildDiagnostic(
-        code=code, message=message, severity=severity, block_index=index, block_type=block_type,
-        region_id=compute_block_region_id(block_type, options), anchor=code,
-    )
 
 
 def _operator_names(blocks, indices, meta) -> str:
@@ -59,12 +51,8 @@ def validate_operator_legend(blocks, meta, document_type: str = "worksheet") -> 
     if not table_indices:
         if not marker_indices:
             return []
-        return [_diag(
-            blocks, "OPR004",
-            f"Operatoren ({_operator_names(blocks, marker_indices, meta)}) ohne Operatorentabelle -- "
-            "`:::operators:::` an die gewuenschte Stelle setzen (z. B. ans Ende oder vor `--hm`).",
-            marker_indices[0],
-        )]
+        return [block_diagnostic(blocks, marker_indices[0], "OPR004", f"Operatoren ({_operator_names(blocks, marker_indices, meta)}) ohne Operatorentabelle -- "
+            "`:::operators:::` an die gewuenschte Stelle setzen (z. B. ans Ende oder vor `--hm`).")]
     coverages = operator_block_coverages(blocks, document_type)
     diagnostics = []
     covering = {index: [] for index in marker_indices}
@@ -73,19 +61,11 @@ def validate_operator_legend(blocks, meta, document_type: str = "worksheet") -> 
         for index in covered_markers:
             covering[index].append(coverage.block_index)
         if not covered_markers:
-            diagnostics.append(_diag(
-                blocks, "OPR006",
-                f"Operatorentabelle (`scope={coverage.scope}`) ohne Operatoren in ihrem Bereich -- die Tabelle bliebe leer.",
-                coverage.block_index, "error",
-            ))
+            diagnostics.append(block_diagnostic(blocks, coverage.block_index, "OPR006", f"Operatorentabelle (`scope={coverage.scope}`) ohne Operatoren in ihrem Bereich -- die Tabelle bliebe leer.", severity="error"))
     uncovered = [index for index, owners in covering.items() if not owners]
     if uncovered:
-        diagnostics.append(_diag(
-            blocks, "OPR005",
-            f"Operatoren ({_operator_names(blocks, uncovered, meta)}) stehen in keiner Operatorentabelle -- "
-            "dahinter eine weitere `:::operators:::` setzen oder bei einer Tabelle `scope=all` verwenden.",
-            uncovered[0],
-        ))
+        diagnostics.append(block_diagnostic(blocks, uncovered[0], "OPR005", f"Operatoren ({_operator_names(blocks, uncovered, meta)}) stehen in keiner Operatorentabelle -- "
+            "dahinter eine weitere `:::operators:::` setzen oder bei einer Tabelle `scope=all` verwenden."))
     diagnostics.extend(_overlap_diagnostics(blocks, covering, meta))
     return diagnostics
 
@@ -100,10 +80,6 @@ def _overlap_diagnostics(blocks, covering: dict[int, list[int]], meta) -> list[B
             shared.setdefault(owner, []).append(marker_index)
     diagnostics = []
     for owner in sorted(shared):
-        diagnostics.append(_diag(
-            blocks, "OPR008",
-            f"Operatorentabelle: {_operator_names(blocks, shared[owner], meta)} stehen auch in einer anderen "
-            "Operatorentabelle (Bereiche überschneiden sich).",
-            owner,
-        ))
+        diagnostics.append(block_diagnostic(blocks, owner, "OPR008", f"Operatorentabelle: {_operator_names(blocks, shared[owner], meta)} stehen auch in einer anderen "
+            "Operatorentabelle (Bereiche überschneiden sich)."))
     return diagnostics

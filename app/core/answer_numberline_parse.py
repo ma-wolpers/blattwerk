@@ -5,12 +5,12 @@ Antwortfelder und Boegen uebersetzen.
 from __future__ import annotations
 
 import re
+from .answer_line_markers import marker_show_mode
 from .answer_special_shared import _safe_int
 from .answer_yaml_payload import parse_yaml_answer_payload_with_solution
 from .answer_numberline_values import (
     _as_numberline_float,
     _format_numberline_value,
-    _normalize_show_mode,
     _parse_numberline_positive_float,
 )
 from .answer_numberline_scale import (
@@ -130,7 +130,7 @@ def _parse_numberline_labels(raw_items, positive_sign=False):
                 {
                     "value": value,
                     "text": text,
-                    "show": _normalize_show_mode(item.get("show")),
+                    "show": marker_show_mode(item.get("show")),
                     "position": position,
                 }
             )
@@ -171,7 +171,7 @@ def _parse_numberline_simple_values(raw_values, show="&", positive_sign=False):
             {
                 "value": value,
                 "text": _format_numberline_value(value, positive_sign=positive_sign),
-                "show": _normalize_show_mode(show),
+                "show": marker_show_mode(show),
                 "position": "below",
             }
         )
@@ -205,7 +205,7 @@ def _parse_numberline_answers(raw_items, positive_sign=False):
                 {
                     "value": value,
                     "text": text,
-                    "show": _normalize_show_mode(item.get("show")),
+                    "show": marker_show_mode(item.get("show")),
                 }
             )
             continue
@@ -256,7 +256,7 @@ def _parse_numberline_arcs(raw_items):
                 "label": label,
                 "arrow": arrow,
                 "side": side,
-                "show": _normalize_show_mode(item.get("show")),
+                "show": marker_show_mode(item.get("show")),
             }
         )
 

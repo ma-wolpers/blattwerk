@@ -3,7 +3,7 @@
 Ausgelagert aus `answer_grid_shapes.py` (300-Zeilen-Konvention), als dort für
 das Label-Layout die Konturabtastung (`_circle_outline`) hinzukam. Nutzt
 dieselben Bausteine wie die übrigen `_parse_*`-Funktionen
-(`_normalize_show_mode`, `_is_visible` aus `answer_grid_entries.py`;
+(`marker_show_mode`, `show_mode_visible` aus `answer_line_markers.py`;
 `_GeometryCoordinateSystem` aus `answer_grid_coords.py`; `_safe_float`, `parse_svg_color`/`parse_svg_thickness` aus
 `answer_special_shared.py`; die neutralen Validitätsprädikate aus
 `answer_grid_validity.py`).
@@ -14,8 +14,8 @@ from __future__ import annotations
 import math
 from dataclasses import dataclass, replace
 
+from .answer_line_markers import marker_show_mode, show_mode_visible
 from .answer_grid_coords import to_svg
-from .answer_grid_entries import _is_visible, _normalize_show_mode
 from .answer_grid_label_model import TIER_LINE, LabelSpec, polyline_obstacles, stroke_pad
 from .answer_grid_svg_style import _svg_fill_style_attr, _svg_shape_style_attr
 from .answer_grid_validity import (
@@ -66,8 +66,8 @@ def _parse_circles(raw_circles, coord_system, include_solutions):
     for item in raw_circles:
         if not isinstance(item, dict):
             continue
-        mode = _normalize_show_mode(item.get("show"))
-        if not _is_visible(mode, include_solutions):
+        mode = marker_show_mode(item.get("show"))
+        if not show_mode_visible(mode, include_solutions):
             continue
         if not _circle_center_and_radius_are_valid(item) or not _circle_angle_fields_are_valid(item):
             continue

@@ -8,10 +8,9 @@ Binärbaum: Kinder in Zeilenreihenfolge, `_` steht für ein leeres linkes Kind.
 from __future__ import annotations
 
 from .diagram_edges import DIRECTED_OR_UNDIRECTED, parse_edge_line
-from .diagram_graph_edges import draw_edge
+from .diagram_graph_edges import circle_exit, draw_edge
 from .diagram_graph_model import GraphEdge, GraphModel, auto_layout
 from .diagram_layout_tree import PLACEHOLDER, circle_layout, free_layout, tree_children, tree_layout
-from .diagram_route import ellipse_exit
 from .diagram_svg import Canvas, text_width
 from .diagram_text import ParseIssue, catalog_choice, iter_source_lines, option_flag
 
@@ -108,7 +107,7 @@ def _draw_edge(canvas: Canvas, edge: GraphEdge, centers, radii, bend: float) -> 
         if edge.label is not None:
             canvas.label(edge.label, ax, ay - ra - 30, text_width(edge.label.text) + 8)
         return
-    exits = (lambda toward: ellipse_exit(ax, ay, ra, ra, toward), lambda toward: ellipse_exit(bx, by, rb, rb, toward))
+    exits = (circle_exit((ax, ay), ra), circle_exit((bx, by), rb))
     draw_edge(canvas, ((ax, ay), (bx, by)), exits, directed=edge.directed, label=edge.label, bend=bend)
 
 

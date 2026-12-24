@@ -18,6 +18,7 @@ from .blatt_validator import BuildDiagnostic
 from .block_computation_cache import BlockComputationCache
 from .help_cards_appendix import HELP_APPENDIX_NONE
 from .build_requests import WorksheetBuildRequest, WorksheetDesignOptions, build_worksheet_from_request
+from .kurzentwurf_build_diagnostics import kurzentwurf_error_summary, to_build_diagnostic
 from .kurzentwurf_settings import resolve_kurzentwurf_runtime_options
 from .document_type_registry import (
     PIPELINE_KURZENTWURF,
@@ -217,31 +218,7 @@ def _build_kurzentwurf_preview_images(
     runtime_options = resolve_kurzentwurf_runtime_options(kurzentwurf_options)
     pages, inspection = build_kurzentwerfer_preview_images(source, **runtime_options)
 
-    diagnostics = [_to_build_diagnostic(diag) for diag in inspection.diagnostics]
+    diagnostics = [to_build_diagnostic(diag) for diag in inspection.diagnostics]
     if inspection.has_errors:
-        raise ValueError(_format_kurzentwurf_error_summary(diagnostics))
+        raise ValueError(kurzentwurf_error_summary(diagnostics, "Kurzentwurf konnte nicht gerendert werden"))
     return pages, diagnostics
-
-
-def _to_build_diagnostic(diagnostic) -> BuildDiagnostic:
-    line_number = getattr(diagnostic, "line", None)
-    return BuildDiagnostic(
-        code=str(getattr(diagnostic, "code", "KZF000") or "KZF000"),
-        message=str(getattr(diagnostic, "message", "Kurzentwurf-Fehler") or "Kurzentwurf-Fehler"),
-        severity=str(getattr(diagnostic, "severity", "warning") or "warning"),
-        line_number=int(line_number) if isinstance(line_number, int) else None,
-    )
-
-
-def _format_kurzentwurf_error_summary(diagnostics: list[BuildDiagnostic]) -> str:
-    if not diagnostics:
-        return "Kurzentwurf konnte nicht gerendert werden."
-
-    error_diagnostics = [diag for diag in diagnostics if str(diag.severity or "").lower() == "error"]
-    relevant = error_diagnostics or diagnostics
-    lines = []
-    for diagnostic in relevant[:5]:
-        location = f" Zeile {diagnostic.line_number}" if diagnostic.line_number is not None else ""
-        lines.append(f"- {diagnostic.code}{location}: {diagnostic.message}")
-
-    return "Kurzentwurf konnte nicht gerendert werden:\n\n" + "\n".join(lines)

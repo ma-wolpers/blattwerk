@@ -4,11 +4,12 @@ from __future__ import annotations
 
 from html import escape
 
+from .answer_line_markers import show_mode_visible
 from .answer_area_markup import wrap_answer_with_solution
 from .answer_special_shared import frame_requested
 from .flag_values import flag_or
 from ..styles.css_length import parse_css_length
-from .answer_numberline_values import _format_numberline_value, _is_visible
+from .answer_numberline_values import _format_numberline_value
 from .answer_numberline_scale import _resolve_numberline_width
 from .answer_numberline_parse import (
     _build_number_line_config,
@@ -102,7 +103,7 @@ def _render_number_line_html(config, labels, answers, arcs, include_solutions):
     ]
 
     visible_arcs = [
-        entry for entry in arcs if _is_visible(entry["show"], include_solutions)
+        entry for entry in arcs if show_mode_visible(entry["show"], include_solutions)
     ]
     for entry in visible_arcs:
         from_value = entry["from"]
@@ -200,7 +201,7 @@ def _render_number_line_html(config, labels, answers, arcs, include_solutions):
                 right_x += x_step
 
     for entry in labels:
-        if not _is_visible(entry["show"], include_solutions):
+        if not show_mode_visible(entry["show"], include_solutions):
             continue
         value = entry["value"]
         if value < min_value or value > max_value:
@@ -220,7 +221,7 @@ def _render_number_line_html(config, labels, answers, arcs, include_solutions):
         )
 
     for entry in answers:
-        if not _is_visible(entry["show"], include_solutions):
+        if not show_mode_visible(entry["show"], include_solutions):
             continue
         value = entry["value"]
         if value < min_value or value > max_value:
@@ -275,5 +276,3 @@ def _render_numberline_debug_comment(options, config):
         f"ticks={tick_preview}; majors={major_preview}"
         " -->"
     )
-
-

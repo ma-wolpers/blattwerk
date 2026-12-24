@@ -46,7 +46,15 @@ def expects_anticipation(umgebung: str | None) -> bool:
     return not words & WORK_SOCIAL_FORM_TOKENS
 
 
-def _normalize_optional_text(value: str | None) -> str | None:
+def normalize_optional_text(value: str | None) -> str | None:
+    """Optionaler Zellentext ohne Rand-Leerraum; leer oder fehlend wird zu ``None``.
+
+    Einzige Regel für `schritte`/`umgebung` im Parser und im Validator.
+
+    Example:
+        >>> normalize_optional_text("  EA "), normalize_optional_text("   ")
+        ('EA', None)
+    """
     text = str(value or "").strip()
     return text if text else None
 
@@ -199,8 +207,8 @@ class _SegmentBuilder:
     def to_raw_segment(self) -> RawSegment:
         line = self.line if self.line > 0 else 1
         return RawSegment(
-            schritte=_normalize_optional_text(self.schritte),
-            umgebung=_normalize_optional_text(self.umgebung),
+            schritte=normalize_optional_text(self.schritte),
+            umgebung=normalize_optional_text(self.umgebung),
             line=line,
             activities=tuple(
                 ActivityEntry(entry.kind, entry.text.strip()) for entry in self.activities if entry.text.strip()

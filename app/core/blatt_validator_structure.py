@@ -11,7 +11,7 @@ import re
 from .answer_special_mindmap import BRANCH_LIMITS, SUBBRANCH_LIMITS
 from .answer_special_shared import _safe_int
 from .answer_table_layout import width_tokens
-from .blatt_validator_region import compute_block_region_id
+from .blatt_validator_region import block_header_diagnostic
 from .blatt_validator_types import BuildDiagnostic
 
 _TITLE_NUMBER_RE = re.compile(r"^\s*(?:Aufgabe|Teilaufgabe|Nr\.?)\s*\d+", re.IGNORECASE)
@@ -41,18 +41,6 @@ def check_task_title(collect, options, _content) -> None:
         collect.add("BL016", f"`title=\"{title}\"` enthält eine Nummer. Aufgaben werden automatisch nummeriert, sonst steht sie doppelt.")
 
 
-def _diagnostic(code: str, message: str, index: int, block_type: str, options) -> BuildDiagnostic:
-    """Warnung an einem Block."""
-    return BuildDiagnostic(
-        code=code,
-        message=message,
-        block_index=index,
-        block_type=block_type,
-        region_id=compute_block_region_id(block_type, options or {}),
-        anchor=code,
-    )
-
-
 def check_document_structure(blocks) -> list[BuildDiagnostic]:
     """Regeln über mehrere Blöcke: Teilaufgabe nach Aufgabe, Spaltenbreiten passend (`BL014`, `BL015`)."""
     diagnostics: list[BuildDiagnostic] = []
@@ -61,10 +49,10 @@ def check_document_structure(blocks) -> list[BuildDiagnostic]:
         if block_type == "task":
             seen_task = True
         elif block_type == "subtask" and not seen_task:
-            diagnostics.append(_diagnostic("BL015", "Vor dieser Teilaufgabe steht keine Aufgabe.", index, block_type, options))
+            diagnostics.append(block_header_diagnostic(index, block_type, options, "BL015", "Vor dieser Teilaufgabe steht keine Aufgabe."))
         elif block_type == "columns":
             raw = (options or {}).get("widths") or (options or {}).get("ratio")
             cols = _safe_int((options or {}).get("cols"), 2)
             if raw and len(width_tokens(raw)) != cols:
-                diagnostics.append(_diagnostic("BL014", f"`widths` hat {len(width_tokens(raw))} Werte bei `cols={cols}`.", index, block_type, options))
+                diagnostics.append(block_header_diagnostic(index, block_type, options, "BL014", f"`widths` hat {len(width_tokens(raw))} Werte bei `cols={cols}`."))
     return diagnostics

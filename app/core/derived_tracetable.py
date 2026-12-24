@@ -137,4 +137,3 @@ def expand(options, elements, include_solutions) -> TableLayout | None:
         rows.append([f"%{{{show_value(value)}}}" if column == name else "" for column in columns])
     rows += [[""] * len(columns) for _ in range(_extra_rows(options))]
     return TableLayout(rows=max(1, len(rows)), cols=max(1, len(columns)), column_headers=columns, cells=rows)
-

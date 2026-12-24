@@ -22,7 +22,7 @@ from __future__ import annotations
 
 from .blatt_kern_shared_blocks import assign_help_blocks
 from .document_type_registry import DOCUMENT_TYPE_EXAM
-from .blatt_validator_region import compute_block_region_id
+from .blatt_validator_region import block_diagnostic
 from .blatt_validator_types import BuildDiagnostic
 from .expectation_kinds import LERNHILFE_KIND_KEY
 from .points_model import build_points_model
@@ -74,13 +74,8 @@ def help_deduction_diagnostics(blocks) -> list[BuildDiagnostic]:
         letter = unit.subtasks[subtask_position].letter if subtask_position is not None else None
         label = f"Aufgabe {unit.number}{letter or ''}"
         diagnostics.append(
-            _diag(
-                owner_index,
-                blocks,
-                "KL013",
-                f"{label} hat eine Lernhilfe, aber ihre Erwartungen enthalten keinen Lernhilfe-Abzug -- "
-                "z. B. `Lernhilfe genutzt (−1P Lh)` in `:::expectation`, damit die Nutzung in der Wertung zählt.",
-            )
+            block_diagnostic(blocks, owner_index, "KL013", f"{label} hat eine Lernhilfe, aber ihre Erwartungen enthalten keinen Lernhilfe-Abzug -- "
+                "z. B. `Lernhilfe genutzt (−1P Lh)` in `:::expectation`, damit die Nutzung in der Wertung zählt.")
         )
     return diagnostics
 
@@ -110,17 +105,3 @@ def _has_help_deduction(targets, unit_index, subtask_position) -> bool:
         if any(item.is_deduction and item.kind == LERNHILFE_KIND_KEY for item in target.items):
             return True
     return False
-
-
-def _diag(index, blocks, code, message) -> BuildDiagnostic:
-    """Warnung `code` am Block `index` mit Region und Anker wie alle Block-Diagnosen."""
-    block_type, options, _content = blocks[index]
-    return BuildDiagnostic(
-        code=code,
-        message=message,
-        severity="warning",
-        block_index=index,
-        block_type=block_type,
-        region_id=compute_block_region_id(block_type, options),
-        anchor=code,
-    )

@@ -150,9 +150,44 @@ def parse_answer_line_visibility(raw_line, default_show="both"):
     }
 
 
-def _line_visible_in_mode(show_mode, include_solutions):
-    mode = "solution" if include_solutions else "worksheet"
-    return show_mode == "both" or show_mode == mode
+SHOW_MODES = frozenset(MARKER_SHOW_MODE.values()) | {"invalid"}
+"""Interne Sichtbarkeiten nach `marker_show_mode`; ``invalid`` ist nie sichtbar."""
+
+
+def marker_show_mode(value) -> str:
+    """Übersetzt einen Marker (`§`, `%`, `&`) in die interne Sichtbarkeit.
+
+    Fehlt der Wert, gilt `&` (beide Fassungen). Ein unbekannter Wert ergibt ``"invalid"``
+    statt eines Fehlers: Beim Rendern muss ein (noch) ungültiges Dokument robust bleiben,
+    die Diagnose dazu kommt vom Validator (etwa `AN007`).
+
+    Args:
+        value: Rohwert, meist das `show`-Feld eines YAML-Eintrags (`geometry`, `numberline`).
+
+    Example:
+        >>> marker_show_mode("%"), marker_show_mode(None), marker_show_mode("x")
+        ('solution', 'both', 'invalid')
+    """
+    return MARKER_SHOW_MODE.get(str(value or "&").strip(), "invalid")
+
+
+def show_mode_visible(show_mode, include_solutions) -> bool:
+    """Ob eine Sichtbarkeit im aktuellen Renderlauf erscheint.
+
+    Einzige Regel für Zeilen-Segmente und YAML-Einträge: ``both`` immer, ``worksheet`` nur
+    im Arbeitsblatt, ``solution`` nur in der Lösung, ``invalid`` nie. Ein noch nicht
+    übersetzter Marker (`§`/`%`/`&`) wird vorher über `marker_show_mode` gelesen.
+
+    Args:
+        show_mode: Interne Sichtbarkeit oder Rohmarker.
+        include_solutions: ``True`` für den Lösungslauf.
+
+    Example:
+        >>> show_mode_visible("worksheet", False), show_mode_visible("%", False), show_mode_visible("invalid", True)
+        (True, False, False)
+    """
+    mode = show_mode if show_mode in SHOW_MODES else marker_show_mode(show_mode)
+    return mode == "both" or mode == ("solution" if include_solutions else "worksheet")
 
 
 def _render_inline_markdown_fragment(text, inline_only=False):
@@ -215,7 +250,7 @@ def _visible_segments_for_line(segments, include_solutions):
     return [
         segment
         for segment in segments
-        if _line_visible_in_mode(segment["show"], include_solutions)
+        if show_mode_visible(segment["show"], include_solutions)
     ]
 
 
@@ -228,7 +263,7 @@ def _render_visible_segments_for_line(
     """Render the visible segments of one line (``inline_only``: see fragment renderer)."""
     rendered = []
     for segment in segments:
-        if not _line_visible_in_mode(segment["show"], include_solutions):
+        if not show_mode_visible(segment["show"], include_solutions):
             continue
 
         fragment_html = _render_inline_markdown_fragment(segment["text"], inline_only=inline_only)

@@ -63,18 +63,32 @@ def _tokens(text: str, grammar: Grammar) -> list[str]:
     return tokens
 
 
-class _Parser:
+class TokenCursor:
+    """Lesezeiger über eine Tokenliste; gemeinsame Basis der Parser in `diagram_expression`
+    (Ausdrücke) und `diagram_syntax` (EBNF-Regeln).
+
+    Attributes:
+        tokens: Die Token in Lesereihenfolge.
+        pos: Index des nächsten ungelesenen Tokens; Parser rücken ihn selbst vor.
+    """
+
+    def __init__(self, tokens: list[str]):
+        """Beginnt vor dem ersten Token."""
+        self.tokens = tokens
+        self.pos = 0
+
+    def peek(self) -> str | None:
+        """Nächstes Token, ohne es zu verbrauchen; `None` am Ende."""
+        return self.tokens[self.pos] if self.pos < len(self.tokens) else None
+
+
+class _Parser(TokenCursor):
     """Präzedenzklettern über die Token."""
 
     def __init__(self, tokens: list[str], grammar: Grammar):
         """Merkt sich Token und Grammatik."""
-        self.tokens = tokens
+        super().__init__(tokens)
         self.grammar = grammar
-        self.pos = 0
-
-    def peek(self) -> str | None:
-        """Nächstes Token oder `None`."""
-        return self.tokens[self.pos] if self.pos < len(self.tokens) else None
 
     def _normalized(self) -> str | None:
         """Nächstes Token in Kleinschreibung (für Wortoperatoren)."""

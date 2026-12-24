@@ -5,9 +5,10 @@ import re
 
 from ..inline_markup.spans import comment_only_line_indices
 from .dsl import parse_kurzentwerfer_text
+from .dsl_segments import normalize_optional_text
 from .math_support import collect_math_diagnostics
 from .phase_order import collect_phase_order_diagnostics
-from .region import compute_phase_region_id
+from .phase_times import resolve_phase_times
 from .model import (
     ACTIVITY_KIND_STUDENT,
     ALLOWED_PHASES,
@@ -24,9 +25,6 @@ from .model import (
 
 _PHASE_LOOKUP = {spec.hashtag: spec.display_name for spec in PHASE_SPECS}
 
-_OPTIONAL_TIME_PHASES = {spec.display_name for spec in PHASE_SPECS if not spec.requires_explicit_time}
-
-_TIME_RE = re.compile(r"^(?P<hour>[01]?\d|2[0-3]):(?P<minute>[0-5]\d)$")
 _COLON_MARKER_RE = re.compile(r"^\s*(S|A|U|ant)\s*:\s*", re.IGNORECASE)
 
 
@@ -137,8 +135,8 @@ def inspect_kurzentwerfer_text(source: str) -> InspectionResult:
         validated_segments: list[KurzentwurfSegment] = []
 
         for raw_segment in raw_phase.segments:
-            explicit_schritte = _normalize_optional(raw_segment.schritte)
-            explicit_umgebung = _normalize_optional(raw_segment.umgebung)
+            explicit_schritte = normalize_optional_text(raw_segment.schritte)
+            explicit_umgebung = normalize_optional_text(raw_segment.umgebung)
             student_entries = tuple(e for e in raw_segment.activities if e.kind == ACTIVITY_KIND_STUDENT)
             has_anticipation = len(student_entries) < len(raw_segment.activities)
 
@@ -198,7 +196,7 @@ def inspect_kurzentwerfer_text(source: str) -> InspectionResult:
 
     diagnostics.extend(collect_phase_order_diagnostics(normalized_blocks))
 
-    starts, ends = _resolve_phase_times(
+    starts, ends = resolve_phase_times(
         normalized_blocks,
         global_start_time=(parsed.global_start_time or "").strip(),
         diagnostics=diagnostics,
@@ -237,156 +235,9 @@ def inspect_kurzentwerfer_text(source: str) -> InspectionResult:
     return InspectionResult(document=document, diagnostics=tuple(diagnostics))
 
 
-def _resolve_phase_times(
-    normalized_blocks: list[dict[str, object]],
-    *,
-    global_start_time: str,
-    diagnostics: list[Diagnostic],
-) -> tuple[list[int | None], list[int | None]]:
-    if not normalized_blocks:
-        return [], []
-
-    timed_blocks = [b for b in normalized_blocks if str(b["phase"]) not in _OPTIONAL_TIME_PHASES]
-    has_duration = any(block["duration_minutes"] is not None for block in timed_blocks)
-
-    starts: list[int | None] = [None] * len(normalized_blocks)
-    ends: list[int | None] = [None] * len(normalized_blocks)
-
-    if has_duration:
-        if not global_start_time:
-            diagnostics.append(
-                Diagnostic(
-                    code="KZF130",
-                    severity="error",
-                    message="Dauer-Modus (t=...) erfordert globale Startzeit im Front-Matter (start: HH:MM).",
-                )
-            )
-            return starts, ends
-
-        cursor = _parse_time_to_minutes(global_start_time)
-        if cursor is None:
-            diagnostics.append(
-                Diagnostic(
-                    code="KZF131",
-                    severity="error",
-                    message=f"Ungültige globale Startzeit: {global_start_time}.",
-                )
-            )
-            return starts, ends
-
-        for index, block in enumerate(normalized_blocks):
-            phase = str(block["phase"])
-            duration = block["duration_minutes"]
-            line = int(block["line"])
-
-            if phase in _OPTIONAL_TIME_PHASES:
-                continue
-
-            if duration is None:
-                diagnostics.append(
-                    Diagnostic(
-                        code="KZF132",
-                        severity="error",
-                        message="Alle Phasen müssen t=... setzen, wenn Dauer-Modus verwendet wird.",
-                        line=line,
-                    )
-                )
-                continue
-
-            if cursor is None:
-                continue
-
-            start_text = str(block["start_time"] or "").strip()
-            if start_text:
-                explicit_start = _parse_time_to_minutes(start_text)
-                if explicit_start is None:
-                    diagnostics.append(
-                        Diagnostic(
-                            code="KZF134",
-                            severity="error",
-                            message=f"Ungültige Startzeit im Header: {start_text}.",
-                            line=line,
-                        )
-                    )
-                elif explicit_start != cursor:
-                    diagnostics.append(
-                        Diagnostic(
-                            code="KZF136",
-                            severity="warning",
-                            message=(
-                                "start=... passt nicht zur fortlaufenden t=...-Berechnung und wird ignoriert."
-                            ),
-                            line=line,
-                            region_id=compute_phase_region_id(phase, duration, start_text),
-                            anchor="",
-                        )
-                    )
-
-            starts[index] = cursor
-            cursor = cursor + int(duration)
-            ends[index] = cursor
-
-        return starts, ends
-
-    first_timed_index = next(
-        (i for i, b in enumerate(normalized_blocks) if str(b["phase"]) not in _OPTIONAL_TIME_PHASES),
-        None,
-    )
-    for index, block in enumerate(normalized_blocks):
-        phase = str(block["phase"])
-        line = int(block["line"])
-
-        if phase in _OPTIONAL_TIME_PHASES:
-            continue
-
-        start_text = str(block["start_time"] or "").strip()
-        if index == first_timed_index and not start_text:
-            start_text = global_start_time.strip()
-
-        if not start_text:
-            # Times are fully optional: a phase without start/duration info
-            # simply renders without a time label.
-            continue
-
-        parsed_start = _parse_time_to_minutes(start_text)
-        if parsed_start is None:
-            diagnostics.append(
-                Diagnostic(
-                    code="KZF134",
-                    severity="error",
-                    message=f"Ungültige Startzeit im Header: {start_text}.",
-                    line=line,
-                )
-            )
-            continue
-
-        starts[index] = parsed_start
-
-    for index in range(len(normalized_blocks) - 1):
-        if starts[index + 1] is not None:
-            ends[index] = starts[index + 1]
-
-    return starts, ends
-
-
 def _normalize_phase(raw_phase: str) -> str | None:
     normalized = " ".join((raw_phase or "").strip().lower().split())
     return _PHASE_LOOKUP.get(normalized)
-
-
-def _normalize_optional(value: str | None) -> str | None:
-    text = str(value or "").strip()
-    return text if text else None
-
-
-def _parse_time_to_minutes(time_text: str) -> int | None:
-    match = _TIME_RE.fullmatch(str(time_text or "").strip())
-    if not match:
-        return None
-
-    hour = int(match.group("hour"))
-    minute = int(match.group("minute"))
-    return hour * 60 + minute
 
 
 def _to_roman(number: int) -> str:
