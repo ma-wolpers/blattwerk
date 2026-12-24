@@ -57,6 +57,23 @@ Nur Zeilensummen, etwa für einen Einkaufszettel:
 
 --
 
+# Belegungstabelle `:::tracetable`
+
+Blattwerk führt das Struktogramm aus; die Lösung ist berechnet. Zwei leere Zeilen mehr, damit die Zeilenzahl nichts verrät:
+
+:::task
+**Fülle** die Belegungstabelle für `n = 3` aus.
+:::
+
+:::tracetable start="n=3" extra_rows=2 width=10cm
+summe <- 0
+für i von 1 bis n
+    summe <- summe + i
+rückgabe summe
+:::
+
+--
+
 # Koordinatensystem `:::geometry`
 
 Echte Achsen mit Punkten, Funktionen und Beschriftung der Achsen:

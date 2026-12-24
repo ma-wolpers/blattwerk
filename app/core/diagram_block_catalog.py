@@ -23,7 +23,7 @@ Vertrag eines Moduls `app.core.<module>`:
 # line-limit: data-only
 from __future__ import annotations
 
-from .blatt_validator_specs import MISSING, BlockOptionSpec, DiagramBlockSpec
+from .blatt_validator_specs import ID_OPTION, MISSING, BlockOptionSpec, DiagramBlockSpec
 
 
 LABEL_STYLES = ("none", "numbers", "letters")
@@ -54,7 +54,7 @@ DIAGRAM_BLOCKS: tuple[DiagramBlockSpec, ...] = (
         ),
         empty_code="SG007",
         keywords=_STRUCTOGRAM_KEYWORDS,
-        options=(BlockOptionSpec("signature", "text", None, False, MISSING),),
+        options=(BlockOptionSpec("signature", "text", None, False, MISSING), ID_OPTION),
     ),
     DiagramBlockSpec(
         name="classdiagram",

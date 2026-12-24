@@ -53,6 +53,31 @@ DERIVED_BLOCKS: tuple[DerivedBlockSpec, ...] = (
         options=(BlockOptionSpec("totals", "enum", frozenset({"both", "rows", "columns"}), True, "both"),),
     ),
     DerivedBlockSpec(
+        name="tracetable",
+        parent="table",
+        title="Belegungstabelle",
+        module="derived_tracetable",
+        snippet=(
+            ':::tracetable start="n=3"\n'
+            "summe <- 0\n"
+            "für i von 1 bis n\n"
+            "    summe <- summe + i\n"
+            "rückgabe summe[[CURSOR]]\n"
+            ":::\n"
+        ),
+        empty_code="BT001",
+        # Spalten und Kopfzeile folgen aus den Variablen des Ablaufs.
+        inherit=("show", "mode", "width", "widths", "alignment", "row_height"),
+        defaults=(("alignment", "center"), ("row_height", "0.9cm")),
+        options=(
+            BlockOptionSpec("of", "text", None, False, MISSING),
+            BlockOptionSpec("start", "text", None, False, MISSING),
+            BlockOptionSpec("signature", "text", None, False, MISSING),
+            BlockOptionSpec("prefill", "enum", frozenset({"start", "none"}), True, "start"),
+            BlockOptionSpec("extra_rows", "integer", None, False, 0),
+        ),
+    ),
+    DerivedBlockSpec(
         name="selfcheck",
         parent="table",
         title="Selbsteinschätzung",

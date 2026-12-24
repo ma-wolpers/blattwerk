@@ -16,6 +16,7 @@ from .blatt_kern_layout_columns import render_body_with_columns
 from .document_language import DEFAULT_LANGUAGE, html_lang, resolve_document_language
 from .mathjax_support import PROFILE_DOCUMENT, mathjax_head
 from .presentation_slide_notes import share_notes_within_logical_slides, slide_notes_text
+from .derived_tracetable import annotate_trace_sources
 from .selfcheck_items import annotate_selfcheck_task_references
 from .blatt_kern_shared import (
     annotate_standalone_subtasks,
@@ -175,6 +176,7 @@ def _render_presentation_html(
         language=language,
     )
     enriched_blocks = annotate_selfcheck_task_references(enriched_blocks, language)
+    enriched_blocks = annotate_trace_sources(enriched_blocks)
     with collect_inline_style_fonts() as inline_font_keys:
         slides = _build_presentation_slides(
             enriched_blocks,

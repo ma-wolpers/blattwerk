@@ -904,10 +904,10 @@ PROSE_SECTIONS: dict[str, str] = {
         "entsprechen (`PK001`). Nur einen Teil der Teilaufgaben zu bepunkten ist ein Fehler (`PK004`)."
     ),
     "option:id": (
-        "Name der Aufgabe bzw. Teilaufgabe für Verweise aus einer Selbsteinschätzung (`:::selfcheck`, "
-        "`-> id` am Ende einer Aussage). Wird nicht angezeigt; dort erscheint stattdessen die aktuelle "
-        "Nummer (`4`, `4b`), auch nach dem Umsortieren. Jede `id` darf im Dokument nur einmal "
-        "vorkommen (`TR002`)."
+        "Name des Blocks für Verweise; er wird nicht angezeigt. Bei Aufgaben und Teilaufgaben ist er das Ziel "
+        "von `-> id` in einer Selbsteinschätzung oder Lernleiter: Dort erscheint die aktuelle Nummer (`4`, `4b`), "
+        "auch nach dem Umsortieren; jede Aufgaben-`id` darf nur einmal vorkommen (`TR002`). Bei einem "
+        "Struktogramm ist er das Ziel von `:::tracetable of=id`."
     ),
     "option:time": (
         "Geschätzte Bearbeitungszeit, wird als `X min` ausgegeben. Freier Textwert -- üblich, aber "

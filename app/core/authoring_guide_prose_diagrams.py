@@ -197,6 +197,25 @@ DIAGRAM_PROSE_SECTIONS: dict[str, str] = {
         "Welche Summen gelten: `both` (letzte Zeile und letzte Spalte), `rows` (letzte Spalte = Summe ihrer "
         "Zeile) oder `columns` (letzte Zeile = Summe ihrer Spalte)."
     ),
+    "block:tracetable": (
+        "Belegungstabelle aus einem Struktogramm: Blattwerk führt den Ablauf selbst aus, die Lösung kann deshalb "
+        "keinen Fehler enthalten. Quelle ist entweder ein `:::structogram id=…` im Dokument (`of=id`) oder "
+        "Struktogramm-Code direkt im Block, genau eins von beiden. Je Variable eine Spalte (Parameter zuerst, "
+        "zuletzt „Rückgabe“), je Zuweisung eine Zeile, in der nur die geänderte Zelle steht. Im Arbeitsblatt sind "
+        "die Werte Lücken. Ausführbar sind Zuweisungen `x <- …` (auch `d[i] <- …`), `wenn`/`sonst`, "
+        "`auswahl`/`fall`, `solange`, `für i von A bis E` (optional `mit Schrittweite S`), `für alle x aus d`, "
+        "`wiederhole N-mal`, `wiederhole … bis` und `rückgabe`; Ausdrücke mit `+ - * /`, `div`, `mod`, "
+        "Vergleichen, `und`/`oder`/`nicht`, `wahr`/`falsch`, Reihungen `[1, 2]`, `d[i]` (ab 0) und `länge(d)`. "
+        "Mehr als 400 Schritte gelten als Endlosschleife (`BT004`)."
+    ),
+    "block:tracetable.of": ("`id` des Struktogramms, z. B. `of=summe` zu `:::structogram id=summe`."),
+    "block:tracetable.start": (
+        "Startwerte aller Parameter der Signatur, z. B. `start=\"n=3\"` oder `start=\"d=[3, 5, 7], v=5\"`."
+    ),
+    "block:tracetable.signature": ("Signatur, wenn der Code im Block steht; bei `of=id` gilt die des Struktogramms."),
+    "block:tracetable.prefill": ("`start` (Standard) zeigt die Startwerte im Arbeitsblatt, `none` lässt auch sie leer."),
+    "block:tracetable.extra_rows": ("Leere Zusatzzeilen, damit die Zeilenzahl die Lösung nicht verrät, z. B. `extra_rows=3`."),
+    "block:structogram.id": ("Name für `:::tracetable of=id`, z. B. `id=summe`."),
     "block:placevalue": (
         "Stellenwerttafel wie im Schulbuch: dicker Strich nach den Einern, Komma hinter jeder Einerziffer. "
         "Eine Zeile pro Zahl, `52,34` oder `52.34`; einzelne Ziffern als Lücke mit `%{…}` (`5%{2},3%{4}`), "

@@ -22,7 +22,7 @@ from .wordbank_position import WORDBANK_POSITIONS
 from .document_labels_data import LANGUAGES
 from .document_type_registry import KNOWN_DOCUMENT_TYPES
 from ..styles.blatt_styles_data import FONT_PROFILE_ORDER
-from .blatt_validator_specs import MISSING, BlockOptionSpec, FrontmatterFieldSpec  # noqa: F401 -- re-exportiert
+from .blatt_validator_specs import ID_OPTION, MISSING, BlockOptionSpec, FrontmatterFieldSpec  # noqa: F401 -- re-exportiert
 
 REQUIRED_FRONTMATTER_FIELDS = ("Titel", "Fach", "Thema")
 
@@ -332,8 +332,7 @@ _OPT_LINE = BlockOptionSpec("line", "enum", frozenset(KNOWN_GRID_LINE_STYLES), T
 _OPT_TITLE = BlockOptionSpec("title", "text", None, False, MISSING)
 _OPT_AFB = BlockOptionSpec("afb", "enum", frozenset({"1", "2", "3"}), True, MISSING)
 _OPT_BONUS = BlockOptionSpec("bonus", "boolean", None, False, False)
-_OPT_ID = BlockOptionSpec("id", "text", None, False, MISSING)
-"""Name einer Aufgabe/Teilaufgabe für Verweise aus `:::selfcheck` (`selfcheck_items`)."""
+_OPT_ID = ID_OPTION
 _OPT_WIDTHS = BlockOptionSpec("widths", "text", None, False, MISSING)
 _CSS_AUTO = frozenset({"auto"})
 """`allowed_values` einer `css_length`-Option = zusätzlich erlaubte Schlüsselwörter (nur dort, wo der Renderer `auto` versteht)."""

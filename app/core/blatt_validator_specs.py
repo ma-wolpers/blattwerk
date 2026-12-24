@@ -101,6 +101,12 @@ class BlockOptionSpec:
         return self.validated or self.kind in FORM_CHECKED_KINDS
 
 
+ID_OPTION = BlockOptionSpec("id", "text", None, False, MISSING)
+"""Name eines Blocks für Verweise: Aufgaben für `-> id` (Selbsteinschätzung, Lernleiter),
+Struktogramme für `:::tracetable of=id`. Hier statt im Validator-Katalog, damit auch der
+Diagrammkatalog ihn nutzt."""
+
+
 @dataclass(frozen=True)
 class DiagramBlockSpec:
     """Ein Diagrammblock.

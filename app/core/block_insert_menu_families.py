@@ -108,16 +108,20 @@ def _insert_derived_blocks(families) -> None:
     """Setzt jeden abgeleiteten Block direkt hinter seinen Elternblock (ohne Kennbuchstaben).
 
     So steht etwa die Summentabelle neben „Tabelle“, ohne dass ihr Menüplatz ein
-    zweites Mal gepflegt wird (`derived_block_catalog` ist die einzige Quelle).
+    zweites Mal gepflegt wird (`derived_block_catalog` ist die einzige Quelle). Mehrere
+    Kinder eines Elternblocks folgen in Katalogreihenfolge aufeinander.
     """
     listed = {key for _family, entries in families for _title, key, _letter in entries}
+    placed: dict[str, int] = {}
     for spec in DERIVED_BLOCKS:
         if spec.name in listed:
             continue  # steht schon fest im Menü (eigener Kennbuchstabe, z. B. selfcheck)
         for _family, entries in families:
             keys = [key for _title, key, _letter in entries]
             if spec.parent in keys:
-                entries.insert(keys.index(spec.parent) + 1, (spec.title, spec.name, None))
+                siblings = placed.get(spec.parent, 0)
+                entries.insert(keys.index(spec.parent) + 1 + siblings, (spec.title, spec.name, None))
+                placed[spec.parent] = siblings + 1
                 break
 
 

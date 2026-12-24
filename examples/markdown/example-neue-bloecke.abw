@@ -284,3 +284,19 @@ Lea: Der Mantel wärmt ihn, also schmilzt er schneller.
 Tim: Der Mantel hält die warme Luft draußen, er schmilzt langsamer.
 % Ali: Das macht keinen Unterschied.
 :::
+
+--
+
+## Belegungstabelle `:::tracetable`
+
+Das Struktogramm steht einmal im Dokument; die Belegungstabelle verweist mit `of=` darauf und rechnet die Lösung selbst aus:
+
+:::structogram id=suche signature="istEnthalten(d: dyn. Reihung vom Inhaltstyp Ganzzahl, v: Ganzzahl): Wahrheitswert"
+für alle x aus d
+    wenn x = v
+        rückgabe wahr
+rückgabe falsch
+:::
+
+:::tracetable of=suche start="d=[4, 9, 2, 7], v=2" width=10cm
+:::
