@@ -388,7 +388,7 @@ DIAGRAM_BLOCKS: tuple[DiagramBlockSpec, ...] = (
         title="Schriftliche Multiplikation",
         module="diagram_longmultiplication",
         snippet=":::longmultiplication gaps=digits\n234 · 12\n% 4,5 · 0,3[[CURSOR]]\n:::\n",
-        empty_code="LM001",
+        empty_code="MU001",
         options=WRITTEN_CALC_OPTIONS,
     ),
     DiagramBlockSpec(

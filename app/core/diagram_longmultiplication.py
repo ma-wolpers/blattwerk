@@ -36,8 +36,8 @@ OPERATORS = "·⋅*x×"
 
 
 def parse(content):
-    """Liest die Aufgaben (`LM002` für Zeilen, die keine Multiplikation sind)."""
-    return parse_tasks(content, OPERATORS, "LM002", "234 · 12")
+    """Liest die Aufgaben (`MU002` für Zeilen, die keine Multiplikation sind)."""
+    return parse_tasks(content, OPERATORS, "MU002", "234 · 12")
 
 
 def _factor_glyphs(task: Task, first: int, multi: bool) -> list[Glyph]:
@@ -106,12 +106,12 @@ def render(options, content, include_solutions=False) -> str:
 def check(collect, options, tasks) -> None:
     """Gemeinsame Prüfungen aus `check_common`.
 
-    `LM005` angegebenes Ergebnis falsch (auch ein ``R …``), `LM006` Operandenlücken mehrdeutig,
-    `LM008` `count` zu groß, `LM009` Zahl zu lang, `LM010` zu viele Operandenlücken zum Prüfen.
-    Die Nummern entsprechen denen von `:::longdivision`; `LM003`/`LM004`/`LM007` gibt es nicht,
+    `MU005` angegebenes Ergebnis falsch (auch ein ``R …``), `MU006` Operandenlücken mehrdeutig,
+    `MU008` `count` zu groß, `MU009` Zahl zu lang, `MU010` zu viele Operandenlücken zum Prüfen.
+    Die Nummern entsprechen denen von `:::longdivision`; `MU003`/`MU004`/`MU007` gibt es nicht,
     weil ihre Fälle (durch 0, Divisor mit Komma, geht nicht auf) beim Multiplizieren nicht vorkommen.
     """
-    codes = {"wrong": "LM005", "ambiguous": "LM006", "count": "LM008", "length": "LM009", "unchecked": "LM010"}
+    codes = {"wrong": "MU005", "ambiguous": "MU006", "count": "MU008", "length": "MU009", "unchecked": "MU010"}
     check_common(collect, options, tasks, _builder(options), codes)
 
 

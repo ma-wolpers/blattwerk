@@ -212,7 +212,7 @@ def given_marks(task: Task, digits: str) -> tuple[bool, ...] | None:
         ``None`` ohne angegebenes Ergebnis oder wenn es Ziffer für Ziffer nicht passt.
 
     Example:
-        >>> task = parse_tasks("234 · 12 = 2%{8}08", "·", "LM002", "")[0][0]
+        >>> task = parse_tasks("234 · 12 = 2%{8}08", "·", "MU002", "")[0][0]
         >>> given_marks(task, "2808")
         (False, True, False, False)
     """
@@ -251,7 +251,7 @@ def parse_tasks(content, operators: str, code: str, example: str) -> tuple[list[
     Args:
         content: Roher Blockinhalt.
         operators: Erlaubte Rechenzeichen, z. B. ``":/÷"`` oder ``"·*x×"``.
-        code: Fehlercode für eine Zeile, die keine solche Aufgabe ist (``LD002``/``LM002``).
+        code: Fehlercode für eine Zeile, die keine solche Aufgabe ist (``LD002``/``MU002``).
         example: Beispiel für die Fehlermeldung.
 
     Returns:

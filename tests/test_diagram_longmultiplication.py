@@ -1,7 +1,7 @@
 """Tests für die schriftliche Multiplikation `:::longmultiplication` (`diagram_longmultiplication`).
 
 Die gemeinsamen Teile (Lückenstufen, Eindeutigkeit, Zeichnen) prüft `test_diagram_longdivision.py`;
-hier stehen der Rechenweg, die Anordnung, Farben/Pfeile und die Codes `LM001`-`LM010`.
+hier stehen der Rechenweg, die Anordnung, Farben/Pfeile und die Codes `MU001`-`MU010`.
 """
 
 from __future__ import annotations
@@ -58,7 +58,7 @@ def test_all_operator_spellings_are_accepted():
     for operator in "·⋅*x×":
         assert parse(f"12 {operator} 3")[0], operator
     tasks, issues = parse("12 : 3")
-    assert not tasks and [issue.code for issue in issues] == ["LM002"]
+    assert not tasks and [issue.code for issue in issues] == ["MU002"]
 
 
 def test_colors_pair_digit_and_partial_product():
@@ -96,14 +96,14 @@ def test_given_result_marks_become_gaps():
 @pytest.mark.parametrize(
     ("options", "content", "code"),
     [
-        ({}, "", "LM001"),
-        ({}, "234 + 12", "LM002"),
-        ({}, "234 · 12 = 2809", "LM005"),
-        ({}, "234 · 12 = 2808 R 1", "LM005"),
-        ({"gaps": "all"}, "%{2}3 · 4", "LM006"),
-        ({"gaps": "digits", "count": "40"}, "12 · 3", "LM008"),
-        ({}, "1234567890123 · 7", "LM009"),
-        ({}, "%{1}%{2}%{3}%{4}%{5} · 7", "LM010"),
+        ({}, "", "MU001"),
+        ({}, "234 + 12", "MU002"),
+        ({}, "234 · 12 = 2809", "MU005"),
+        ({}, "234 · 12 = 2808 R 1", "MU005"),
+        ({"gaps": "all"}, "%{2}3 · 4", "MU006"),
+        ({"gaps": "digits", "count": "40"}, "12 · 3", "MU008"),
+        ({}, "1234567890123 · 7", "MU009"),
+        ({}, "%{1}%{2}%{3}%{4}%{5} · 7", "MU010"),
     ],
 )
 def test_validator_codes(options, content, code):
