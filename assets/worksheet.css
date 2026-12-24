@@ -2793,3 +2793,21 @@ pre,
 }
 .diagram-frayer .field-cell:nth-child(2) .field-head,
 .diagram-frayer .field-cell:nth-child(4) .field-head { text-align: right; }
+
+/* Lernleiter (`diagram_learningladder.py`): Stufen steigen nach rechts oben an, je Stufe ein
+   Kästchen zum Abhaken; Nummer flach getönt aus der ersten Datenfarbe, im S/W-Profil grau. */
+.ladder { list-style: none; margin: 0.3em 0; padding: 0; }
+.ladder-rung {
+    display: flex; align-items: center; gap: 0.5em; width: 60%; box-sizing: border-box;
+    margin-bottom: 0.35em; padding: 0.3em 0.5em; border: 1px solid var(--diagram-ink);
+    border-bottom-width: 3px; break-inside: avoid;
+}
+.ladder-number {
+    flex: none; min-width: 1.5em; text-align: center; font-weight: 700; border-radius: 0.2em;
+    background: color-mix(in srgb, var(--diagram-data-1, var(--diagram-tone-fallback)) calc(100% * var(--tint, 1)), white);
+}
+.ladder-check { flex: none; width: 0.9em; height: 0.9em; border: 1.5px solid var(--diagram-ink); }
+.ladder-text { flex: 1; }
+.ladder-hint { font-size: 0.8em; opacity: 0.75; }
+.ladder-refs { flex: none; font-size: 0.85em; font-weight: 600; }
+.ladder-goal { width: 60%; box-sizing: border-box; margin-bottom: 0.35em; padding: 0.3em 0.5em; border: 1.5px dashed var(--diagram-ink); font-weight: 700; text-align: center; }

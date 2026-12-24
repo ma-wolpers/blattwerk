@@ -33,6 +33,8 @@ UNRESOLVED_TASK_REF = "?"
 
 _BULLET_PATTERN = re.compile(r"^[-*+]\s+(.*)$")
 _REFERENCING_BLOCK_TYPES = frozenset({"task", "subtask"})
+TASK_REF_BLOCK_TYPES = frozenset({"selfcheck", "learningladder"})
+"""Blöcke, deren Einträge mit ``-> id`` auf Aufgaben verweisen (gleiche Syntax, ein Parser)."""
 
 
 @dataclass(frozen=True)
@@ -145,7 +147,7 @@ def _format_reference_text(task_ids, labels_by_id):
 
 
 def annotate_selfcheck_task_references(blocks, language):
-    """Löst die Aufgabenverweise aller `:::selfcheck`-Blöcke in Nummern auf.
+    """Löst die Aufgabenverweise aller Blöcke aus `TASK_REF_BLOCK_TYPES` in Nummern auf.
 
     Setzt an Blöcken mit mindestens einem Verweis die internen Optionen
     `TASK_REF_LABELS_OPTION` (Verweistext je Eintrag) und `TASK_REF_HEADER_OPTION`
@@ -162,7 +164,7 @@ def annotate_selfcheck_task_references(blocks, language):
     labels_by_id = None
     annotated = []
     for block_type, options, content in blocks:
-        if block_type != "selfcheck":
+        if block_type not in TASK_REF_BLOCK_TYPES:
             annotated.append((block_type, options, content))
             continue
         items = parse_selfcheck_items(content)

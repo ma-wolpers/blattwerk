@@ -365,6 +365,15 @@ DIAGRAM_BLOCKS: tuple[DiagramBlockSpec, ...] = (
         ),
         family=METHODS_FAMILY,
     ),
+    DiagramBlockSpec(
+        name="learningladder",
+        title="Lernleiter",
+        module="diagram_learningladder",
+        snippet=':::learningladder goal="Ich kann Brüche addieren."\n- Ich kann Brüche erweitern.\n- Ich addiere gleichnamige Brüche.\n- Ich addiere ungleichnamige Brüche.[[CURSOR]]\n:::\n',
+        empty_code="LL001",
+        options=(BlockOptionSpec("goal", "text", None, False, MISSING),),
+        family=METHODS_FAMILY,
+    ),
 )
 
 DIAGRAM_BLOCKS_BY_NAME = {spec.name: spec for spec in DIAGRAM_BLOCKS}

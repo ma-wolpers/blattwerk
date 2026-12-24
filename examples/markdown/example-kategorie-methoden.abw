@@ -57,3 +57,22 @@ Ich habe anderen geholfen.
 Ich habe das Ziel erreicht.
 % Ich habe sauber dokumentiert.
 :::
+
+## Lernleiter `:::learningladder`
+
+Drei Stufen mit Ziel; die Verweise zeigen auf die beiden Aufgaben darunter:
+
+:::learningladder goal="Ich kann Brüche addieren."
+- Ich kann Brüche erweitern. -> erweitern
+- Ich addiere gleichnamige Brüche.
+  Gleicher Nenner: nur die Zähler addieren.
+- Ich addiere ungleichnamige Brüche. -> addieren
+:::
+
+:::task id=erweitern
+Erweitere $\frac{2}{3}$ auf Zwölftel.
+:::
+
+:::task id=addieren
+Berechne $\frac{1}{2} + \frac{1}{3}$.
+:::

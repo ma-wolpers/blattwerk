@@ -65,6 +65,13 @@ DIAGRAM_PROSE_SECTIONS: dict[str, str] = {
         "Namen der Stufen von außen nach innen, z. B. `levels=\"nie, selten, oft, immer\"`; sie stehen als "
         "Legende unter der Scheibe. Ohne `steps` folgt die Ringzahl aus der Skala, mit `steps` muss sie passen."
     ),
+    "block:learningladder": (
+        "Lernleiter: eine Zeile je Stufe, die erste ist die einfachste und steht unten, die Stufen steigen "
+        "nach rechts oben an. Jede Stufe hat ein Kästchen zum Abhaken. Schreibweise wie bei `:::selfcheck`: "
+        "eingerückte Folgezeilen sind eine Erklärung, `-> id1, id2` am Zeilenende verweist auf Aufgaben mit "
+        "`id=`; Blattwerk setzt deren Nummern ein, sie bleiben beim Umsortieren richtig."
+    ),
+    "block:learningladder.goal": ("Ziel über der obersten Stufe, z. B. `goal=\"Ich kann Brüche addieren.\"`."),
     "block:chart": (
         "Statistikdiagramme aus kurzen Datenzeilen. `%` am Zeilenanfang lässt einen Wert im Arbeitsblatt "
         "weg. Beim Boxplot sind die Quartile die Mediane der unteren und oberen Hälfte ohne den Median, "

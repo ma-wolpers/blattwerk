@@ -10,7 +10,7 @@ from __future__ import annotations
 
 from .blatt_validator_region import compute_block_region_id
 from .blatt_validator_types import BuildDiagnostic
-from .selfcheck_items import parse_selfcheck_items, referenceable_block_types
+from .selfcheck_items import TASK_REF_BLOCK_TYPES, parse_selfcheck_items, referenceable_block_types
 
 
 def _collect_task_ids(blocks, diagnostics):
@@ -39,7 +39,7 @@ def _collect_task_ids(blocks, diagnostics):
 
 
 def validate_task_references(blocks):
-    """Prüft die Aufgabenverweise aller `:::selfcheck`-Blöcke eines Dokuments.
+    """Prüft die Aufgabenverweise aller Blöcke aus `TASK_REF_BLOCK_TYPES` (selfcheck, learningladder).
 
     Args:
         blocks: Geparste Blöcke als `(block_type, options, content)`-Tupel.
@@ -51,7 +51,7 @@ def validate_task_references(blocks):
     diagnostics = []
     known_ids = _collect_task_ids(blocks, diagnostics)
     for index, (block_type, options, content) in enumerate(blocks):
-        if block_type != "selfcheck":
+        if block_type not in TASK_REF_BLOCK_TYPES:
             continue
         referenced = []
         for item in parse_selfcheck_items(content):
