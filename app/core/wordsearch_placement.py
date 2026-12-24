@@ -7,7 +7,8 @@ from __future__ import annotations
 import random
 import re
 
-from .answer_special_shared import _as_text_list, _option_is_enabled, _safe_int
+from .answer_special_shared import _as_text_list, _safe_int
+from .flag_values import flag_or
 from .wordsearch_strategy import resolve_wordsearch_generation_strategy
 
 
@@ -221,7 +222,7 @@ def _build_wordsearch_grid(words, options):
     seed_payload = _wordsearch_seed_payload(words, options)
     seed_value = "|".join(str(value) for value in seed_payload.values())
     rng = random.Random(seed_value)
-    allow_diagonal = _option_is_enabled(options.get("diagonal"), default=False)
+    allow_diagonal = flag_or(options.get("diagonal"), default=False)
     min_rows, min_cols = _parse_min_wordsearch_size(options)
     strategy = resolve_wordsearch_generation_strategy(options)
     directions_by_word = _assign_wordsearch_directions(

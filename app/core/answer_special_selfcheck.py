@@ -18,17 +18,17 @@ from html import escape
 
 from .answer_special_shared import (
     _new_markdown_converter,
-    _option_is_enabled,
     _safe_int,
     convert_markdown_with_math,
 )
 from .answer_table_layout import TableLayout
+from .diagram_text import catalog_choice
+from .flag_values import flag_or
 from .selfcheck_items import TASK_REF_HEADER_OPTION, TASK_REF_LABELS_OPTION, SelfcheckItem, parse_selfcheck_items
 
 _MIN_STEPS, _MAX_STEPS, _DEFAULT_STEPS = 2, 7, 3
 AMPEL_SCALE = "ampel"
 """Skala, deren Bedeutung an Farben hängt (S/W-Warnung `SC002`, `selfcheck_bw_warning.py`)."""
-_KNOWN_SCALES = frozenset({"smiley", AMPEL_SCALE, "sterne", "zahlen"})
 
 _SCALE_GLYPH_PRESETS = {
     "smiley": {
@@ -44,16 +44,15 @@ _SCALE_GLYPH_PRESETS = {
 def resolve_selfcheck_scale(options):
     """Einzige Auflösung der `scale=`-Option eines `:::selfcheck`-Blocks.
 
-    Kleinschreibung, Standard `smiley`; eine unbekannte Skala fällt ebenfalls auf
-    `smiley` zurück. Genutzt von Renderer, Validator (`SC001`) und der S/W-Warnung
+    Kleinschreibung; Werte und Standard (`smiley`) stehen nur im Katalog
+    (`derived_block_catalog`), eine unbekannte Skala fällt auf den Standard zurück. Genutzt von Renderer, Validator (`SC001`) und der S/W-Warnung
     (`SC002`), damit alle dieselbe Skala sehen.
 
     Example:
         >>> resolve_selfcheck_scale({"scale": " Ampel "}), resolve_selfcheck_scale({"scale": "x"})
         ('ampel', 'smiley')
     """
-    scale = str((options or {}).get("scale") or "smiley").strip().lower()
-    return scale if scale in _KNOWN_SCALES else "smiley"
+    return catalog_choice(options, "selfcheck", "scale")
 
 
 def _resolve_scale_glyphs(scale, steps):
@@ -100,7 +99,7 @@ def check(collect, options, items) -> None:
     """Selbsteinschätzung: Aussagen vorhanden, Spaltennamen nur mit `dual` (`AN050`, `AN051`)."""
     if not items:
         collect.add("AN050", "Der Block enthält keine Aussagen.")
-    dual = _option_is_enabled(options.get("dual"), default=False)
+    dual = flag_or(options.get("dual"), default=False)
     if (options.get("label1") or options.get("label2")) and not dual:
         collect.add("AN051", "`label1`/`label2` wirken nur zusammen mit `dual=true`.")
 
@@ -138,7 +137,7 @@ def expand(options, items, include_solutions) -> TableLayout | None:
     del include_solutions
     if not items:
         return None
-    dual = _option_is_enabled(options.get("dual"), default=False)
+    dual = flag_or(options.get("dual"), default=False)
     scale_count = 2 if dual else 1
     scale_labels = None
     if dual:

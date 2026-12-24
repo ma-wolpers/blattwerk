@@ -10,7 +10,7 @@ Beschriftung). Angeordnet wird in Ebenen von oben nach unten, der erste Begriff 
 
 from __future__ import annotations
 
-from .diagram_edges import parse_edge_line
+from .diagram_edges import DIRECTED_OR_UNDIRECTED, parse_edge_line
 from .diagram_graph_edges import DrawnEdge, draw_edge
 from .diagram_graph_model import GraphModel
 from .diagram_layout import layered_layout
@@ -19,7 +19,6 @@ from .diagram_route import Box, box_exit, curve_points, rects_overlap, segment_h
 from .diagram_svg import LINE_HEIGHT, Canvas, balanced_lines, text_width
 from .diagram_text import ParseIssue, iter_source_lines
 
-OPERATORS = ("->", "-")
 _MAX_TEXT = 150.0
 """Höchste Textbreite in einem Kasten; längere Begriffe brechen um."""
 _PAD = 10.0
@@ -35,7 +34,7 @@ def parse(content) -> tuple[GraphModel, list[ParseIssue]]:
     model = GraphModel()
     issues: list[ParseIssue] = []
     for source in iter_source_lines(content):
-        edge = parse_edge_line(source.text, OPERATORS)
+        edge = parse_edge_line(source.text, DIRECTED_OR_UNDIRECTED)
         if edge is not None:
             model.add_edge_line(edge, source.number, source.show)
         elif ":" in source.text:

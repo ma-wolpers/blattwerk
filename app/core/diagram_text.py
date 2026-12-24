@@ -26,6 +26,8 @@ from .answer_line_markers import (
     parse_answer_line_visibility,
 )
 from .blatt_kern_shared_blocks import _alpha_label
+from .derived_block_catalog import DERIVED_BLOCKS_BY_NAME
+from .flag_values import option_flag  # noqa: F401  (Re-Export für die Blockmodule)
 from .diagram_block_catalog import DIAGRAM_BLOCKS_BY_NAME, LABEL_STYLES  # noqa: F401  (Re-Export für die Blockmodule)
 from .inline_markup.spans import blank_comment_only_lines
 
@@ -165,36 +167,6 @@ def render_cell(cell: Cell, include_solutions: bool) -> tuple[str, bool]:
     return "".join(parts), has_gap
 
 
-OPTION_TRUE_VALUES = ("1", "true", "yes", "on", "ja")
-OPTION_FALSE_VALUES = ("0", "false", "no", "off", "nein")
-
-
-def option_flag(options, key: str) -> bool | None:
-    """Liest eine Ja/Nein-Blockoption eines Diagrammblocks.
-
-    Args:
-        options: Blockoptionen (Werte als Text, YAML-`bool` wird auch verstanden).
-        key: Optionsname.
-
-    Returns:
-        ``True``/``False`` für einen eindeutigen Wert, ``None`` wenn die Option fehlt
-        oder unklar ist -- dann entscheidet der Block über seinen Standard (z. B. "auto").
-
-    Example:
-        >>> option_flag({"comma": "nein"}, "comma"), option_flag({}, "comma")
-        (False, None)
-    """
-    value = (options or {}).get(key)
-    if isinstance(value, bool):
-        return value
-    normalized = str(value if value is not None else "").strip().lower()
-    if normalized in OPTION_TRUE_VALUES:
-        return True
-    if normalized in OPTION_FALSE_VALUES:
-        return False
-    return None
-
-
 def option_int(options, key: str, default: int | None) -> int | None:
     """Liest eine ganzzahlige Blockoption ab 0 eines Diagrammblocks.
 
@@ -237,20 +209,23 @@ def option_choice(options, key: str, allowed: tuple[str, ...], default: str | No
 def catalog_choice(options, block: str, key: str) -> str | None:
     """Liest eine Enum-Option mit Werten und Standard aus dem Katalogeintrag des Blocks.
 
-    So stehen erlaubte Werte und Standard nur in `diagram_block_catalog` (SSOT); das Modul
-    fragt nur noch nach dem Ergebnis. Ein Standard, der kein Text ist (``MISSING``), wird
-    zu ``None``.
+    So stehen erlaubte Werte und Standard nur im Katalog (SSOT); das Modul fragt nur noch
+    nach dem Ergebnis. Gesucht wird in `diagram_block_catalog` und, für abgeleitete Blöcke
+    wie `sumtable`, in `derived_block_catalog` (dort zählen nur die eigenen Optionen des
+    Blocks, geerbte Enum-Optionen liest der Elternblock selbst). Ein Standard, der kein
+    Text ist (``MISSING``), wird zu ``None``.
 
     Args:
         options: Blockoptionen.
-        block: Blockname im Katalog, z. B. ``"chart"``.
-        key: Optionsname; muss im Katalog als ``enum`` stehen.
+        block: Blockname in einem der beiden Kataloge, z. B. ``"chart"`` oder ``"sumtable"``.
+        key: Optionsname; muss dort als ``enum`` stehen.
 
     Example:
         >>> catalog_choice({"type": "Pie"}, "chart", "type"), catalog_choice({"type": "x"}, "chart", "type")
         ('pie', 'bar')
     """
-    spec = next(spec for spec in DIAGRAM_BLOCKS_BY_NAME[block].options if spec.name == key)
+    entry = DIAGRAM_BLOCKS_BY_NAME.get(block) or DERIVED_BLOCKS_BY_NAME[block]
+    spec = next(spec for spec in entry.options if spec.name == key)
     default = spec.default if isinstance(spec.default, str) else None
     return option_choice(options, key, tuple(spec.allowed_values or ()), default)
 

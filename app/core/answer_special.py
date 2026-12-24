@@ -29,7 +29,6 @@ from .answer_special_shared import (
     _as_text_list,
     _new_markdown_converter,
     _normalize_keyword,
-    _option_is_enabled,
     _parse_option_list,
     _safe_int,
     normalize_markdown,

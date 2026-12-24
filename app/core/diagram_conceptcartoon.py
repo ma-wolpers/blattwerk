@@ -13,10 +13,9 @@ from dataclasses import dataclass
 from html import escape
 
 from .diagram_svg import width_style
-from .diagram_text import Cell, ParseIssue, iter_source_lines, make_cell, render_cell
+from .diagram_text import Cell, ParseIssue, iter_source_lines, make_cell, option_flag, render_cell
 
 MAX_SPEAKERS = 6
-_TRUE_VALUES = ("1", "true", "yes", "on", "ja")
 _HAIR = (
     "",
     "<path d='M11 13 Q20 2 29 13' class='cartoon-hair'/>",
@@ -84,7 +83,7 @@ def render(options, content, include_solutions=False) -> str:
     """Setzt Aussage, Personen mit Sprechblasen und optional die eigene Blase; leer ergibt nichts."""
     speakers, _issues = parse(content)
     options = options or {}
-    own = str(options.get("own") or "").strip().lower() in _TRUE_VALUES
+    own = option_flag(options, "own") is True
     if not speakers and not own:
         return ""
     people = []

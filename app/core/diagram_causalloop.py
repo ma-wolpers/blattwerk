@@ -19,11 +19,10 @@ from .diagram_edges import parse_edge_line
 from .diagram_graph_model import GraphModel
 from .diagram_route import rects_overlap
 from .diagram_svg import LINE_HEIGHT, text_width
-from .diagram_text import Cell, ParseIssue, iter_source_lines, make_cell
+from .diagram_text import Cell, ParseIssue, catalog_choice, iter_source_lines, make_cell, option_flag
 
 MINUS = "−"
 _SIGNS = {"+": "+", "-": MINUS, MINUS: MINUS}
-_TRUE_VALUES = ("1", "true", "yes", "on", "ja")
 MAX_LOOPS = 12
 """Höchstens so viele Schleifen werden markiert (Übersicht bleibt erhalten)."""
 
@@ -130,6 +129,6 @@ def render(options, content, include_solutions=False) -> str:
             canvas.rect(x, y, width, LINE_HEIGHT, css="diagram-knockout")
             canvas.label(cell, x, y, width, LINE_HEIGHT)
 
-    show_loops = str(options.get("loops") or "").strip().lower() in _TRUE_VALUES
-    circle = str(options.get("layout") or "circle").strip().lower() != "layers"
+    show_loops = option_flag(options, "loops") is True
+    circle = catalog_choice(options, "causalloop", "layout") == "circle"
     return draw_boxed_graph("causalloop", options, model, include_solutions, circle=circle, signs=sign, decorate=loops if show_loops else None)

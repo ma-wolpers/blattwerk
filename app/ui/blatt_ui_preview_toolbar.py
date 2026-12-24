@@ -10,6 +10,7 @@ from ..styles.blatt_styles import (
     PRESENTATION_PAGE_FORMATS,
     WORKSHEET_PAGE_FORMATS,
 )
+from ..core.flag_values import flag_or
 from ..core.help_cards_appendix import HELP_APPENDIX_NONE, coerce_help_appendix, help_appendix_supported
 from ..core.document_type_registry import (
     PIPELINE_WORKSHEET,
@@ -37,11 +38,14 @@ class BlattwerkAppPreviewToolbarMixin:
 
     @staticmethod
     def _parse_bool_setting(value) -> bool:
-            if isinstance(value, bool):
-                return value
-            if isinstance(value, str):
-                return value.strip().lower() in {"1", "true", "yes", "ja", "on"}
+        """Gespeicherter Ja/Nein-Schalter der Vorschau; unbekannte Werte gelten als aus.
+
+        Liest über `flag_values.flag_or`, damit Einstellungen dieselben Schreibweisen
+        verstehen wie Blockoptionen. Zahlen außer 0/1 zählen wie bisher nach `bool()`.
+        """
+        if isinstance(value, (int, float)) and not isinstance(value, bool):
             return bool(value)
+        return flag_or(value, False)
 
 
     def _resolve_preview_page_format_for_document_type(self, page_format: str, document_type: str | None) -> str:

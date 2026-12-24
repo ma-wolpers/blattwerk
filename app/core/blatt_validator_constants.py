@@ -33,8 +33,8 @@ TRUTHY_META_BOOLEAN_TOKENS = frozenset(
         "0", "false", "falsch", "nein", "no", "off",
     }
 )
-"""Exakt das von `_is_truthy_meta_bool` (`blatt_validator_value_helpers.py`,
-genutzt von `FM005`) akzeptierte Boolean-Vokabular. **Nicht** identisch mit
+"""Das von `_is_truthy_meta_bool` (`blatt_validator_value_helpers.py`, genutzt von
+`FM005`) akzeptierte Boolean-Vokabular; die Funktion liest genau diese Menge. **Nicht** identisch mit
 `JA_NEIN_BOOLEAN_TOKENS` (`blatt_kern_shared_data.py`, genutzt von `FM006`/
 `_meta_bool_ja_nein`: ohne `wahr`/`falsch`, dafür mit `j`/`n`) -- zwei echte,
 unterschiedliche Boolean-Parser im Code, absichtlich getrennt geführt statt
@@ -351,7 +351,6 @@ _COMMON_OPTION_SPECS = {spec.name: spec for spec in (_OPT_ALIGN, _OPT_ID)}
 """Blockübergreifende Optionen, die ein abgeleiteter Block über `DerivedBlockSpec.common` beim Namen nennt."""
 
 
-
 BLOCK_OPTION_SPECS: dict[str, tuple[BlockOptionSpec, ...]] = {
     "material": (_OPT_TITLE, _OPT_SHOW, _OPT_MODE, _OPT_ALIGN),
     "info": (
@@ -649,7 +648,7 @@ außer `"raw"`, inklusive optionsloser Blöcke als leere Tupel). `kind`/
 `type` bei `info`, `qrcode`s `url`/Größenoptionen) direkt am Validierungscode verifiziert;
 für alle anderen Optionen an der tatsächlichen Renderer-Verarbeitung
 (`_safe_int`-Aufrufe -> `"integer"`, CSS-Längen-Parsing -> `"css_length"`,
-`_option_is_enabled`-Aufrufe -> `"boolean"`) oder, wo auch das nicht
+`flag_values.flag_or`-Aufrufe -> `"boolean"`) oder, wo auch das nicht
 eindeutig belegt ist, als ehrlicher `"text"`-Rückfall."""
 
 BLOCK_ALLOWED_OPTIONS = {

@@ -5,7 +5,8 @@ from __future__ import annotations
 from html import escape
 
 from .answer_area_markup import wrap_answer_with_solution
-from .answer_special_shared import _option_is_enabled, frame_requested
+from .answer_special_shared import frame_requested
+from .flag_values import flag_or
 from ..styles.css_length import parse_css_length
 from .answer_numberline_values import _format_numberline_value, _is_visible
 from .answer_numberline_scale import _resolve_numberline_width
@@ -25,7 +26,7 @@ def render_number_line_answer(
     """Render a horizontal number line answer field with configurable ticks and markers."""
     payload, fallback_solution_text = _parse_number_line_payload(content)
     config = _build_number_line_config(options)
-    auto_plus_positive = _option_is_enabled(
+    auto_plus_positive = flag_or(
         options.get("positive_sign") or options.get("signed_positive"),
         default=config["min"] < 0,
     )
@@ -250,7 +251,7 @@ def _numberline_x_coord(value, min_value, max_value, x_start=8.0, x_end=92.0):
 
 def _render_numberline_debug_comment(options, config):
     """Return optional debug comment for deterministic verification in rendered HTML."""
-    if not _option_is_enabled(options.get("debug"), default=False):
+    if not flag_or(options.get("debug"), default=False):
         return ""
 
     tick_values = config.get("tick_values") or []

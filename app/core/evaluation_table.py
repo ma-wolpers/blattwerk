@@ -33,12 +33,12 @@ from html import escape
 from .document_language import DEFAULT_LANGUAGE, label, label_html
 from .exam_parts import ExamPartLayout, exam_max_points, resolve_exam_parts
 from .document_type_registry import spec_for_type
+from .flag_values import option_is_true
 from .points_model import (
     STATUS_MISSING,
     STATUS_OK,
     build_points_model,
     format_points,
-    option_is_true,
     points_text,
     subtask_effective,
 )

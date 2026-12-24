@@ -5,6 +5,7 @@ from __future__ import annotations
 import re
 
 from .blatt_kern_shared_parsing import insert_blank_lines_before_lists
+from .flag_values import flag_or
 from .markdown_factory import new_markdown
 from .math_span_protection import convert_markdown_with_math as _convert_markdown_with_math
 
@@ -63,19 +64,6 @@ def _safe_float(value, default=None):
         return default
 
 
-def _option_is_enabled(value, default=True):
-    """Interpretiert boolesche Optionen aus Text-/Zahlwerten."""
-    if value is None:
-        return default
-
-    normalized = str(value).strip().lower()
-    if normalized in {"0", "false", "no", "off", "none"}:
-        return False
-    if normalized in {"1", "true", "yes", "on"}:
-        return True
-    return default
-
-
 def frame_requested(options):
     """Liest die Block-Option `frame` (Standard: aus) für alle Blöcke mit optionalem Rahmen.
 
@@ -85,7 +73,7 @@ def frame_requested(options):
     `…-framed`-Klasse; ihr CSS hält den Rahmen sonst transparent, damit die Box
     in beiden Fällen gleich groß bleibt.
     """
-    return _option_is_enabled((options or {}).get("frame"), default=False)
+    return flag_or((options or {}).get("frame"), default=False)
 
 
 def normalize_markdown(text):

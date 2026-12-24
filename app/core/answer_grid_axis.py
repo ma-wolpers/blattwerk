@@ -13,9 +13,9 @@ import math
 
 from .answer_grid_coords import to_svg
 from .answer_grid_label_model import TIER_AXIS, LabelSpec, Obstacle, stroke_pad
-from .answer_special_shared import _option_is_enabled
 
 
+from .flag_values import flag_or
 def _parse_origin(raw_origin):
     """Parst den Ursprung im Format `spalte,zeile` ohne Clamping auf die Rastergrenzen.
 
@@ -64,7 +64,7 @@ def _resolve_axis_state(options):
     können. Bewusst OHNE `cols`/`rows`-Parameter: `_parse_origin` braucht
     die Rastergröße nie, also braucht auch diese Funktion sie nie.
     """
-    axis_enabled = _option_is_enabled(options.get("axis"), default=False)
+    axis_enabled = flag_or(options.get("axis"), default=False)
     if not axis_enabled:
         return "disabled", None
     origin = _parse_origin(options.get("origin"))

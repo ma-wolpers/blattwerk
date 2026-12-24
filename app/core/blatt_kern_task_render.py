@@ -9,12 +9,12 @@ from __future__ import annotations
 import re
 from html import escape
 
+from .flag_values import flag_or
 from ..styles.css_length import parse_css_length
 from .object_alignment import normalize_object_alignment
 from .blatt_kern_shared import (
     HELP_BLOCK_TYPE,
     _new_markdown_converter,
-    _option_is_enabled,
     convert_markdown_with_math,
     get_task_action_info,
     get_work_info,
@@ -226,7 +226,7 @@ def _render_block_body(
         )
 
     if block_type == "solution":
-        show_label = _option_is_enabled(options.get("label"), default=True)
+        show_label = flag_or(options.get("label"), default=True)
         solution_text = escape(label("solution", language_from_options(options)))
         label_html = f"<div class='solution-label'>{solution_text}</div>" if show_label else ""
         return _wrap_with_object_alignment(

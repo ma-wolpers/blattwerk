@@ -7,7 +7,7 @@ Binärbaum: Kinder in Zeilenreihenfolge, `_` steht für ein leeres linkes Kind.
 
 from __future__ import annotations
 
-from .diagram_edges import parse_edge_line
+from .diagram_edges import DIRECTED_OR_UNDIRECTED, parse_edge_line
 from .diagram_graph_edges import draw_edge
 from .diagram_graph_model import GraphEdge, GraphModel, auto_layout
 from .diagram_layout_tree import PLACEHOLDER, circle_layout, free_layout, tree_children, tree_layout
@@ -15,7 +15,6 @@ from .diagram_route import ellipse_exit
 from .diagram_svg import Canvas, text_width
 from .diagram_text import ParseIssue, catalog_choice, iter_source_lines, option_flag
 
-_OPERATORS = ("->", "-")
 _MIN_RADIUS = 17.0
 _BEND = 14.0
 
@@ -27,7 +26,7 @@ def parse(content) -> tuple[GraphModel, list[ParseIssue]]:
     for source in iter_source_lines(content):
         if source.width:
             issues.append(ParseIssue("GR002", "error", source.number, "Im Graphen gibt es keine Einrückung."))
-        edge = parse_edge_line(source.text, _OPERATORS)
+        edge = parse_edge_line(source.text, DIRECTED_OR_UNDIRECTED)
         if edge is None:
             if ":" in source.text:
                 issues.append(ParseIssue("GR003", "error", source.number, "Erwartet `A - B: 5`, `A -> B: 5` oder einen Knotennamen."))

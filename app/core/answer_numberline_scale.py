@@ -6,8 +6,8 @@ from __future__ import annotations
 
 import math
 
+from .flag_values import flag_or
 from ..styles.css_length import css_length_to_cm, parse_css_length
-from .answer_special_shared import _option_is_enabled
 from .answer_numberline_values import _parse_numberline_positive_float
 from .layout_runtime_context import PRINTABLE_WIDTH_KEY, runtime_length_cm
 
@@ -24,7 +24,7 @@ def _resolve_numberline_width(options, config):
             return f"{max_width_mm:.3f}mm"
         return explicit_width
 
-    if _option_is_enabled(options.get("full_width"), default=True):
+    if flag_or(options.get("full_width"), default=True):
         return "100%"
 
     intervals = max(1, int(config.get("intervals", 1)))

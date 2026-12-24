@@ -13,10 +13,8 @@ from __future__ import annotations
 
 from .answer_table_layout import TableLayout, parse_positional_option_list
 from .computed_cells import CellToken, Constraint, SolveResult, cell_text, parse_cell_token, solve
-from .diagram_text import ParseIssue, iter_source_lines, option_choice
+from .diagram_text import ParseIssue, catalog_choice, iter_source_lines
 
-TOTALS = ("both", "rows", "columns")
-"""Werte der Option `totals`; der erste ist der Standard."""
 
 Grid = list[list[CellToken]]
 
@@ -71,7 +69,7 @@ def _constraints(grid: Grid, totals: str) -> list[Constraint]:
 
 def solve_grid(options, grid: Grid) -> tuple[SolveResult, list[Constraint]]:
     """Löst das Raster nach `totals=`; liefert Ergebnis und die geprüften Bedingungen."""
-    totals = option_choice(options, "totals", TOTALS, TOTALS[0])
+    totals = catalog_choice(options, "sumtable", "totals")
     constraints = _constraints(grid, totals)
     cells = {(r, c): token for r, row in enumerate(grid) for c, token in enumerate(row)}
     known = {key: token.value for key, token in cells.items() if token.value is not None}
@@ -86,10 +84,10 @@ def _cell_name(key) -> str:
 
 def check(collect, options, grid: Grid) -> None:
     """Fachprüfung: Mindestgröße, Widersprüche (Fehler), nicht eindeutige Zellen (Warnung)."""
-    if len(grid) < 2 and option_choice(options, "totals", TOTALS, TOTALS[0]) != "rows":
+    if len(grid) < 2 and catalog_choice(options, "sumtable", "totals") != "rows":
         collect.add("SU004", "Für eine Summenzeile braucht die Tabelle mindestens zwei Zeilen.", "error")
         return
-    if min(len(row) for row in grid) < 2 and option_choice(options, "totals", TOTALS, TOTALS[0]) != "columns":
+    if min(len(row) for row in grid) < 2 and catalog_choice(options, "sumtable", "totals") != "columns":
         collect.add("SU004", "Für eine Summenspalte braucht die Tabelle mindestens zwei Spalten.", "error")
         return
     result, _constraints_used = solve_grid(options, grid)

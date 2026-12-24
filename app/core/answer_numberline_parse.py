@@ -5,7 +5,7 @@ Antwortfelder und Boegen uebersetzen.
 from __future__ import annotations
 
 import re
-from .answer_special_shared import _option_is_enabled, _safe_int
+from .answer_special_shared import _safe_int
 from .answer_yaml_payload import parse_yaml_answer_payload_with_solution
 from .answer_numberline_values import (
     _as_numberline_float,
@@ -20,6 +20,7 @@ from .answer_numberline_scale import (
     _select_auto_tick_step,
     _target_interval_count,
 )
+from .flag_values import flag_or
 
 
 def _parse_number_line_payload(content):
@@ -29,7 +30,7 @@ def _parse_number_line_payload(content):
 
 def _build_number_line_config(options):
     """Build normalized number line config from answer options."""
-    show_ticks = _option_is_enabled(options.get("ticks"), default=True)
+    show_ticks = flag_or(options.get("ticks"), default=True)
     tick_spacing_mm = _resolve_tick_spacing_mm(options)
 
     explicit_min = _as_numberline_float(options.get("min") or options.get("minimum"))
@@ -247,7 +248,7 @@ def _parse_numberline_arcs(raw_items):
         )
         side = "below" if side_raw == "below" else "above"
         label = str(item.get("label") or item.get("text") or "").strip()
-        arrow = _option_is_enabled(item.get("arrow"), default=True)
+        arrow = flag_or(item.get("arrow"), default=True)
         parsed.append(
             {
                 "from": from_value,

@@ -21,8 +21,8 @@ from __future__ import annotations
 
 import re
 
+from .flag_values import BLOCK_FLAG_TOKENS
 from ..styles.css_length import normalize_css_length
-from .blatt_kern_shared_data import JA_NEIN_BOOLEAN_TOKENS
 from .answer_grid_axis import _resolve_axis_state
 from .answer_grid_frame import parse_geometry_margin
 from .blatt_validator_constants import (
@@ -48,7 +48,7 @@ from .blatt_validator_value_helpers import (
 )
 
 _INTEGER_RE = re.compile(r"^-?\d+$")
-_BOOLEAN_VALUES = JA_NEIN_BOOLEAN_TOKENS | {"none"}
+_BOOLEAN_VALUES = BLOCK_FLAG_TOKENS
 _POSITIVE_INTEGER_OPTIONS = frozenset({"rows", "cols", "lines", "branches", "steps", "maxw", "maxh"})
 """Zahlen, bei denen 0 oder weniger nichts zu zeichnen übrig ließe."""
 

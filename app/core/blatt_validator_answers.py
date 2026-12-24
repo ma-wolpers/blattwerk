@@ -18,21 +18,21 @@ import yaml
 from .answer_matching_parse import parse_matching_sources
 from .answer_special_checkgrid import parse_checkgrid_payload
 from .answer_special_ordering import parse_ordering_entries, parse_ordering_items
-from .answer_special_shared import _normalize_keyword, _parse_option_list
+from .answer_special_shared import _parse_option_list
 from .answer_special_wordsearch import parse_wordsearch_words
-from .blatt_kern_answer_choice import _normalize_word_position, _parse_multiple_choice_content
+from .blatt_kern_answer_choice import _normalize_word_position, _parse_multiple_choice_content, is_true_false_mode
 from .cloze_gaps import find_cloze_gaps, split_cloze_distractors, strip_cloze_gaps
 from .blatt_validator_answers_math import check_geometry, check_numberline, check_table
 from .blatt_validator_structure import check_document_structure, check_mindmap, check_task_title, check_help
 from .diagram_validation import DiagnosticCollector
 
+from .flag_values import flag_or
 _CHECKBOX_RE = re.compile(r"^\s*[-*+]\s+\[[ xX]?\]\s")
-_TF_VALUES = {"1", "true", "yes", "on", "tf", "richtigfalsch", "richtig_false"}
 
 
 def check_mc(collect, options, content) -> None:
     """Prüft Auswahlaufgaben (`AN021`-`AN024`)."""
-    if _normalize_keyword(options.get("tf") or options.get("true_false"), default="false") in _TF_VALUES:
+    if is_true_false_mode(options):
         if any(_CHECKBOX_RE.match(line) for line in (content or "").splitlines()):
             collect.add("AN023", "`tf=true` erwartet reine Aussagen, eine pro Zeile. `- [x]` erscheint sonst wörtlich.", severity="error")
         return
@@ -136,7 +136,7 @@ def check_wordsearch(collect, options, content) -> None:
     if repeated:
         collect.add("AN043", f"`{repeated[0]}` steht doppelt und wird nur einmal versteckt.")
     if parse_wordsearch_words(options, content) and all(
-        str(options.get(key, "true")).strip().lower() in {"0", "false", "no", "off"} for key in ("horizontal", "vertical", "diagonal")
+        not flag_or(options.get(key), True) for key in ("horizontal", "vertical", "diagonal")
     ):
         collect.add("AN044", "Alle Richtungen sind ausgeschaltet, kein Wort lässt sich verstecken.", severity="error")
 

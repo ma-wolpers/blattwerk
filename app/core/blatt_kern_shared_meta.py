@@ -41,19 +41,6 @@ def _safe_int(value, default):
         return default
 
 
-def _option_is_enabled(value, default=True):
-    """Interpretiert optionale true/false-ähnliche Blockoptionen."""
-    if value is None:
-        return default
-
-    normalized = str(value).strip().lower()
-    if normalized in {"0", "false", "no", "off", "none"}:
-        return False
-    if normalized in {"1", "true", "yes", "on"}:
-        return True
-    return default
-
-
 def _meta_bool_ja_nein(value, default=False):
     """Interpretiert Meta-Felder robust als bool inkl. `ja`/`nein`.
 

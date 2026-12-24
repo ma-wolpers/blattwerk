@@ -30,6 +30,7 @@ from __future__ import annotations
 import re
 from dataclasses import dataclass
 
+from .flag_values import FLAG_FALSE_TOKENS, FLAG_TRUE_TOKENS
 from ..styles.css_length import CSS_LENGTH_PATTERN
 
 MARKDOWN_EXTENSIONS = ["tables", "nl2br"]
@@ -123,8 +124,8 @@ PRESENTATION_SPACER_MARK_PATTERN = re.compile(
 )
 """Abstandsmarker `-=<länge>`; die Länge folgt der gemeinsamen Regel (`app/styles/css_length.py`)."""
 
-JA_NEIN_TRUE_TOKENS = frozenset({"1", "true", "yes", "on", "ja", "j"})
-JA_NEIN_FALSE_TOKENS = frozenset({"0", "false", "no", "off", "nein", "n"})
+JA_NEIN_TRUE_TOKENS = FLAG_TRUE_TOKENS
+JA_NEIN_FALSE_TOKENS = FLAG_FALSE_TOKENS
 JA_NEIN_BOOLEAN_TOKENS = JA_NEIN_TRUE_TOKENS | JA_NEIN_FALSE_TOKENS
 """Von `_meta_bool_ja_nein` akzeptiertes Boolean-Vokabular (EN/DE inkl. Einzelbuchstaben).
 

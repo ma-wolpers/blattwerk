@@ -3,6 +3,7 @@
 from __future__ import annotations
 
 from .blatt_styles import normalize_font_profile, normalize_font_size_profile
+from ..core.flag_values import flag_or
 from .worksheet_design import normalize_color_profile, normalize_contrast_profile
 
 
@@ -12,9 +13,7 @@ def _clean_profile_value(value):
 
 def normalize_tint(value) -> bool:
     """Gespeicherter Wert des Schalters „Flächen tönen“; ohne Angabe an (wie bisher)."""
-    if isinstance(value, bool):
-        return value
-    return str(value).strip().lower() not in {"0", "false", "no", "off", "nein"} if value is not None else True
+    return flag_or(value, True)
 
 
 def resolve_persisted_design_profiles(ui_settings, color_profile_order):

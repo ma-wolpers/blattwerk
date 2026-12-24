@@ -4,6 +4,7 @@ from __future__ import annotations
 
 from typing import Mapping
 
+from .flag_values import flag_or
 from .text_block_html import DEFAULT_LETTER_LIST_STYLE, LETTER_LIST_PREFERENCE, coerce_letter_list_style
 
 from .kurzentwurf_runtime.column_widths import (
@@ -38,7 +39,7 @@ def resolve_kurzentwurf_runtime_options(raw: Mapping[str, object] | None) -> dic
 
     return {
         "column_widths_text": normalized_column_widths,
-        "show_document_header": _coerce_bool(source.get("show_document_header"), default=False),
+        "show_document_header": flag_or(source.get("show_document_header"), default=False),
         "body_font_size_pt": _coerce_float(
             source.get("body_font_size_pt"),
             default=DEFAULT_BODY_FONT_SIZE_PT,
@@ -101,17 +102,6 @@ def kurzentwurf_runtime_options_from_preferences(preferences: Mapping[str, objec
             "letter_list_style": prefs.get(LETTER_LIST_PREFERENCE, DEFAULT_LETTER_LIST_STYLE),
         }
     )
-
-
-def _coerce_bool(value: object, *, default: bool) -> bool:
-    if isinstance(value, bool):
-        return value
-    normalized = str(value or "").strip().lower()
-    if normalized in {"1", "true", "yes", "ja", "on"}:
-        return True
-    if normalized in {"0", "false", "no", "off"}:
-        return False
-    return bool(default)
 
 
 def _coerce_float(value: object, *, default: float, min_value: float, max_value: float) -> float:

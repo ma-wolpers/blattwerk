@@ -8,6 +8,7 @@ from __future__ import annotations
 
 from copy import deepcopy
 
+from ..core.flag_values import flag_or
 from .user_preferences_specs import PREFERENCE_SPECS, TAB_LABELS, TAB_ORDER
 
 __all__ = [
@@ -25,17 +26,6 @@ def default_user_preferences() -> dict[str, object]:
     for key, spec in PREFERENCE_SPECS.items():
         payload[key] = deepcopy(spec.get("default"))
     return payload
-
-
-def _coerce_bool(value: object, default: bool) -> bool:
-    if isinstance(value, bool):
-        return value
-    text = str(value or "").strip().lower()
-    if text in {"1", "true", "yes", "on"}:
-        return True
-    if text in {"0", "false", "no", "off"}:
-        return False
-    return bool(default)
 
 
 def _coerce_int(value: object, default: int, min_value: int | None, max_value: int | None) -> int:
@@ -96,7 +86,7 @@ def normalize_user_preferences(raw: object) -> dict[str, object]:
         pref_type = spec.get("type")
 
         if pref_type == "bool":
-            normalized[key] = _coerce_bool(raw_value, bool(default_value))
+            normalized[key] = flag_or(raw_value, bool(default_value))
             continue
 
         if pref_type == "int":

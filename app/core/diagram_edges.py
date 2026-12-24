@@ -11,6 +11,11 @@ import re
 from dataclasses import dataclass
 
 
+DIRECTED_OR_UNDIRECTED = ("->", "-")
+"""Operatoren für Blöcke, in denen jede Kante gerichtet (`->`) oder ungerichtet (`-`) sein darf
+(`graph`, `conceptmap`); `->` zuerst, damit der Pfeil nicht als `-` gelesen wird."""
+
+
 @dataclass(frozen=True)
 class EdgeLine:
     """Eine zerlegte Beziehungszeile.

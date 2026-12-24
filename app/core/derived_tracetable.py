@@ -18,7 +18,7 @@ Struktogramms als interne Optionen an, im Renderpfad und vor der Validierung.
 from __future__ import annotations
 
 from .answer_table_layout import TableLayout
-from .diagram_text import option_choice
+from .diagram_text import catalog_choice, option_int
 from .struktogramm_interpreter import Interpreter, Trace, TraceError, parse_start, show_value, signature_parameters
 from .struktogramm_parse import parse_struktogramm
 
@@ -26,7 +26,6 @@ SOURCE_OPTION = "_trace_source"
 """Interne Option: Code des Struktogramms aus `of=id`."""
 SIGNATURE_OPTION = "_trace_signature"
 """Interne Option: Signatur des Struktogramms aus `of=id`."""
-PREFILL = ("start", "none")
 _MAX_EXTRA_ROWS = 30
 
 
@@ -110,10 +109,7 @@ def check(collect, options, elements) -> None:
 
 def _extra_rows(options) -> int:
     """Leere Zusatzzeilen aus `extra_rows` (0 bis `_MAX_EXTRA_ROWS`)."""
-    try:
-        return min(max(int(str(options.get("extra_rows") or 0)), 0), _MAX_EXTRA_ROWS)
-    except ValueError:
-        return 0
+    return min(option_int(options, "extra_rows", 0), _MAX_EXTRA_ROWS)
 
 
 def expand(options, elements, include_solutions) -> TableLayout | None:
@@ -127,7 +123,7 @@ def expand(options, elements, include_solutions) -> TableLayout | None:
     except TraceError:
         return None
     columns = trace.columns
-    prefill = option_choice(options, "prefill", PREFILL, "start") == "start"
+    prefill = catalog_choice(options, "tracetable", "prefill") == "start"
     # Die ersten Protokollschritte sind die Startwerte (Reihenfolge aus `start`).
     count = len(parse_start(str(options.get("start") or "")))
     start_values = dict(trace.steps[:count])

@@ -1,5 +1,6 @@
 from app.core.crossword_code import validate_crossword_code
-from app.core.crossword_placement import CrosswordEntry, build_crossword_layout
+from app.core.crossword_entries import CrosswordEntry
+from app.core.crossword_placement import build_crossword_layout
 
 
 def _entries(*words):

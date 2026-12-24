@@ -13,6 +13,7 @@ import yaml
 from .answer_special_shared import _as_text_list, _normalize_keyword, _parse_option_list, split_distractor
 
 
+from .flag_values import flag_or
 def _normalize_matching_layout(options, payload):
     """Bestimmt die Matching-Ausrichtung aus Optionen und Inhalt."""
     layout_raw = _normalize_keyword(
@@ -56,22 +57,6 @@ def _parse_matching_pairs(raw_pairs):
         pairs.append((int(match.group(1)), int(match.group(2))))
 
     return pairs
-
-
-def _parse_matching_bool_option(raw_value, default):
-    """Parst boolsche Optionen tolerant aus Strings und Zahlen."""
-    if raw_value is None:
-        return default
-
-    if isinstance(raw_value, bool):
-        return raw_value
-
-    text = _normalize_keyword(str(raw_value), default="")
-    if text in {"1", "true", "yes", "ja", "on"}:
-        return True
-    if text in {"0", "false", "no", "nein", "off"}:
-        return False
-    return default
 
 
 def _normalize_matching_height_mode(options, payload):
@@ -181,7 +166,7 @@ def _parse_matching_content(options, content):
         ):
             valid_worksheet_pairs.append((first_index, second_index))
 
-    show_guides = _parse_matching_bool_option(
+    show_guides = flag_or(
         payload.get("show_guides", options.get("show_guides")),
         default=False,
     )

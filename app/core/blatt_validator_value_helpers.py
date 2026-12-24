@@ -24,6 +24,7 @@ from .blatt_validator_patterns import (
     _MARKDOWN_IMAGE_PATH_RE,
     _HTML_IMAGE_SRC_RE,
 )
+from .blatt_validator_constants import TRUTHY_META_BOOLEAN_TOKENS
 from .blatt_validator_region import compute_block_region_id
 from .blatt_validator_types import BuildDiagnostic
 
@@ -38,21 +39,7 @@ def _is_truthy_meta_bool(value):
     if isinstance(value, bool):
         return True
 
-    normalized = _normalize_value(str(value or ""))
-    return normalized in {
-        "1",
-        "true",
-        "wahr",
-        "ja",
-        "yes",
-        "on",
-        "0",
-        "false",
-        "falsch",
-        "nein",
-        "no",
-        "off",
-    }
+    return _normalize_value(str(value or "")) in TRUTHY_META_BOOLEAN_TOKENS
 
 
 def _as_matching_list(value):

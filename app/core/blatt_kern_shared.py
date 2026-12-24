@@ -41,7 +41,6 @@ from .blatt_kern_shared_data import (
 from .blatt_kern_shared_meta import (
     _meta_bool_ja_nein,
     _normalize_keyword,
-    _option_is_enabled,
     _resolve_help_level,
     _safe_int,
     format_meta_line,

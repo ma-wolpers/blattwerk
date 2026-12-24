@@ -10,12 +10,12 @@ from .answer_line_markers import _render_inline_markdown_fragment, render_answer
 from .blatt_kern_shared import (
     _new_markdown_converter,
     _normalize_keyword,
-    _option_is_enabled,
     _safe_int,
     convert_markdown_with_math,
 )
 from .cloze_gaps import find_cloze_gaps, split_cloze_distractors, visible_length
 from .document_language import label as document_label, language_from_options
+from .flag_values import FLAG_TRUE_TOKENS, flag_or
 from .wordbank_position import normalize_wordbank_position, wrap_with_wordbank_position
 
 def _normalize_choice_values(raw_value):
@@ -111,20 +111,33 @@ def _render_choice_fragment(text):
     """MC-Label/-Frage ohne `<p>` ueber den einen Fragment-Renderer (Rand-Leerraum weg)."""
     return _render_inline_markdown_fragment((text or "").strip()).strip()
 
+TRUE_FALSE_MODE_TOKENS = FLAG_TRUE_TOKENS | {"tf", "richtigfalsch", "richtig_false"}
+"""Werte von `tf=` (bzw. `true_false=`), die eine Auswahlaufgabe zur Richtig/Falsch-Tabelle machen."""
+
+
+def is_true_false_mode(options) -> bool:
+    """Ob `:::mc` als Richtig/Falsch-Tabelle erscheint (`tf=true`, `tf=richtigfalsch`, …).
+
+    Einzige Auswertung für Renderer und Validator (`AN021`): Vorher hatten beide je eine
+    eigene Wertemenge. ``true_false`` ist die ältere, gleichwertige Schreibweise der Option.
+
+    Args:
+        options: Blockoptionen; ``tf`` hat Vorrang vor ``true_false``.
+
+    Example:
+        >>> is_true_false_mode({"tf": "Ja"}), is_true_false_mode({"true_false": "tf"}), is_true_false_mode({})
+        (True, True, False)
+    """
+    raw = (options or {}).get("tf") or (options or {}).get("true_false")
+    return _normalize_keyword(raw, default="false") in TRUE_FALSE_MODE_TOKENS
+
+
 def _render_multiple_choice_answer(options, content, include_solutions):
     """Rendert Multiple-Choice mit horizontalen Ankreuzfeldern."""
     trailing_question_text, parsed_groups = _parse_multiple_choice_content(content)
 
-    true_false_mode = _normalize_keyword(options.get("tf") or options.get("true_false"), default="false") in {
-        "1",
-        "true",
-        "yes",
-        "on",
-        "tf",
-        "richtigfalsch",
-        "richtig_false",
-    }
-    inline_mode = _option_is_enabled(options.get("inline"), default=False)
+    true_false_mode = is_true_false_mode(options)
+    inline_mode = flag_or(options.get("inline"), default=False)
     explicit_inline_weights = _parse_mc_inline_weights(options)
 
     rendered_groups = []
@@ -281,7 +294,7 @@ def _render_cloze_answer(md, options, content, include_solutions):
 
     gap_mode = _normalize_gap_mode(options.get("gap"))
     word_position = _normalize_word_position(options.get("words"))
-    words_multi = _option_is_enabled(options.get("words_multi"), default=True)
+    words_multi = flag_or(options.get("words_multi"), default=True)
     fixed_gap_length = max(4, _safe_int(options.get("gap_length", 10), 10))
     gap_length_multiplier = 2
 

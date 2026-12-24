@@ -40,6 +40,7 @@ from decimal import Decimal, InvalidOperation
 from .document_language import DEFAULT_LANGUAGE, label, language_from_options
 from .exam_parts_position import PART_SPLIT_BLOCKS
 
+from .flag_values import option_is_true
 POINTS_KEY = "points"
 STATUS_OK = "ok"
 STATUS_MISSING = "missing"
@@ -47,13 +48,7 @@ STATUS_INCONSISTENT = "inconsistent"
 STATUS_NON_NUMERIC = "non_numeric"
 
 _NUMBER_RE = re.compile(r"^\d+(?:[.,]\d+)?$")
-_TRUE_TOKENS = frozenset({"true", "1", "ja", "yes"})
 BONUS_KEY = "bonus"
-
-
-def option_is_true(options: dict | None, key: str) -> bool:
-    """Ob eine boolesche Block-Option gesetzt ist (`true`, `1`, `ja`, `yes`; ohne Groß-/Kleinschreibung)."""
-    return str((options or {}).get(key) or "").strip().lower() in _TRUE_TOKENS
 
 
 def is_bonus(options: dict | None) -> bool:

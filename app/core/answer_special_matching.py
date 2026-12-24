@@ -5,7 +5,6 @@ from __future__ import annotations
 from .answer_matching_parse import (  # noqa: F401 -- auch für Tests
     _normalize_matching_layout,
     _parse_matching_pairs,
-    _parse_matching_bool_option,
     _normalize_matching_height_mode,
     _normalize_matching_align,
     _normalize_lane_align,
@@ -16,7 +15,6 @@ from .answer_matching_parse import (  # noqa: F401 -- auch für Tests
 import re
 from html import escape
 
-import yaml
 
 from .answer_special_shared import (
     _as_text_list,

@@ -19,10 +19,8 @@ from .crossword_placement import (
     _CROSSWORD_ALGORITHM_VERSION,
     _crossword_seed_payload,
     build_crossword_layout,
-    parse_crossword_code_options,
-    parse_crossword_entries,
-    resolve_crossword_bounds,
 )
+from .crossword_entries import parse_crossword_code_options, parse_crossword_entries, resolve_crossword_bounds
 from .crossword_symbol_presets import symbol_theme_by_name
 
 
