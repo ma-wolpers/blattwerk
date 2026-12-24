@@ -4,19 +4,7 @@ from __future__ import annotations
 
 from dataclasses import dataclass
 
-
-def _safe_int(value: object, default: int) -> int:
-    try:
-        return int(value)
-    except Exception:
-        return default
-
-
-def _safe_float(value: object, default: float) -> float:
-    try:
-        return float(value)
-    except Exception:
-        return default
+from .answer_special_shared import _safe_float, _safe_int
 
 
 def _clamp(value: int, minimum: int, maximum: int) -> int:

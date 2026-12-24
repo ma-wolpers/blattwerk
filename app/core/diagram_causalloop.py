@@ -28,12 +28,30 @@ MAX_LOOPS = 12
 
 
 def _sign_core(label: str) -> str:
-    """Das Zeichen ohne Lückenklammern: `%{-}` → `-`."""
+    """Das Wirkungszeichen ohne Lückenklammern, zum Prüfen und Normalisieren.
+
+    Args:
+        label: Beschriftung hinter dem Doppelpunkt, etwa `-` oder `%{-}`.
+
+    Example:
+        >>> _sign_core(' %{-} ')
+        '-'
+    """
     return label.replace("%{", "").replace("}", "").strip()
 
 
 def parse(content) -> tuple[GraphModel, list[ParseIssue]]:
-    """Wirkungen; ohne Pfeil `CL002`, ohne gültiges Zeichen `CL003`."""
+    """Liest die Wirkungen `Ursache -> Wirkung: Zeichen`.
+
+    Nur gerichtete Pfeile, weil eine Wirkung eine Richtung hat. `-` wird als echtes
+    Minuszeichen `−` gespeichert, damit Druck und Schleifenzählung dasselbe Zeichen sehen.
+
+    Args:
+        content: Blockinhalt.
+
+    Returns:
+        ``(modell, issues)``; `CL002` ohne Pfeil, `CL003` ohne gültiges Zeichen (Fehler).
+    """
     model = GraphModel()
     issues: list[ParseIssue] = []
     for source in iter_source_lines(content):
@@ -50,7 +68,13 @@ def parse(content) -> tuple[GraphModel, list[ParseIssue]]:
 
 
 def check(collect, _options, model: GraphModel) -> None:
-    """Warnung `CL004`, wenn eine Wirkung doppelt steht."""
+    """Warnt mit `CL004`, wenn dieselbe Wirkung (gleiche Ursache und Wirkung) doppelt steht.
+
+    Args:
+        collect: Diagnose-Sammler.
+        _options: Blockoptionen (ungenutzt).
+        model: Modell aus `parse`.
+    """
     seen = set()
     for edge in model.edges:
         if (edge.source, edge.target) in seen:
@@ -59,12 +83,31 @@ def check(collect, _options, model: GraphModel) -> None:
 
 
 def _hidden(cell: Cell | None) -> bool:
-    """Ob ein Teil der Zelle im Arbeitsblatt fehlt (Lücke oder Zeilenmarker)."""
+    """Ob ein Teil der Zelle im Arbeitsblatt fehlt (Lücke oder Zeilenmarker).
+
+    Dann darf auch die Schleifenmarke nicht verraten, ob die Schleife verstärkt oder
+    ausgleicht; sie wird selbst zur Lücke.
+
+    Args:
+        cell: Zeichen-Zelle einer Kante oder ``None``.
+    """
     return cell is not None and any(segment.get("show", "both") != "both" for segment in cell.segments)
 
 
 def find_loops(model: GraphModel) -> list[list[str]]:
-    """Alle einfachen Kreise, je Kreis beginnend beim frühesten Begriff (höchstens `MAX_LOOPS`)."""
+    """Alle einfachen Kreise des Wirkungsgefüges.
+
+    Jeder Kreis wird genau einmal gefunden: Die Suche startet bei jedem Begriff und geht nur
+    zu Begriffen, die später im Modell stehen, sodass ein Kreis immer bei seinem frühesten
+    Begriff beginnt. Bei `MAX_LOOPS` Kreisen hört sie auf, damit dichte Gefüge übersichtlich
+    und schnell bleiben.
+
+    Args:
+        model: Modell aus `parse`.
+
+    Returns:
+        Kreise als Begriffslisten in Laufrichtung (ohne den Startbegriff am Ende).
+    """
     order = {name: index for index, name in enumerate(model.nodes)}
     following: dict[str, list[str]] = {}
     for edge in model.edges:
@@ -72,6 +115,12 @@ def find_loops(model: GraphModel) -> list[list[str]]:
     loops: list[list[str]] = []
 
     def walk(start: str, path: list[str]) -> None:
+        """Tiefensuche von `path[-1]` aus; schließt sich der Weg bei `start`, ist es ein Kreis.
+
+        Args:
+            start: Erster (frühester) Begriff des gesuchten Kreises.
+            path: Bisheriger Weg ab `start`.
+        """
         for target in following.get(path[-1], []):
             if len(loops) >= MAX_LOOPS:
                 return
@@ -86,7 +135,16 @@ def find_loops(model: GraphModel) -> list[list[str]]:
 
 
 def _loop_marks(model: GraphModel):
-    """Marken je Schleife: Zelle (ggf. Lücke) und beteiligte Begriffe."""
+    """Schleifenmarken: „verstärkend (+)“ bei gerader, „ausgleichend (−)“ bei ungerader Zahl von `−`.
+
+    Ist ein Zeichen der Schleife im Arbeitsblatt verborgen, wird die Marke zur Lücke.
+
+    Args:
+        model: Modell aus `parse`.
+
+    Returns:
+        ``[(zelle, begriffe), …]`` je Schleife.
+    """
     signs = {}
     for edge in model.edges:
         signs.setdefault((edge.source, edge.target), edge.label)
@@ -100,16 +158,34 @@ def _loop_marks(model: GraphModel):
 
 
 def render(options, content, include_solutions=False) -> str:
-    """Rendert das Wirkungsgefüge; ein leerer Block ergibt nichts."""
+    """Rendert das Wirkungsgefüge über `draw_boxed_graph` mit Zeichen an den Pfeilspitzen.
+
+    Mit `loops=true` kommen Schleifenmarken in die Mitte ihrer Begriffe; sie weichen schon
+    gesetzten Zeichen und Marken nach unten aus.
+
+    Args:
+        options: Blockoptionen (`layout`, `loops`).
+        content: Blockinhalt.
+        include_solutions: Lösungsfassung.
+
+    Returns:
+        SVG-HTML; leer bei leerem Block.
+    """
     model, _issues = parse(content)
     if not model:
         return ""
     options = options or {}
+    # Schon belegte Flächen (Zeichen, Marken), damit Marken nichts verdecken.
     taken: list[tuple[float, float, float, float]] = []
-    """Schon belegte Flächen (Zeichen, Marken), damit Marken nichts verdecken."""
 
     def sign(canvas, edge, drawn):
-        """Zeichen neben der Pfeilspitze, auf der linken Seite der Laufrichtung."""
+        """Setzt das Zeichen einer Kante neben die Pfeilspitze, links der Laufrichtung.
+
+        Args:
+            canvas: Zeichenfläche.
+            edge: Kante mit dem Zeichen als Beschriftung.
+            drawn: Lage der gezeichneten Kante.
+        """
         (x, y), (ex, ey) = drawn.point(0.8), drawn.end
         dx, dy = ex - x, ey - y
         length = (dx * dx + dy * dy) ** 0.5 or 1.0
@@ -118,7 +194,12 @@ def render(options, content, include_solutions=False) -> str:
         canvas.label(edge.label, *center, 18, LINE_HEIGHT, weight="bold")
 
     def loops(canvas, boxes):
-        """Schleifenmarken auf Papiergrund in die Mitte der beteiligten Kästen, überlappende versetzt."""
+        """Setzt die Schleifenmarken auf Papiergrund in die Mitte der beteiligten Kästen.
+
+        Args:
+            canvas: Zeichenfläche.
+            boxes: Kasten je Begriff (Mittelpunkt `cx`/`cy`).
+        """
         for cell, loop in _loop_marks(model):
             width = text_width(cell.text) * 1.1 + 12
             x = sum(boxes[name].cx for name in loop) / len(loop)

@@ -62,20 +62,37 @@ def parse(content) -> tuple[dict[str, Node], list[ParseIssue]]:
 
 
 def _member_sizes(node: Node) -> list[tuple[float, float]]:
-    """Kastengrößen der Mitglieder; ein Paar bekommt gleiche Höhe."""
+    """Kastengrößen der Mitglieder eines Knotens; ein Paar bekommt die gleiche Höhe.
+
+    Gleiche Höhe hält die Verbindungslinie des Paars waagerecht.
+
+    Args:
+        node: Knoten mit einem oder zwei Mitgliedern.
+    """
     sizes = [box_size(cell.text) for cell in node.members]
     height = max(size[1] for size in sizes)
     return [(width, height) for width, _height in sizes]
 
 
 def _size(node: Node) -> tuple[float, float]:
-    """Gesamtgröße eines Knotens (Paar: beide Kästen plus Lücke)."""
+    """Gesamtgröße eines Knotens für das Baumlayout (Paar: beide Kästen plus Lücke).
+
+    Args:
+        node: Knoten.
+    """
     sizes = _member_sizes(node)
     return sum(width for width, _height in sizes) + _PAIR_GAP * (len(sizes) - 1), sizes[0][1]
 
 
 def _draw_node(canvas: Canvas, node: Node, cx: float, cy: float) -> None:
-    """Kasten oder Paar mit Verbindungslinie."""
+    """Zeichnet einen Kasten oder ein Paar aus zwei Kästen mit Verbindungslinie.
+
+    Args:
+        canvas: Zeichenfläche.
+        node: Knoten.
+        cx: Mittelpunkt x des ganzen Knotens.
+        cy: Mittelpunkt y.
+    """
     sizes = _member_sizes(node)
     left = cx - _size(node)[0] / 2
     for index, (cell, (width, height)) in enumerate(zip(node.members, sizes)):
@@ -88,7 +105,20 @@ def _draw_node(canvas: Canvas, node: Node, cx: float, cy: float) -> None:
 
 
 def render(options, content, include_solutions=False) -> str:
-    """Rendert den Baum mit rechtwinkligen Verbindungen; leer ergibt nichts."""
+    """Rendert den Baum von oben nach unten mit rechtwinkligen Verbindungen.
+
+    Je Elternknoten führt eine Linie zu einem Querbalken auf halber Höhe, von dort je eine
+    Linie zu den Kindern. Bei einem Paar beginnt sie an der Mitte der Paarlinie wie im
+    Stammbaum.
+
+    Args:
+        options: Blockoptionen.
+        content: Blockinhalt.
+        include_solutions: Lösungsfassung.
+
+    Returns:
+        SVG-HTML; leer bei leerem Block.
+    """
     nodes, _issues = parse(content)
     if not nodes:
         return ""

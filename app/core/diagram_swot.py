@@ -24,17 +24,38 @@ FIELDS = (
 
 
 def parse(content) -> tuple[FieldEntries, list[ParseIssue]]:
-    """Ordnet jede Zeile ihrem Feld zu; unbekannte Kürzel ergeben `SW002`."""
+    """Ordnet jede Zeile `S: Text` (bzw. `W`, `O`, `T`) ihrem Feld zu, über den gemeinsamen Feldparser.
+
+    Args:
+        content: Blockinhalt.
+
+    Returns:
+        ``(einträge, issues)``; unbekannte Kürzel ergeben `SW002`.
+    """
     return parse_fields(content, FIELDS, "SW002")
 
 
 def is_empty(_options, _model) -> bool:
-    """Nie leer: Ein Block ohne Einträge ist die leere Vorlage zum Ausfüllen."""
+    """Nie leer: Ein Block ohne Einträge ist die leere Vorlage zum Ausfüllen.
+
+    Args:
+        _options: Blockoptionen (ungenutzt).
+        _model: Einträge (ungenutzt).
+    """
     return False
 
 
 def render(options, content, include_solutions=False) -> str:
-    """Setzt das Raster; ohne Einträge entsteht die leere Vorlage."""
+    """Setzt das 2×2-Raster, optional mit dem Thema `topic` darüber.
+
+    Args:
+        options: Blockoptionen (`topic`, `height`, `width`).
+        content: Blockinhalt.
+        include_solutions: Lösungsfassung.
+
+    Returns:
+        HTML; ohne Einträge die leere Vorlage.
+    """
     model, _issues = parse(content)
     topic = str((options or {}).get("topic") or "").strip()
     header = f"<div class='field-topic'>{escape(topic)}</div>" if topic else ""

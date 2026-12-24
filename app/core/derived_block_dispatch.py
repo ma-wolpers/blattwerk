@@ -37,12 +37,23 @@ class ParentHooks:
 
 
 def _table_hooks() -> ParentHooks:
-    """Anschluss von `:::table`: Payload ist ein `TableLayout`."""
+    """Anschluss von `:::table`: Die Payload ist ein `TableLayout`.
+
+    Die Importe stehen in der Funktion, weil Tabellenrenderer und -prüfung selbst über den
+    Blockkatalog laufen; oben im Modul gäbe das einen Importkreis.
+
+    Returns:
+        Renderer, Prüfung und Gewichtsschätzung des Elternblocks.
+    """
     from .blatt_kern_answer_table import render_table_layout
     from .blatt_validator_tables import check_table_layout
 
     def estimate(layout) -> float:
-        """Wie andere Antwortblöcke: wächst mit Zeilen und Spalten, gedeckelt."""
+        """Layoutgewicht wie bei anderen Antwortblöcken: wächst mit Zeilen und Spalten, gedeckelt.
+
+        Args:
+            layout: Übersetzte Tabelle.
+        """
         return min(4.5, 1.0 + 0.25 * layout.rows + 0.1 * layout.cols)
 
     return ParentHooks(render_table_layout, check_table_layout, estimate)
@@ -54,13 +65,23 @@ _PARENT_HOOKS: dict[str, Callable[[], ParentHooks]] = {"table": _table_hooks}
 
 @lru_cache(maxsize=None)
 def _hooks(parent: str) -> ParentHooks:
-    """Lädt den Anschluss des Elternblocks genau einmal."""
+    """Anschluss des Elternblocks `parent`, aus `_PARENT_HOOKS`.
+
+    Args:
+        parent: Name des Elternblocks, z. B. ``"table"``.
+    """
     return _PARENT_HOOKS[parent]()
 
 
 @lru_cache(maxsize=None)
 def _module(name: str) -> ModuleType:
-    """Lädt das Modul des abgeleiteten Blocks `name` genau einmal."""
+    """Modul des abgeleiteten Blocks `name`, nach seinem Katalogeintrag.
+
+    Python speichert importierte Module; jeder weitere Aufruf ist ein Nachschlagen.
+
+    Args:
+        name: Name des abgeleiteten Blocks, z. B. ``"sumtable"``.
+    """
     return import_module(f"app.core.{DERIVED_BLOCKS_BY_NAME[name].module}")
 
 
@@ -84,14 +105,37 @@ def expand_derived_block(name: str, options, content, include_solutions: bool = 
 
 
 def render_derived_block(name: str, options, content, include_solutions: bool = False) -> str:
-    """Rendert einen abgeleiteten Block mit dem Renderer seines Elternblocks."""
+    """Rendert einen abgeleiteten Block mit dem Renderer seines Elternblocks.
+
+    Der Block übersetzt sich in Optionen und Payload des Elternblocks (`expand`); gerendert
+    wird dann genau wie der Elternblock. So bleibt das Aussehen gleich, und Verbesserungen
+    am Elternblock wirken automatisch mit.
+
+    Args:
+        name: Name des abgeleiteten Blocks.
+        options: Blockoptionen.
+        content: Blockinhalt.
+        include_solutions: Lösungsfassung.
+
+    Returns:
+        HTML; leer, wenn sich der Block nicht übersetzen lässt (dann meldet die Prüfung).
+    """
     spec = DERIVED_BLOCKS_BY_NAME[name]
     inherited, payload = expand_derived_block(name, options, content, include_solutions)
     return "" if payload is None else _hooks(spec.parent).render(payload, inherited, include_solutions)
 
 
 def estimate_derived_weight(name: str, options, content) -> float:
-    """Layoutgewicht für automatische Spaltenbreiten, berechnet am übersetzten Modell."""
+    """Layoutgewicht für automatische Spaltenbreiten, berechnet am übersetzten Modell.
+
+    Args:
+        name: Name des abgeleiteten Blocks.
+        options: Blockoptionen.
+        content: Blockinhalt.
+
+    Returns:
+        Gewicht des Elternblocks; 0 ohne Übersetzung.
+    """
     spec = DERIVED_BLOCKS_BY_NAME[name]
     _inherited, payload = expand_derived_block(name, options, content)
     return 0.0 if payload is None else _hooks(spec.parent).estimate_weight(payload)

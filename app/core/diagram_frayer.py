@@ -20,23 +20,53 @@ FIELDS = (
 
 
 def parse(content) -> tuple[FieldEntries, list[ParseIssue]]:
-    """Ordnet jede Zeile ihrem Feld zu; unbekannte Felder ergeben `FY002`."""
+    """Ordnet jede Zeile `feld: Text` ihrem Feld zu, über den gemeinsamen Feldparser.
+
+    Args:
+        content: Blockinhalt.
+
+    Returns:
+        ``(einträge, issues)``; unbekannte Felder ergeben `FY002`.
+    """
     return parse_fields(content, FIELDS, "FY002")
 
 
 def is_empty(_options, _model) -> bool:
-    """Nie leer: Ein Block ohne Einträge ist die Vorlage zum Ausfüllen."""
+    """Nie leer: Ein Block ohne Einträge ist die Vorlage zum Ausfüllen.
+
+    Args:
+        _options: Blockoptionen (ungenutzt).
+        _model: Einträge (ungenutzt).
+    """
     return False
 
 
 def check(collect, options, _model) -> None:
-    """Warnt ohne Begriff (`FY003`): Ohne `term` fehlt die Mitte des Modells."""
+    """Warnt mit `FY003`, wenn `term` fehlt; ohne Begriff fehlt die Mitte des Modells.
+
+    Args:
+        collect: Diagnose-Sammler.
+        options: Blockoptionen.
+        _model: Einträge (ungenutzt).
+    """
     if not str((options or {}).get("term") or "").strip():
         collect.add("FY003", 'Das Frayer-Modell braucht einen Begriff, etwa `term="Primzahl"`.', anchor="FY003")
 
 
 def render(options, content, include_solutions=False) -> str:
-    """Setzt die vier Felder mit dem Begriff (Inline-Lücken erlaubt) in der Mitte."""
+    """Setzt die vier Felder um den Begriff in der Mitte.
+
+    Der Begriff darf eine Inline-Lücke sein (`term="%{Primzahl}"`), etwa wenn die
+    Schüler:innen ihn aus den Feldern erschließen sollen.
+
+    Args:
+        options: Blockoptionen (`term`, `height`, `width`).
+        content: Blockinhalt.
+        include_solutions: Lösungsfassung.
+
+    Returns:
+        HTML.
+    """
     model, _issues = parse(content)
     term = str((options or {}).get("term") or "").strip()
     center = render_cell(make_cell(term), include_solutions)[0] if term else ""

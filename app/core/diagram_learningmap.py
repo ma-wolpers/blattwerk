@@ -12,7 +12,7 @@ from __future__ import annotations
 from dataclasses import dataclass, field
 
 from .diagram_svg import LINE_HEIGHT, Canvas
-from .diagram_text import Cell, ParseIssue, iter_source_lines, make_cell
+from .diagram_text import Cell, ParseIssue, iter_source_lines, make_cell, option_count
 
 MIN_PER_ROW, MAX_PER_ROW = 2, 6
 _DEFAULT_PER_ROW = 4
@@ -67,25 +67,43 @@ def parse(content) -> tuple[list[Station], list[ParseIssue]]:
 
 
 def _per_row(options) -> int | None:
-    """Stationen je Zeile aus `per_row`, ``None`` bei ungültiger Angabe."""
-    raw = (options or {}).get("per_row")
-    if raw in (None, ""):
-        return _DEFAULT_PER_ROW
-    try:
-        value = int(str(raw))
-    except ValueError:
-        return None
-    return value if MIN_PER_ROW <= value <= MAX_PER_ROW else None
+    """Stationen je Zeile aus `per_row`, ohne Angabe der Standard.
+
+    Args:
+        options: Blockoptionen.
+
+    Returns:
+        Zahl von `MIN_PER_ROW` bis `MAX_PER_ROW` oder ``None`` bei ungültiger Angabe (dann
+        meldet `check` `LK004`, und der Renderer nimmt den Standard).
+    """
+    return option_count(options, "per_row", _DEFAULT_PER_ROW, MIN_PER_ROW, MAX_PER_ROW)
 
 
 def check(collect, options, _model) -> None:
-    """`LK004` (Fehler), wenn `per_row` nicht zwischen 2 und 6 liegt."""
+    """Meldet `LK004` (Fehler), wenn `per_row` keine Zahl von 2 bis 6 ist.
+
+    Args:
+        collect: Diagnose-Sammler.
+        options: Blockoptionen.
+        _model: Stationen (ungenutzt).
+    """
     if _per_row(options) is None:
         collect.add("LK004", f"`per_row` muss eine Zahl von {MIN_PER_ROW} bis {MAX_PER_ROW} sein.", anchor="LK004")
 
 
 def _layout(stations: list[Station], per_row: int) -> tuple[list[tuple[float, float]], float]:
-    """Mittelpunkte der Stationen (Schlangenweg) und Gesamthöhe."""
+    """Mittelpunkte der Stationen auf einem Schlangenweg und die Gesamthöhe.
+
+    Gerade Zeilen laufen von links nach rechts, ungerade zurück, damit der Weg ohne Sprung
+    weitergeht. Eine Zeile wird um die Abzweige ihrer längsten Station höher.
+
+    Args:
+        stations: Stationen in Wegreihenfolge.
+        per_row: Stationen je Zeile.
+
+    Returns:
+        ``(punkte, höhe)``.
+    """
     step = (_WIDTH - 2 * _MARGIN) / max(per_row - 1, 1)
     points, y = [], _LABEL_SPACE + _STATION
     for start in range(0, len(stations), per_row):
@@ -99,7 +117,15 @@ def _layout(stations: list[Station], per_row: int) -> tuple[list[tuple[float, fl
 
 
 def _path(points: list[tuple[float, float]], per_row: int) -> str:
-    """Weg durch alle Stationen; am Zeilenende eine Kehre nach außen."""
+    """SVG-Pfad des Wegs durch alle Stationen.
+
+    Innerhalb einer Zeile gerade Strecken, am Zeilenende eine Kehre als Kurve nach außen,
+    damit der Weg wie ein Pfad und nicht wie ein Zickzack aussieht.
+
+    Args:
+        points: Mittelpunkte aus `_layout`.
+        per_row: Stationen je Zeile.
+    """
     data = f"M {points[0][0]:.1f} {points[0][1]:.1f}"
     for index in range(1, len(points)):
         (x0, y0), (x1, y1) = points[index - 1], points[index]
@@ -112,7 +138,20 @@ def _path(points: list[tuple[float, float]], per_row: int) -> str:
 
 
 def render(options, content, include_solutions=False) -> str:
-    """Zeichnet Weg, Stationen mit Abhakkreisen, Abzweige und Beschriftungen."""
+    """Zeichnet Weg, Stationen mit Abhakkreisen, Abzweige und Beschriftungen.
+
+    Die letzte Station hat einen doppelten Kreis als Ziel. Abzweige hängen gestrichelt unter
+    ihrer Station; in der rechten Hälfte steht ihr Text links vom Kreis, damit er nicht über
+    den Rand läuft. Ohne Stationen entsteht eine leere Fläche als Platzhalter.
+
+    Args:
+        options: Blockoptionen (`per_row`).
+        content: Blockinhalt.
+        include_solutions: Lösungsfassung.
+
+    Returns:
+        SVG-HTML.
+    """
     stations, _issues = parse(content)
     if not stations:
         return Canvas(include_solutions).finish("learningmap", options, _WIDTH, 2 * _STATION)

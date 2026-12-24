@@ -47,12 +47,24 @@ class CellToken:
 
     @property
     def is_computed(self) -> bool:
-        """True, wenn Blattwerk den Wert ausrechnen soll (``?`` oder ``=``)."""
+        """True, wenn Blattwerk den Wert ausrechnen soll (``?`` oder ``=``).
+
+        Example:
+            >>> parse_cell_token("=").is_computed, parse_cell_token("4").is_computed
+            (True, False)
+        """
         return self.kind in ("solve", "show")
 
     @property
     def is_gap(self) -> bool:
-        """True, wenn der Wert im Arbeitsblatt fehlt (``%{…}`` oder ``?``)."""
+        """True, wenn der Wert im Arbeitsblatt fehlt (``%{…}`` oder ``?``).
+
+        ``=`` ist berechnet, aber sichtbar, also keine Lücke.
+
+        Example:
+            >>> parse_cell_token("?").is_gap, parse_cell_token("=").is_gap
+            (True, False)
+        """
         return self.kind in ("gap", "solve")
 
 
@@ -92,7 +104,15 @@ class Constraint:
     op: Literal["sum", "product"] = "sum"
 
     def combine(self, values) -> Fraction:
-        """Summe bzw. Produkt der übergebenen Werte."""
+        """Summe bzw. Produkt der übergebenen Werte, exakt als Bruch.
+
+        Args:
+            values: Werte der Terme.
+
+        Example:
+            >>> Constraint((0, 0), (), "product").combine([Fraction(2), Fraction(3)])
+            Fraction(6, 1)
+        """
         return sum(values, Fraction(0)) if self.op == "sum" else prod(values, start=Fraction(1))
 
 
@@ -165,6 +185,30 @@ def solve(known: dict, unknown, constraints) -> SolveResult:
         and constraint.combine(values[key] for key in constraint.terms) != values[constraint.target]
     ]
     return SolveResult(values, contradictions, set(unknown) - set(values))
+
+
+def solve_tokens(rows, constraints) -> SolveResult:
+    """Löst ein Raster aus Zelltokens: Schlüssel ``(zeile, spalte)``, 0-basiert.
+
+    Gemeinsam für `sumtable` und `numberwall`: Gegebene Werte (Zahl, ``%{…}``) sind bekannt,
+    ``?`` und ``=`` unbekannt.
+
+    Args:
+        rows: Zeilen mit `CellToken`-Einträgen, ungleich lang erlaubt (Mauer).
+        constraints: Bedingungen über dieselben Schlüssel.
+
+    Returns:
+        Das Ergebnis von `solve`.
+
+    Example:
+        >>> grid = [[parse_cell_token("2"), parse_cell_token("3"), parse_cell_token("?")]]
+        >>> solve_tokens(grid, [Constraint((0, 2), ((0, 0), (0, 1)))]).values[(0, 2)]
+        Fraction(5, 1)
+    """
+    cells = {(r, c): token for r, row in enumerate(rows) for c, token in enumerate(row)}
+    known = {key: token.value for key, token in cells.items() if token.value is not None}
+    unknown = {key for key, token in cells.items() if token.is_computed}
+    return solve(known, unknown, constraints)
 
 
 def cell_text(token: CellToken, value: Fraction | None) -> str:

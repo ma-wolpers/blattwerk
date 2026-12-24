@@ -12,6 +12,7 @@ from dataclasses import dataclass
 
 import yaml
 
+from .answer_special_shared import _safe_int
 from .flag_values import option_is_true
 
 _CROSSWORD_TOKEN_PATTERN = re.compile(r"[^A-Za-z0-9ÄÖÜäöü]")
@@ -118,24 +119,15 @@ requirement), not a bug. Setting `maxw=`/`maxh=` explicitly makes both
 passes agree and reuse the same cached layout."""
 
 
-def _safe_int_option(value):
-    if value is None:
-        return None
-    try:
-        return int(value)
-    except (TypeError, ValueError):
-        return None
-
-
 def resolve_crossword_bounds(options, cell_size_cm=0.72, printable_width_cm=None, printable_height_cm=None):
     """Resolves `(maxw, maxh)`: explicit options first, then a printable-area
     estimate (if the caller has one -- only the renderer does, see Slice 3),
     else the fixed fallback above."""
-    maxw = _safe_int_option((options or {}).get("maxw"))
+    maxw = _safe_int((options or {}).get("maxw"), None)
     if maxw is None:
         maxw = max(1, int(printable_width_cm // cell_size_cm)) if printable_width_cm else _DEFAULT_CROSSWORD_MAXW
 
-    maxh = _safe_int_option((options or {}).get("maxh"))
+    maxh = _safe_int((options or {}).get("maxh"), None)
     if maxh is None:
         maxh = max(1, int(printable_height_cm // cell_size_cm)) if printable_height_cm else _DEFAULT_CROSSWORD_MAXH
 

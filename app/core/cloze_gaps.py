@@ -42,7 +42,18 @@ def find_cloze_gaps(text) -> list[re.Match]:
 
 
 def strip_cloze_gaps(text) -> str:
-    """Text ohne gültige Lücken; übrig gebliebene `{{`/`}}` sind nicht geschlossene Lücken (`AN046`)."""
+    """Entfernt alle gültigen Lücken aus dem Text.
+
+    Was danach noch an `{{` oder `}}` übrig ist, gehört zu einer nicht geschlossenen Lücke;
+    der Validator meldet das als `AN046`.
+
+    Args:
+        text: Lückentext.
+
+    Example:
+        >>> strip_cloze_gaps('a {{b}} c {{d')
+        'a  c {{d'
+    """
     return CLOZE_GAP_PATTERN.sub("", text or "")
 
 
@@ -87,6 +98,13 @@ def visible_length(solution: str) -> int:
     """
 
     def formula_length(match: re.Match) -> str:
+        """Ersatz für eine Formel: so viele Zeichen, wie sie sichtbar etwa breit ist.
+
+        Befehle (`\frac`), Klammern und Hoch-/Tiefzeichen zählen nicht, Leerzeichen auch nicht.
+
+        Args:
+            match: Treffer einer Formel `$…$`.
+        """
         inner = _FORMULA_SYNTAX_RE.sub("", _COMMAND_RE.sub("", match.group(0)))
         return "x" * len(inner.replace(" ", ""))
 

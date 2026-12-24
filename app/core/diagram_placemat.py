@@ -14,7 +14,7 @@ from __future__ import annotations
 
 from ..styles.css_length import css_length_to_cm
 from .diagram_svg import LINE_HEIGHT, Canvas
-from .diagram_text import ParseIssue, iter_source_lines, make_cell
+from .diagram_text import ParseIssue, iter_source_lines, make_cell, option_count
 
 MIN_STUDENTS, MAX_STUDENTS = 2, 6
 _DEFAULT_STUDENTS = 4
@@ -28,35 +28,66 @@ _INNER = 0.4
 
 
 def parse(content) -> tuple[list, list[ParseIssue]]:
-    """Die Zeilen des Mittelfelds als Zellen (mit Lücken und Sichtbarkeit)."""
+    """Liest die Zeilen des Mittelfelds als Zellen, mit Lücken und Zeilenmarkern.
+
+    Args:
+        content: Blockinhalt (Arbeitsauftrag oder Leitfrage in der Mitte).
+
+    Returns:
+        ``(zellen, [])``; der Parser kennt keine Fehler.
+    """
     return [make_cell(source.text, source.show) for source in iter_source_lines(content)], []
 
 
 def is_empty(_options, _model) -> bool:
-    """Nie leer: Ein Placemat ohne Mitteltext ist die Vorlage."""
+    """Nie leer: Ein Placemat ohne Mitteltext ist die leere Vorlage und wird gezeichnet.
+
+    Args:
+        _options: Blockoptionen (ungenutzt).
+        _model: Zellen (ungenutzt).
+    """
     return False
 
 
 def _students(options) -> int | None:
-    """Personenzahl aus `students`, ``None`` bei ungültiger Angabe."""
-    raw = (options or {}).get("students")
-    if raw in (None, ""):
-        return _DEFAULT_STUDENTS
-    try:
-        value = int(str(raw))
-    except ValueError:
-        return None
-    return value if MIN_STUDENTS <= value <= MAX_STUDENTS else None
+    """Personenzahl aus `students`, ohne Angabe der Standard.
+
+    Args:
+        options: Blockoptionen.
+
+    Returns:
+        Zahl von `MIN_STUDENTS` bis `MAX_STUDENTS` oder ``None`` bei ungültiger Angabe
+        (dann meldet `check` `PM002`, und der Renderer nimmt den Standard).
+
+    Example:
+        >>> _students({'students': '4'}), _students({'students': '9'})
+        (4, None)
+    """
+    return option_count(options, "students", _DEFAULT_STUDENTS, MIN_STUDENTS, MAX_STUDENTS)
 
 
 def check(collect, options, _model) -> None:
-    """Fehler, wenn `students` nicht zwischen 2 und 6 liegt (`PM002`)."""
+    """Meldet `PM002` (Fehler), wenn `students` keine Zahl von 2 bis 6 ist.
+
+    Args:
+        collect: Diagnose-Sammler.
+        options: Blockoptionen.
+        _model: Zellen (ungenutzt).
+    """
     if _students(options) is None:
         collect.add("PM002", f"`students` muss eine Zahl von {MIN_STUDENTS} bis {MAX_STUDENTS} sein.", anchor="PM002")
 
 
 def _height(options) -> float:
-    """Höhe der Zeichenfläche aus `height` bei `_WIDTH` = volle Satzbreite."""
+    """Höhe der Zeichenfläche in SVG-Einheiten aus `height` (CSS-Länge).
+
+    Die Fläche ist `_WIDTH` breit und füllt die Satzbreite; die Höhe wird im selben
+    Verhältnis umgerechnet und auf 4 bis 25 cm begrenzt, damit das Placemat auf eine Seite
+    passt und die Außenfelder Schreibraum behalten.
+
+    Args:
+        options: Blockoptionen.
+    """
     centimeters = css_length_to_cm((options or {}).get("height")) or _DEFAULT_HEIGHT_CM
     return _WIDTH * min(max(centimeters, 4.0), 25.0) / _PAGE_CM
 
@@ -97,7 +128,20 @@ def _boundaries(count: int, width: float, height: float) -> list[float]:
 
 
 def render(options, content, include_solutions=False) -> str:
-    """Zeichnet Rand, Mittelfeld, Feldgrenzen und Beschriftungen."""
+    """Zeichnet Rand, Mittelfeld, Feldgrenzen und die Beschriftungen „Person n“.
+
+    Die Feldgrenzen laufen von den Ecken des Mittelfelds zum Rand, verteilt nach Umfang;
+    jede Beschriftung ist zur nächsten Außenkante gedreht, damit jede Person ihr Feld von
+    ihrem Platz aus lesen kann.
+
+    Args:
+        options: Blockoptionen (`students`, `height`).
+        content: Blockinhalt.
+        include_solutions: Lösungsfassung.
+
+    Returns:
+        SVG-HTML.
+    """
     cells, _issues = parse(content)
     count = _students(options) or _DEFAULT_STUDENTS
     height = _height(options)

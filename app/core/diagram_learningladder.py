@@ -18,6 +18,7 @@ from html import escape
 from .answer_special_shared import _new_markdown_converter, convert_markdown_with_math
 from .diagram_svg import width_style
 from .diagram_text import ParseIssue
+from .markdown_factory import unwrap_single_paragraph
 from .selfcheck_items import TASK_REF_LABELS_OPTION, SelfcheckItem, parse_selfcheck_items
 
 MAX_STEPS = 10
@@ -26,7 +27,17 @@ _RISE = 40.0
 
 
 def parse(content) -> tuple[list[SelfcheckItem], list[ParseIssue]]:
-    """Die Stufen in Quellreihenfolge (einfachste zuerst); mehr als `MAX_STEPS` ist `LL002`."""
+    """Liest die Stufen in Quellreihenfolge, die einfachste zuerst (unten auf der Leiter).
+
+    Die Zeilen haben dieselbe Form wie beim `:::selfcheck` (Aussage, Erklärung nach `|`,
+    Aufgabenverweis `-> id`), darum derselbe Parser.
+
+    Args:
+        content: Blockinhalt.
+
+    Returns:
+        ``(stufen, issues)``; mehr als `MAX_STEPS` ergibt `LL002` (Fehler).
+    """
     items = parse_selfcheck_items(content)
     if len(items) > MAX_STEPS:
         return items[:MAX_STEPS], [ParseIssue("LL002", "error", 1, f"Höchstens {MAX_STEPS} Stufen passen auf eine Lernleiter.")]
@@ -34,15 +45,28 @@ def parse(content) -> tuple[list[SelfcheckItem], list[ParseIssue]]:
 
 
 def _inline(md, text: str) -> str:
-    """Markdown einer Zeile ohne umschließenden Absatz."""
-    html = convert_markdown_with_math(md, text).strip()
-    if html.startswith("<p>") and html.endswith("</p>") and html.count("<p>") == 1:
-        return html[3:-4]
-    return html
+    """Markdown einer Zeile als Inline-HTML, mit Formelschutz.
+
+    Args:
+        md: Markdown-Konverter.
+        text: Zeilentext.
+    """
+    return unwrap_single_paragraph(convert_markdown_with_math(md, text))
 
 
 def _rung_html(md, index: int, count: int, item: SelfcheckItem, refs: str) -> str:
-    """Eine Stufe: Nummer, Kästchen, Aussage mit Erklärung, rechts die Aufgabennummern (`→ 2, 4b`)."""
+    """HTML einer Stufe: Nummer, Kästchen, Aussage mit Erklärung, rechts die Aufgabennummern.
+
+    Jede Stufe rückt etwas weiter nach rechts ein, damit die Liste als ansteigende Leiter
+    erscheint.
+
+    Args:
+        md: Markdown-Konverter.
+        index: Position von unten, 0-basiert.
+        count: Zahl der Stufen.
+        item: Stufe.
+        refs: Aufgabennummern, etwa ``2, 4b``, oder leer.
+    """
     offset = _RISE * index / (count - 1) if count > 1 else 0.0
     hint = f"<div class='ladder-hint'>{_inline(md, item.explanation)}</div>" if item.explanation else ""
     ref_html = f"<span class='ladder-refs'>→ {escape(refs)}</span>" if refs else ""

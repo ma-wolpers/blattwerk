@@ -14,7 +14,7 @@ from __future__ import annotations
 import math
 
 from .diagram_svg import DATA_TONES, LINE_HEIGHT, Canvas
-from .diagram_text import ParseIssue, iter_source_lines, make_cell
+from .diagram_text import ParseIssue, iter_source_lines, make_cell, option_count
 
 MIN_STEPS, MAX_STEPS = 2, 10
 _DEFAULT_STEPS = 4
@@ -28,7 +28,15 @@ _TOP = 2.4 * LINE_HEIGHT
 
 
 def parse(content) -> tuple[list, list[ParseIssue]]:
-    """Die Kriterien als Zellen; mehr als `MAX_CRITERIA` ist `FT002`."""
+    """Liest je Zeile ein Kriterium (einen Sektor).
+
+    Args:
+        content: Blockinhalt.
+
+    Returns:
+        ``(zellen, issues)``; mehr als `MAX_CRITERIA` ergibt `FT002` (Fehler), die
+        überzähligen fallen weg.
+    """
     cells, issues = [], []
     for source in iter_source_lines(content):
         if len(cells) == MAX_CRITERIA:
@@ -39,22 +47,31 @@ def parse(content) -> tuple[list, list[ParseIssue]]:
 
 
 def _levels(options) -> list[str]:
-    """Stufennamen aus `levels` (kommagetrennt, von außen nach innen), sonst leer."""
+    """Stufennamen aus `levels`, kommagetrennt, von außen nach innen.
+
+    Args:
+        options: Blockoptionen.
+
+    Example:
+        >>> _levels({'levels': 'kaum, teils, gut'})
+        ['kaum', 'teils', 'gut']
+    """
     raw = str((options or {}).get("levels") or "")
     return [part.strip() for part in raw.split(",") if part.strip()]
 
 
 def _steps(options) -> int | None:
-    """Ringzahl aus `steps` bzw. `levels`; ``None`` bei ungültiger Angabe."""
-    raw = (options or {}).get("steps")
-    if raw in (None, ""):
-        names = _levels(options)
-        return len(names) if names else _DEFAULT_STEPS
-    try:
-        value = int(str(raw))
-    except ValueError:
-        return None
-    return value if MIN_STEPS <= value <= MAX_STEPS else None
+    """Ringzahl aus `steps`, ohne `steps` aus der Zahl der `levels`, sonst der Standard.
+
+    Args:
+        options: Blockoptionen.
+
+    Returns:
+        Ringzahl oder ``None``, wenn `steps` keine Zahl von `MIN_STEPS` bis `MAX_STEPS` ist
+        (dann meldet `check` `FT003`, und der Renderer nimmt den Standard).
+    """
+    names = _levels(options)
+    return option_count(options, "steps", len(names) if names else _DEFAULT_STEPS, MIN_STEPS, MAX_STEPS)
 
 
 def check(collect, options, model) -> None:
@@ -62,6 +79,11 @@ def check(collect, options, model) -> None:
 
     `FT003` (Fehler): `steps` außerhalb 2 bis 10 oder `levels` mit falscher Länge, auch
     wenn `steps` und `levels` einander widersprechen. `FT004` (Warnung): nur ein Kriterium.
+
+    Args:
+        collect: Diagnose-Sammler.
+        options: Blockoptionen.
+        model: Kriterien aus `parse`.
     """
     names = _levels(options)
     steps = _steps(options)
@@ -76,7 +98,16 @@ def check(collect, options, model) -> None:
 
 
 def _circle(radius: float, cx: float, cy: float) -> str:
-    """SVG-Pfad eines Kreises (zwei Halbbögen), damit er ohne Füllung bleibt."""
+    """SVG-Pfad eines Kreises aus zwei Halbbögen.
+
+    Als Pfad statt als Kreis-Element, weil Pfade auf der Zeichenfläche ohne Füllung bleiben
+    und die Sektoren darunter sichtbar lassen.
+
+    Args:
+        radius: Radius.
+        cx: Mittelpunkt x.
+        cy: Mittelpunkt y.
+    """
     return (
         f"M {cx - radius:.1f} {cy:.1f} a {radius:.1f} {radius:.1f} 0 1 0 {2 * radius:.1f} 0 "
         f"a {radius:.1f} {radius:.1f} 0 1 0 {-2 * radius:.1f} 0"
@@ -84,7 +115,19 @@ def _circle(radius: float, cx: float, cy: float) -> str:
 
 
 def _label_box(angle: float, cx: float, cy: float) -> tuple[float, float, str]:
-    """Mittelpunkt und Ausrichtung der Kriteriumsbeschriftung außerhalb der Scheibe."""
+    """Mittelpunkt und Ausrichtung einer Kriteriumsbeschriftung außerhalb der Scheibe.
+
+    Rechts der Scheibe linksbündig, links rechtsbündig, oben und unten mittig und eine Zeile
+    weiter weg, damit der Text die Scheibe nicht berührt.
+
+    Args:
+        angle: Winkel der Sektormitte.
+        cx: Scheibenmitte x.
+        cy: Scheibenmitte y.
+
+    Returns:
+        ``(x, y, ausrichtung)``.
+    """
     edge_x = cx + (_RADIUS + 10) * math.cos(angle)
     edge_y = cy + (_RADIUS + 10) * math.sin(angle)
     horizontal = math.cos(angle)
@@ -97,7 +140,19 @@ def _label_box(angle: float, cx: float, cy: float) -> tuple[float, float, str]:
 
 
 def render(options, content, include_solutions=False) -> str:
-    """Zeichnet Sektoren, Ringe, Ringzahlen, Kriterien und die Legende der Skala."""
+    """Zeichnet die Zielscheibe: Sektoren je Kriterium, Ringe, Ringzahlen und Kriterien.
+
+    Die Ringzahlen stehen auf der oberen Grenze, Stufe 1 außen und die höchste innen (wie
+    bei einer Zielscheibe). Mit `levels` erklärt eine Legende die Zahlen.
+
+    Args:
+        options: Blockoptionen (`steps`, `levels`).
+        content: Blockinhalt.
+        include_solutions: Lösungsfassung.
+
+    Returns:
+        SVG-HTML.
+    """
     cells, _issues = parse(content)
     steps = _steps(options) or _DEFAULT_STEPS
     names = _levels(options) if len(_levels(options)) == steps else []

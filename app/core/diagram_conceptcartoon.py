@@ -54,13 +54,28 @@ def parse(content) -> tuple[list[Speaker], list[ParseIssue]]:
 
 
 def check(collect, options, _model) -> None:
-    """Warnung `CC004`, wenn die Aussage `statement` fehlt."""
+    """Warnt mit `CC004`, wenn die Ausgangssituation `statement` fehlt.
+
+    Ohne sie wissen die Schüler:innen nicht, worauf sich die Meinungen beziehen.
+
+    Args:
+        collect: Diagnose-Sammler.
+        options: Blockoptionen.
+        _model: Sprecher:innen (ungenutzt).
+    """
     if not str((options or {}).get("statement") or "").strip():
         collect.add("CC004", "Die Ausgangssituation fehlt: `statement=\"…\"` steht über den Sprechblasen.", anchor="CC004")
 
 
 def _figure(index: int) -> str:
-    """Schlichte Figur als SVG: Kopf, Rumpf, Frisur reihum; Farbe aus der Datenpalette."""
+    """Schlichte Figur als SVG: Rumpf, Kopf und reihum eine von mehreren Frisuren.
+
+    Eigene, neutrale Formen statt Bildern; die Farbe kommt per CSS aus der Datenpalette, damit
+    Farbprofile und S/W-Druck greifen.
+
+    Args:
+        index: Position der Person, wählt die Frisur.
+    """
     return (
         "<svg class='cartoon-figure' viewBox='0 0 40 58' aria-hidden='true'>"
         f"<path d='M6 58 Q6 27 20 27 Q34 27 34 58 Z' class='cartoon-body'/>"
@@ -69,7 +84,15 @@ def _figure(index: int) -> str:
 
 
 def _person(index: int, name: str, bubble_html: str, gap: bool = False, own: bool = False) -> str:
-    """Eine Person: Sprechblase (bei `own` leer zum Schreiben), Figur, Name."""
+    """HTML einer Person: Sprechblase, Figur und Name.
+
+    Args:
+        index: Position, wählt Farbe und Frisur.
+        name: Name unter der Figur.
+        bubble_html: Inhalt der Sprechblase.
+        gap: Ob die Blase eine Lücke ist (Platzhalter im Arbeitsblatt).
+        own: Leere Blase „Und du?“ für die eigene Meinung.
+    """
     css = "cartoon-bubble" + (" diagram-gap" if gap else "") + (" cartoon-own" if own else "")
     tone = f"--cartoon-tone: var(--diagram-data-{index % 8 + 1}, var(--diagram-tone-fallback))"
     return (
@@ -80,7 +103,19 @@ def _person(index: int, name: str, bubble_html: str, gap: bool = False, own: boo
 
 
 def render(options, content, include_solutions=False) -> str:
-    """Setzt Aussage, Personen mit Sprechblasen und optional die eigene Blase; leer ergibt nichts."""
+    """Setzt Ausgangssituation, Personen mit Sprechblasen und optional die eigene Blase.
+
+    Höchstens drei Personen je Reihe, damit die Blasen lesbar breit bleiben. Als HTML statt
+    SVG, weil Sprechblasen Text umbrechen und Formeln enthalten können.
+
+    Args:
+        options: Blockoptionen (`statement`, `own`, `width`).
+        content: Blockinhalt.
+        include_solutions: Lösungsfassung.
+
+    Returns:
+        HTML; leer ohne Personen und ohne `own`.
+    """
     speakers, _issues = parse(content)
     options = options or {}
     own = option_flag(options, "own") is True

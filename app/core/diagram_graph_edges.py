@@ -43,7 +43,18 @@ class DrawnEdge:
     control: tuple[float, float] | None = None
 
     def point(self, share: float) -> tuple[float, float]:
-        """Punkt bei Anteil `share` (0 = Anfang, 1 = Ende), auf dem Bogen oder der Geraden."""
+        """Punkt bei Anteil `share` (0 = Anfang, 1 = Ende) auf der gezeichneten Kante.
+
+        Bei einer gebogenen Kante auf der quadratischen Bézierkurve, sonst auf der Strecke.
+        Aufrufer setzen damit Beschriftungen und prüfen Kollisionen.
+
+        Args:
+            share: Anteil von 0 bis 1.
+
+        Example:
+            >>> DrawnEdge((0, 0), (10, 0), (0, 0), (0, 0), None).point(0.5)
+            (5.0, 0.0)
+        """
         if self.control is None:
             return tuple(a + share * (b - a) for a, b in zip(self.start, self.end))
         rest = 1 - share

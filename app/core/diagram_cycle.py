@@ -33,7 +33,17 @@ class Step:
 
 
 def parse(content) -> tuple[list[Step], list[ParseIssue]]:
-    """Liest je Zeile einen Schritt; mehr als `MAX_STEPS` ergibt `CY003`."""
+    """Liest je Zeile einen Schritt.
+
+    Mehr als `MAX_STEPS` Schritte passen nicht lesbar auf einen Kreis; die überzähligen
+    fallen weg und werden gemeldet.
+
+    Args:
+        content: Blockinhalt.
+
+    Returns:
+        ``(schritte, issues)``; `CY003` bei zu vielen Schritten (Fehler).
+    """
     steps = [Step(source.number, make_cell(source.text, source.show)) for source in iter_source_lines(content)]
     issues: list[ParseIssue] = []
     if len(steps) > MAX_STEPS:
@@ -43,13 +53,23 @@ def parse(content) -> tuple[list[Step], list[ParseIssue]]:
 
 
 def check(collect, _options, steps: list[Step]) -> None:
-    """Warnt bei nur einem Schritt (`CY002`): ein Kreislauf braucht mindestens zwei."""
+    """Warnt mit `CY002` bei nur einem Schritt; ein Kreislauf braucht mindestens zwei.
+
+    Args:
+        collect: Diagnose-Sammler.
+        _options: Blockoptionen (ungenutzt).
+        steps: Schritte aus `parse`.
+    """
     if len(steps) == 1:
         collect.add("CY002", "Ein Kreislauf braucht mindestens zwei Schritte.", anchor="CY002")
 
 
 def _box_size(step: Step) -> tuple[float, float]:
-    """Breite und Höhe des Kastens nach dem umgebrochenen Text (höchstens drei Zeilen)."""
+    """Breite und Höhe des Kastens nach dem ausgewogen umbrochenen Text.
+
+    Args:
+        step: Schritt.
+    """
     lines = balanced_lines(step.text.text, _BOX_TEXT)
     width = max(text_width(line) for line in lines) if lines else 0.0
     return max(width, 40.0) + 2 * _BOX_PAD, len(lines) * LINE_HEIGHT + _BOX_PAD
@@ -58,8 +78,17 @@ def _box_size(step: Step) -> tuple[float, float]:
 def _radius(count: int, sizes: list[tuple[float, float]], title_width: float) -> float:
     """Kreisradius, bei dem benachbarte Kästen sich nicht berühren.
 
-    Mit Mitteltitel reicht der Radius außerdem so weit, dass seitliche Kästen den Titel
-    (Breite `title_width`) nicht berühren.
+    Der Abstand zweier Nachbarn auf dem Kreis ist die Sehne `2 r sin(π/n)`; sie muss die
+    Diagonale des größten Kastens plus Abstand fassen. Mit Mitteltitel reicht der Radius
+    außerdem so weit, dass seitliche Kästen den Titel nicht berühren.
+
+    Args:
+        count: Zahl der Schritte.
+        sizes: Kastengrößen.
+        title_width: Breite des Mitteltitels, 0 ohne Titel.
+
+    Returns:
+        Radius; 0 bei weniger als zwei Schritten.
     """
     if count < 2:
         return 0.0
@@ -69,10 +98,16 @@ def _radius(count: int, sizes: list[tuple[float, float]], title_width: float) ->
 
 
 def _exit_angle(radius: float, angle: float, size: tuple[float, float]) -> float:
-    """Winkel, um den ein Bogen ab dem Kastenmittelpunkt bis knapp hinter den Kastenrand läuft.
+    """Winkel, um den ein Bogen ab der Kastenmitte bis knapp hinter den Kastenrand läuft.
 
     Die Bogenrichtung ist die Tangente; der Abstand bis zum Rand entlang dieser Richtung
-    gibt die Sehne, aus der der Winkel folgt.
+    ist die Sehne, aus der der Winkel folgt. So beginnt und endet jeder Pfeil am Kasten
+    statt in ihm.
+
+    Args:
+        radius: Kreisradius.
+        angle: Lage des Kastens auf dem Kreis.
+        size: Kastengröße.
     """
     dx, dy = abs(math.sin(angle)), abs(math.cos(angle))
     half_w, half_h = size[0] / 2, size[1] / 2
@@ -81,12 +116,27 @@ def _exit_angle(radius: float, angle: float, size: tuple[float, float]) -> float
 
 
 def _point(cx: float, cy: float, radius: float, angle: float) -> tuple[float, float]:
-    """Punkt auf dem Kreis um `(cx, cy)`."""
+    """Punkt auf dem Kreis um `(cx, cy)` beim Winkel `angle` (Bogenmaß, SVG-Richtung).
+
+    Example:
+        >>> _point(0.0, 0.0, 10.0, 0.0)
+        (10.0, 0.0)
+    """
     return cx + radius * math.cos(angle), cy + radius * math.sin(angle)
 
 
 def _draw_arcs(canvas: Canvas, center: tuple[float, float], radius: float, angles: list[float], sizes) -> None:
-    """Gebogene Pfeile von jedem Schritt zum nächsten, der letzte zurück zum ersten."""
+    """Zeichnet gebogene Pfeile von jedem Schritt zum nächsten, der letzte zurück zum ersten.
+
+    Stehen zwei Kästen so nah, dass kein Bogen zwischen sie passt, entfällt dieser Pfeil.
+
+    Args:
+        canvas: Zeichenfläche.
+        center: Kreismittelpunkt.
+        radius: Kreisradius.
+        angles: Lage jedes Kastens.
+        sizes: Kastengrößen.
+    """
     count = len(angles)
     step = 2 * math.pi / count
     for index in range(count):
@@ -102,7 +152,19 @@ def _draw_arcs(canvas: Canvas, center: tuple[float, float], radius: float, angle
 
 
 def render(options, content, include_solutions=False) -> str:
-    """Zeichnet die Schritte als getönte Kästen auf einem Kreis; leerer Block ergibt nichts."""
+    """Zeichnet die Schritte als getönte Kästen auf einem Kreis, beginnend oben.
+
+    Die Töne wechseln je Schritt (`DATA_TONES`), damit benachbarte Schritte auch im
+    S/W-Druck unterscheidbar sind. `center=` steht fett in der Mitte.
+
+    Args:
+        options: Blockoptionen (`center`).
+        content: Blockinhalt.
+        include_solutions: Lösungsfassung.
+
+    Returns:
+        SVG-HTML; leer bei leerem Block.
+    """
     steps, _issues = parse(content)
     if not steps:
         return ""

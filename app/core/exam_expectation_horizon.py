@@ -24,7 +24,7 @@ from html import escape
 from pathlib import Path
 
 from .blatt_kern_io_pdf import write_pdf_from_html
-from .markdown_factory import new_markdown
+from .markdown_factory import new_markdown, unwrap_single_paragraph
 from .export_staging import write_document_output
 from .blatt_kern_shared import parse_blocks
 from .frontmatter import parse_frontmatter
@@ -68,10 +68,7 @@ td.pts, th.pts { width: 4.5em; text-align: center; } .target-row td { background
 
 def _inline(text: str) -> str:
     """Erwartungstext als Inline-HTML (Markdown + Mathe-Schutz, ein einzelner Absatz ausgepackt)."""
-    html = convert_markdown_with_math(new_markdown(inline_markup=False), text, lambda value: value).strip()
-    if html.startswith("<p>") and html.endswith("</p>") and html.count("<p>") == 1:
-        html = html[3:-4]
-    return html
+    return unwrap_single_paragraph(convert_markdown_with_math(new_markdown(inline_markup=False), text, lambda value: value))
 
 
 def _diag(code: str, message: str) -> BuildDiagnostic:

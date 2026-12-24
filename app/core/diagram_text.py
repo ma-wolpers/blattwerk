@@ -186,6 +186,32 @@ def option_int(options, key: str, default: int | None) -> int | None:
     return int(raw) if raw.isdigit() else default
 
 
+def option_count(options, key: str, default: int, minimum: int, maximum: int) -> int | None:
+    """Liest eine Anzahl-Option mit festem Bereich (etwa Personen, Ringe, Stationen je Zeile).
+
+    Gemeinsam für Blöcke, deren Prüfung einen Wert außerhalb des Bereichs als Fehler meldet
+    und deren Renderer dann den Standard nimmt: ``None`` heißt „ungültig“.
+
+    Args:
+        options: Blockoptionen.
+        key: Optionsname.
+        default: Ergebnis ohne Angabe.
+        minimum: Kleinster erlaubter Wert.
+        maximum: Größter erlaubter Wert.
+
+    Returns:
+        Die Zahl, `default` ohne Angabe oder ``None`` bei unlesbarem Wert oder außerhalb des Bereichs.
+
+    Example:
+        >>> [option_count(o, "n", 4, 2, 6) for o in ({}, {"n": "3"}, {"n": "9"}, {"n": "x"})]
+        [4, 3, None, None]
+    """
+    if str((options or {}).get(key) or "").strip() == "":
+        return default
+    value = option_int(options, key, None)
+    return value if value is not None and minimum <= value <= maximum else None
+
+
 def option_choice(options, key: str, allowed: tuple[str, ...], default: str | None) -> str | None:
     """Liest eine Enum-Blockoption eines Diagrammblocks, klein geschrieben.
 

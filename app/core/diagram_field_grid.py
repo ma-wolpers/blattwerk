@@ -43,7 +43,14 @@ class FieldEntries:
     entries: dict[str, list[Cell]] = field(default_factory=dict)
 
     def __bool__(self) -> bool:
-        """Wahr, sobald irgendein Feld einen Eintrag hat."""
+        """Wahr, sobald irgendein Feld einen Eintrag hat.
+
+        So funktioniert die Leerprüfung des Diagrammvertrags (`not modell`) auch für Feldraster.
+
+        Example:
+            >>> bool(FieldEntries({'a': []})), bool(FieldEntries({'a': [make_cell('x')]}))
+            (False, True)
+        """
         return any(self.entries.values())
 
 
@@ -71,7 +78,17 @@ def parse_fields(content, fields: tuple[FieldSpec, ...], code: str) -> tuple[Fie
 
 
 def _field_html(index: int, spec: FieldSpec, cells: list[Cell], include_solutions: bool, height: str) -> str:
-    """Ein Feld mit Kopf und Liste bzw. leerem Schreibraum."""
+    """HTML eines Felds: Kopf mit Titel und Hinweis, darunter die Einträge als Liste.
+
+    Ohne Einträge bleibt das Feld leerer Schreibraum mit Mindesthöhe `height`.
+
+    Args:
+        index: Feldnummer, für die Feldklasse (`field-0` …) und damit Farbe und Lage.
+        spec: Titel und Hinweis des Felds.
+        cells: Einträge.
+        include_solutions: Lösungsfassung.
+        height: Mindesthöhe als CSS-Länge.
+    """
     items = []
     for cell in cells:
         html, has_gap = render_cell(cell, include_solutions)

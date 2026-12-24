@@ -34,7 +34,10 @@ _HALF_YEAR = dt.timedelta(days=183)
 
 @dataclass(frozen=True)
 class Task:
-    """Eine Aufgabe; `end is None` heißt Meilenstein. `hidden`: Balken nur in der Lösung."""
+    """Eine Aufgabe mit echten Daten; `end is None` heißt Meilenstein.
+
+    `hidden`: Der Balken erscheint nur in der Lösung (Zeile mit `%`).
+    """
 
     line: int
     name: str
@@ -43,59 +46,183 @@ class Task:
     hidden: bool
 
 
+DateParts = tuple[int, int, "int | None"]
+"""Tag, Monat und Jahr wie geschrieben; ``None`` heißt: Jahr folgt aus `year` und Jahreswechsel."""
+
+
+@dataclass(frozen=True)
+class TaskLine:
+    """Eine gelesene Zeile, die Daten noch ohne aufgelöstes Jahr.
+
+    Das Modell der Prüfung: Welches Jahr ein Datum ohne Jahreszahl bekommt, hängt von der
+    Option `year` ab, die `parse` nicht kennt. `resolve` macht daraus echte `Task`-Daten,
+    mit denselben Optionen in Prüfung und Darstellung.
+    """
+
+    line: int
+    name: str
+    start: DateParts
+    end: DateParts | None
+    hidden: bool
+
+
 def _base_year(options) -> int:
-    """Jahr für Daten ohne Jahreszahl aus `year`, sonst das laufende."""
+    """Jahr für Daten ohne Jahreszahl: `year`, wenn vierstellig, sonst das laufende.
+
+    Args:
+        options: Blockoptionen.
+
+    Example:
+        >>> _base_year({'year': '2027'})
+        2027
+    """
     raw = str((options or {}).get("year") or "").strip()
     return int(raw) if raw.isdigit() and len(raw) == 4 else dt.date.today().year
 
 
-def _date(day: str, month: str, year: str | None, base: int, first: dt.date | None) -> dt.date:
-    """Datum; ohne Jahr `base` oder das Folgejahr, wenn es sonst ein halbes Jahr vor `first` läge."""
-    value = dt.date(int(year) if year else base, int(month), int(day))
-    if not year and first is not None and value < first - _HALF_YEAR:
+def _parts(day: str, month: str, year: str | None) -> DateParts:
+    """Datumsteile aus den Gruppen von `_DATE`.
+
+    Example:
+        >>> _parts('2', '11', None), _parts('2', '11', '2027')
+        ((2, 11, None), (2, 11, 2027))
+    """
+    return int(day), int(month), int(year) if year else None
+
+
+def _date(parts: DateParts, base: int, first: dt.date | None) -> dt.date:
+    """Baut ein Datum; ohne Jahr gilt `base` oder das Folgejahr.
+
+    Das Folgejahr gilt, wenn das Datum sonst mehr als ein halbes Jahr vor dem ersten Datum
+    läge: So wird `20.12. - 15.1.` zum Jahreswechsel, ohne dass man Jahre schreiben muss.
+
+    Args:
+        parts: Tag, Monat, Jahr oder ``None``.
+        base: Jahr für Daten ohne Jahreszahl.
+        first: Erstes Datum des Blocks oder ``None`` beim ersten.
+
+    Raises:
+        ValueError: Das Datum gibt es nicht (z. B. 31.2. oder 29.2. außerhalb von Schaltjahren).
+
+    Example:
+        >>> _date((15, 1, None), 2026, dt.date(2026, 12, 20))
+        datetime.date(2027, 1, 15)
+    """
+    day, month, year = parts
+    value = dt.date(year or base, month, day)
+    if year is None and first is not None and value < first - _HALF_YEAR:
         value = value.replace(year=value.year + 1)
     return value
 
 
-def parse_tasks(content, options) -> tuple[list[Task], list[ParseIssue]]:
-    """Aufgaben mit echten Daten.
+def parse(content) -> tuple[list[TaskLine], list[ParseIssue]]:
+    """Liest die Zeilen der Form nach; die Daten löst erst `resolve` auf.
 
-    `GT002` (Fehler): Zeile passt nicht oder Datum gibt es nicht. `GT003` (Fehler): Ende vor
-    Beginn. `GT004` (Fehler): mehr als `MAX_TASKS` Aufgaben.
+    `GT002` (Fehler): Zeile passt nicht zu `Aufgabe: 2.11. - 9.11.` bzw. `Abgabe: 20.11.`.
+    `GT004` (Fehler): mehr als `MAX_TASKS` Aufgaben. Ob es ein Datum gibt, hängt beim 29.2.
+    vom Jahr ab und damit von `year`; das prüft deshalb `check` über `resolve`.
+
+    Args:
+        content: Blockinhalt.
+
+    Returns:
+        ``(zeilen, issues)``.
     """
-    tasks: list[Task] = []
+    lines: list[TaskLine] = []
     issues: list[ParseIssue] = []
-    base = _base_year(options)
-    first: dt.date | None = None
     for source in iter_source_lines(content):
-        if len(tasks) == MAX_TASKS:
+        if len(lines) == MAX_TASKS:
             issues.append(ParseIssue("GT004", "error", source.number, f"Höchstens {MAX_TASKS} Aufgaben passen in einen Projektplan."))
             break
         match = _LINE.match(source.text)
-        try:
-            if match is None:
-                raise ValueError
-            parts = match.groups()
-            start = _date(*parts[1:4], base, first)
-            first = first or start
-            end = _date(*parts[4:7], base, first) if parts[4] else None
-        except ValueError:
+        if match is None:
             issues.append(ParseIssue("GT002", "error", source.number, "Erwartet `Aufgabe: 2.11. - 9.11.` oder für einen Meilenstein `Abgabe: 20.11.`."))
             continue
-        if end is not None and end < start:
-            issues.append(ParseIssue("GT003", "error", source.number, f"`{match.group('name').strip()}` endet vor dem Beginn."))
+        groups = match.groups()
+        end = _parts(*groups[4:7]) if groups[4] else None
+        lines.append(TaskLine(source.number, match.group("name").strip(), _parts(*groups[1:4]), end, source.show == "solution"))
+    return lines, issues
+
+
+def resolve(lines: list[TaskLine], options) -> tuple[list[Task], list[ParseIssue]]:
+    """Macht aus den gelesenen Zeilen Aufgaben mit echten Daten.
+
+    Prüfung und Darstellung rufen dies mit denselben Optionen auf, damit sie dasselbe Jahr
+    verwenden. `GT002` (Fehler): Datum gibt es nicht. `GT003` (Fehler): Ende vor Beginn.
+    Fehlerhafte Zeilen fallen weg.
+
+    Args:
+        lines: Zeilen aus `parse`.
+        options: Blockoptionen (`year`).
+
+    Returns:
+        ``(aufgaben, issues)``.
+
+    Example:
+        >>> tasks, issues = resolve(parse("Abgabe: 29.2.")[0], {"year": "2028"})
+        >>> tasks[0].start, issues
+        (datetime.date(2028, 2, 29), [])
+    """
+    base = _base_year(options)
+    first: dt.date | None = None
+    tasks: list[Task] = []
+    issues: list[ParseIssue] = []
+    for entry in lines:
+        try:
+            start = _date(entry.start, base, first)
+            first = first or start
+            end = _date(entry.end, base, first) if entry.end else None
+        except ValueError:
+            issues.append(ParseIssue("GT002", "error", entry.line, f"`{entry.name}`: Dieses Datum gibt es im Jahr {entry.start[2] or base} nicht."))
             continue
-        tasks.append(Task(source.number, match.group("name").strip(), start, end, source.show == "solution"))
+        if end is not None and end < start:
+            issues.append(ParseIssue("GT003", "error", entry.line, f"`{entry.name}` endet vor dem Beginn."))
+            continue
+        tasks.append(Task(entry.line, entry.name, start, end, entry.hidden))
     return tasks, issues
 
 
-def parse(content) -> tuple[list[Task], list[ParseIssue]]:
-    """Vertragsfunktion ohne Optionen (Jahr = laufendes); die Prüfung braucht nur Form und Reihenfolge."""
-    return parse_tasks(content, {})
+def parse_tasks(content, options) -> tuple[list[Task], list[ParseIssue]]:
+    """Liest und löst in einem Schritt auf: alle Meldungen von `parse` und `resolve`.
+
+    Args:
+        content: Blockinhalt.
+        options: Blockoptionen (`year`).
+
+    Returns:
+        ``(aufgaben, issues)``.
+    """
+    lines, issues = parse(content)
+    tasks, resolved = resolve(lines, options)
+    return tasks, issues + resolved
+
+
+def check(collect, options, lines: list[TaskLine]) -> None:
+    """Meldet unmögliche Daten (`GT002`) und Enden vor dem Beginn (`GT003`) mit dem Jahr aus `year`.
+
+    Args:
+        collect: Diagnose-Sammler.
+        options: Blockoptionen.
+        lines: Zeilen aus `parse`.
+    """
+    for issue in resolve(lines, options)[1]:
+        collect.add_issue(issue)
 
 
 def _ticks(first: dt.date, last: dt.date) -> list[dt.date]:
-    """Achsenmarken: Montage, bei mehr als vier Monaten die Monatsersten."""
+    """Achsenmarken: Montage, bei mehr als vier Monaten die Monatsersten.
+
+    Wochenmarken passen zur Unterrichtsplanung in Wochen; bei langen Zeiträumen würden sie
+    zu dicht.
+
+    Args:
+        first: Erstes Datum.
+        last: Letztes Datum.
+
+    Example:
+        >>> _ticks(dt.date(2026, 11, 2), dt.date(2026, 11, 20))
+        [datetime.date(2026, 11, 2), datetime.date(2026, 11, 9), datetime.date(2026, 11, 16)]
+    """
     if (last - first).days > 120:
         ticks, day = [], first.replace(day=1)
         while day <= last:
@@ -108,7 +235,20 @@ def _ticks(first: dt.date, last: dt.date) -> list[dt.date]:
 
 
 def render(options, content, include_solutions=False) -> str:
-    """Zeichnet Zeitachse, Raster, Aufgabennamen, Balken und Meilensteine; leer ergibt nichts."""
+    """Zeichnet Zeitachse, Raster, Aufgabennamen, Balken und Meilensteine.
+
+    Jede Aufgabe hat eine Zeile; Balken reichen vom ersten bis einschließlich zum letzten
+    Tag, Meilensteine sind Rauten. Ist eine Zeile per `%` verborgen, fehlt ihr Balken im
+    Arbeitsblatt (zum Eintragen).
+
+    Args:
+        options: Blockoptionen (`year`).
+        content: Blockinhalt.
+        include_solutions: Lösungsfassung.
+
+    Returns:
+        SVG-HTML; leer bei leerem Block.
+    """
     tasks, _issues = parse_tasks(content, options)
     if not tasks:
         return ""

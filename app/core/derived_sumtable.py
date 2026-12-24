@@ -12,7 +12,7 @@ Modulvertrag siehe `derived_block_catalog`; Diagnosecodes `SU001`-`SU007`.
 from __future__ import annotations
 
 from .answer_table_layout import TableLayout, parse_positional_option_list
-from .computed_cells import CellToken, Constraint, SolveResult, cell_text, parse_cell_token, solve
+from .computed_cells import CellToken, Constraint, SolveResult, cell_text, parse_cell_token, solve_tokens
 from .diagram_text import ParseIssue, catalog_choice, iter_source_lines
 
 
@@ -57,7 +57,16 @@ def parse(content) -> tuple[Grid, list[ParseIssue]]:
 
 
 def _constraints(grid: Grid, totals: str) -> list[Constraint]:
-    """Summenbedingungen des Rasters: letzte Spalte je Zeile, letzte Zeile je Spalte."""
+    """Summenbedingungen des Rasters nach `totals`.
+
+    Mit Zeilensummen ist die letzte Spalte je Zeile die Summe der übrigen, mit Spaltensummen
+    die letzte Zeile je Spalte. Bei `both` ist die Ecke beides; das macht die Vierfeldertafel
+    lösbar.
+
+    Args:
+        grid: Raster aus `parse`.
+        totals: ``both``, ``rows`` oder ``columns``.
+    """
     rows, cols = len(grid), min((len(row) for row in grid), default=0)
     result: list[Constraint] = []
     if totals in ("both", "rows") and cols >= 2:
@@ -68,22 +77,42 @@ def _constraints(grid: Grid, totals: str) -> list[Constraint]:
 
 
 def solve_grid(options, grid: Grid) -> tuple[SolveResult, list[Constraint]]:
-    """Löst das Raster nach `totals=`; liefert Ergebnis und die geprüften Bedingungen."""
+    """Löst das Raster nach `totals`.
+
+    Args:
+        options: Blockoptionen.
+        grid: Raster aus `parse`.
+
+    Returns:
+        ``(ergebnis, bedingungen)``; die Bedingungen braucht der Aufrufer für Meldungen.
+    """
     totals = catalog_choice(options, "sumtable", "totals")
     constraints = _constraints(grid, totals)
-    cells = {(r, c): token for r, row in enumerate(grid) for c, token in enumerate(row)}
-    known = {key: token.value for key, token in cells.items() if token.value is not None}
-    unknown = {key for key, token in cells.items() if token.is_computed}
-    return solve(known, unknown, constraints), constraints
+    return solve_tokens(grid, constraints), constraints
 
 
 def _cell_name(key) -> str:
-    """Zelle für Meldungen: „Zeile 2, Spalte 3“ (1-basiert, wie im Quelltext gezählt)."""
+    """Zelle für Meldungen, 1-basiert wie im Quelltext gezählt.
+
+    Example:
+        >>> _cell_name((1, 2))
+        'Zeile 2, Spalte 3'
+    """
     return f"Zeile {key[0] + 1}, Spalte {key[1] + 1}"
 
 
 def check(collect, options, grid: Grid) -> None:
-    """Fachprüfung: Mindestgröße, Widersprüche (Fehler), nicht eindeutige Zellen (Warnung)."""
+    """Fachprüfung der Summentabelle.
+
+    `SU004` (Fehler): zu klein für die gewählten Summen. `SU005` (Fehler): Die gegebenen
+    Zahlen widersprechen einer Summe. `SU006` (Warnung): Eine gesuchte Zelle folgt nicht
+    eindeutig und bleibt auch in der Lösung leer.
+
+    Args:
+        collect: Diagnose-Sammler.
+        options: Blockoptionen.
+        grid: Raster aus `parse`.
+    """
     if len(grid) < 2 and catalog_choice(options, "sumtable", "totals") != "rows":
         collect.add("SU004", "Für eine Summenzeile braucht die Tabelle mindestens zwei Zeilen.", "error")
         return

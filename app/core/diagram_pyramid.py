@@ -32,7 +32,15 @@ class Level:
 
 
 def parse(content) -> tuple[list[Level], list[ParseIssue]]:
-    """Liest je Zeile eine Ebene; mehr als `MAX_LEVELS` ergibt `PY002`."""
+    """Liest je Zeile eine Ebene, von der Spitze zur Basis.
+
+    Args:
+        content: Blockinhalt.
+
+    Returns:
+        ``(ebenen, issues)``; mehr als `MAX_LEVELS` ergibt `PY002` (Fehler), die
+        überzähligen fallen weg.
+    """
     levels = [Level(source.number, make_cell(source.text, source.show)) for source in iter_source_lines(content)]
     issues: list[ParseIssue] = []
     if len(levels) > MAX_LEVELS:
@@ -42,13 +50,23 @@ def parse(content) -> tuple[list[Level], list[ParseIssue]]:
 
 
 def _text_size(level: Level) -> tuple[float, int]:
-    """Breite der breitesten Zeile und Zeilenzahl des umgebrochenen Texts."""
+    """Breite der breitesten Zeile und Zeilenzahl des Texts, auf höchstens zwei Zeilen umbrochen.
+
+    Args:
+        level: Ebene.
+    """
     lines = balanced_lines(level.text.text, _LINE_LIMIT, max_lines=2) or [""]
     return max(text_width(line) for line in lines), len(lines)
 
 
 def _band_height(levels: list[Level]) -> float:
-    """Gemeinsame Bandhöhe: genug für den Text mit den meisten Zeilen."""
+    """Gemeinsame Bandhöhe aller Ebenen: genug für den Text mit den meisten Zeilen.
+
+    Gleich hohe Bänder lassen die Pyramide gleichmäßig aussehen.
+
+    Args:
+        levels: Alle Ebenen.
+    """
     return max(_text_size(level)[1] for level in levels) * LINE_HEIGHT + 2 * _PAD
 
 
@@ -68,7 +86,19 @@ def _band_bounds(levels: list[Level], band: float) -> list[float]:
 
 
 def _draw_pyramid(canvas: Canvas, levels: list[Level], band: float) -> tuple[float, float]:
-    """Dreieck aus Bändern mit fester Flankensteigung; liefert Breite und Höhe."""
+    """Zeichnet ein Dreieck aus Bändern mit fester Flankensteigung.
+
+    Die Spitze ist ein Dreieck, alle weiteren Ebenen Trapeze. Der Text der Spitze sitzt
+    etwas tiefer, wo das Dreieck breiter ist.
+
+    Args:
+        canvas: Zeichenfläche.
+        levels: Ebenen von oben nach unten.
+        band: Bandhöhe.
+
+    Returns:
+        ``(breite, höhe)`` der Zeichnung.
+    """
     bounds = _band_bounds(levels, band)
     base = 2 * _SLOPE * bounds[-1]
     apex_x = _MARGIN + base / 2
@@ -84,7 +114,19 @@ def _draw_pyramid(canvas: Canvas, levels: list[Level], band: float) -> tuple[flo
 
 
 def _draw_stairs(canvas: Canvas, levels: list[Level], band: float) -> tuple[float, float]:
-    """Treppe: die unterste Ebene links und am niedrigsten, die erste Zeile rechts oben."""
+    """Zeichnet eine Treppe: die unterste Ebene links und am niedrigsten, die erste Zeile rechts oben.
+
+    Unter jeder Stufe ab der zweiten füllt ein Sockel bis zum Boden, damit die Stufen
+    als Treppe statt als lose Kästen erscheinen.
+
+    Args:
+        canvas: Zeichenfläche.
+        levels: Ebenen von oben nach unten.
+        band: Bandhöhe.
+
+    Returns:
+        ``(breite, höhe)`` der Zeichnung.
+    """
     count = len(levels)
     step = max([_STEP_MIN] + [_text_size(level)[0] + 2 * _PAD for level in levels])
     floor = _MARGIN + count * band
@@ -99,7 +141,16 @@ def _draw_stairs(canvas: Canvas, levels: list[Level], band: float) -> tuple[floa
 
 
 def render(options, content, include_solutions=False) -> str:
-    """Zeichnet Pyramide oder Treppe; leerer Block ergibt nichts."""
+    """Zeichnet Pyramide oder Treppe nach `shape`.
+
+    Args:
+        options: Blockoptionen (`shape`).
+        content: Blockinhalt.
+        include_solutions: Lösungsfassung.
+
+    Returns:
+        SVG-HTML; leer bei leerem Block.
+    """
     levels, _issues = parse(content)
     if not levels:
         return ""

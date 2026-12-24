@@ -34,6 +34,27 @@ def test_errors(content, code):
     assert code in _codes(content)
 
 
+def test_leap_day_follows_the_year_option():
+    """Den 29.2. prüft die Validierung mit `year`, nicht mit dem laufenden Jahr.
+
+    Früher prüfte sie ohne Optionen: Mit `year=2028` meldete sie `GT002`, obwohl das
+    Datum gültig ist, und das Ergebnis hing vom Prüftag ab.
+    """
+
+    def codes(year: str) -> list[str]:
+        """Codes für einen Meilenstein am 29.2. im Jahr `year`."""
+        text = f"{HEAD}:::gantt year={year}\nAbgabe: 29.2.\n:::\n"
+        return [d.code for d in inspect_markdown_text(text, document_type="worksheet").diagnostics]
+
+    assert "GT002" not in codes("2028")
+    assert "GT002" in codes("2027")
+
+
+def test_impossible_date_is_not_reported_as_empty():
+    """Eine Zeile mit unmöglichem Datum ist `GT002`, der Block gilt nicht zusätzlich als leer."""
+    assert _codes("X: 31.2.").count("GT001") == 0
+
+
 def test_too_many_tasks():
     """Mehr als 30 Aufgaben ergeben `GT004`."""
     assert "GT004" in _codes("\n".join(f"A{index}: 1.3." for index in range(31)))

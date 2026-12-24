@@ -59,13 +59,33 @@ def parse(content) -> tuple[list[Category], list[ParseIssue]]:
 
 
 def check(collect, options, _model) -> None:
-    """Warnung `FB004`, wenn die Wirkung `effect` fehlt."""
+    """Warnt mit `FB004`, wenn die Wirkung `effect` fehlt; sie steht im Kopf der Fischgräte.
+
+    Args:
+        collect: Diagnose-Sammler.
+        options: Blockoptionen.
+        _model: Kategorien (ungenutzt).
+    """
     if not str((options or {}).get("effect") or "").strip():
         collect.add("FB004", "Die Wirkung fehlt: `effect=\"…\"` steht im Kopf der Fischgräte.", anchor="FB004")
 
 
 def render(options, content, include_solutions=False) -> str:
-    """Zeichnet Rückgrat, Kopf, Gräten mit Kategorien und Ursachen; leer ergibt nichts."""
+    """Zeichnet Rückgrat, Kopf mit der Wirkung, Gräten mit Kategorien und Ursachen.
+
+    Gräten wechseln oben und unten; alle sind gleich lang, nach der Kategorie mit den meisten
+    Ursachen (mindestens `_MIN_CAUSES` Plätze, damit Schreibraum für eigene Ursachen
+    bleibt). Ursachen stehen rechtsbündig vor der Gräte, damit die Gräte keine Wörter
+    kreuzt.
+
+    Args:
+        options: Blockoptionen (`effect`, `width`).
+        content: Blockinhalt.
+        include_solutions: Lösungsfassung.
+
+    Returns:
+        SVG-HTML; leer bei leerem Block.
+    """
     categories, _issues = parse(content)
     if not categories:
         return ""

@@ -12,6 +12,7 @@ from __future__ import annotations
 import re
 from datetime import datetime
 
+from .answer_special_shared import _safe_int
 from .blatt_kern_shared_data import (
     AUTO_SECTION_BREAK_MARKER,
     JA_NEIN_TRUE_TOKENS,
@@ -31,14 +32,6 @@ _SECTION_BREAK_SPLIT_PATTERN = re.compile(
 def _normalize_keyword(value, default=""):
     """Normalisiert Optionswerte für Lookup-Tabellen."""
     return (value or default).strip().lower()
-
-
-def _safe_int(value, default):
-    """Konvertiert robust nach int und fällt bei Fehlern auf default zurück."""
-    try:
-        return int(value)
-    except (TypeError, ValueError):
-        return default
 
 
 def _meta_bool_ja_nein(value, default=False):

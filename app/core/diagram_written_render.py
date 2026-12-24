@@ -185,13 +185,32 @@ def render_block(name: str, options, content, include_solutions: bool, parse, bu
 
 
 def estimate_block(options, content, parse, builder) -> float:
-    """Einstieg `estimate_weight` eines schriftlichen Rechenblocks (Argumente wie `render_block`)."""
+    """Einstieg `estimate_weight` eines schriftlichen Rechenblocks, gemeinsam für alle Verfahren.
+
+    Args:
+        options: Blockoptionen.
+        content: Blockinhalt.
+        parse: Parser des Verfahrens, ``parse(content) -> (aufgaben, issues)``.
+        builder: ``builder(options)`` liefert eine Funktion Aufgabe → Schema (oder ``None``).
+
+    Returns:
+        Layoutgewicht über alle Aufgaben.
+    """
     options = options or {}
     tasks, _issues = parse(content)
     return estimate_common(options, [builder(options)(task) for task in tasks])
 
 
 def estimate_common(options, schemes: list[Scheme | None]) -> float:
-    """Layoutgewicht: wächst mit der Kästchenhöhe aller Aufgaben (grob, untereinander gerechnet)."""
+    """Layoutgewicht: wächst mit der Kästchenhöhe aller Aufgaben, grob untereinander gerechnet.
+
+    Args:
+        options: Blockoptionen (derzeit ungenutzt, für einheitliche Signaturen).
+        schemes: Schemata der Aufgaben; ``None`` (nicht darstellbar) zählt nicht.
+
+    Example:
+        >>> estimate_common({}, [None])
+        0.6
+    """
     rows = sum(scheme.rows + 1 for scheme in schemes if scheme is not None)
     return 0.6 + 0.12 * rows

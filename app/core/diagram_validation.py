@@ -36,6 +36,19 @@ class DiagnosticCollector:
             )
         )
 
+    def add_issue(self, issue) -> None:
+        """Hängt eine Parser-Meldung (`ParseIssue`) mit ihrer Zeile im Block an.
+
+        Gemeinsam für die Parser-Meldungen in `validate_block` und für Blockprüfungen, die
+        zeilenbezogene Meldungen erst mit den Optionen erzeugen (etwa `gantt` mit `year`).
+        Der Anker enthält die Zeile, damit gleiche Codes in verschiedenen Zeilen einzeln
+        abgehakt werden können.
+
+        Args:
+            issue: Meldung mit `code`, `severity`, `line` (1-basiert im Block) und `message`.
+        """
+        self.add(issue.code, f"Zeile {issue.line} im Block: {issue.message}", issue.severity, f"{issue.code}:{issue.line}")
+
 
 def validate_block(
     index, block_type, options, content, *, title, parse, check, empty_code, is_empty=None
@@ -63,7 +76,7 @@ def validate_block(
     collect = DiagnosticCollector(index, block_type, options, title)
     model, issues = parse(content)
     for issue in issues:
-        collect.add(issue.code, f"Zeile {issue.line} im Block: {issue.message}", issue.severity, f"{issue.code}:{issue.line}")
+        collect.add_issue(issue)
     if (is_empty(options or {}, model) if is_empty is not None else not model):
         collect.add(empty_code, "Der Block ist leer.")
         return collect.diagnostics

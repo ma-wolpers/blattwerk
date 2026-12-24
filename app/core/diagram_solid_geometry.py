@@ -41,10 +41,18 @@ _LABEL_WIDTH = 56.0
 
 
 def _label(canvas: Canvas, cell: Cell, x: float, y: float, side: int = 0) -> None:
-    """Maßbeschriftung an `(x, y)`: mittig (`side=0`) oder neben einer senkrechten Kante.
+    """Setzt eine Maßbeschriftung an `(x, y)`.
 
-    `side=1` beginnt rechts neben `x`, `side=-1` endet links davor; so bleibt das Maß
-    innerhalb von `SIDE_ROOM`.
+    Mittig (`side=0`) für waagrechte Kanten; neben einer senkrechten Kante beginnt sie bei
+    `side=1` rechts neben `x` und endet bei `side=-1` links davor. So bleibt sie innerhalb
+    von `SIDE_ROOM` und überdeckt die Kante nicht.
+
+    Args:
+        canvas: Zeichenfläche.
+        cell: Beschriftung (Lücke, wenn das Maß mit `%` verborgen ist).
+        x: Bezugspunkt waagrecht (Kantenmitte bzw. Kante).
+        y: Mitte der Beschriftung senkrecht.
+        side: 0 mittig, 1 rechts daneben, -1 links daneben.
     """
     if not side:
         canvas.label(cell, x, y, _LABEL_WIDTH + 14, LINE_HEIGHT)
@@ -54,13 +62,39 @@ def _label(canvas: Canvas, cell: Cell, x: float, y: float, side: int = 0) -> Non
 
 
 def _project(point, left: float, bottom: float) -> tuple[float, float]:
-    """Kavalierprojektion eines 3D-Punkts (x rechts, y oben, z Tiefe) auf die Zeichenfläche."""
+    """Kavalierprojektion eines 3D-Punkts auf die Zeichenfläche.
+
+    x nach rechts, y nach oben, z (Tiefe) unter 45° nach rechts oben mit Faktor `DEPTH`.
+    Die SVG-y-Achse zeigt nach unten, deshalb wird y von `bottom` abgezogen.
+
+    Args:
+        point: `(x, y, z)` in Zeichen-Einheiten.
+        left: x-Lage des Ursprungs.
+        bottom: y-Lage des Ursprungs.
+
+    Example:
+        >>> tuple(round(v, 3) for v in _project((1.0, 2.0, 0.0), 10.0, 50.0))
+        (11.0, 48.0)
+    """
     x, y, z = point
     return left + x + z * _COS, bottom - y - z * _COS
 
 
 def _hidden_edges(vertices, faces) -> set[frozenset]:
-    """Kanten, deren beide Flächen vom Betrachter weg zeigen."""
+    """Kanten, die im Schrägbild verdeckt sind.
+
+    Jede Fläche bekommt eine Normale, die vom Körpermittelpunkt weg zeigt; zeigt sie gegen
+    die Blickrichtung `_VIEW`, ist die Fläche sichtbar. Eine Kante ist verdeckt, wenn keine
+    ihrer beiden Flächen sichtbar ist. Das gilt für jeden konvexen Körper, deshalb teilen
+    Quader und Prisma diese Rechnung.
+
+    Args:
+        vertices: 3D-Ecken.
+        faces: Flächen als Eckenindizes entlang des Rands.
+
+    Returns:
+        Verdeckte Kanten als `frozenset` zweier Eckenindizes.
+    """
     center = [sum(axis) / len(vertices) for axis in zip(*vertices)]
     facing: dict[frozenset, list[bool]] = {}
     for face in faces:
@@ -76,7 +110,12 @@ def _hidden_edges(vertices, faces) -> set[frozenset]:
 
 
 def _cross(u, v) -> list[float]:
-    """Kreuzprodukt."""
+    """Kreuzprodukt zweier 3D-Vektoren (Normale einer Fläche).
+
+    Example:
+        >>> _cross([1, 0, 0], [0, 1, 0])
+        [0, 0, 1]
+    """
     return [u[1] * v[2] - u[2] * v[1], u[2] * v[0] - u[0] * v[2], u[0] * v[1] - u[1] * v[0]]
 
 
@@ -95,6 +134,13 @@ def _oblique(vertices, faces, labels) -> Drawing:
     edges = {frozenset((a, b)) for face in faces for a, b in zip(face, face[1:] + face[:1])}
 
     def draw(canvas: Canvas, left: float, top: float) -> None:
+        """Zeichnet Kanten (verdeckte gestrichelt) und Maße, verschoben an `(left, top)`.
+
+        Args:
+            canvas: Zeichenfläche.
+            left: linke Kante der Zeichnung.
+            top: obere Kante der Zeichnung.
+        """
         shift_x, shift_y = left - min_x, top - min_y
         for edge in edges:
             a, b = (projected[index] for index in edge)
@@ -107,7 +153,17 @@ def _oblique(vertices, faces, labels) -> Drawing:
 
 
 def cuboid_oblique(length: float, width: float, height: float, cells) -> Drawing:
-    """Schrägbild eines Quaders (Länge x nach rechts, Breite in die Tiefe, Höhe nach oben)."""
+    """Schrägbild eines Quaders.
+
+    Länge nach rechts, Breite in die Tiefe, Höhe nach oben. Maße: Länge unter der
+    Vorderkante, Breite rechts an der unteren Tiefenkante, Höhe links an der Vorderseite.
+
+    Args:
+        length: Länge in Zeichen-Einheiten.
+        width: Breite (Tiefe).
+        height: Höhe.
+        cells: Beschriftungen in der Reihenfolge Länge, Breite, Höhe.
+    """
     l, b, h = length, width, height
     vertices = [(0, 0, 0), (l, 0, 0), (l, h, 0), (0, h, 0), (0, 0, b), (l, 0, b), (l, h, b), (0, h, b)]
     faces = [[0, 1, 2, 3], [4, 5, 6, 7], [0, 1, 5, 4], [3, 2, 6, 7], [0, 3, 7, 4], [1, 2, 6, 5]]
@@ -116,13 +172,37 @@ def cuboid_oblique(length: float, width: float, height: float, cells) -> Drawing
 
 
 def triangle_apex(a: float, b: float, c: float) -> tuple[float, float]:
-    """Spitze eines Dreiecks über der Grundseite `b` (von (0,0) nach (b,0)); `a` links, `c` rechts."""
+    """Spitze eines Dreiecks über der Grundseite `b` von (0, 0) nach (b, 0).
+
+    `a` ist die linke, `c` die rechte Seite. Ein unmögliches Dreieck fängt der Parser
+    vorher ab (`SO003`); `max(…, 0)` schützt nur vor Rundungsfehlern im Grenzfall.
+
+    Args:
+        a: linke Seite.
+        b: Grundseite.
+        c: rechte Seite.
+
+    Example:
+        >>> triangle_apex(3, 4, 5)
+        (0.0, 3.0)
+    """
     x = (a * a - c * c + b * b) / (2 * b)
     return x, math.sqrt(max(a * a - x * x, 0.0))
 
 
 def prism_oblique(a: float, b: float, c: float, depth: float, cells) -> Drawing:
-    """Schrägbild eines Dreiecksprismas: Dreieck vorn (Grundseite `b` unten), Körperhöhe in die Tiefe."""
+    """Schrägbild eines Dreiecksprismas: Dreieck vorn, Körperhöhe in die Tiefe.
+
+    Maße: Grundseite unter dem Dreieck, Körperhöhe rechts an der unteren Tiefenkante.
+    Die anderen Seiten stehen nur im Netz, damit das Schrägbild lesbar bleibt.
+
+    Args:
+        a: linke Dreiecksseite.
+        b: Grundseite.
+        c: rechte Dreiecksseite.
+        depth: Körperhöhe.
+        cells: Beschriftungen für a, b, c, h.
+    """
     apex_x, apex_y = triangle_apex(a, b, c)
     front = [(0, 0, 0), (b, 0, 0), (apex_x, apex_y, 0)]
     vertices = front + [(x, y, depth) for x, y, _z in front]
@@ -132,10 +212,26 @@ def prism_oblique(a: float, b: float, c: float, depth: float, cells) -> Drawing:
 
 
 def cylinder_oblique(radius: float, height: float, cells) -> Drawing:
-    """Zylinder aufrecht, Grund- und Deckfläche als Ellipsen; die hintere Hälfte unten gestrichelt."""
+    """Schrägbild eines aufrechten Zylinders.
+
+    Grund- und Deckfläche sind Ellipsen (flacher als die Tiefenverkürzung, damit der Körper
+    nicht gekippt wirkt); die hintere Hälfte der Grundfläche ist verdeckt und gestrichelt.
+
+    Args:
+        radius: Radius.
+        height: Höhe.
+        cells: Beschriftungen für r und h.
+    """
     ry = radius * DEPTH * 0.7
 
     def draw(canvas: Canvas, left: float, top: float) -> None:
+        """Zeichnet Ellipsen, Mantellinien, Radius und Maße an `(left, top)`.
+
+        Args:
+            canvas: Zeichenfläche.
+            left: linke Kante der Zeichnung.
+            top: obere Kante der Zeichnung.
+        """
         cx, top_y, bottom_y = left + radius, top + ry, top + ry + height
         canvas.ellipse(cx, top_y, radius, ry, "diagram-line")
         canvas.path(f"M {cx - radius:.1f} {bottom_y:.1f} A {radius:.1f} {ry:.1f} 0 0 0 {cx + radius:.1f} {bottom_y:.1f}")
@@ -150,15 +246,42 @@ def cylinder_oblique(radius: float, height: float, cells) -> Drawing:
 
 
 def _rect(canvas: Canvas, x: float, y: float, width: float, height: float) -> None:
-    """Rechteck mit linker oberer Ecke `(x, y)`."""
+    """Rechteck mit linker oberer Ecke `(x, y)`.
+
+    `Canvas.rect` nimmt den Mittelpunkt; Netze rechnen aber von Ecken aus.
+
+    Args:
+        canvas: Zeichenfläche.
+        x: linke Kante.
+        y: obere Kante.
+        width: Breite.
+        height: Höhe.
+    """
     canvas.rect(x + width / 2, y + height / 2, width, height, css="diagram-shape")
 
 
 def cuboid_net(length: float, width: float, height: float, cells) -> Drawing:
-    """Netz eines Quaders: senkrechter Streifen (hinten, oben, vorn, unten), Seiten an der Vorderseite."""
+    """Netz eines Quaders.
+
+    Ein senkrechter Streifen aus Rückseite, Deckfläche, Vorderseite und Grundfläche, die
+    beiden Seitenflächen links und rechts an der Vorderseite (die übliche Kreuzform).
+
+    Args:
+        length: Länge.
+        width: Breite.
+        height: Höhe.
+        cells: Beschriftungen für Länge, Breite, Höhe.
+    """
     l, b, h = length, width, height
 
     def draw(canvas: Canvas, left: float, top: float) -> None:
+        """Zeichnet die sechs Flächen und die drei Maße an `(left, top)`.
+
+        Args:
+            canvas: Zeichenfläche.
+            left: linke Kante der Zeichnung.
+            top: obere Kante der Zeichnung.
+        """
         x = left + b
         for y, face_height in ((top, h), (top + h, b), (top + h + b, h), (top + 2 * h + b, b)):
             _rect(canvas, x, y, l, face_height)
@@ -172,10 +295,28 @@ def cuboid_net(length: float, width: float, height: float, cells) -> Drawing:
 
 
 def prism_net(a: float, b: float, c: float, depth: float, cells) -> Drawing:
-    """Netz eines Dreiecksprismas: drei Rechtecke nebeneinander, Dreiecke an der mittleren Seite."""
+    """Netz eines Dreiecksprismas.
+
+    Die drei Mantelrechtecke (Breiten a, b, c) nebeneinander, die beiden Dreiecke oben und
+    unten an der mittleren Seite b.
+
+    Args:
+        a: linke Dreiecksseite.
+        b: Grundseite.
+        c: rechte Dreiecksseite.
+        depth: Körperhöhe (Höhe der Rechtecke).
+        cells: Beschriftungen für a, b, c, h.
+    """
     apex_x, apex_y = triangle_apex(a, b, c)
 
     def draw(canvas: Canvas, left: float, top: float) -> None:
+        """Zeichnet Rechtecke, Dreiecke und Maße an `(left, top)`.
+
+        Args:
+            canvas: Zeichenfläche.
+            left: linke Kante der Zeichnung.
+            top: obere Kante der Zeichnung.
+        """
         y = top + apex_y
         for x, side in ((left, a), (left + a, b), (left + a + b, c)):
             _rect(canvas, x, y, side, depth)
@@ -190,17 +331,33 @@ def prism_net(a: float, b: float, c: float, depth: float, cells) -> Drawing:
 
 
 def cylinder_net(radius: float, height: float, cells) -> Drawing:
-    """Netz eines Zylinders: Mantel (Umfang × Höhe), Kreise oben und unten mittig."""
+    """Netz eines Zylinders: Mantel (Umfang mal Höhe), Kreise oben und unten in der Mitte.
+
+    Args:
+        radius: Radius.
+        height: Höhe.
+        cells: Beschriftungen für r und h.
+    """
     mantle = 2 * math.pi * radius
     width = max(mantle, 2 * radius)
 
     def draw(canvas: Canvas, left: float, top: float) -> None:
+        """Zeichnet Kreise, Mantel, Radius und Maße an `(left, top)`.
+
+        Die Radiusbeschriftung steht rechts neben dem oberen Kreis auf Höhe des Radius, damit
+        sie den Kreisrand nicht schneidet.
+
+        Args:
+            canvas: Zeichenfläche.
+            left: linke Kante der Zeichnung.
+            top: obere Kante der Zeichnung.
+        """
         cx = left + width / 2
         canvas.ellipse(cx, top + radius, radius, radius, "diagram-shape")
         _rect(canvas, cx - mantle / 2, top + 2 * radius, mantle, height)
         canvas.ellipse(cx, top + 3 * radius + height, radius, radius, "diagram-shape")
         canvas.line(cx, top + radius, cx + radius, top + radius, dashed=True)
-        _label(canvas, cells[0], cx + radius / 2, top + radius - LINE_HEIGHT * 0.6)
+        _label(canvas, cells[0], cx + radius, top + radius, 1)
         _label(canvas, cells[1], cx + mantle / 2, top + 2 * radius + height / 2, 1)
 
     return Drawing(width, height + 4 * radius, draw)

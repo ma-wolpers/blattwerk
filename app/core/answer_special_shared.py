@@ -41,10 +41,23 @@ def _normalize_keyword(value, default=""):
 
 
 def _safe_int(value, default):
-    """Konvertiert robust nach int und fällt bei Fehlern auf `default` zurück."""
+    """Konvertiert robust nach int und fällt bei Fehlern auf `default` zurück.
+
+    Einzige Quelle für das nachsichtige Lesen ganzzahliger Optionen in Renderern: Der
+    Validator meldet unlesbare Werte, der Renderer zeichnet dann mit dem Standard statt
+    abzubrechen. ``OverflowError`` gehört dazu, weil ``int(float("inf"))`` ihn auslöst.
+
+    Args:
+        value: Rohwert, etwa ``"12"``, ``12``, ``None`` oder ``"viele"``.
+        default: Ergebnis bei fehlendem oder unlesbarem Wert (auch ``None``).
+
+    Example:
+        >>> _safe_int("12", 0), _safe_int("viele", 0), _safe_int(None, None), _safe_int(float("inf"), 3)
+        (12, 0, None, 3)
+    """
     try:
         return int(value)
-    except (TypeError, ValueError):
+    except (TypeError, ValueError, OverflowError):
         return default
 
 

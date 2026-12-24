@@ -63,7 +63,19 @@ class Solid:
 
 
 def parse(content) -> tuple[list[Solid], list[ParseIssue]]:
-    """Körper aus den Zeilen; `SO002` unlesbar, `SO003` Dreieck unmöglich (Fehler)."""
+    """Liest die Körper aus den Blockzeilen.
+
+    Ein Würfel wird zum Quader mit drei gleichen Maßen, damit Netz und Schrägbild nur eine
+    Rechnung brauchen. Ein Prisma, dessen Seiten kein Dreieck ergeben, wird abgelehnt, weil
+    sich weder Netz noch Schrägbild zeichnen ließe. `%` am Zeilenanfang verbirgt die Maße.
+
+    Args:
+        content: Blockinhalt.
+
+    Returns:
+        ``(körper, issues)``; `SO002` für unlesbare Zeilen oder Maße ≤ 0, `SO003` für ein
+        unmögliches Dreieck (beides Fehler, die Zeile fällt weg).
+    """
     solids: list[Solid] = []
     issues: list[ParseIssue] = []
     for source in iter_source_lines(content):
@@ -84,12 +96,27 @@ def parse(content) -> tuple[list[Solid], list[ParseIssue]]:
 
 
 def _unit_px(options) -> float:
-    """Zeichen-Einheiten je Maßeinheit aus `scale` (Standard 1 cm)."""
+    """Zeichen-Einheiten (CSS-Pixel) je Maßeinheit.
+
+    `scale` ist die gedruckte Länge einer Maßeinheit; mit dem Standard `1cm` sind die Maße
+    also echte Zentimeter auf dem Blatt.
+
+    Args:
+        options: Blockoptionen.
+    """
     return (css_length_to_cm((options or {}).get("scale")) or 1.0) * PX_PER_CM
 
 
 def _cells(solid: Solid, unit: str) -> list:
-    """Maßbeschriftungen (Zylinder mit `r =`/`h =`), bei verborgenen Maßen als Lücken."""
+    """Maßbeschriftungen eines Körpers in der Reihenfolge seiner Maße.
+
+    Beim Zylinder `r =`/`h =`, beim Prisma `h =` vor der Körperhöhe, sonst nur Zahl und
+    Einheit. Bei verborgenen Maßen ist jede Beschriftung eine Lücke, die nur die Lösung zeigt.
+
+    Args:
+        solid: Körper.
+        unit: Einheit aus `unit=` (Standard `cm`).
+    """
     prefixes = ("r = ", "h = ") if solid.kind == "cylinder" else ("",) * len(solid.sizes)
     if solid.kind == "prism":
         prefixes = ("", "", "", "h = ")
@@ -98,7 +125,15 @@ def _cells(solid: Solid, unit: str) -> list:
 
 
 def drawings(options, solids: list[Solid]) -> list[Drawing]:
-    """Alle Zeichnungen in Reihenfolge (je Körper Netz, dann Schrägbild)."""
+    """Alle Zeichnungen des Blocks in Reihenfolge: je Körper das Netz, dann das Schrägbild.
+
+    `view` wählt aus, was gezeichnet wird. Die Maße werden hier einmal in Zeichen-Einheiten
+    umgerechnet; die Geometrie in `diagram_solid_geometry` kennt keine Maßeinheiten.
+
+    Args:
+        options: Blockoptionen (`view`, `scale`, `unit`).
+        solids: Körper aus `parse`.
+    """
     view = catalog_choice(options, "solid", "view")
     unit_px = _unit_px(options)
     unit = str((options or {}).get("unit") or "cm").strip()
@@ -119,14 +154,30 @@ def drawings(options, solids: list[Solid]) -> list[Drawing]:
 
 
 def check(collect, options, solids: list[Solid]) -> None:
-    """Warnung `SO004`, wenn eine Zeichnung breiter als die Satzbreite ist."""
+    """Warnt mit `SO004`, wenn eine Zeichnung samt Seitenrand breiter als die Satzbreite ist.
+
+    Dann verkleinert der Browser sie, und die Maße stimmen auf dem Papier nicht mehr.
+
+    Args:
+        collect: Diagnose-Sammler des Validators.
+        options: Blockoptionen.
+        solids: Körper aus `parse`.
+    """
     limit = PAGE_CM * PX_PER_CM
     if any(drawing.width + 2 * SIDE_ROOM > limit for drawing in drawings(options, solids)):
         collect.add("SO004", f"Eine Zeichnung ist breiter als {PAGE_CM:g} cm und wird verkleinert, ist also nicht mehr maßstabsgetreu. Wähle ein kleineres `scale` oder kleinere Maße.", anchor="SO004")
 
 
 def _rows(options, solids: list[Solid]) -> list[list[Drawing]]:
-    """Zeichnungen in Zeilen, die in die Satzbreite passen (eine zu breite steht allein)."""
+    """Verteilt die Zeichnungen auf Zeilen, die in die Satzbreite passen.
+
+    Eine Zeichnung, die allein schon zu breit ist, bekommt eine eigene Zeile (dazu warnt
+    `check`).
+
+    Args:
+        options: Blockoptionen.
+        solids: Körper aus `parse`.
+    """
     limit = PAGE_CM * PX_PER_CM
     rows: list[list[Drawing]] = [[]]
     used = 0.0
@@ -141,7 +192,19 @@ def _rows(options, solids: list[Solid]) -> list[list[Drawing]]:
 
 
 def render(options, content, include_solutions=False) -> str:
-    """Je Zeile ein eigenes SVG, damit zwischen den Zeilen ein Seitenumbruch möglich ist."""
+    """Rendert den Block: je Zeile ein eigenes SVG.
+
+    Getrennte SVGs, damit der Seitenumbruch zwischen zwei Zeilen fallen kann; ein einziges
+    hohes SVG rutschte sonst ganz auf die nächste Seite und ließ eine fast leere zurück.
+
+    Args:
+        options: Blockoptionen.
+        content: Blockinhalt.
+        include_solutions: Lösungsfassung (verborgene Maße sichtbar).
+
+    Returns:
+        HTML; leer, wenn kein Körper lesbar ist.
+    """
     solids, _issues = parse(content)
     if not solids:
         return ""

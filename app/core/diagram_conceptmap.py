@@ -30,7 +30,18 @@ zusammenlaufende Kanten dort weiter auseinander liegen; die übrigen, falls sie 
 
 
 def parse(content) -> tuple[GraphModel, list[ParseIssue]]:
-    """Begriffe und Verbindungen; eine Zeile mit `:` ohne Verbindung ist `CM002`."""
+    """Liest Begriffe und beschriftete Verbindungen.
+
+    `A -> B: Text` ist gerichtet, `A - B: Text` ungerichtet, eine Zeile ohne Operator ein
+    einzelner Begriff. Eine Zeile mit Doppelpunkt, aber ohne Verbindung, ist vermutlich eine
+    Verbindung mit Tippfehler und wird gemeldet statt als Begriff `A: Text` gezeichnet.
+
+    Args:
+        content: Blockinhalt.
+
+    Returns:
+        ``(modell, issues)``; `CM002` für solche Zeilen (Fehler).
+    """
     model = GraphModel()
     issues: list[ParseIssue] = []
     for source in iter_source_lines(content):
@@ -45,7 +56,16 @@ def parse(content) -> tuple[GraphModel, list[ParseIssue]]:
 
 
 def check(collect, _options, model: GraphModel) -> None:
-    """Warnungen: Verbindung ohne Beschriftung (`CM003`), doppelte Verbindung (`CM004`)."""
+    """Warnt bei Verbindungen ohne Beschriftung (`CM003`) und doppelten Verbindungen (`CM004`).
+
+    Im Begriffsnetz trägt die Beschriftung die Aussage; ohne sie ist es eine Mindmap.
+    Ungerichtete Verbindungen gelten in beiden Richtungen als dieselbe.
+
+    Args:
+        collect: Diagnose-Sammler.
+        _options: Blockoptionen (ungenutzt).
+        model: Modell aus `parse`.
+    """
     seen = set()
     for edge in model.edges:
         if edge.label is None:
@@ -57,21 +77,49 @@ def check(collect, _options, model: GraphModel) -> None:
 
 
 def box_size(text: str) -> tuple[float, float]:
-    """Kastengröße für einen Begriff (umbrechend ab `_MAX_TEXT`)."""
+    """Kastengröße für einen Begriff: Text ab `_MAX_TEXT` ausgewogen umbrochen, plus Polster.
+
+    Args:
+        text: Begriff.
+
+    Returns:
+        ``(breite, höhe)``; mindestens 40 Einheiten breit, damit kurze Begriffe lesbar bleiben.
+    """
     lines = balanced_lines(text, _MAX_TEXT)
     width = max(text_width(line) for line in lines) if lines else 0.0
     return max(width, 40.0) + 2 * _PAD, len(lines or [""]) * LINE_HEIGHT + _PAD
 
 
 def _clear(start, end, bend: float, others) -> bool:
-    """Ob die (gebogene) Linie zwischen zwei Mittelpunkten keinen der Kästen `others` trifft."""
+    """Ob die gerade oder gebogene Linie zwischen zwei Mittelpunkten keinen der Kästen trifft.
+
+    Die Kurve wird in zwölf Strecken angenähert; das reicht bei Kastengrößen weit über dem
+    Kurvenradius.
+
+    Args:
+        start: Mittelpunkt des Anfangskastens.
+        end: Mittelpunkt des Endkastens.
+        bend: Ausbuchtung (0 = gerade).
+        others: Kästen, die nicht getroffen werden dürfen.
+    """
     control = curve_points(start, end, bend)[0] if bend else None
     points = [DrawnEdge(start, end, start, start, control).point(step / 12) for step in range(13)]
     return not any(segment_hits_rect(segment, (box.cx, box.cy, box.width, box.height), pad=4.0) for segment in zip(points, points[1:]) for box in others)
 
 
 def _choose_bend(first: Box, second: Box, boxes, reverse: bool) -> float:
-    """Kleinste Ausbuchtung ohne fremden Kasten; Gegenkanten biegen immer (eigene Seite)."""
+    """Kleinste Ausbuchtung aus `_BENDS`, bei der die Kante keinen fremden Kasten trifft.
+
+    Gegenkanten (`A -> B` und `B -> A`) biegen immer, und zwar nur positiv: Weil die
+    Richtung umgekehrt ist, landen beide so auf verschiedenen Seiten. Trifft jede
+    Ausbuchtung etwas, bleibt die erste.
+
+    Args:
+        first: Anfangskasten.
+        second: Endkasten.
+        boxes: Alle Kästen.
+        reverse: Ob es die Gegenkante gibt.
+    """
     others = [box for box in boxes if box is not first and box is not second]
     start, end = (first.cx, first.cy), (second.cx, second.cy)
     candidates = [bend for bend in _BENDS if bend > 0] if reverse else _BENDS
@@ -141,7 +189,16 @@ def draw_boxed_graph(name: str, options, model: GraphModel, include_solutions: b
 
 
 def render(options, content, include_solutions=False) -> str:
-    """Rendert das Begriffsnetz; ein leerer Block ergibt nichts."""
+    """Rendert das Begriffsnetz in Ebenen von oben nach unten.
+
+    Args:
+        options: Blockoptionen.
+        content: Blockinhalt.
+        include_solutions: Lösungsfassung.
+
+    Returns:
+        SVG-HTML; leer bei leerem Block.
+    """
     model, _issues = parse(content)
     if not model:
         return ""

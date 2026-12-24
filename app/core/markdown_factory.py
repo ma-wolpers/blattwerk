@@ -79,3 +79,26 @@ def new_markdown(extensions=(), *, inline_markup=True, lists=True, heading_offse
     if heading_offset:
         md.treeprocessors.register(_HeadingOffsetProcessor(md, heading_offset), "blattwerk_heading_offset", 5)
     return md
+
+
+def unwrap_single_paragraph(html: str) -> str:
+    """Packt ein HTML-Ergebnis aus, das nur aus einem einzigen Absatz besteht.
+
+    Python-Markdown umschließt auch eine einzelne Zeile mit ``<p>``. Für Text in
+    Tabellenzellen, Listenpunkten oder Diagrammfeldern stört der Absatzabstand; mehrere
+    Absätze bleiben dagegen unverändert, weil ihre Trennung Inhalt ist.
+
+    Args:
+        html: Ausgabe einer Markdown-Umwandlung.
+
+    Returns:
+        Den Inhalt ohne umschließendes ``<p>…</p>``, sonst `html` ohne Randleerraum.
+
+    Example:
+        >>> unwrap_single_paragraph(" <p>a <em>b</em></p> "), unwrap_single_paragraph("<p>a</p><p>b</p>")
+        ('a <em>b</em>', '<p>a</p><p>b</p>')
+    """
+    html = html.strip()
+    if html.startswith("<p>") and html.endswith("</p>") and html.count("<p>") == 1:
+        return html[3:-4]
+    return html
