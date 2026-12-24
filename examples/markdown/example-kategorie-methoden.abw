@@ -34,3 +34,15 @@ definition: natürliche Zahl mit genau zwei Teilern
 beispiele: 2, 3, 5, 7, 11
 % gegenbeispiele: 1 (nur ein Teiler), 9 = 3 · 3
 :::
+
+## Placemat `:::placemat`
+
+Für vier Personen mit Auftrag in der Mitte, dann als leere Vorlage für drei:
+
+:::placemat
+Was wisst ihr schon über Vulkane?
+Einigt euch auf drei Punkte.
+:::
+
+:::placemat students=3 height=9cm
+:::

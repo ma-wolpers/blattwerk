@@ -885,6 +885,28 @@ Erzwingt einen harten Seiten-/Folienumbruch -- siehe Control-Marker `--!`.
 
 Keine Optionen.
 
+### `placemat`
+
+Placemat (Platzdeckchen) über die volle Breite: ein Feld je Person am Rand, zum Rand hin lesbar beschriftet, dazu ein Mittelfeld für das gemeinsame Ergebnis. Der Blockinhalt steht in der Mitte (etwa der Arbeitsauftrag); ohne Inhalt bleibt sie frei. `%{…}` macht Text in der Mitte zur Lücke.
+
+| Option | Art | Erlaubte Werte | Geprüft? | Standard | Erklärung |
+|---|---|---|---|---|---|
+| `align` | Enum | `b`, `block`, `blocksatz`, `c`, `center`, `centre`, `j`, `justify`, `l`, `left`, `links`, `linksbuendig`, `linksbundig`, `m`, `middle`, `mitte`, `r`, `rechts`, `rechtsbuendig`, `rechtsbundig`, `right`, `zentriert` | ja | -- | Horizontale Ausrichtung des Blockinhalts: `left`/`links`, `right`/`rechts`, `center`/`mitte`/`zentriert` oder `block`/`blocksatz` (deutsche und englische Schreibweisen gleichwertig, Kurzformen `l`, `r`, `c`/`m`, `j`/`b`). |
+| `height` | CSS-Länge | -- | ja | `12cm` | Höhe des Antwortfelds als CSS-Länge mit Einheit (z. B. `4cm`, `2,5cm`, `120px`). Bei Schreibfeldern ist sie nur die Mindesthöhe: Braucht der Inhalt mehr Platz, wird das Feld größer. Der genaue Standardwert hängt vom Blocktyp ab (siehe Tabelle: Spalte "Standard"). *Besonderheit bei `placemat`:* Höhe des Placemats, z. B. `height=15cm` für mehr Schreibraum. |
+| `mode` | Enum | `solution`, `worksheet` | ja | -- | Blockweite Fassung, Nachfolger von `show`. In Arbeitsblatt und Klausur Sichtbarkeit: `worksheet` blendet den Block nur im Arbeitsblatt ein, `solution` nur in der Lösung; ohne `mode` **und** ohne `show` ist der Block in beiden Ausgaben sichtbar. In Präsentationen ist jeder Block sichtbar; dort wählt `mode` nur an Antwort- und Diagrammblöcken, ob ihre Lösungen eingetragen erscheinen (`solution`) oder leer bleiben (`worksheet`, Standard), und ist an allen anderen Blöcken wirkungslos (`OP004`). |
+| `show` | Enum | `both`, `solution`, `worksheet` | ja | `both` | Steuert die Sichtbarkeit des Blocks: `worksheet` (nur Arbeitsblatt), `solution` (nur Lösung) oder `both` (Standard, in beiden Ausgaben sichtbar). **Veraltet:** Neue Dokumente sollten stattdessen `mode=worksheet|solution` verwenden (`show` löst dafür die Warnung `OP003` aus, bleibt aber weiterhin funktionsfähig). |
+| `students` | Ganzzahl | -- | ja | `4` | Anzahl der Personen, 2 bis 6. Bei 4 laufen die Grenzen in die Ecken. |
+| `width` | CSS-Länge | -- | ja | `100%` | Breite des Blocks als CSS-Länge (`70%`, `12cm`, ...); Standard ist die volle Zeilenbreite. |
+
+**Beispiel** (identisch mit dem Menü "Einfügen" (Alt+I) im Editor):
+
+```markdown
+:::placemat students=4
+Was wisst ihr schon über Vulkane?
+Einigt euch auf drei Punkte.
+:::
+```
+
 ### `placevalue`
 
 Stellenwerttafel wie im Schulbuch: dicker Strich nach den Einern, Komma hinter jeder Einerziffer. Eine Zeile pro Zahl, `52,34` oder `52.34`; einzelne Ziffern als Lücke mit `%{…}` (`5%{2},3%{4}`), die ganze Zeile mit `%`. Für Sonderfälle wie 13 Zehntel stehen die Zellen einzeln da: `| 1 | 8 | 13 | |` (eine Zelle je Spalte, braucht `from` und `to`). Spaltenkürzel, Groß-/Kleinschreibung zählt: `HT ZT T H Z E` und `z h t zt ht`. Die Kürzel bleiben auch bei `Sprache: pt-BR` deutsch.

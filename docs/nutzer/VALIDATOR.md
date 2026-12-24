@@ -207,6 +207,7 @@ Subprozess siehe `tests/test_blatt_diagnostics_cli.py` (Validator) sowie
 - `PY001`-`PY002` (`pyramid`): `PY001` leerer Block (Warnung); `PY002` mehr als 10 Ebenen (Fehler).
 - `SW002` (`swot`): Zeile ohne Feldkürzel `S:`/`W:`/`O:`/`T:` (Fehler). Ein leerer Block ist die leere Vorlage und wird nicht gemeldet.
 - `FY002`-`FY003` (`frayer`): `FY002` Zeile ohne Feld `definition:`/`eigenschaften:`/`beispiele:`/`gegenbeispiele:` (Fehler); `FY003` kein Begriff `term` (Warnung). Ein Block ohne Zeilen ist die leere Vorlage.
+- `PM002` (`placemat`): `students` nicht zwischen 2 und 6 (Fehler). Ein Block ohne Inhalt ist die leere Vorlage.
 - `CH001`-`CH006` (`chart`): `CH001` leerer Block (Warnung); `CH002` keine Zahlen, `CH003` Zeile passt nicht zu `type`, `CH004` negative Werte oder Summe 0, `CH005` keine Klasse der Form `0-10` (Fehler); `CH006` Klassen nicht lückenlos (Warnung).
 - `VN001`-`VN005` (`venn`): `VN001` leerer Block (Warnung); `VN002` Zeile passt nicht zur Syntax, `VN003` nicht 2 oder 3 Mengen, `VN004` Bereich doppelt (Fehler); `VN005` Element in zwei Bereichen (Warnung).
 - `AR001`-`AR004` (`arrowdiagram`): `AR001` leerer Block (Warnung); `AR002` Zeile passt nicht zur Syntax (Fehler); `AR003` Pfeil doppelt, `AR004` bei `kind=function` nicht genau ein Pfeil (Warnungen).

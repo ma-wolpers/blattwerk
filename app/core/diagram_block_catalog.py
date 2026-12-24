@@ -341,6 +341,18 @@ DIAGRAM_BLOCKS: tuple[DiagramBlockSpec, ...] = (
         ),
         family=METHODS_FAMILY,
     ),
+    DiagramBlockSpec(
+        name="placemat",
+        title="Placemat",
+        module="diagram_placemat",
+        snippet=":::placemat students=4\nWas wisst ihr schon über Vulkane?\nEinigt euch auf drei Punkte.[[CURSOR]]\n:::\n",
+        empty_code="PM001",
+        options=(
+            BlockOptionSpec("students", "integer", None, False, 4),
+            BlockOptionSpec("height", "css_length", None, False, "12cm"),
+        ),
+        family=METHODS_FAMILY,
+    ),
 )
 
 DIAGRAM_BLOCKS_BY_NAME = {spec.name: spec for spec in DIAGRAM_BLOCKS}

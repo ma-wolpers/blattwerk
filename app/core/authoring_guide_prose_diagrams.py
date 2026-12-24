@@ -48,6 +48,13 @@ DIAGRAM_PROSE_SECTIONS: dict[str, str] = {
     ),
     "block:frayer.term": ("Der Begriff in der Mitte, etwa `term=\"Primzahl\"`; `term=\"%{Primzahl}\"` macht ihn zur Lücke (Begriff erraten)."),
     "block:frayer.height": ("Mindesthöhe jedes Felds, z. B. `height=5cm`."),
+    "block:placemat": (
+        "Placemat (Platzdeckchen) über die volle Breite: ein Feld je Person am Rand, zum Rand hin lesbar "
+        "beschriftet, dazu ein Mittelfeld für das gemeinsame Ergebnis. Der Blockinhalt steht in der Mitte "
+        "(etwa der Arbeitsauftrag); ohne Inhalt bleibt sie frei. `%{…}` macht Text in der Mitte zur Lücke."
+    ),
+    "block:placemat.students": ("Anzahl der Personen, 2 bis 6. Bei 4 laufen die Grenzen in die Ecken."),
+    "block:placemat.height": ("Höhe des Placemats, z. B. `height=15cm` für mehr Schreibraum."),
     "block:chart": (
         "Statistikdiagramme aus kurzen Datenzeilen. `%` am Zeilenanfang lässt einen Wert im Arbeitsblatt "
         "weg. Beim Boxplot sind die Quartile die Mediane der unteren und oberen Hälfte ohne den Median, "
