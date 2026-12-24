@@ -44,7 +44,7 @@ from .diagram_placevalue_model import (
     row_value,
 )
 from .diagram_svg import width_style
-from .diagram_text import LABEL_STYLES, Cell, make_cell, option_choice, option_flag, render_cell, row_label
+from .diagram_text import Cell, catalog_choice, make_cell, option_flag, render_cell, row_label
 from .document_language import label, language_from_options
 from ..styles.diagram_palette import PLACE_VALUE_HUES
 
@@ -52,8 +52,6 @@ __all__ = ["check", "estimate_weight", "is_empty", "parse", "render"]
 
 _TONE_COUNT = 8
 _PLACE_COLOR_COUNT = len(PLACE_VALUE_HUES)
-_COLOR_MODES = ("none", "decimals", "all")
-_FRACTION_MODES = ("mixed", "improper")
 
 
 def _min_rows(options) -> int | None:
@@ -128,7 +126,7 @@ def _fraction_text(value: Fraction, places: int, options) -> str:
     Werte (30507/100) in der Zelle kaum lesbar wären; die Zeilen sind mit Bruchspalte ohnehin höher.
     """
     places = minimal_places(value) if option_flag(options, "fraction_reduced") else places
-    tex = fraction_tex(value, places, option_choice(options, "fraction", _FRACTION_MODES, None) == "improper")
+    tex = fraction_tex(value, places, catalog_choice(options, "placevalue", "fraction") == "improper")
     return f"$\\displaystyle {tex}$"
 
 
@@ -155,14 +153,14 @@ def _derived_cell(kind: str, row: Row | None, columns: Columns, options, gap: bo
 
 def _derived_kinds(options) -> tuple[bool, bool]:
     """Ob Kommazahl- (`decimal`) bzw. Bruchspalte (`fraction`) eingeschaltet sind."""
-    return bool(option_flag(options, "decimal")), option_choice(options, "fraction", _FRACTION_MODES, None) is not None
+    return bool(option_flag(options, "decimal")), catalog_choice(options, "placevalue", "fraction") is not None
 
 
 def _body_row(index, row, columns, options, include_solutions) -> str:
     """Eine Tabellenzeile: optional Kommazahl, Ziffern mit Komma, optional Bruch; Beschriftung an der ersten Zelle."""
-    colors = option_choice(options, "colors", _COLOR_MODES, "decimals")
+    colors = catalog_choice(options, "placevalue", "colors")
     comma = option_flag(options, "comma") is not False
-    style = option_choice(options, "labels", LABEL_STYLES, "none")
+    style = catalog_choice(options, "placevalue", "labels")
     cells = _row_cells(row, columns)
     gap = _has_gap(cells) or (row is not None and row.show == "solution")
     decimal, fraction = _derived_kinds(options)
@@ -182,7 +180,7 @@ def _body_row(index, row, columns, options, include_solutions) -> str:
 
 def _head(columns: Columns, options) -> str:
     """Kopf: Kürzel, optional die Stellenwertzeile und der Kopf der Bruchspalte."""
-    colors = option_choice(options, "colors", _COLOR_MODES, "decimals")
+    colors = catalog_choice(options, "placevalue", "colors")
     values = option_flag(options, "values")
     if values is None:
         values = any(exponent < 0 for exponent in columns.exponents)
@@ -214,9 +212,9 @@ def render(options, content, include_solutions=False) -> str:
     rows: list[Row | None] = list(table.rows)
     rows += [None] * max(0, (_min_rows(options) or 0) - len(rows))
     body = "".join(_body_row(index, row, columns, options, include_solutions) for index, row in enumerate(rows))
-    labeled = " pv-labeled" if option_choice(options, "labels", LABEL_STYLES, "none") != "none" else ""
+    labeled = " pv-labeled" if catalog_choice(options, "placevalue", "labels") != "none" else ""
     # Mit Bruchspalte höhere Zeilen: Ein handgeschriebener Bruch braucht Zähler, Strich und Nenner.
-    fractions = " pv-fractions" if option_choice(options, "fraction", _FRACTION_MODES, None) else ""
+    fractions = " pv-fractions" if catalog_choice(options, "placevalue", "fraction") else ""
     style = width_style(options)
     style_attr = f" style='{style}'" if style else ""
     return (

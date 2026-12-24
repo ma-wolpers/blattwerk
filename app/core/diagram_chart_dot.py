@@ -21,10 +21,9 @@ from fractions import Fraction
 
 from .diagram_numbers import five_numbers, format_number, mean, nice_ticks, population_sd
 from .diagram_svg import LINE_HEIGHT, Canvas, text_width
-from .diagram_text import Cell, make_cell, plain_cell
+from .diagram_text import Cell, catalog_choice, make_cell, plain_cell
 from .document_language import label, language_from_options
 
-MEASURES = ("none", "location", "spread", "all")
 _PLOT_W = 360.0
 _MARGIN = 12.0
 _SIDE = 44.0
@@ -85,8 +84,7 @@ def measure_label(name: str, value: Fraction | float, hide: bool) -> tuple[Cell,
 
 def _mode(options) -> str:
     """Gewählte Kennwerte; Unbekanntes meldet der Validator (`OP002`), gezeichnet wird dann nichts."""
-    value = str((options or {}).get("measures") or "none").lower()
-    return value if value in MEASURES else "none"
+    return catalog_choice(options, "chart", "measures")
 
 
 @dataclass(frozen=True)
@@ -192,7 +190,7 @@ def render_dot(canvas: Canvas, rows, options) -> tuple[float, float]:
         Breite und Höhe der Zeichnung.
     """
     mode = _mode(options)
-    hide = str(options.get("gaps") or "") == "values"
+    hide = catalog_choice(options, "chart", "gaps") == "values"
     labelled = any(row.label for row in rows)
     label_column = max(_LABEL_COLUMN, max(text_width(row.label) for row in rows) + 10) if labelled else 0.0
     frame = _frame(rows, mode, labelled, label_column)

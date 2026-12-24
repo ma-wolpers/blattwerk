@@ -12,7 +12,7 @@ from dataclasses import dataclass, field
 
 from .diagram_edges import parse_edge_line
 from .diagram_svg import LINE_HEIGHT, Canvas, text_width
-from .diagram_text import ParseIssue, iter_source_lines, plain_cell
+from .diagram_text import ParseIssue, catalog_choice, iter_source_lines, plain_cell
 
 _NONE = "_"
 _ROW = 28.0
@@ -71,7 +71,7 @@ def check(collect, options, model: ArrowModel) -> None:
         if (link.source, link.target) in seen:
             collect.add("AR003", f"Der Pfeil `{link.source} -> {link.target}` steht doppelt.", anchor=f"AR003:{link.line}")
         seen.add((link.source, link.target))
-    if str(options.get("kind") or "") == "function":
+    if catalog_choice(options, "arrowdiagram", "kind") == "function":
         for name in model.left:
             count = len({link.target for link in model.links if link.source == name})
             if count != 1:

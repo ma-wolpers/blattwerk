@@ -13,7 +13,7 @@ from fractions import Fraction
 
 from .diagram_numbers import format_number, nice_ticks
 from .diagram_svg import DATA_TONES, LINE_HEIGHT, Canvas, text_width
-from .diagram_text import Cell, make_cell, plain_cell
+from .diagram_text import Cell, catalog_choice, make_cell, plain_cell
 
 ORIENTATIONS = ("vertical", "horizontal")
 _PLOT_W = 280.0
@@ -26,7 +26,7 @@ _VALUE_GAP = 7.0
 
 def orientation_of(options) -> str:
     """Gewählte Ausrichtung der Balken; ohne Angabe `vertical`."""
-    return str((options or {}).get("orientation") or "vertical").lower()
+    return catalog_choice(options, "chart", "orientation")
 
 
 def value_cell(value: Fraction, row, hide: bool) -> Cell:
@@ -60,7 +60,7 @@ def render_horizontal_bars(canvas: Canvas, rows, options) -> tuple[float, float]
     Returns:
         Breite und Höhe der Zeichnung.
     """
-    hide = str(options.get("gaps") or "") == "values"
+    hide = catalog_choice(options, "chart", "gaps") == "values"
     ticks = nice_ticks(0.0, float(max(row.values[0] for row in rows)))
     label_column = max(text_width(row.label) for row in rows) + _LABEL_GAP
     x0 = _MARGIN + label_column + _LABEL_GAP

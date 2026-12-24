@@ -26,7 +26,7 @@ from .answer_line_markers import (
     parse_answer_line_visibility,
 )
 from .blatt_kern_shared_blocks import _alpha_label
-from .diagram_block_catalog import LABEL_STYLES  # noqa: F401  (Re-Export für die Blockmodule)
+from .diagram_block_catalog import DIAGRAM_BLOCKS_BY_NAME, LABEL_STYLES  # noqa: F401  (Re-Export für die Blockmodule)
 from .inline_markup.spans import blank_comment_only_lines
 
 TAB_WIDTH = 4
@@ -231,6 +231,27 @@ def option_choice(options, key: str, allowed: tuple[str, ...], default: str | No
     """
     value = str((options or {}).get(key) or "").strip().lower()
     return value if value in allowed else default
+
+
+def catalog_choice(options, block: str, key: str) -> str | None:
+    """Liest eine Enum-Option mit Werten und Standard aus dem Katalogeintrag des Blocks.
+
+    So stehen erlaubte Werte und Standard nur in `diagram_block_catalog` (SSOT); das Modul
+    fragt nur noch nach dem Ergebnis. Ein Standard, der kein Text ist (``MISSING``), wird
+    zu ``None``.
+
+    Args:
+        options: Blockoptionen.
+        block: Blockname im Katalog, z. B. ``"chart"``.
+        key: Optionsname; muss im Katalog als ``enum`` stehen.
+
+    Example:
+        >>> catalog_choice({"type": "Pie"}, "chart", "type"), catalog_choice({"type": "x"}, "chart", "type")
+        ('pie', 'bar')
+    """
+    spec = next(spec for spec in DIAGRAM_BLOCKS_BY_NAME[block].options if spec.name == key)
+    default = spec.default if isinstance(spec.default, str) else None
+    return option_choice(options, key, tuple(spec.allowed_values or ()), default)
 
 
 def row_label(index: int, style: str) -> str:

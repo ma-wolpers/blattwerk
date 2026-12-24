@@ -13,7 +13,7 @@ from .diagram_graph_model import GraphEdge, GraphModel, auto_layout
 from .diagram_layout_tree import PLACEHOLDER, circle_layout, free_layout, tree_children, tree_layout
 from .diagram_route import ellipse_exit
 from .diagram_svg import Canvas, text_width
-from .diagram_text import ParseIssue, iter_source_lines, option_flag
+from .diagram_text import ParseIssue, catalog_choice, iter_source_lines, option_flag
 
 _OPERATORS = ("->", "-")
 _MIN_RADIUS = 17.0
@@ -76,7 +76,7 @@ def check(collect, options, model: GraphModel) -> None:
         roots = [name for name in model.nodes if name not in targets]
         if len(roots) != 1:
             collect.add("GR005", "Ein Binärbaum braucht genau eine Wurzel und keine Kreise.")
-    elif str(options.get("layout") or "") == "tree" and tree_children(model.nodes, real_edges) is None:
+    elif catalog_choice(options, "graph", "layout") == "tree" and tree_children(model.nodes, real_edges) is None:
         collect.add("GR006", "`layout=tree`, aber die Kanten bilden keinen Baum; die Anordnung ist frei.")
 
 
@@ -94,7 +94,7 @@ def _layout(options, model: GraphModel, sizes):
         if len(roots) == 1:
             return tree_layout(sizes, _binary_children(model), roots[0])
         return free_layout(sizes, edges)
-    if str((options or {}).get("layout") or "") == "circle":
+    if catalog_choice(options, "graph", "layout") == "circle":
         return circle_layout(sizes)
     return auto_layout(sizes, edges, first_is_root=True)
 

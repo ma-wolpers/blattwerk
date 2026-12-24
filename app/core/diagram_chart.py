@@ -27,7 +27,7 @@ from .diagram_chart_bars import orientation_of, render_horizontal_bars, value_ce
 from .diagram_chart_dot import render_dot
 from .diagram_numbers import five_numbers, format_number, nice_ticks, parse_number, split_numbers
 from .diagram_svg import DATA_TONES, LINE_HEIGHT, Canvas, text_width
-from .diagram_text import ParseIssue, iter_source_lines, make_cell
+from .diagram_text import ParseIssue, catalog_choice, iter_source_lines, make_cell
 
 _INTERVAL_RE = re.compile(r"^(-?\d+(?:[.,]\d+)?)\s*-\s*(-?\d+(?:[.,]\d+)?)$")
 _PLOT_W, _PLOT_H = 360.0, 200.0
@@ -70,7 +70,7 @@ def parse(content) -> tuple[list[Row], list[ParseIssue]]:
 
 def _chart_type(options) -> str:
     """Gewählte Darstellung; ohne Angabe Balken."""
-    return str((options or {}).get("type") or "bar").lower()
+    return catalog_choice(options, "chart", "type")
 
 
 def check(collect, options, rows: list[Row]) -> None:
@@ -95,7 +95,7 @@ def check(collect, options, rows: list[Row]) -> None:
         labels = [row.label for row in rows]
         for label in {name for name in labels if name and labels.count(name) > 1}:
             collect.add("CH007", f"`{label}` steht doppelt.", anchor=f"CH007:{label}")
-    measures = str((options or {}).get("measures") or "none").lower()
+    measures = catalog_choice(options, "chart", "measures")
     if measures != "none" and kind != "dot":
         collect.add("CH011", f"`measures={measures}` zeichnet Lage- und Streumaße nur bei `type=dot` ein, nicht bei `type={kind}`.")
     if orientation_of(options) == "horizontal" and kind != "bar":
@@ -144,7 +144,7 @@ def _axes(canvas: Canvas, ticks: list[float], x0: float, y0: float, width: float
 
 def _render_bars(canvas: Canvas, rows: list[Row], options, adjacent: bool) -> tuple[float, float]:
     """Balken oder Histogramm (`adjacent`: ohne Abstand, Klassengrenzen an den Kanten)."""
-    hide = str(options.get("gaps") or "") == "values"
+    hide = catalog_choice(options, "chart", "gaps") == "values"
     ticks = nice_ticks(0.0, float(max(row.values[0] for row in rows)))
     x0, y0 = _MARGIN + _LEFT, _TOP + _PLOT_H
     _axes(canvas, ticks, x0, y0, _PLOT_W, _PLOT_H)
@@ -176,7 +176,7 @@ def _render_pie(canvas: Canvas, rows: list[Row], options) -> tuple[float, float]
     total = sum(row.values[0] for row in rows)
     if not total:
         return 0.0, 0.0
-    hide = str(options.get("gaps") or "") == "values"
+    hide = catalog_choice(options, "chart", "gaps") == "values"
     reach = max(text_width(row.label) for row in rows) + 44
     cx, cy = _MARGIN + reach + _PIE_R, _MARGIN + 30 + _PIE_R
     # Der Versatz gehört zum ganzen Kreis, nicht zu den einzelnen Sektoren.

@@ -18,7 +18,7 @@ from html import escape
 
 from .diagram_expression import Expr, ExpressionError, Grammar, parse_expression
 from .diagram_svg import LINE_HEIGHT, Canvas, text_width
-from .diagram_text import ParseIssue, iter_source_lines, option_flag
+from .diagram_text import ParseIssue, catalog_choice, iter_source_lines, option_flag
 
 _GRAMMAR = Grammar(
     levels=((("oder", "nor"), False), (("xoder",), False), (("und", "nand"), False)),
@@ -195,7 +195,7 @@ def render(options, content, include_solutions=False) -> str:
     circuits, _issues = parse(content)
     if not circuits:
         return ""
-    norm = "ansi" if str((options or {}).get("norm") or "").lower() == "ansi" else "iec"
+    norm = catalog_choice(options, "logicgates", "norm")
     canvas = Canvas(include_solutions)
     top = _MARGIN + _ROW / 2
     width = 0.0

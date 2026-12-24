@@ -20,8 +20,8 @@ from __future__ import annotations
 
 from fractions import Fraction
 
-from .diagram_block_catalog import LONGDIVISION_DEFAULT_PLACES, LONGDIVISION_RESULT_MODES
-from .diagram_text import option_choice, option_int
+from .diagram_block_catalog import LONGDIVISION_DEFAULT_PLACES
+from .diagram_text import catalog_choice, option_int
 from .diagram_written_gaps import shows_ghosts
 from .diagram_written_model import MAX_DIGITS, Arrow, Glyph, Rule, Scheme, Task, number_glyphs, parse_tasks, plain_number
 from .diagram_written_render import check_common, estimate_common, render_common
@@ -37,7 +37,7 @@ def parse(content):
 
 def _decimal(options) -> bool:
     """Ob mit Komma statt Rest weitergerechnet wird (`result=decimal`)."""
-    return option_choice(options, "result", LONGDIVISION_RESULT_MODES, "remainder") == "decimal"
+    return catalog_choice(options, "longdivision", "result") == "decimal"
 
 
 def _start(digits: list[int], whole: int, divisor: int) -> tuple[int, int]:

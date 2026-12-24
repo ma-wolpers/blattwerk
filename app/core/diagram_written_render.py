@@ -19,9 +19,9 @@ from typing import Callable
 
 from ..styles.css_length import css_length_to_cm
 from .blatt_validator_constants import DEFAULT_GRID_SCALE
-from .diagram_block_catalog import LABEL_STYLES, WRITTEN_DEFAULT_COUNT
+from .diagram_block_catalog import WRITTEN_DEFAULT_COUNT
 from .diagram_svg import DATA_TONES, Canvas
-from .diagram_text import Cell, option_choice, option_flag, option_int, row_label
+from .diagram_text import Cell, catalog_choice, option_flag, option_int, row_label
 from .diagram_written_gaps import MAX_CHECKED_GAPS, STRUCTURE_HIDING, Hidden, ambiguity, digit_candidates, hidden_for, task_mode
 from .diagram_written_model import MAX_DIGITS, Glyph, Scheme, Task
 from .layout_runtime_context import printable_width_cm
@@ -114,7 +114,7 @@ def render_common(name: str, options, tasks: list[Task], schemes: list[Scheme | 
     items = [(task, scheme) for task, scheme in zip(tasks, schemes) if scheme is not None]
     if not items:
         return ""
-    style = option_choice(options, "labels", LABEL_STYLES, "none")
+    style = catalog_choice(options, name, "labels")
     label_cols = _LABEL_COLS if style != "none" else 0
     full = (max(s.cols for _t, s in items), max(s.rows for _t, s in items))
     modes = [task_mode(options, task) for task, _s in items]
