@@ -13,12 +13,11 @@ from .diagram_graph_model import GraphEdge, GraphModel, auto_layout
 from .diagram_layout_tree import PLACEHOLDER, circle_layout, free_layout, tree_children, tree_layout
 from .diagram_route import ellipse_exit
 from .diagram_svg import Canvas, text_width
-from .diagram_text import ParseIssue, iter_source_lines
+from .diagram_text import ParseIssue, iter_source_lines, option_flag
 
 _OPERATORS = ("->", "-")
 _MIN_RADIUS = 17.0
 _BEND = 14.0
-_TRUE_VALUES = ("1", "true", "yes", "on", "ja")
 
 
 def parse(content) -> tuple[GraphModel, list[ParseIssue]]:
@@ -37,11 +36,6 @@ def parse(content) -> tuple[GraphModel, list[ParseIssue]]:
             continue
         model.add_edge_line(edge, source.number, source.show, placeholder=PLACEHOLDER)
     return model, issues
-
-
-def _enabled(options, key: str) -> bool:
-    """Boolesche Blockoption."""
-    return str((options or {}).get(key) or "").strip().lower() in _TRUE_VALUES
 
 
 def _binary_children(model: GraphModel) -> dict[str, list[str]]:
@@ -74,7 +68,7 @@ def check(collect, options, model: GraphModel) -> None:
     """Prüft Binärbaum (`GR004`, `GR005`) und erzwungenes Baumlayout (`GR006`)."""
     real_edges = [(edge.source, edge.target) for edge in model.edges if edge.target != PLACEHOLDER]
     _check_edges(collect, model)
-    if _enabled(options, "binary"):
+    if option_flag(options, "binary"):
         for parent, kids in _binary_children(model).items():
             if len(kids) > 2:
                 collect.add("GR004", f"`{parent}` hat mehr als zwei Kinder.", anchor=f"GR004:{parent}")
@@ -94,7 +88,7 @@ def _radius(name: str) -> float:
 def _layout(options, model: GraphModel, sizes):
     """Wählt die Anordnung nach den Optionen; ohne Baum bleibt `auto` frei."""
     edges = [(edge.source, edge.target) for edge in model.edges if edge.target != PLACEHOLDER]
-    if _enabled(options, "binary"):
+    if option_flag(options, "binary"):
         targets = {target for _source, target in edges}
         roots = [name for name in model.nodes if name not in targets]
         if len(roots) == 1:

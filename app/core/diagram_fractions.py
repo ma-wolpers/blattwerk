@@ -12,7 +12,7 @@ import re
 from dataclasses import dataclass
 
 from .diagram_svg import LINE_HEIGHT, Canvas, text_width
-from .diagram_text import ParseIssue, iter_source_lines, make_cell
+from .diagram_text import ParseIssue, iter_source_lines, make_cell, option_flag
 
 _FRACTION_RE = re.compile(r"^(\d+)\s*/\s*(\d+)$")
 _MAX_DENOMINATOR = 60
@@ -22,7 +22,6 @@ _RADIUS = 38.0
 _BAR_W, _BAR_H = 160.0, 28.0
 _GAP = 12.0
 _MARGIN = 10.0
-_FALSE_VALUES = ("0", "false", "no", "off", "nein")
 
 
 @dataclass(frozen=True)
@@ -86,7 +85,7 @@ def render(options, content, include_solutions=False) -> str:
         return ""
     options = options or {}
     bar = str(options.get("shape") or "circle") == "bar"
-    empty = str(options.get("filled") or "").lower() in _FALSE_VALUES
+    empty = option_flag(options, "filled") is False
     canvas = Canvas(include_solutions)
     shape_w = _BAR_W if bar else 2 * _RADIUS
     shape_h = _BAR_H if bar else 2 * _RADIUS

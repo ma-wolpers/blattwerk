@@ -18,7 +18,7 @@ from html import escape
 
 from .diagram_expression import Expr, ExpressionError, Grammar, parse_expression
 from .diagram_svg import LINE_HEIGHT, Canvas, text_width
-from .diagram_text import ParseIssue, iter_source_lines
+from .diagram_text import ParseIssue, iter_source_lines, option_flag
 
 _GRAMMAR = Grammar(
     levels=((("oder", "nor"), False), (("xoder",), False), (("und", "nand"), False)),
@@ -29,7 +29,6 @@ _GRAMMAR = Grammar(
 _RULE_RE = re.compile(r"^\s*([^=]+?)\s*=\s*(.+)$")
 _IEC_SYMBOL = {"und": "&", "nand": "&", "oder": "≥1", "nor": "≥1", "xoder": "=1", "nicht": "1"}
 _NEGATED = {"nand", "nor", "nicht"}
-_TRUE_VALUES = ("1", "true", "yes", "on", "ja")
 _EVAL = {
     "und": lambda a, b: a and b,
     "oder": lambda a, b: a or b,
@@ -100,18 +99,13 @@ def check(collect, options, circuits: list[Circuit]) -> None:
     for circuit in circuits:
         if circuit.output in variables_of(circuit.expression):
             collect.add("LG006", f"`{circuit.output}` hängt von sich selbst ab; die Tabelle und das Bild zeigen das nicht als Rückkopplung.", anchor=f"LG006:{circuit.output}")
-    if _enabled(options, "gaps") and not _enabled(options, "truthtable"):
+    if option_flag(options, "gaps") and not option_flag(options, "truthtable"):
         collect.add("LG007", "`gaps=true` wirkt nur zusammen mit `truthtable=true`.")
-    if not _enabled(options, "truthtable"):
+    if not option_flag(options, "truthtable"):
         return
     for circuit in circuits:
         if len(variables_of(circuit.expression)) > MAX_TABLE_VARIABLES:
             collect.add("LG004", f"`{circuit.output}` hat mehr als {MAX_TABLE_VARIABLES} Variablen; die Tabelle entfällt.", anchor=f"LG004:{circuit.output}")
-
-
-def _enabled(options, key: str) -> bool:
-    """Boolesche Blockoption."""
-    return str((options or {}).get(key) or "").strip().lower() in _TRUE_VALUES
 
 
 def _depth(expression: Expr) -> int:
@@ -217,7 +211,7 @@ def render(options, content, include_solutions=False) -> str:
         top = drawer.next_row + _ROW / 2
     height = top - _ROW / 2 + _MARGIN - LINE_HEIGHT / 2
     html = canvas.finish("logicgates", options, width + _MARGIN, height)
-    if not _enabled(options, "truthtable"):
+    if not option_flag(options, "truthtable"):
         return html
-    tables = "".join(_truth_table(circuit, include_solutions, _enabled(options, "gaps")) for circuit in circuits)
+    tables = "".join(_truth_table(circuit, include_solutions, option_flag(options, "gaps") is True) for circuit in circuits)
     return f"{html}<div class='diagram-tables'>{tables}</div>"
