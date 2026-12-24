@@ -242,6 +242,14 @@ DIAGRAM_BLOCKS: tuple[DiagramBlockSpec, ...] = (
         options=(BlockOptionSpec("shape", "enum", frozenset({"pyramid", "stairs"}), True, "pyramid"),),
     ),
     DiagramBlockSpec(
+        name="conceptmap",
+        title="Begriffsnetz",
+        module="diagram_conceptmap",
+        snippet=":::conceptmap\nPflanze -> Sauerstoff: produziert\nPflanze -> Kohlenstoffdioxid: nimmt auf\nSonne -> Pflanze: %{liefert Energie}[[CURSOR]]\n:::\n",
+        empty_code="CM001",
+        keywords=("concept map", "begriffslandkarte", "netz"),
+    ),
+    DiagramBlockSpec(
         name="chart",
         title="Statistikdiagramm",
         module="diagram_chart",

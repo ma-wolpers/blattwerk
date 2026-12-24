@@ -8,11 +8,12 @@ Binärbaum: Kinder in Zeilenreihenfolge, `_` steht für ein leeres linkes Kind.
 from __future__ import annotations
 
 from .diagram_edges import parse_edge_line
+from .diagram_graph_edges import draw_edge
 from .diagram_graph_model import GraphEdge, GraphModel, auto_layout
 from .diagram_layout_tree import PLACEHOLDER, circle_layout, free_layout, tree_children, tree_layout
-from .diagram_route import curve_points, edge_label_center, ellipse_exit
+from .diagram_route import ellipse_exit
 from .diagram_svg import Canvas, text_width
-from .diagram_text import ParseIssue, iter_source_lines, make_cell
+from .diagram_text import ParseIssue, iter_source_lines
 
 _OPERATORS = ("->", "-")
 _MIN_RADIUS = 17.0
@@ -34,13 +35,7 @@ def parse(content) -> tuple[GraphModel, list[ParseIssue]]:
             else:
                 model.add_node(source.text.strip(), source.show)
             continue
-        label = make_cell(edge.label, source.show) if edge.label else None
-        for index, operator in enumerate(edge.operators):
-            first, second = edge.names[index], edge.names[index + 1]
-            model.add_node(first, source.show)
-            if second != PLACEHOLDER:
-                model.add_node(second, source.show)
-            model.edges.append(GraphEdge(source.number, first, second, operator == "->", label))
+        model.add_edge_line(edge, source.number, source.show, placeholder=PLACEHOLDER)
     return model, issues
 
 
@@ -120,24 +115,8 @@ def _draw_edge(canvas: Canvas, edge: GraphEdge, centers, radii, bend: float) -> 
         if edge.label is not None:
             canvas.label(edge.label, ax, ay - ra - 30, text_width(edge.label.text) + 8)
         return
-    if bend:
-        control, apex = curve_points((ax, ay), (bx, by), bend)
-        start = ellipse_exit(ax, ay, ra, ra, control)
-        end = ellipse_exit(bx, by, rb, rb, control)
-        canvas.path(f"M {start[0]:.1f} {start[1]:.1f} Q {control[0]:.1f} {control[1]:.1f} {end[0]:.1f} {end[1]:.1f}")
-        tail = control
-        middle = apex
-    else:
-        start = ellipse_exit(ax, ay, ra, ra, (bx, by))
-        end = ellipse_exit(bx, by, rb, rb, (ax, ay))
-        canvas.line(*start, *end)
-        tail = start
-        middle = ((start[0] + end[0]) / 2, (start[1] + end[1]) / 2)
-    if edge.directed:
-        canvas.arrow(end, tail, "solid")
-    if edge.label is not None:
-        width = text_width(edge.label.text) + 8
-        canvas.label(edge.label, *edge_label_center(start, end, middle, width, 17.0), width)
+    exits = (lambda toward: ellipse_exit(ax, ay, ra, ra, toward), lambda toward: ellipse_exit(bx, by, rb, rb, toward))
+    draw_edge(canvas, ((ax, ay), (bx, by)), exits, directed=edge.directed, label=edge.label, bend=bend)
 
 
 def render(options, content, include_solutions=False) -> str:

@@ -10,7 +10,7 @@ from __future__ import annotations
 import re
 
 from .diagram_edges import parse_edge_line
-from .diagram_graph_model import GraphEdge, GraphModel, auto_layout
+from .diagram_graph_model import GraphModel, auto_layout
 from .diagram_route import Box, box_exit
 from .diagram_svg import LINE_HEIGHT, Canvas, text_width
 from .diagram_text import ParseIssue, iter_source_lines
@@ -59,10 +59,7 @@ def parse(content) -> tuple[NetworkModel, list[ParseIssue]]:
     for source in iter_source_lines(content):
         edge = parse_edge_line(source.text, ("-",))
         if edge is not None and not edge.label:
-            for first, second in zip(edge.names, edge.names[1:]):
-                model.add_node(first, source.show)
-                model.add_node(second, source.show)
-                model.edges.append(GraphEdge(source.number, first, second, False, None))
+            model.add_edge_line(edge, source.number, source.show)
             continue
         override = _OVERRIDE_RE.match(source.text)
         if override is None:

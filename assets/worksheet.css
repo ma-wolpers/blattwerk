@@ -2133,6 +2133,12 @@ pre,
     stroke-width: 1;
 }
 
+/* Papiergrund ohne Rand unter Beschriftungen, die mitten auf einer Linie stehen (Begriffsnetz). */
+.diagram-knockout {
+    fill: var(--diagram-paper);
+    stroke: none;
+}
+
 .diagram-solid {
     fill: var(--diagram-ink);
     stroke: var(--diagram-ink);

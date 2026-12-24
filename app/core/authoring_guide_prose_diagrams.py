@@ -79,6 +79,13 @@ DIAGRAM_PROSE_SECTIONS: dict[str, str] = {
         "Station davor. `%` macht ein Thema zur Lücke."
     ),
     "block:learningmap.per_row": ("Stationen nebeneinander, 2 bis 6."),
+    "block:conceptmap": (
+        "Begriffsnetz (Concept Map): Begriffe in Kästen, verbunden durch beschriftete Linien, z. B. "
+        "`Pflanze -> Sauerstoff: produziert` (Pfeil) oder `Sonne - Pflanze: Licht` (ohne Pfeil). Anders als die "
+        "Mindmap darf jeder Begriff mit jedem verbunden sein. Eine Zeile mit nur einem Begriff setzt einen Kasten "
+        "ohne Verbindung. `%{…}` macht eine Beschriftung zur Lücke, `%` am Zeilenanfang die ganze Zeile. "
+        "Angeordnet wird in Ebenen von oben nach unten, der erste Begriff steht oben."
+    ),
     "block:chart": (
         "Statistikdiagramme aus kurzen Datenzeilen. `%` am Zeilenanfang lässt einen Wert im Arbeitsblatt "
         "weg. Beim Boxplot sind die Quartile die Mediane der unteren und oberen Hälfte ohne den Median, "

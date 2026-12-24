@@ -272,6 +272,27 @@ Spaltenlayout für nebeneinander angeordnete Inhalte. `cols=2..6` (Standard 2) s
 :::endcolumns :::
 ```
 
+### `conceptmap`
+
+Begriffsnetz (Concept Map): Begriffe in Kästen, verbunden durch beschriftete Linien, z. B. `Pflanze -> Sauerstoff: produziert` (Pfeil) oder `Sonne - Pflanze: Licht` (ohne Pfeil). Anders als die Mindmap darf jeder Begriff mit jedem verbunden sein. Eine Zeile mit nur einem Begriff setzt einen Kasten ohne Verbindung. `%{…}` macht eine Beschriftung zur Lücke, `%` am Zeilenanfang die ganze Zeile. Angeordnet wird in Ebenen von oben nach unten, der erste Begriff steht oben.
+
+| Option | Art | Erlaubte Werte | Geprüft? | Standard | Erklärung |
+|---|---|---|---|---|---|
+| `align` | Enum | `b`, `block`, `blocksatz`, `c`, `center`, `centre`, `j`, `justify`, `l`, `left`, `links`, `linksbuendig`, `linksbundig`, `m`, `middle`, `mitte`, `r`, `rechts`, `rechtsbuendig`, `rechtsbundig`, `right`, `zentriert` | ja | -- | Horizontale Ausrichtung des Blockinhalts: `left`/`links`, `right`/`rechts`, `center`/`mitte`/`zentriert` oder `block`/`blocksatz` (deutsche und englische Schreibweisen gleichwertig, Kurzformen `l`, `r`, `c`/`m`, `j`/`b`). |
+| `mode` | Enum | `solution`, `worksheet` | ja | -- | Blockweite Fassung, Nachfolger von `show`. In Arbeitsblatt und Klausur Sichtbarkeit: `worksheet` blendet den Block nur im Arbeitsblatt ein, `solution` nur in der Lösung; ohne `mode` **und** ohne `show` ist der Block in beiden Ausgaben sichtbar. In Präsentationen ist jeder Block sichtbar; dort wählt `mode` nur an Antwort- und Diagrammblöcken, ob ihre Lösungen eingetragen erscheinen (`solution`) oder leer bleiben (`worksheet`, Standard), und ist an allen anderen Blöcken wirkungslos (`OP004`). |
+| `show` | Enum | `both`, `solution`, `worksheet` | ja | `both` | Steuert die Sichtbarkeit des Blocks: `worksheet` (nur Arbeitsblatt), `solution` (nur Lösung) oder `both` (Standard, in beiden Ausgaben sichtbar). **Veraltet:** Neue Dokumente sollten stattdessen `mode=worksheet|solution` verwenden (`show` löst dafür die Warnung `OP003` aus, bleibt aber weiterhin funktionsfähig). |
+| `width` | CSS-Länge | -- | ja | `100%` | Breite des Blocks als CSS-Länge (`70%`, `12cm`, ...); Standard ist die volle Zeilenbreite. |
+
+**Beispiel** (identisch mit dem Menü "Einfügen" (Alt+I) im Editor):
+
+```markdown
+:::conceptmap
+Pflanze -> Sauerstoff: produziert
+Pflanze -> Kohlenstoffdioxid: nimmt auf
+Sonne -> Pflanze: %{liefert Energie}
+:::
+```
+
 ### `crossword`
 
 Kreuzworträtsel-Antwortfeld. Der Inhalt ist eine YAML-Liste unter `words:` mit je `word`/`clue` (bzw. `lösung`/`hinweis`) pro Rätselwort; die Wörter werden automatisch so platziert, dass sie sich möglichst oft kreuzen. `maxw`/`maxh` begrenzen die Rastergröße (Standard: aus der Seitenbreite/-höhe abgeleitet), `prefill` gibt die Anzahl zufällig vorausgefüllter Buchstaben an, `position` steuert, ob die Hinweisliste links/rechts/unterhalb des Rasters steht (Standard `auto`). Optional `code` (ein frei gewähltes Lösungswort ohne eigenen Hinweis, das sich aus Buchstaben der platzierten Wörter zusammensetzen lassen muss) und `code_row=true` (das Codewort läuft als eigene Zeile, alle anderen Wörter kreuzen es senkrecht).

@@ -211,6 +211,7 @@ Subprozess siehe `tests/test_blatt_diagnostics_cli.py` (Validator) sowie
 - `FT001`-`FT004` (`feedbacktarget`): `FT001` leerer Block (Warnung); `FT002` mehr als 12 Kriterien, `FT003` `steps` nicht zwischen 2 und 10 oder `levels` passt nicht dazu (Fehler); `FT004` nur ein Kriterium (Warnung).
 - `LL001`-`LL002` (`learningladder`): `LL001` leerer Block (Warnung); `LL002` mehr als 10 Stufen (Fehler). Verweise `-> id` prüfen `TR001`/`TR002` wie bei `selfcheck`.
 - `LM001`-`LM004` (`learningmap`): `LM001` leerer Block (Warnung); `LM002` Abzweig vor dem ersten Thema oder tiefer als eine Ebene eingerückt, `LM003` mehr als 24 Themen, `LM004` `per_row` nicht zwischen 2 und 6 (Fehler).
+- `CM001`-`CM004` (`conceptmap`): `CM001` leerer Block (Warnung); `CM002` Zeile passt nicht zur Syntax (Fehler); `CM003` Verbindung ohne Beschriftung, `CM004` Verbindung doppelt (Warnungen).
 - `CH001`-`CH006` (`chart`): `CH001` leerer Block (Warnung); `CH002` keine Zahlen, `CH003` Zeile passt nicht zu `type`, `CH004` negative Werte oder Summe 0, `CH005` keine Klasse der Form `0-10` (Fehler); `CH006` Klassen nicht lückenlos (Warnung).
 - `VN001`-`VN005` (`venn`): `VN001` leerer Block (Warnung); `VN002` Zeile passt nicht zur Syntax, `VN003` nicht 2 oder 3 Mengen, `VN004` Bereich doppelt (Fehler); `VN005` Element in zwei Bereichen (Warnung).
 - `AR001`-`AR004` (`arrowdiagram`): `AR001` leerer Block (Warnung); `AR002` Zeile passt nicht zur Syntax (Fehler); `AR003` Pfeil doppelt, `AR004` bei `kind=function` nicht genau ein Pfeil (Warnungen).

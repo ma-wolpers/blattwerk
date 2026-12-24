@@ -180,3 +180,18 @@ Subtrahieren
 Sachaufgaben
 Test
 :::
+
+--
+
+## Begriffsnetz `:::conceptmap`
+
+Fotosynthese mit einer Beschriftung als Lücke:
+
+:::conceptmap
+Sonne -> Pflanze: liefert Licht
+Pflanze -> Sauerstoff: produziert
+Kohlenstoffdioxid -> Pflanze: %{wird aufgenommen}
+Wasser -> Pflanze: über die Wurzeln
+Sauerstoff -> Tiere: zum Atmen
+Tiere -> Kohlenstoffdioxid: atmen aus
+:::
