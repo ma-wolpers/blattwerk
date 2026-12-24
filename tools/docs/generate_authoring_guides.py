@@ -45,6 +45,7 @@ from authoring_guide_render_exam import render_exam_guide  # noqa: E402
 from authoring_guide_render_kurzentwurf import render_kurzentwurf_guide  # noqa: E402
 from authoring_guide_render_material import render_material_guide  # noqa: E402
 from authoring_guide_render_worksheet import render_worksheet_presentation_guide  # noqa: E402
+from grammar_block_names import GRAMMAR_PATH, render_grammar  # noqa: E402
 
 __all__ = [
     "MISSING",
@@ -65,7 +66,8 @@ MATERIAL_GUIDE_PATH = ROOT / "docs" / "nutzer" / "ANLEITUNG_MATERIAL.md"
 
 
 def generate_guides() -> dict[Path, str]:
-    """Rendert beide Anleitungen frisch aus dem aktuellen Katalogstand."""
+    """Rendert die Anleitungen frisch aus dem aktuellen Katalogstand, dazu die Blockliste
+    in `GRAMMAR.md` (nur der markierte Bereich, der Rest der Datei bleibt von Hand gepflegt)."""
     catalog = collect_markdown_conventions()
     assert_prose_coverage(catalog)
     return {
@@ -73,6 +75,7 @@ def generate_guides() -> dict[Path, str]:
         KURZENTWURF_GUIDE_PATH: render_kurzentwurf_guide(catalog),
         EXAM_GUIDE_PATH: render_exam_guide(catalog),
         MATERIAL_GUIDE_PATH: render_material_guide(catalog),
+        GRAMMAR_PATH: render_grammar(GRAMMAR_PATH.read_text(encoding="utf-8")),
     }
 
 
