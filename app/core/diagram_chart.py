@@ -25,7 +25,7 @@ from fractions import Fraction
 from .diagram_chart_axes import AXIS_TYPES, add_axis_titles, check_axis_titles
 from .diagram_chart_bars import orientation_of, render_horizontal_bars, value_cell
 from .diagram_chart_dot import render_dot
-from .diagram_numbers import five_numbers, format_number, nice_ticks, parse_number, split_numbers
+from .diagram_numbers import five_numbers, format_decimal, format_number, nice_ticks, parse_number, split_numbers
 from .diagram_svg import DATA_TONES, LINE_HEIGHT, Canvas, text_width
 from .diagram_text import ParseIssue, catalog_choice, iter_source_lines, make_cell
 
@@ -139,7 +139,7 @@ def _axes(canvas: Canvas, ticks: list[float], x0: float, y0: float, width: float
     for tick in ticks:
         y = y0 - (tick - low) / ((high - low) or 1) * height
         canvas.line(x0 - 3, y, x0, y)
-        canvas.label(f"{tick:g}".replace(".", ","), x0 - 24, y, 38.0, align="right")
+        canvas.label(format_decimal(tick, 6), x0 - 24, y, 38.0, align="right")
 
 
 def _render_bars(canvas: Canvas, rows: list[Row], options, adjacent: bool) -> tuple[float, float]:
@@ -166,7 +166,7 @@ def _render_bars(canvas: Canvas, rows: list[Row], options, adjacent: bool) -> tu
         for index, edge in enumerate(edges):
             x = x0 + slot * index
             canvas.line(x, y0, x, y0 + 3)
-            canvas.label(f"{edge:g}".replace(".", ","), x, y0 + LINE_HEIGHT / 2 + 3, slot)
+            canvas.label(format_decimal(edge, 6), x, y0 + LINE_HEIGHT / 2 + 3, slot)
     # Unter Balken braucht es Platz für zweizeilige Namen, unter Klassengrenzen nur eine Zahlenzeile.
     return x0 + _PLOT_W + _MARGIN, y0 + (_NUMBER_ROW if adjacent else _BOTTOM) + _MARGIN
 
@@ -231,7 +231,7 @@ def _render_box(canvas: Canvas, rows: list[Row]) -> tuple[float, float]:
     canvas.line(x0, axis_y, x0 + _PLOT_W, axis_y)
     for tick in ticks:
         canvas.line(x_of(tick), axis_y, x_of(tick), axis_y + 3)
-        canvas.label(f"{tick:g}".replace(".", ","), x_of(tick), axis_y + LINE_HEIGHT / 2 + 3, 40.0)
+        canvas.label(format_decimal(tick, 6), x_of(tick), axis_y + LINE_HEIGHT / 2 + 3, 40.0)
     return x0 + _PLOT_W + _MARGIN + 14, axis_y + _NUMBER_ROW + _MARGIN
 
 
@@ -253,7 +253,7 @@ def _render_scatter(canvas: Canvas, rows: list[Row]) -> tuple[float, float]:
     for tick in x_ticks:
         x = x0 + (tick - x_ticks[0]) / (x_ticks[-1] - x_ticks[0]) * _PLOT_W
         canvas.line(x, y0, x, y0 + 3)
-        canvas.label(f"{tick:g}".replace(".", ","), x, y0 + LINE_HEIGHT / 2 + 3, 40.0)
+        canvas.label(format_decimal(tick, 6), x, y0 + LINE_HEIGHT / 2 + 3, 40.0)
     for row in points:
         if row.gap and not canvas.include_solutions:
             continue

@@ -23,3 +23,9 @@ Diese Datei sammelt fachwissenschaftliche Festlegungen (Schreibweisen, Definitio
 
 - Die empirische Varianz teilt durch $n$, nicht durch $n-1$: $s^2=\frac{1}{n}\sum_{i=1}^{n}(x_i-\bar{x})^2$. Die empirische Standardabweichung ist ihre Wurzel.
 - Beim TI-Nspire (Statistik mit einer Variablen) ist das der Wert $\sigma x$, nicht $sx$ (der teilt durch $n-1$). Materialien, die den GTR einsetzen, nennen deshalb $\sigma x$.
+
+## Dreiecke: Bezeichnungen und Umlaufsinn
+
+- Ecken A, B, C gegen den Uhrzeigersinn. Die Seite liegt der gleichnamigen Ecke gegenüber: $a = \overline{BC}$, $b = \overline{AC}$, $c = \overline{AB}$. Die Winkel heißen nach ihrer Ecke: $\alpha$ bei A, $\beta$ bei B, $\gamma$ bei C.
+- Konstruieren aus der Grundseite: $c$ wird gezeichnet, C liegt links von A→B (bei waagerechter Grundseite oberhalb). Die Konstruktionen in `:::geometry` (`Dreieckspunkt`) folgen dieser Lage.
+- Winkel werden gegen den Uhrzeigersinn gemessen, 0° zeigt nach rechts (Einheitskreis). Der Winkel $\angle ASB$ läuft vom Schenkel SA zum Schenkel SB.

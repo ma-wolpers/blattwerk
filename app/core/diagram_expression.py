@@ -1,7 +1,15 @@
-"""Ausdrucksparser für `:::termtree` und `:::logicgates` (Präzedenzklettern, ohne `eval`).
+"""Ausdrucksparser für `:::termtree`, `:::logicgates`, Struktogramme und Konstruktionen (Präzedenzklettern, ohne `eval`).
 
-Welche Operatoren gelten, legt der Aufrufer in einer Tabelle fest. Beide Blöcke teilen
-sich damit Klammern, Vorrang und Fehlerbehandlung.
+Welche Operatoren gelten, legt der Aufrufer in einer Tabelle fest. Alle Nutzer teilen
+sich damit Klammern, Vorrang und Fehlerbehandlung. Mit `Grammar.calls` kommen Aufrufe
+`name(a, b)` und Tupel `(x, y)` hinzu, mit `Grammar.keywords` benannte Argumente
+`name(a, b=2)`; beides ist standardmäßig aus, damit Sprachen ohne Aufrufe (Terme,
+Logik) Kommas und `=` weiter als Fehler bzw. Operator lesen.
+
+Knoten der Erweiterung:
+* Aufruf: ``Expr("call", (Expr(name), arg1, …))``,
+* benanntes Argument darin: ``Expr("=", (Expr(name), wert))``,
+* Tupel: ``Expr("tuple", (x, y, …))`` (mindestens zwei Glieder; ``(x)`` bleibt ``x``).
 """
 
 from __future__ import annotations
@@ -36,17 +44,23 @@ class Grammar:
         prefix: Einstellige Operatoren davor.
         aliases: Schreibvarianten auf ihren Hauptnamen, z. B. `:` auf `/`.
         atom: Regex für ein Blatt.
+        calls: Ein Name direkt vor ``(`` ist ein Aufruf; ``(a, b)`` ist ein Tupel.
+        keywords: In Aufrufen ist ``name=wert`` ein benanntes Argument (nur mit `calls`).
     """
 
     levels: tuple[tuple[tuple[str, ...], bool], ...]
     prefix: tuple[str, ...]
     aliases: dict[str, str]
     atom: str
+    calls: bool = False
+    keywords: bool = False
 
 
 def _tokens(text: str, grammar: Grammar) -> list[str]:
     """Zerlegt den Text; Wortoperatoren dürfen nicht in Namen hineinschneiden."""
     words = [op for ops, _right in grammar.levels for op in ops] + list(grammar.prefix) + list(grammar.aliases)
+    words += [","] if grammar.calls else []
+    words += ["="] if grammar.keywords else []
     symbols = sorted({re.escape(word) for word in words if not word.isalpha()}, key=len, reverse=True)
     pattern = re.compile("|".join([grammar.atom, r"[()]"] + symbols))
     tokens: list[str] = []
@@ -117,20 +131,52 @@ class _Parser(TokenCursor):
         return self.atom()
 
     def atom(self) -> Expr:
-        """Klammerausdruck oder Blatt."""
+        """Klammerausdruck, Tupel, Aufruf oder Blatt."""
         token = self.peek()
         if token is None:
             raise ExpressionError("Der Ausdruck endet zu früh.")
         self.pos += 1
         if token == "(":
-            inner = self.binary(0)
+            items = self._items(keywords=False)
+            return items[0] if len(items) == 1 else Expr("tuple", tuple(items))
+        if token in (")", ",", "=") or token.lower() in {op for ops, _right in self.grammar.levels for op in ops}:
+            raise ExpressionError(f"An dieser Stelle passt `{token}` nicht.")
+        if self.grammar.calls and token[0].isalpha() and self.peek() == "(":
+            self.pos += 1
+            return Expr("call", (Expr(token), *self._items(keywords=self.grammar.keywords, empty=True)))
+        return Expr(token)
+
+    def _items(self, *, keywords: bool, empty: bool = False) -> list[Expr]:
+        """Liest Glieder bis zur schließenden Klammer, getrennt durch Kommas (nur mit `calls`).
+
+        Args:
+            keywords: Ob ``name=wert`` als benanntes Argument gilt (Aufrufe mit `Grammar.keywords`).
+            empty: Ob ``()`` ohne Glied erlaubt ist (Aufruf ohne Argumente).
+
+        Returns:
+            Die Glieder; benannte Argumente als ``Expr("=", (Expr(name), wert))``.
+
+        Raises:
+            ExpressionError: Fehlende Klammer, leeres Glied oder Komma ohne `calls`.
+        """
+        items: list[Expr] = []
+        if empty and self.peek() == ")":
+            self.pos += 1
+            return items
+        while True:
+            name = self.peek()
+            if keywords and name and name[0].isalpha() and self.pos + 1 < len(self.tokens) and self.tokens[self.pos + 1] == "=":
+                self.pos += 2
+                items.append(Expr("=", (Expr(name), self.binary(0))))
+            else:
+                items.append(self.binary(0))
+            if self.peek() == "," and self.grammar.calls:
+                self.pos += 1
+                continue
             if self.peek() != ")":
                 raise ExpressionError("Es fehlt eine schließende Klammer.")
             self.pos += 1
-            return inner
-        if token == ")" or token.lower() in {op for ops, _right in self.grammar.levels for op in ops}:
-            raise ExpressionError(f"An dieser Stelle passt `{token}` nicht.")
-        return Expr(token)
+            return items
 
 
 def parse_expression(text: str, grammar: Grammar) -> Expr:

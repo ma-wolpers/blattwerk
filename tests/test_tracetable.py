@@ -39,6 +39,7 @@ def test_for_loop_and_return():
     ("wiederhole 3-mal\n    a <- a * 2", "a=1", ("a", "8")),
     ("für i von 10 bis 1 mit Schrittweite -4\n    a <- a + i", "a=0", ("a", "18")),
     ("r <- länge(d) > 2 und nicht falsch", "d=[1, 2, 3]", ("r", "wahr")),
+    ("n <- länge(\"Haus\") + länge([länge(d), 2])", "d=[1, 2, 3]", ("n", "6")),
     ("x <- 1 / 4", "", ("x", "0,25")),
 ])
 def test_language(code, start, last):
@@ -48,7 +49,7 @@ def test_language(code, start, last):
 
 def test_errors_and_limits():
     """Keine Zuweisung, unbekannter Name, Endlosschleife ergeben `TraceError`."""
-    for code in ("gib x aus", "a <- b + 1", "solange wahr\n    a <- 1"):
+    for code in ("gib x aus", "a <- b + 1", "solange wahr\n    a <- 1", "a <- summe(1)", "a <- länge(3)", "a <- länge(1, 2)", "a <- (1, 2)"):
         elements, _issues = parse_struktogramm(code)
         with pytest.raises(TraceError):
             Interpreter({}).run(elements)

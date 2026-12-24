@@ -44,6 +44,29 @@ def split_numbers(text: str) -> list[str]:
     return [part.strip() for part in _LIST_SPLIT_RE.split(str(text)) if part.strip()]
 
 
+def format_decimal(value: float, decimals: int) -> str:
+    """Dezimalzahl mit höchstens `decimals` Nachkommastellen, Dezimalkomma, ohne Nullen am Ende.
+
+    Einzige Quelle für „gerundet anzeigen“ in Diagrammen, Zahlenstrahl und Konstruktionen.
+    Anders als ``f"{x:g}"`` schreibt sie nie Exponenten (``0,00001`` statt ``1e-05``), und ein
+    auf null gerundeter negativer Wert erscheint als ``0`` statt ``-0``.
+
+    Args:
+        value: Zahl.
+        decimals: Höchstzahl der Nachkommastellen (0 rundet auf ganze Zahlen).
+
+    Example:
+        >>> format_decimal(6.0, 1), format_decimal(36.8699, 0), format_decimal(0.25, 6), format_decimal(-0.0001, 2)
+        ('6', '37', '0,25', '0')
+    """
+    text = f"{float(value):.{decimals}f}"
+    if decimals > 0:
+        text = text.rstrip("0").rstrip(".")
+    if text in ("-0", ""):
+        text = "0"
+    return text.replace(".", ",")
+
+
 def format_number(value: Fraction) -> str:
     """Anzeige mit Dezimalkomma; was nicht endlich aufgeht, bleibt ein Bruch."""
     if value.denominator == 1:
@@ -53,8 +76,7 @@ def format_number(value: Fraction) -> str:
         while denominator % factor == 0:
             denominator //= factor
     if denominator == 1:
-        text = f"{float(value):.{_MAX_DECIMALS}f}".rstrip("0").rstrip(".")
-        return text.replace(".", ",")
+        return format_decimal(float(value), _MAX_DECIMALS)
     return f"{value.numerator}/{value.denominator}"
 
 

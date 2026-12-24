@@ -11,7 +11,7 @@ from __future__ import annotations
 
 from fractions import Fraction
 
-from .diagram_numbers import format_number, nice_ticks
+from .diagram_numbers import format_decimal, format_number, nice_ticks
 from .diagram_svg import DATA_TONES, LINE_HEIGHT, Canvas, text_width
 from .diagram_text import Cell, catalog_choice, make_cell, plain_cell
 
@@ -82,5 +82,5 @@ def render_horizontal_bars(canvas: Canvas, rows, options) -> tuple[float, float]
     for tick in ticks:
         x = x0 + (tick - ticks[0]) / ((ticks[-1] - ticks[0]) or 1) * _PLOT_W
         canvas.line(x, axis_y, x, axis_y + 3)
-        canvas.label(f"{tick:g}".replace(".", ","), x, axis_y + LINE_HEIGHT / 2 + 3, 40.0)
+        canvas.label(format_decimal(tick, 6), x, axis_y + LINE_HEIGHT / 2 + 3, 40.0)
     return x0 + _PLOT_W + max(value_room, 20.0) + _MARGIN, axis_y + LINE_HEIGHT + 4 + _MARGIN

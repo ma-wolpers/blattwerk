@@ -38,7 +38,8 @@ _GRAMMAR = Grammar(
     ),
     prefix=("nicht", "-"),
     aliases={"<>": "≠", "!=": "≠", "<=": "≤", ">=": "≥", "·": "*", ":": "/"},
-    atom=r'"[^"]*"|\[[^\]]*\]|\d+(?:[.,]\d+)?|[^\W\d]\w*(?:\[[^\]]*\]|\([^()]*\))?',
+    atom=r'"[^"]*"|\[[^\]]*\]|\d+(?:[.,]\d+)?|[^\W\d]\w*(?:\[[^\]]*\])?',
+    calls=True,
 )
 _ASSIGN = re.compile(r"^(?P<name>[^\W\d]\w*)(?:\[(?P<index>.+)\])?\s*(?:<-|←)\s*(?P<value>.+)$")
 _FOR_RANGE = re.compile(r"^für\s+(?P<var>[^\W\d]\w*)\s+von\s+(?P<start>.+?)\s+bis\s+(?P<end>.+?)(?:\s+mit\s+schrittweite\s+(?P<step>.+))?$", re.IGNORECASE)
@@ -181,9 +182,9 @@ class Interpreter:
     def _atom(self, token: str):
         """Wert eines Blatts im Ausdrucksbaum.
 
-        Reihenfolge der Deutungen: Wahrheitswert, Text, Reihungsliteral, Zahl, Funktionsaufruf
-        (nur `länge`/`laenge`, weil Struktogramme sonst keine Bibliothek kennen), Reihungsfeld
+        Reihenfolge der Deutungen: Wahrheitswert, Text, Reihungsliteral, Zahl, Reihungsfeld
         `d[i]`, Variable. Zahlen sind exakte Brüche, damit `0,1 + 0,2` genau `0,3` ergibt.
+        Aufrufe wie `länge(d)` liest der Ausdrucksparser (`Grammar.calls`), siehe `_call`.
 
         Args:
             token: Ein Atom, wie es die Grammatik `_GRAMMAR` abgrenzt.
@@ -201,11 +202,6 @@ class Interpreter:
         number = parse_number(token)
         if number is not None:
             return number
-        call = re.match(r"^(\w+)\((.*)\)$", token)
-        if call:
-            if call.group(1).lower() not in ("länge", "laenge"):
-                raise TraceError(f"Die Funktion `{call.group(1)}` kennt die Belegungstabelle nicht (nur `länge`).", self.line)
-            return Fraction(len(self.evaluate(call.group(2))))
         index = re.match(r"^(\w+)\[(.+)\]$", token)
         if index:
             return self._item(index.group(1), index.group(2))
@@ -243,6 +239,10 @@ class Interpreter:
         """
         if expr.is_leaf:
             return self._atom(expr.value)
+        if expr.value == "call":
+            return self._call(expr.children[0].value, expr.children[1:])
+        if expr.value == "tuple":
+            raise TraceError("Werte in runden Klammern mit Komma gibt es im Struktogramm nicht; Reihungen schreibst du `[1, 2, 3]`.", self.line)
         args = [self._value(child) for child in expr.children]
         operator = expr.value
         try:
@@ -264,6 +264,31 @@ class Interpreter:
             raise TraceError("Division durch 0.", self.line) from error
         except TypeError as error:
             raise TraceError(f"`{operator}` passt nicht zu den Werten {show_value(args[0])} und {show_value(args[-1])}.", self.line) from error
+
+    def _call(self, name: str, arguments) -> Fraction:
+        """Wertet einen Funktionsaufruf aus; Struktogramme kennen nur `länge`/`laenge`.
+
+        Mehr Funktionen gibt es bewusst nicht: Struktogramme im Unterricht rechnen mit den
+        Grundrechenarten, und `länge` braucht man für Schleifen über Reihungen.
+
+        Args:
+            name: Funktionsname wie geschrieben.
+            arguments: Argumentknoten.
+
+        Returns:
+            Die Länge der Reihung bzw. des Texts.
+
+        Raises:
+            TraceError: Unbekannte Funktion, falsche Argumentzahl oder Wert ohne Länge.
+        """
+        if name.lower() not in ("länge", "laenge"):
+            raise TraceError(f"Die Funktion `{name}` kennt die Belegungstabelle nicht (nur `länge`).", self.line)
+        if len(arguments) != 1 or arguments[0].value == "=":
+            raise TraceError("`länge` braucht genau einen Wert, etwa `länge(d)`.", self.line)
+        value = self._value(arguments[0])
+        if not isinstance(value, (list, str)):
+            raise TraceError(f"`länge` braucht eine Reihung oder einen Text, nicht {show_value(value)}.", self.line)
+        return Fraction(len(value))
 
     # --- Anweisungen -----------------------------------------------------------
     def _record(self, name: str, value) -> None:

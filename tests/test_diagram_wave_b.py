@@ -6,7 +6,7 @@ import pytest
 
 from app.core.blatt_validator import inspect_markdown_text
 from app.core.diagram_block_dispatch import render_diagram_block
-from app.core.diagram_expression import ExpressionError, parse_expression
+from app.core.diagram_expression import Expr, ExpressionError, Grammar, parse_expression
 from app.core.diagram_flow import parse as parse_flow
 from app.core.diagram_logic import _GRAMMAR, evaluate, variables_of
 from app.core.diagram_logic import parse as parse_logic
@@ -210,3 +210,33 @@ def test_flowchart_checks_a_given_signature_like_the_structogram():
 def test_sequence_warns_about_silent_participants():
     """Angekündigte Teilnehmer ohne Nachricht fallen auf."""
     assert "SQ003" in _codes("sequencediagram", "teilnehmer C\nA -> B: x")
+
+
+_CALLS = Grammar(levels=((("+", "-"), False), (("*", "/"), False)), prefix=("-",), aliases={}, atom=r"\d+(?:\.\d+)?°?|[^\W\d][\w']*", calls=True, keywords=True)
+
+
+def test_expression_calls_tuples_and_keywords():
+    """Mit `calls`/`keywords`: Aufrufe, verschachtelt, Tupel, benannte Argumente, leere Argumentliste."""
+    assert parse_expression("Kreis(M, r/2)", _CALLS) == Expr("call", (Expr("Kreis"), Expr("M"), Expr("/", (Expr("r"), Expr("2")))))
+    assert parse_expression("(1, 2) ", _CALLS) == Expr("tuple", (Expr("1"), Expr("2")))
+    assert parse_expression("(1 + 2)", _CALLS) == Expr("+", (Expr("1"), Expr("2")))
+    assert parse_expression("P(A, b=4, α=50°)", _CALLS).children[2:] == (Expr("=", (Expr("b"), Expr("4"))), Expr("=", (Expr("α"), Expr("50°"))))
+    assert parse_expression("f()", _CALLS) == Expr("call", (Expr("f"),))
+    assert parse_expression("A'", _CALLS) == Expr("A'")
+
+
+@pytest.mark.parametrize("text", ["Kreis(M, 3", "Kreis(M,, 3)", "(1, )", "1, 2", "= 3"])
+def test_expression_call_errors(text):
+    """Fehlende Klammer, leeres Glied, Komma außerhalb, `=` am Anfang sind Fehler."""
+    with pytest.raises(ExpressionError):
+        parse_expression(text, _CALLS)
+
+
+def test_expression_without_calls_keeps_commas_and_equals_invalid():
+    """Ohne `calls` bleiben Komma und Aufrufform Fehler (Terme, Logik unverändert)."""
+    plain = Grammar(levels=((("+",), False),), prefix=(), aliases={}, atom=r"\d+|[a-z]+")
+    with pytest.raises(ExpressionError):
+        parse_expression("(1, 2)", plain)
+    with pytest.raises(ExpressionError):
+        parse_expression("f(1)", plain)
+

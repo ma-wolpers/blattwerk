@@ -19,7 +19,7 @@ from collections import Counter
 from dataclasses import dataclass
 from fractions import Fraction
 
-from .diagram_numbers import five_numbers, format_number, mean, nice_ticks, population_sd
+from .diagram_numbers import five_numbers, format_decimal, format_number, mean, nice_ticks, population_sd
 from .diagram_svg import LINE_HEIGHT, Canvas, text_width
 from .diagram_text import Cell, catalog_choice, make_cell, plain_cell
 from .document_language import label, language_from_options
@@ -66,7 +66,7 @@ def display_value(value: Fraction | float) -> tuple[str, bool]:
         text = format_number(value)
         if "/" not in text:
             return text, False
-    rounded = f"{float(value):.{_DECIMALS}f}".rstrip("0").rstrip(".").replace(".", ",")
+    rounded = format_decimal(float(value), _DECIMALS)
     return rounded, True
 
 
@@ -222,5 +222,5 @@ def render_dot(canvas: Canvas, rows, options) -> tuple[float, float]:
             _draw_spread(canvas, frame, found, hide, baseline, line_top, top + label_h + LINE_HEIGHT + 2)
     for tick in frame.ticks:
         canvas.line(frame.x_of(tick), baseline, frame.x_of(tick), baseline + 3)
-        canvas.label(f"{tick:g}".replace(".", ","), frame.x_of(tick), baseline + LINE_HEIGHT / 2 + 3, 40.0)
+        canvas.label(format_decimal(tick, 6), frame.x_of(tick), baseline + LINE_HEIGHT / 2 + 3, 40.0)
     return frame.right_bound + _MARGIN, baseline + LINE_HEIGHT + 4 + _MARGIN
