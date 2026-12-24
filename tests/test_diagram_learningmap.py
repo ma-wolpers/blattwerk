@@ -25,7 +25,7 @@ def test_branches_attach_to_previous_station():
 
 
 @pytest.mark.parametrize("content", ["  Abzweig zuerst\nA", "A\n  A1\n    zu tief"])
-def test_bad_indentation_is_lm002(content):
+def test_bad_indentation_is_lk002(content):
     """Abzweig ohne Station davor oder zu tief eingerückt ergibt `LK002`."""
     assert "LK002" in _codes(content)
 
