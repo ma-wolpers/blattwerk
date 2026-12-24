@@ -106,3 +106,15 @@ Boden
   ausgelaugte Erde
 Temperatur
 :::
+
+## Projektplan `:::gantt`
+
+Plan einer Gruppenarbeit über den Jahreswechsel; den Probevortrag trägt die Gruppe selbst ein:
+
+:::gantt year=2026
+Thema wählen: 30.11. - 2.12.
+Recherche: 3.12. - 14.12.
+Plakat gestalten: 15.12. - 22.12.
+% Probevortrag: 11.1. - 12.1.
+Präsentation: 14.1.
+:::

@@ -421,6 +421,16 @@ DIAGRAM_BLOCKS: tuple[DiagramBlockSpec, ...] = (
         options=(BlockOptionSpec("per_row", "integer", None, False, 4),),
         family=METHODS_FAMILY,
     ),
+    DiagramBlockSpec(
+        name="gantt",
+        title="Projektplan (Gantt)",
+        module="diagram_gantt",
+        snippet=":::gantt\nRecherche: 2.11. - 9.11.\nPlakat gestalten: 10.11. - 18.11.\n% Probevortrag: 19.11. - 20.11.\nPräsentation: 23.11.[[CURSOR]]\n:::\n",
+        empty_code="GT001",
+        options=(BlockOptionSpec("year", "integer", None, False, MISSING),),
+        keywords=("projekt", "zeitplan", "gruppenarbeit", "balken"),
+        family=METHODS_FAMILY,
+    ),
 )
 
 DIAGRAM_BLOCKS_BY_NAME = {spec.name: spec for spec in DIAGRAM_BLOCKS}

@@ -579,6 +579,29 @@ beispiele: 2, 3, 5, 7
 :::
 ```
 
+### `gantt`
+
+Projektplan: je Zeile eine Aufgabe als Balken über die Zeit, z. B. `Recherche: 2.11. - 9.11.`; ein einzelnes Datum (`Abgabe: 20.11.`) ist ein Meilenstein. Oben stehen die Montage, bei mehr als vier Monaten die Monatsersten. Ohne Jahreszahl erkennt Blattwerk den Jahreswechsel: Ein Datum mehr als ein halbes Jahr vor dem ersten gehört ins Folgejahr. `%` am Zeilenanfang lässt den Balken im Arbeitsblatt weg, die Schüler:innen tragen den Zeitraum selbst ein.
+
+| Option | Art | Erlaubte Werte | Geprüft? | Standard | Erklärung |
+|---|---|---|---|---|---|
+| `align` | Enum | `b`, `block`, `blocksatz`, `c`, `center`, `centre`, `j`, `justify`, `l`, `left`, `links`, `linksbuendig`, `linksbundig`, `m`, `middle`, `mitte`, `r`, `rechts`, `rechtsbuendig`, `rechtsbundig`, `right`, `zentriert` | ja | -- | Horizontale Ausrichtung des Blockinhalts: `left`/`links`, `right`/`rechts`, `center`/`mitte`/`zentriert` oder `block`/`blocksatz` (deutsche und englische Schreibweisen gleichwertig, Kurzformen `l`, `r`, `c`/`m`, `j`/`b`). |
+| `mode` | Enum | `solution`, `worksheet` | ja | -- | Blockweite Fassung, Nachfolger von `show`. In Arbeitsblatt und Klausur Sichtbarkeit: `worksheet` blendet den Block nur im Arbeitsblatt ein, `solution` nur in der Lösung; ohne `mode` **und** ohne `show` ist der Block in beiden Ausgaben sichtbar. In Präsentationen ist jeder Block sichtbar; dort wählt `mode` nur an Antwort- und Diagrammblöcken, ob ihre Lösungen eingetragen erscheinen (`solution`) oder leer bleiben (`worksheet`, Standard), und ist an allen anderen Blöcken wirkungslos (`OP004`). |
+| `show` | Enum | `both`, `solution`, `worksheet` | ja | `both` | Steuert die Sichtbarkeit des Blocks: `worksheet` (nur Arbeitsblatt), `solution` (nur Lösung) oder `both` (Standard, in beiden Ausgaben sichtbar). **Veraltet:** Neue Dokumente sollten stattdessen `mode=worksheet|solution` verwenden (`show` löst dafür die Warnung `OP003` aus, bleibt aber weiterhin funktionsfähig). |
+| `width` | CSS-Länge | -- | ja | `100%` | Breite des Blocks als CSS-Länge (`70%`, `12cm`, ...); Standard ist die volle Zeilenbreite. |
+| `year` | Ganzzahl | -- | ja | -- | Jahr für Daten ohne Jahreszahl, z. B. `year=2027` (Standard: das laufende Jahr). |
+
+**Beispiel** (identisch mit dem Menü "Einfügen" (Alt+I) im Editor):
+
+```markdown
+:::gantt
+Recherche: 2.11. - 9.11.
+Plakat gestalten: 10.11. - 18.11.
+% Probevortrag: 19.11. - 20.11.
+Präsentation: 23.11.
+:::
+```
+
 ### `geometry`
 
 Koordinatensystem für Punkte, Polylinien, Strecken, Vielecke, Kreise/Bögen und Funktionsgraphen (siehe Geometry-Abschnitt unten für die YAML-Payload-Struktur). `width`/`height` setzen die Größe in Rastereinheiten. `axis=true` aktiviert echte Achsen mit `origin`/`step_x`/`step_y` zur Umrechnung mathematischer Koordinaten in Rasterzellen -- `axis=true` OHNE gültiges `origin` ist ein Fehler (`OP005`) und lässt den gesamten Payload unsichtbar, statt still auf Rasterkoordinaten zurückzufallen; `axis_label_x`/`axis_label_y` beschriften die Achsen (Standard `x`/`y`). Objekte werden in genau der Reihenfolge übereinander gezeichnet, in der ihre Abschnitte (`points`, `pairs`, ...) im YAML-Payload stehen -- die Achse liegt dabei immer ganz unten, alle Beschriftungen immer ganz oben. Um die Fläche liegt ein Randbereich (`margin`, Standard ½ Zelle je Seite), in dem Hintergrund, Achsen und Objekte weiterlaufen, aber keine Ticks mehr stehen; einen Rahmen gibt es nur mit `frame=true`. Freier Lösungstext (`solution:`) steht über dem Koordinatensystem, dessen Größe dadurch unverändert bleibt.

@@ -110,6 +110,14 @@ DIAGRAM_PROSE_SECTIONS: dict[str, str] = {
         "einen Eintrag zur Lücke."
     ),
     "block:fishbone.effect": ("Die Wirkung im Kopf, z. B. `effect=\"Pflanze wächst schlecht\"`; `effect=\"%{…}\"` macht sie zur Lücke."),
+    "block:gantt": (
+        "Projektplan: je Zeile eine Aufgabe als Balken über die Zeit, z. B. `Recherche: 2.11. - 9.11.`; ein "
+        "einzelnes Datum (`Abgabe: 20.11.`) ist ein Meilenstein. Oben stehen die Montage, bei mehr als vier Monaten "
+        "die Monatsersten. Ohne Jahreszahl erkennt Blattwerk den Jahreswechsel: Ein Datum mehr als ein halbes Jahr "
+        "vor dem ersten gehört ins Folgejahr. `%` am Zeilenanfang lässt den Balken im Arbeitsblatt weg, die "
+        "Schüler:innen tragen den Zeitraum selbst ein."
+    ),
+    "block:gantt.year": ("Jahr für Daten ohne Jahreszahl, z. B. `year=2027` (Standard: das laufende Jahr)."),
     "block:chart": (
         "Statistikdiagramme aus kurzen Datenzeilen. `%` am Zeilenanfang lässt einen Wert im Arbeitsblatt "
         "weg. Beim Boxplot sind die Quartile die Mediane der unteren und oberen Hälfte ohne den Median, "
