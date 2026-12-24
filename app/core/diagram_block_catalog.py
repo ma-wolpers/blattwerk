@@ -29,6 +29,9 @@ from .blatt_validator_specs import MISSING, BlockOptionSpec, DiagramBlockSpec
 LABEL_STYLES = ("none", "numbers", "letters")
 """Werte der Option `labels` (Beschriftung 1) bzw. a) links außerhalb); `diagram_text.row_label` setzt sie."""
 
+NUMBERWALL_OPERATIONS = ("plus", "mal")
+"""Rechenarten der Zahlenmauer (`op`), Standard zuerst; `diagram_numberwall` liest sie von hier."""
+
 _STRUCTOGRAM_KEYWORDS = ("wenn", "sonst", "auswahl", "fall", "solange", "für", "wiederhole", "bis", "rückgabe", "eingabe")
 
 METHODS_FAMILY = "Methoden/Vorlagen"
@@ -336,6 +339,15 @@ DIAGRAM_BLOCKS: tuple[DiagramBlockSpec, ...] = (
             BlockOptionSpec("decimal", "boolean", None, False, False),
             BlockOptionSpec("decimal_gap", "boolean", None, False, False),
         ),
+    ),
+    DiagramBlockSpec(
+        name="numberwall",
+        title="Zahlenmauer",
+        module="diagram_numberwall",
+        snippet=":::numberwall\n?\n? ?\n3 %{5} 4[[CURSOR]]\n:::\n",
+        empty_code="ZM001",
+        options=(BlockOptionSpec("op", "enum", frozenset(NUMBERWALL_OPERATIONS), True, "plus"),),
+        keywords=("rechenmauer", "zahlenmauer", "addieren"),
     ),
     DiagramBlockSpec(
         name="memorydiagram",

@@ -216,6 +216,7 @@ Subprozess siehe `tests/test_blatt_diagnostics_cli.py` (Validator) sowie
 - `HI001`-`HI003` (`hierarchy`): `HI001` leerer Block (Warnung); `HI002` eingerückte Zeile ohne Kasten darüber, `HI003` mehr als eine Zeile ganz links (Fehler).
 - `FB001`-`FB004` (`fishbone`): `FB001` leerer Block (Warnung); `FB002` Ursache vor der ersten Kategorie, `FB003` mehr als 8 Kategorien (Fehler); `FB004` keine Wirkung `effect` (Warnung).
 - `GT001`-`GT004` (`gantt`): `GT001` leerer Block (Warnung); `GT002` Zeile passt nicht oder das Datum gibt es nicht, `GT003` Ende vor Beginn, `GT004` mehr als 30 Aufgaben (Fehler).
+- `ZM001`-`ZM006` (`numberwall`): `ZM001` leerer Block (Warnung); `ZM002` Stein ist weder Zahl noch `%{…}`, `?` oder `=`, `ZM003` Schicht mit falscher Steinzahl, `ZM004` die Mauer geht nicht auf, `ZM006` mehr als 8 Schichten (Fehler); `ZM005` ein `?`/`=`-Stein folgt nicht eindeutig und bleibt leer (Warnung).
 - `CH001`-`CH006` (`chart`): `CH001` leerer Block (Warnung); `CH002` keine Zahlen, `CH003` Zeile passt nicht zu `type`, `CH004` negative Werte oder Summe 0, `CH005` keine Klasse der Form `0-10` (Fehler); `CH006` Klassen nicht lückenlos (Warnung).
 - `VN001`-`VN005` (`venn`): `VN001` leerer Block (Warnung); `VN002` Zeile passt nicht zur Syntax, `VN003` nicht 2 oder 3 Mengen, `VN004` Bereich doppelt (Fehler); `VN005` Element in zwei Bereichen (Warnung).
 - `AR001`-`AR004` (`arrowdiagram`): `AR001` leerer Block (Warnung); `AR002` Zeile passt nicht zur Syntax (Fehler); `AR003` Pfeil doppelt, `AR004` bei `kind=function` nicht genau ein Pfeil (Warnungen).

@@ -707,3 +707,19 @@ Oma Inge + Opa Karl
   Onkel Tim
     Mia
 :::
+
+## Zahlenmauer `:::numberwall`
+
+Eine Mauer zum Addieren, eine zum Multiplizieren; `?` rechnet Blattwerk für die Lösung aus:
+
+:::numberwall
+?
+? ?
+%{7} ? 9
+3 4 ? 5
+:::
+
+:::numberwall op=mal
+?
+2 %{6}
+:::

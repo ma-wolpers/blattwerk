@@ -254,3 +254,21 @@ Plakat gestalten: 15.12. - 22.12.
 % Probevortrag: 11.1. - 12.1.
 Präsentation: 14.1.
 :::
+
+--
+
+## Zahlenmauer `:::numberwall`
+
+Eine Mauer zum Addieren, eine zum Multiplizieren; `?` rechnet Blattwerk für die Lösung aus:
+
+:::numberwall
+?
+? ?
+%{7} ? 9
+3 4 ? 5
+:::
+
+:::numberwall op=mal
+?
+2 %{6}
+:::

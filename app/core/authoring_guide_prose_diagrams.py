@@ -118,6 +118,13 @@ DIAGRAM_PROSE_SECTIONS: dict[str, str] = {
         "Schüler:innen tragen den Zeitraum selbst ein."
     ),
     "block:gantt.year": ("Jahr für Daten ohne Jahreszahl, z. B. `year=2027` (Standard: das laufende Jahr)."),
+    "block:numberwall": (
+        "Zahlenmauer: eine Zeile je Schicht von oben nach unten, oben ein Stein, jede Schicht einen mehr; Steine "
+        "durch Leerzeichen getrennt. Jeder Stein ist die Summe (bei `op=mal` das Produkt) der beiden darunter. Je "
+        "Stein steht wie in der Summentabelle eine Zahl, `%{12}` (Lücke, Wert wird geprüft), `?` (Lücke, Blattwerk "
+        "rechnet) oder `=` (Blattwerk rechnet, sichtbar). Blattwerk prüft, ob die Mauer aufgeht."
+    ),
+    "block:numberwall.op": ("`plus` (Standard): Summe der beiden Steine darunter; `mal`: ihr Produkt."),
     "block:chart": (
         "Statistikdiagramme aus kurzen Datenzeilen. `%` am Zeilenanfang lässt einen Wert im Arbeitsblatt "
         "weg. Beim Boxplot sind die Quartile die Mediane der unteren und oberen Hälfte ohne den Median, "
