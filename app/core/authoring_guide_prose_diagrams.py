@@ -103,6 +103,13 @@ DIAGRAM_PROSE_SECTIONS: dict[str, str] = {
         "Jeder Kasten hat genau einen Elternkasten; wer aus zwei gezeichneten Familien stammt, lässt sich "
         "nicht doppelt verbinden."
     ),
+    "block:fishbone": (
+        "Fischgräten-Diagramm (Ishikawa): Die Wirkung steht im Kopf rechts, die Ursachen hängen an schrägen "
+        "Gräten. Eine Zeile ohne Einrückung ist eine Kategorie, eingerückte Zeilen darunter sind ihre Ursachen; "
+        "die Gräten stehen abwechselnd oben und unten. Eine Kategorie ohne Ursachen ist Schreibraum. `%` macht "
+        "einen Eintrag zur Lücke."
+    ),
+    "block:fishbone.effect": ("Die Wirkung im Kopf, z. B. `effect=\"Pflanze wächst schlecht\"`; `effect=\"%{…}\"` macht sie zur Lücke."),
     "block:chart": (
         "Statistikdiagramme aus kurzen Datenzeilen. `%` am Zeilenanfang lässt einen Wert im Arbeitsblatt "
         "weg. Beim Boxplot sind die Quartile die Mediane der unteren und oberen Hälfte ohne den Median, "

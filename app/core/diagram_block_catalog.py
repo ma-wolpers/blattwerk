@@ -358,6 +358,16 @@ DIAGRAM_BLOCKS: tuple[DiagramBlockSpec, ...] = (
         family=METHODS_FAMILY,
     ),
     DiagramBlockSpec(
+        name="fishbone",
+        title="Fischgräte (Ishikawa)",
+        module="diagram_fishbone",
+        snippet=':::fishbone effect="Pflanze wächst schlecht"\nLicht\n  zu dunkler Standort\nWasser\n  % zu selten gegossen\nBoden\nTemperatur[[CURSOR]]\n:::\n',
+        empty_code="FB001",
+        options=(BlockOptionSpec("effect", "text", None, False, MISSING),),
+        keywords=("ishikawa", "ursache", "wirkung"),
+        family=METHODS_FAMILY,
+    ),
+    DiagramBlockSpec(
         name="frayer",
         title="Frayer-Modell",
         module="diagram_frayer",

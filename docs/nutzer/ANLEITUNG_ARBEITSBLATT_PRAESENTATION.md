@@ -479,6 +479,31 @@ Ich habe das Ziel erreicht.
 :::
 ```
 
+### `fishbone`
+
+Fischgräten-Diagramm (Ishikawa): Die Wirkung steht im Kopf rechts, die Ursachen hängen an schrägen Gräten. Eine Zeile ohne Einrückung ist eine Kategorie, eingerückte Zeilen darunter sind ihre Ursachen; die Gräten stehen abwechselnd oben und unten. Eine Kategorie ohne Ursachen ist Schreibraum. `%` macht einen Eintrag zur Lücke.
+
+| Option | Art | Erlaubte Werte | Geprüft? | Standard | Erklärung |
+|---|---|---|---|---|---|
+| `align` | Enum | `b`, `block`, `blocksatz`, `c`, `center`, `centre`, `j`, `justify`, `l`, `left`, `links`, `linksbuendig`, `linksbundig`, `m`, `middle`, `mitte`, `r`, `rechts`, `rechtsbuendig`, `rechtsbundig`, `right`, `zentriert` | ja | -- | Horizontale Ausrichtung des Blockinhalts: `left`/`links`, `right`/`rechts`, `center`/`mitte`/`zentriert` oder `block`/`blocksatz` (deutsche und englische Schreibweisen gleichwertig, Kurzformen `l`, `r`, `c`/`m`, `j`/`b`). |
+| `effect` | Text | -- | nein | -- | Die Wirkung im Kopf, z. B. `effect="Pflanze wächst schlecht"`; `effect="%{…}"` macht sie zur Lücke. |
+| `mode` | Enum | `solution`, `worksheet` | ja | -- | Blockweite Fassung, Nachfolger von `show`. In Arbeitsblatt und Klausur Sichtbarkeit: `worksheet` blendet den Block nur im Arbeitsblatt ein, `solution` nur in der Lösung; ohne `mode` **und** ohne `show` ist der Block in beiden Ausgaben sichtbar. In Präsentationen ist jeder Block sichtbar; dort wählt `mode` nur an Antwort- und Diagrammblöcken, ob ihre Lösungen eingetragen erscheinen (`solution`) oder leer bleiben (`worksheet`, Standard), und ist an allen anderen Blöcken wirkungslos (`OP004`). |
+| `show` | Enum | `both`, `solution`, `worksheet` | ja | `both` | Steuert die Sichtbarkeit des Blocks: `worksheet` (nur Arbeitsblatt), `solution` (nur Lösung) oder `both` (Standard, in beiden Ausgaben sichtbar). **Veraltet:** Neue Dokumente sollten stattdessen `mode=worksheet|solution` verwenden (`show` löst dafür die Warnung `OP003` aus, bleibt aber weiterhin funktionsfähig). |
+| `width` | CSS-Länge | -- | ja | `100%` | Breite des Blocks als CSS-Länge (`70%`, `12cm`, ...); Standard ist die volle Zeilenbreite. |
+
+**Beispiel** (identisch mit dem Menü "Einfügen" (Alt+I) im Editor):
+
+```markdown
+:::fishbone effect="Pflanze wächst schlecht"
+Licht
+  zu dunkler Standort
+Wasser
+  % zu selten gegossen
+Boden
+Temperatur
+:::
+```
+
 ### `flowchart`
 
 Flussdiagramm für logische Abläufe, mit genau derselben Syntax wie `structogram`: Derselbe Text lässt sich als beide Diagramme darstellen. Bedingungen und Schleifen werden zu Rauten, Anweisungen zu Rechtecken, dazu Start- und Endmarke. `signature=` ist hier freiwillig.

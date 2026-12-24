@@ -91,3 +91,18 @@ Subtrahieren
 Sachaufgaben
 Test
 :::
+
+## Fischgräte `:::fishbone`
+
+Ursachen sammeln, eine als Lücke, eine Kategorie als Schreibraum:
+
+:::fishbone effect="Pflanze wächst schlecht"
+Licht
+  zu dunkler Standort
+  Fenster nach Norden
+Wasser
+  % zu selten gegossen
+Boden
+  ausgelaugte Erde
+Temperatur
+:::

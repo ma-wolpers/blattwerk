@@ -214,6 +214,7 @@ Subprozess siehe `tests/test_blatt_diagnostics_cli.py` (Validator) sowie
 - `CM001`-`CM004` (`conceptmap`): `CM001` leerer Block (Warnung); `CM002` Zeile passt nicht zur Syntax (Fehler); `CM003` Verbindung ohne Beschriftung, `CM004` Verbindung doppelt (Warnungen).
 - `CL001`-`CL004` (`causalloop`): `CL001` leerer Block (Warnung); `CL002` Zeile ohne Wirkung `A -> B: …`, `CL003` Zeichen fehlt oder ist nicht `+`/`-` (Fehler); `CL004` Wirkung doppelt (Warnung).
 - `HI001`-`HI003` (`hierarchy`): `HI001` leerer Block (Warnung); `HI002` eingerückte Zeile ohne Kasten darüber, `HI003` mehr als eine Zeile ganz links (Fehler).
+- `FB001`-`FB004` (`fishbone`): `FB001` leerer Block (Warnung); `FB002` Ursache vor der ersten Kategorie, `FB003` mehr als 8 Kategorien (Fehler); `FB004` keine Wirkung `effect` (Warnung).
 - `CH001`-`CH006` (`chart`): `CH001` leerer Block (Warnung); `CH002` keine Zahlen, `CH003` Zeile passt nicht zu `type`, `CH004` negative Werte oder Summe 0, `CH005` keine Klasse der Form `0-10` (Fehler); `CH006` Klassen nicht lückenlos (Warnung).
 - `VN001`-`VN005` (`venn`): `VN001` leerer Block (Warnung); `VN002` Zeile passt nicht zur Syntax, `VN003` nicht 2 oder 3 Mengen, `VN004` Bereich doppelt (Fehler); `VN005` Element in zwei Bereichen (Warnung).
 - `AR001`-`AR004` (`arrowdiagram`): `AR001` leerer Block (Warnung); `AR002` Zeile passt nicht zur Syntax (Fehler); `AR003` Pfeil doppelt, `AR004` bei `kind=function` nicht genau ein Pfeil (Warnungen).
