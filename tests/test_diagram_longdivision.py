@@ -7,14 +7,14 @@ Anordnung), `diagram_written_gaps` (Lückenstufen, Komma, Eindeutigkeit), `diagr
 
 from __future__ import annotations
 
-import re
 from fractions import Fraction
 
 import pytest
 
-from app.core.diagram_block_dispatch import render_diagram_block, validate_diagram_blocks
+from app.core.diagram_block_dispatch import render_diagram_block
 from app.core.diagram_longdivision import build, parse
 from app.core.diagram_written_gaps import ambiguity, hidden_for
+from written_calc_support import block_codes, grid_lines as _grid, visible_texts as _visible_texts
 
 
 def _task(text: str):
@@ -22,23 +22,9 @@ def _task(text: str):
     return parse(text)[0][0]
 
 
-def _grid(scheme) -> list[str]:
-    """Schema als Textzeilen, ein Zeichen je Kästchen (Komma hängt an seiner Ziffer)."""
-    rows = [[" "] * scheme.cols for _ in range(scheme.rows)]
-    for glyph in sorted(scheme.glyphs, key=lambda g: g.is_comma):
-        rows[glyph.row][glyph.col] = rows[glyph.row][glyph.col] + "," if glyph.is_comma else glyph.text
-    return ["".join(cell.ljust(2) if "," not in cell else cell for cell in row).rstrip() for row in rows]
-
-
 def _codes(options, content) -> list[str]:
-    """Diagnosecodes eines einzelnen Blocks."""
-    return [diag.code for diag in validate_diagram_blocks([("longdivision", options, content)])]
-
-
-def _visible_texts(html: str) -> list[str]:
-    """Sichtbare Zeichen im Arbeitsblatt (Lücken als `?`), in Zeichenreihenfolge."""
-    html = re.sub(r"<span class='diagram-hidden'>.*?</span>", "?", html)
-    return [text for text in re.findall(r"<span>([^<]*)</span>", html) if text]
+    """Diagnosecodes eines einzelnen `longdivision`-Blocks."""
+    return block_codes("longdivision", options, content)
 
 
 def test_parse_reads_operands_markers_and_given_result():

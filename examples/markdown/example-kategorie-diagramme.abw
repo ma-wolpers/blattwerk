@@ -501,6 +501,23 @@ Mit Rest, Farben, Pfeilen und einer Lücke in der Aufgabe (geprüftes Ergebnis).
 
 --
 
+## Schriftliche Multiplikation `:::longmultiplication`
+
+Mit Nullzeile, Farben und Pfeilen. Darunter mit Komma, offenem Ergebnis und einer Aufgabe, die erst in der Lösung steht.
+
+:::longmultiplication colors=true arrows=true labels=letters
+234 · 12
+2%{3}4 · 105
+:::
+
+:::longmultiplication gaps=result labels=letters
+4,5 · 0,3
+0,25 · 13
+% 76 · 8
+:::
+
+--
+
 ## Venn-Diagramm `:::venn`
 
 Zwei Mengen mit einer Lücke:

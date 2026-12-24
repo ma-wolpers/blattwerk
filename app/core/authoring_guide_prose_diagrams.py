@@ -3,6 +3,9 @@
 # line-limit: data-only
 from __future__ import annotations
 
+_WRITTEN_COLS = "Aufgaben je Zeile; ohne Angabe so viele, wie in die Druckbreite passen."
+"""`cols` der schriftlichen Rechenblöcke (Besonderheit zu `option:cols`, gleich für beide)."""
+
 DIAGRAM_PROSE_SECTIONS: dict[str, str] = {
     "block:probabilitytree": (
         "Baumdiagramm für Wahrscheinlichkeiten: Ergebnisse eingerückt, die Wahrscheinlichkeit hinter dem "
@@ -254,21 +257,36 @@ DIAGRAM_PROSE_SECTIONS: dict[str, str] = {
         "Dividenden, aus denen je eine Null heruntergeholt wird."
     ),
     "block:longdivision.places": ("Höchstens so viele Nachkommastellen bei `result=decimal`; geht es dann nicht auf, endet das Ergebnis mit `…`."),
-    "block:longdivision.gaps": (
+    "block:longmultiplication": (
+        "Schriftliche Multiplikation im Rechenkästchen-Raster (ein Kästchen = 5 mm): eine Zeile pro Aufgabe, "
+        "`234 · 12` (auch `*`, `x` oder `×`). Blattwerk rechnet das ganze Schema selbst: ein Teilprodukt je "
+        "Ziffer des zweiten Faktors, von der höchsten an, jedes endet unter seiner Ziffer; eine Null bekommt "
+        "eine volle Nullzeile. Unter dem Strich steht die Summe. Ist der zweite Faktor einstellig, steht das "
+        "Ergebnis direkt unter dem Strich. Beide Faktoren dürfen ein Komma haben; das Ergebnis bekommt so "
+        "viele Nachkommastellen wie beide zusammen. `= 2808` hinter der Aufgabe wird geprüft, `%{…}` und `%` "
+        "wie bei `longdivision`. Überträge zeichnet Blattwerk nicht."
+    ),
+    "option:gaps": (
         "Was im Arbeitsblatt fehlt: `result` das Ergebnis, `steps` die Zwischenrechnung, `all` beides (das "
         "Kästchenfeld ist dann für alle Aufgaben gleich groß), `digits` einzelne Ziffern aus Zwischenrechnung "
-        "und Ergebnis (umrandet). Bei `steps`/`all` fehlen auch Striche, Farben, Pfeile und gedachte Nullen."
+        "und Ergebnis (umrandet). Bei `steps`/`all` fehlen auch Striche, Farben und Pfeile."
     ),
-    "block:longdivision.comma": ("`gap` lässt das Komma im Ergebnis immer offen (ohne Rahmen), `show` zeigt es immer."),
-    "block:longdivision.count": ("Wie viele Ziffern `gaps=digits` je Aufgabe ausblendet."),
-    "block:longdivision.seed": ("Andere Zahl, andere Auswahl der Ziffern bei `gaps=digits` (gleiche Zahl, gleiche Auswahl)."),
-    "block:longdivision.colors": (
-        "`true` tönt jede Runde (Ergebnisziffer, Produkt, Differenz) in einer eigenen Farbe, im "
-        "Schwarz-Weiß-Profil in Grautönen."
+    "block:longdivision.gaps": ("Bei `steps`/`all` fehlen auch die gedachten Nullen."),
+    "option:comma": ("`gap` lässt das Komma im Ergebnis immer offen (ohne Rahmen), `show` zeigt es immer."),
+    "option:count": ("Wie viele Ziffern `gaps=digits` je Aufgabe ausblendet."),
+    "option:seed": ("Andere Zahl, andere Auswahl der Ziffern bei `gaps=digits` (gleiche Zahl, gleiche Auswahl)."),
+    "option:colors": ("`true` tönt zusammengehörige Kästchen in einer eigenen Farbe, im Schwarz-Weiß-Profil in Grautönen."),
+    "block:longdivision.colors": ("Je Runde: Ergebnisziffer, Produkt und Differenz."),
+    "block:longmultiplication.colors": ("Je Ziffer des zweiten Faktors: die Ziffer und ihr Teilprodukt."),
+    "option:arrows": ("`true` zeichnet senkrechte Pfeile, die zeigen, wohin eine Ziffer wirkt."),
+    "block:longdivision.arrows": ("Beim Herunterholen: von der Ziffer zu ihrem neuen Platz."),
+    "block:longmultiplication.arrows": (
+        "Von jeder Ziffer des zweiten Faktors zum Ende ihres Teilprodukts; dafür rückt die Rechnung eine Zeile "
+        "unter die Aufgabe."
     ),
-    "block:longdivision.arrows": ("`true` zeichnet beim Herunterholen einen Pfeil von der Ziffer zu ihrem neuen Platz."),
-    "block:longdivision.grid": ("`false` lässt das Kästchenraster weg."),
-    "block:longdivision.cols": ("Aufgaben je Zeile; ohne Angabe so viele, wie in die Druckbreite passen."),
+    "option:grid": ("`false` lässt das Kästchenraster weg."),
+    "block:longdivision.cols": (_WRITTEN_COLS),
+    "block:longmultiplication.cols": (_WRITTEN_COLS),
     "block:placevalue.fraction_reduced": (
         "`true` nimmt im Nenner die kleinstmögliche Zehnerpotenz (2,20 als 22/10 statt 220/100)."
     ),

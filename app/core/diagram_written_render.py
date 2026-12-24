@@ -1,6 +1,6 @@
 """Zeichnen und gemeinsame Prüfungen der schriftlichen Rechenblöcke auf `diagram_svg.Canvas`.
 
-Gemeinsam für `:::longdivision` (und künftig `:::longmultiplication`): Die Blöcke liefern je
+Gemeinsam für `:::longdivision` und `:::longmultiplication`: Die Blöcke liefern je
 Aufgabe ein `diagram_written_model.Scheme`, `diagram_written_gaps` entscheidet, was im
 Arbeitsblatt fehlt, und dieses Modul zeichnet Kästchen, Zeichen, Striche, Tönung und Pfeile.
 
@@ -53,7 +53,7 @@ def _draw_decorations(canvas: Canvas, scheme: Scheme, x0: float, y0: float, opti
             x = x0 + (arrow.col + 0.5) * CELL
             top, tip = y0 + (arrow.row_from + 1) * CELL + 1, y0 + arrow.row_to * CELL + 1
             canvas.line(x, top, x, tip, css="diagram-line written-arrow")
-            canvas.arrow((x, tip), (x, top), "solid")
+            canvas.arrow((x, tip), (x, tip - 1), "solid")
 
 
 def _draw_task(canvas: Canvas, scheme: Scheme, x0: float, y0: float, options, mode: str, hidden: Hidden, include_solutions: bool) -> None:

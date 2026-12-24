@@ -200,6 +200,28 @@ def plain_number(value: int, places: int = 0, min_digits: int = 1) -> Number:
     return Number(digits, places, (False,) * len(digits))
 
 
+def given_marks(task: Task, digits: str) -> tuple[bool, ...] | None:
+    """Lückenmarken des angegebenen Ergebnisses (``= 1%{0}8``) für die gerechneten Ergebnisziffern.
+
+    Args:
+        task: Aufgabe mit angegebenem Ergebnis (oder ohne).
+        digits: Gerechnete Ergebnisziffern ohne Komma, wie sie im Schema stehen.
+
+    Returns:
+        Je Ergebnisziffer, ob sie fehlt (rechtsbündig zugeordnet, führende Nullen zählen nicht);
+        ``None`` ohne angegebenes Ergebnis oder wenn es Ziffer für Ziffer nicht passt.
+
+    Example:
+        >>> task = parse_tasks("234 · 12 = 2%{8}08", "·", "LM002", "")[0][0]
+        >>> given_marks(task, "2808")
+        (False, True, False, False)
+    """
+    if task.given is None or task.given.digits.lstrip("0") != digits.lstrip("0"):
+        return None
+    offset = len(task.given.digits) - len(digits)
+    return tuple(task.given.hidden[index + offset] if index + offset >= 0 else False for index in range(len(digits)))
+
+
 def _marked_chars(text: str, show: str) -> list[tuple[str, bool]]:
     """Zeichen mit Lückenmarke aus ``%{…}`` (Leerraum fällt weg), wie `diagram_placevalue_model._segments`."""
     parsed = parse_answer_line_visibility(text, default_show=show)

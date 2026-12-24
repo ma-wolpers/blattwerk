@@ -23,11 +23,10 @@ from fractions import Fraction
 from .diagram_block_catalog import LONGDIVISION_DEFAULT_PLACES
 from .diagram_text import catalog_choice, option_int
 from .diagram_written_gaps import shows_ghosts
-from .diagram_written_model import MAX_DIGITS, Arrow, Glyph, Rule, Scheme, Task, number_glyphs, parse_tasks, plain_number
+from .diagram_written_model import MAX_DIGITS, Arrow, Glyph, Rule, Scheme, Task, given_marks, number_glyphs, parse_tasks, plain_number
 from .diagram_written_render import check_common, estimate_common, render_common
 
 __all__ = ["build", "check", "estimate_weight", "parse", "render"]
-
 
 
 def parse(content):
@@ -132,7 +131,7 @@ def _task_tail(task: Task, quotient, whole: int, first_col: int, open_end: bool,
     col += 1 + len(task.right.digits)
     glyphs.append(Glyph(0, col, "=", "task"))
     col += 1
-    given_hidden = _given_hidden(task, quotient, whole)
+    given_hidden = given_marks(task, "".join(str(digit) for _col, digit in quotient))
     for index, (dividend_col, digit) in enumerate(quotient):
         hidden = given_hidden[index] if given_hidden else False
         glyphs.append(Glyph(0, col, str(digit), "result", index, hidden))
@@ -146,14 +145,6 @@ def _task_tail(task: Task, quotient, whole: int, first_col: int, open_end: bool,
         glyphs.append(Glyph(0, col + 1, "R", "result"))
         glyphs += number_glyphs(remainder, 0, col + 2, "result")
     return glyphs
-
-
-def _given_hidden(task: Task, quotient, whole: int) -> tuple[bool, ...] | None:
-    """Lückenmarken des angegebenen Ergebnisses, wenn es Ziffer für Ziffer zur Rechnung passt."""
-    if task.given is None or task.given.digits.lstrip("0") != "".join(str(d) for _c, d in quotient).lstrip("0"):
-        return None
-    offset = len(task.given.digits) - len(quotient)
-    return tuple(task.given.hidden[index + offset] if index + offset >= 0 else False for index in range(len(quotient)))
 
 
 def _builder(options):

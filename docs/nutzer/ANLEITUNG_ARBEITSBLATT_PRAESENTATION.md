@@ -862,12 +862,12 @@ Schriftliche Division im Rechenkästchen-Raster (ein Kästchen = 5 mm): eine Zei
 | Option | Art | Erlaubte Werte | Geprüft? | Standard | Erklärung |
 |---|---|---|---|---|---|
 | `align` | Enum | `b`, `block`, `blocksatz`, `c`, `center`, `centre`, `j`, `justify`, `l`, `left`, `links`, `linksbuendig`, `linksbundig`, `m`, `middle`, `mitte`, `r`, `rechts`, `rechtsbuendig`, `rechtsbundig`, `right`, `zentriert` | ja | -- | Horizontale Ausrichtung des Blockinhalts: `left`/`links`, `right`/`rechts`, `center`/`mitte`/`zentriert` oder `block`/`blocksatz` (deutsche und englische Schreibweisen gleichwertig, Kurzformen `l`, `r`, `c`/`m`, `j`/`b`). |
-| `arrows` | Bool | -- | ja | `False` | `true` zeichnet beim Herunterholen einen Pfeil von der Ziffer zu ihrem neuen Platz. |
-| `colors` | Bool | -- | ja | `False` | `true` tönt jede Runde (Ergebnisziffer, Produkt, Differenz) in einer eigenen Farbe, im Schwarz-Weiß-Profil in Grautönen. |
+| `arrows` | Bool | -- | ja | `False` | `true` zeichnet senkrechte Pfeile, die zeigen, wohin eine Ziffer wirkt. *Besonderheit bei `longdivision`:* Beim Herunterholen: von der Ziffer zu ihrem neuen Platz. |
+| `colors` | Bool | -- | ja | `False` | `true` tönt zusammengehörige Kästchen in einer eigenen Farbe, im Schwarz-Weiß-Profil in Grautönen. *Besonderheit bei `longdivision`:* Je Runde: Ergebnisziffer, Produkt und Differenz. |
 | `cols` | Ganzzahl | -- | ja | -- | Anzahl Spalten des Rasters. Der genaue Standardwert und ob eine fehlende Angabe automatisch aus verfügbarer Breite berechnet wird, hängt vom Blocktyp ab (siehe Tabelle: Spalte "Standard"). *Besonderheit bei `longdivision`:* Aufgaben je Zeile; ohne Angabe so viele, wie in die Druckbreite passen. |
 | `comma` | Enum | `gap`, `show` | ja | `show` | `gap` lässt das Komma im Ergebnis immer offen (ohne Rahmen), `show` zeigt es immer. |
 | `count` | Ganzzahl | -- | ja | `3` | Wie viele Ziffern `gaps=digits` je Aufgabe ausblendet. |
-| `gaps` | Enum | `all`, `digits`, `none`, `result`, `steps` | ja | `none` | Was im Arbeitsblatt fehlt: `result` das Ergebnis, `steps` die Zwischenrechnung, `all` beides (das Kästchenfeld ist dann für alle Aufgaben gleich groß), `digits` einzelne Ziffern aus Zwischenrechnung und Ergebnis (umrandet). Bei `steps`/`all` fehlen auch Striche, Farben, Pfeile und gedachte Nullen. |
+| `gaps` | Enum | `all`, `digits`, `none`, `result`, `steps` | ja | `none` | Was im Arbeitsblatt fehlt: `result` das Ergebnis, `steps` die Zwischenrechnung, `all` beides (das Kästchenfeld ist dann für alle Aufgaben gleich groß), `digits` einzelne Ziffern aus Zwischenrechnung und Ergebnis (umrandet). Bei `steps`/`all` fehlen auch Striche, Farben und Pfeile. *Besonderheit bei `longdivision`:* Bei `steps`/`all` fehlen auch die gedachten Nullen. |
 | `grid` | Bool | -- | ja | `True` | `false` lässt das Kästchenraster weg. |
 | `labels` | Enum | `letters`, `none`, `numbers` | ja | `none` | `numbers` beschriftet die Zeilen bzw. Aufgaben mit 1), 2) …, `letters` mit a), b) …, `none` gar nicht. |
 | `mode` | Enum | `solution`, `worksheet` | ja | -- | Blockweite Fassung, Nachfolger von `show`. In Arbeitsblatt und Klausur Sichtbarkeit: `worksheet` blendet den Block nur im Arbeitsblatt ein, `solution` nur in der Lösung; ohne `mode` **und** ohne `show` ist der Block in beiden Ausgaben sichtbar. In Präsentationen ist jeder Block sichtbar; dort wählt `mode` nur an Antwort- und Diagrammblöcken, ob ihre Lösungen eingetragen erscheinen (`solution`) oder leer bleiben (`worksheet`, Standard), und ist an allen anderen Blöcken wirkungslos (`OP004`). |
@@ -883,6 +883,35 @@ Schriftliche Division im Rechenkästchen-Raster (ein Kästchen = 5 mm): eine Zei
 :::longdivision result=decimal gaps=digits
 433 : 4
 % 756 : 8
+:::
+```
+
+### `longmultiplication`
+
+Schriftliche Multiplikation im Rechenkästchen-Raster (ein Kästchen = 5 mm): eine Zeile pro Aufgabe, `234 · 12` (auch `*`, `x` oder `×`). Blattwerk rechnet das ganze Schema selbst: ein Teilprodukt je Ziffer des zweiten Faktors, von der höchsten an, jedes endet unter seiner Ziffer; eine Null bekommt eine volle Nullzeile. Unter dem Strich steht die Summe. Ist der zweite Faktor einstellig, steht das Ergebnis direkt unter dem Strich. Beide Faktoren dürfen ein Komma haben; das Ergebnis bekommt so viele Nachkommastellen wie beide zusammen. `= 2808` hinter der Aufgabe wird geprüft, `%{…}` und `%` wie bei `longdivision`. Überträge zeichnet Blattwerk nicht.
+
+| Option | Art | Erlaubte Werte | Geprüft? | Standard | Erklärung |
+|---|---|---|---|---|---|
+| `align` | Enum | `b`, `block`, `blocksatz`, `c`, `center`, `centre`, `j`, `justify`, `l`, `left`, `links`, `linksbuendig`, `linksbundig`, `m`, `middle`, `mitte`, `r`, `rechts`, `rechtsbuendig`, `rechtsbundig`, `right`, `zentriert` | ja | -- | Horizontale Ausrichtung des Blockinhalts: `left`/`links`, `right`/`rechts`, `center`/`mitte`/`zentriert` oder `block`/`blocksatz` (deutsche und englische Schreibweisen gleichwertig, Kurzformen `l`, `r`, `c`/`m`, `j`/`b`). |
+| `arrows` | Bool | -- | ja | `False` | `true` zeichnet senkrechte Pfeile, die zeigen, wohin eine Ziffer wirkt. *Besonderheit bei `longmultiplication`:* Von jeder Ziffer des zweiten Faktors zum Ende ihres Teilprodukts; dafür rückt die Rechnung eine Zeile unter die Aufgabe. |
+| `colors` | Bool | -- | ja | `False` | `true` tönt zusammengehörige Kästchen in einer eigenen Farbe, im Schwarz-Weiß-Profil in Grautönen. *Besonderheit bei `longmultiplication`:* Je Ziffer des zweiten Faktors: die Ziffer und ihr Teilprodukt. |
+| `cols` | Ganzzahl | -- | ja | -- | Anzahl Spalten des Rasters. Der genaue Standardwert und ob eine fehlende Angabe automatisch aus verfügbarer Breite berechnet wird, hängt vom Blocktyp ab (siehe Tabelle: Spalte "Standard"). *Besonderheit bei `longmultiplication`:* Aufgaben je Zeile; ohne Angabe so viele, wie in die Druckbreite passen. |
+| `comma` | Enum | `gap`, `show` | ja | `show` | `gap` lässt das Komma im Ergebnis immer offen (ohne Rahmen), `show` zeigt es immer. |
+| `count` | Ganzzahl | -- | ja | `3` | Wie viele Ziffern `gaps=digits` je Aufgabe ausblendet. |
+| `gaps` | Enum | `all`, `digits`, `none`, `result`, `steps` | ja | `none` | Was im Arbeitsblatt fehlt: `result` das Ergebnis, `steps` die Zwischenrechnung, `all` beides (das Kästchenfeld ist dann für alle Aufgaben gleich groß), `digits` einzelne Ziffern aus Zwischenrechnung und Ergebnis (umrandet). Bei `steps`/`all` fehlen auch Striche, Farben und Pfeile. |
+| `grid` | Bool | -- | ja | `True` | `false` lässt das Kästchenraster weg. |
+| `labels` | Enum | `letters`, `none`, `numbers` | ja | `none` | `numbers` beschriftet die Zeilen bzw. Aufgaben mit 1), 2) …, `letters` mit a), b) …, `none` gar nicht. |
+| `mode` | Enum | `solution`, `worksheet` | ja | -- | Blockweite Fassung, Nachfolger von `show`. In Arbeitsblatt und Klausur Sichtbarkeit: `worksheet` blendet den Block nur im Arbeitsblatt ein, `solution` nur in der Lösung; ohne `mode` **und** ohne `show` ist der Block in beiden Ausgaben sichtbar. In Präsentationen ist jeder Block sichtbar; dort wählt `mode` nur an Antwort- und Diagrammblöcken, ob ihre Lösungen eingetragen erscheinen (`solution`) oder leer bleiben (`worksheet`, Standard), und ist an allen anderen Blöcken wirkungslos (`OP004`). |
+| `seed` | Ganzzahl | -- | ja | `0` | Andere Zahl, andere Auswahl der Ziffern bei `gaps=digits` (gleiche Zahl, gleiche Auswahl). |
+| `show` | Enum | `both`, `solution`, `worksheet` | ja | `both` | Steuert die Sichtbarkeit des Blocks: `worksheet` (nur Arbeitsblatt), `solution` (nur Lösung) oder `both` (Standard, in beiden Ausgaben sichtbar). **Veraltet:** Neue Dokumente sollten stattdessen `mode=worksheet|solution` verwenden (`show` löst dafür die Warnung `OP003` aus, bleibt aber weiterhin funktionsfähig). |
+| `width` | CSS-Länge | -- | ja | `100%` | Breite des Blocks als CSS-Länge (`70%`, `12cm`, ...); Standard ist die volle Zeilenbreite. |
+
+**Beispiel** (identisch mit dem Menü "Einfügen" (Alt+I) im Editor):
+
+```markdown
+:::longmultiplication gaps=digits
+234 · 12
+% 4,5 · 0,3
 :::
 ```
 
