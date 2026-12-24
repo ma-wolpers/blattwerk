@@ -17,7 +17,7 @@ from .blatt_kern_layout_estimate import auto_columns_template
 from .blatt_kern_task_render import render_block
 from .columns_count import clamp_columns_count, resolve_columns_count
 from .document_language import DEFAULT_LANGUAGE, LANGUAGE_OPTION_KEY
-from .layout_runtime_context import PRINTABLE_WIDTH_KEY
+from .layout_runtime_context import PRINTABLE_HEIGHT_KEY, PRINTABLE_WIDTH_KEY
 from .object_alignment import normalize_object_alignment
 from .operator_legend_blocks import OPERATORS_BLOCK_TYPE, as_own_section
 
@@ -44,7 +44,7 @@ def _with_runtime_layout_options(
     merged = dict(options or {})
     merged[PRINTABLE_WIDTH_KEY] = float(printable_width_cm)
     if printable_height_cm is not None:
-        merged["_printable_height_cm"] = float(printable_height_cm)
+        merged[PRINTABLE_HEIGHT_KEY] = float(printable_height_cm)
     merged["_computation_cache"] = cache
     merged[LANGUAGE_OPTION_KEY] = language
     return merged

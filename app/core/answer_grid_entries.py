@@ -15,7 +15,7 @@ Konvention) statt hier -- Details dort.
 
 from __future__ import annotations
 
-from .answer_special_shared import parse_svg_color, parse_svg_thickness
+from .answer_special_shared import _safe_float, parse_svg_color, parse_svg_thickness
 from .blatt_validator_constants import KNOWN_GRID_LINE_STYLES
 
 
@@ -51,14 +51,6 @@ durchgezogen.
 """
 
 
-def _as_float(value):
-    """Konvertiert einen Wert nach `float`, liefert `None` statt einer Exception."""
-    try:
-        return float(value)
-    except (TypeError, ValueError):
-        return None
-
-
 def _parse_positive_float(value, default):
     """Parst einen strikt positiven `float`, sonst `default`.
 
@@ -67,7 +59,7 @@ def _parse_positive_float(value, default):
     daher der harte Fallback statt einer Fehlermeldung an dieser Stelle
     (Validierung der Roheingabe passiert separat im Validator).
     """
-    parsed = _as_float(value)
+    parsed = _safe_float(value)
     if parsed is None or parsed <= 0:
         return default
     return parsed
@@ -106,9 +98,9 @@ def _entry_coordinates(item, section, coord_system):
     Umrechnung in Rasterkoordinaten macht danach `coord_system.point()`.
     """
     if section == "points" and not coord_system.axis_active:
-        x, y = _as_float(item.get("col", item.get("x"))), _as_float(item.get("row", item.get("y")))
+        x, y = _safe_float(item.get("col", item.get("x"))), _safe_float(item.get("row", item.get("y")))
     else:
-        x, y = _as_float(item.get("x")), _as_float(item.get("y"))
+        x, y = _safe_float(item.get("x")), _safe_float(item.get("y"))
     if x is None or y is None:
         return None
     return x, y
@@ -233,10 +225,10 @@ def _parse_pairs(raw_pairs, coord_system, include_solutions):
         mode = _normalize_show_mode(item.get("show"))
         if not _is_visible(mode, include_solutions):
             continue
-        x1 = _as_float(item.get("x1"))
-        y1 = _as_float(item.get("y1"))
-        x2 = _as_float(item.get("x2"))
-        y2 = _as_float(item.get("y2"))
+        x1 = _safe_float(item.get("x1"))
+        y1 = _safe_float(item.get("y1"))
+        x2 = _safe_float(item.get("x2"))
+        y2 = _safe_float(item.get("y2"))
         if x1 is None or y1 is None or x2 is None or y2 is None:
             continue
         line_style = _parse_line_style(item, "pairs")

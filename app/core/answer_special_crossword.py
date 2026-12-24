@@ -27,6 +27,7 @@ from .crossword_placement import (
 )
 from .crossword_symbol_presets import symbol_theme_by_name
 from .document_language import label, language_from_options
+from .layout_runtime_context import PRINTABLE_HEIGHT_KEY, PRINTABLE_WIDTH_KEY, runtime_length_cm
 from .layout_runtime_context import printable_width_cm as printable_width_cm_from_options
 from .wordbank_position import (
     normalize_wordbank_position,
@@ -37,16 +38,6 @@ from .wordbank_position import (
 _CELL_SIZE_CM = 0.72
 _ARROW_HORIZONTAL = "▶"  # ▶
 _ARROW_VERTICAL = "▼"  # ▼
-
-
-def _as_float(value):
-    """Converts to `float`, returning `None` instead of raising -- a local
-    copy rather than a cross-module import, matching `answer_grid_plot.py`'s
-    `_as_float` precedent (too small a helper to justify a dependency)."""
-    try:
-        return float(value)
-    except (TypeError, ValueError):
-        return None
 
 
 def _resolve_cell_size_cm(options):
@@ -91,8 +82,8 @@ def render_crossword_answer(options, content, include_solutions):
 
     options = options or {}
     cell_size_cm = _resolve_cell_size_cm(options)
-    printable_width_cm = _as_float(options.get("_printable_width_cm"))
-    printable_height_cm = _as_float(options.get("_printable_height_cm"))
+    printable_width_cm = runtime_length_cm(options, PRINTABLE_WIDTH_KEY)
+    printable_height_cm = runtime_length_cm(options, PRINTABLE_HEIGHT_KEY)
     maxw, maxh = resolve_crossword_bounds(
         options,
         cell_size_cm=cell_size_cm,

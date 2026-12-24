@@ -5,9 +5,9 @@ Zeilen-Konvention) -- die normativen, renderer-unabhängigen Validitäts-
 prädikate (`_polygon_vertices_are_valid` u. a.) leben in einem eigenen,
 ebenfalls neutralen Modul (`answer_grid_validity.py`), damit der Validator
 sie importieren kann, ohne von diesem Renderer-Modul abzuhängen. Nutzt
-dieselben Bausteine wie die übrigen `_parse_*`-Funktionen (`_as_float`,
-`_normalize_show_mode`, `_is_visible` aus `answer_grid_entries.py`;
-`_GeometryCoordinateSystem` aus `answer_grid_coords.py`; `parse_svg_color`/`parse_svg_thickness` aus
+dieselben Bausteine wie die übrigen `_parse_*`-Funktionen
+(`_normalize_show_mode`, `_is_visible` aus `answer_grid_entries.py`;
+`_GeometryCoordinateSystem` aus `answer_grid_coords.py`; `_safe_float`, `parse_svg_color`/`parse_svg_thickness` aus
 `answer_special_shared.py`; `_svg_shape_style_attr`/`_svg_fill_style_attr`
 aus `answer_grid_svg_style.py`) statt eine zweite Kopie dieser
 Grundbausteine zu führen.
@@ -18,11 +18,11 @@ from __future__ import annotations
 from dataclasses import dataclass
 
 from .answer_grid_coords import to_svg
-from .answer_grid_entries import _as_float, _is_visible, _normalize_show_mode
+from .answer_grid_entries import _is_visible, _normalize_show_mode
 from .answer_grid_label_model import TIER_LINE, LabelSpec, polyline_obstacles, stroke_pad
 from .answer_grid_svg_style import _svg_fill_style_attr, _svg_shape_style_attr
 from .answer_grid_validity import _polygon_vertices_are_valid
-from .answer_special_shared import parse_svg_color, parse_svg_thickness
+from .answer_special_shared import _safe_float, parse_svg_color, parse_svg_thickness
 
 
 @dataclass(frozen=True)
@@ -109,7 +109,7 @@ def _parse_polygons(raw_polygons, coord_system, include_solutions):
             continue
 
         vertices = tuple(
-            coord_system.point(_as_float(vertex["x"]), _as_float(vertex["y"])) for vertex in raw_vertices
+            coord_system.point(_safe_float(vertex["x"]), _safe_float(vertex["y"])) for vertex in raw_vertices
         )
         parsed.append(
             ParsedPolygon(

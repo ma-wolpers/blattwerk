@@ -47,6 +47,22 @@ def _safe_int(value, default):
         return default
 
 
+def _safe_float(value, default=None):
+    """Konvertiert robust nach float und fällt bei Fehlern auf `default` zurück (Standard ``None``).
+
+    Einzige Kopie für die Antwortblöcke (vorher je eine in `answer_grid_entries`,
+    `answer_numberline_values` und `answer_special_crossword`).
+
+    Example:
+        >>> _safe_float("2.5"), _safe_float("x"), _safe_float(None, 0.0)
+        (2.5, None, 0.0)
+    """
+    try:
+        return float(value)
+    except (TypeError, ValueError):
+        return default
+
+
 def _option_is_enabled(value, default=True):
     """Interpretiert boolesche Optionen aus Text-/Zahlwerten."""
     if value is None:

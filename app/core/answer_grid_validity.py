@@ -11,7 +11,7 @@ der Validator nie von einem Renderer-Modul abhängen muss.
 
 from __future__ import annotations
 
-from .answer_grid_entries import _as_float
+from .answer_special_shared import _safe_float
 
 
 def _polygon_vertices_are_valid(raw_vertices):
@@ -27,16 +27,16 @@ def _polygon_vertices_are_valid(raw_vertices):
     for vertex in raw_vertices:
         if not isinstance(vertex, dict):
             return False
-        if _as_float(vertex.get("x")) is None or _as_float(vertex.get("y")) is None:
+        if _safe_float(vertex.get("x")) is None or _safe_float(vertex.get("y")) is None:
             return False
     return True
 
 
 def _circle_center_and_radius_are_valid(entry):
     """Prüft, ob `cx`/`cy`/`r` numerisch sind und `r > 0` gilt."""
-    cx = _as_float(entry.get("cx"))
-    cy = _as_float(entry.get("cy"))
-    r = _as_float(entry.get("r"))
+    cx = _safe_float(entry.get("cx"))
+    cy = _safe_float(entry.get("cy"))
+    r = _safe_float(entry.get("r"))
     return cx is not None and cy is not None and r is not None and r > 0
 
 
@@ -44,7 +44,7 @@ def _circle_angle_fields_are_valid(entry):
     """Prüft, ob `start_angle`/`end_angle` entweder BEIDE fehlen oder BEIDE vorhanden und numerisch parsebar sind.
 
     Presence (`is not None` auf dem ROHEN `entry.get(...)`-Wert) und
-    Parsability (`_as_float(...) is not None`) werden bewusst getrennt
+    Parsability (`_safe_float(...) is not None`) werden bewusst getrennt
     geprüft -- ein vorhandener, aber nicht parsebarer Wert (z. B.
     `start_angle: "abc"`) darf NICHT wie ein fehlendes Feld behandelt
     werden, sonst würde ein offensichtlicher Tippfehler stillschweigend
@@ -59,7 +59,7 @@ def _circle_angle_fields_are_valid(entry):
         return True
     if start_present != end_present:
         return False
-    return _as_float(raw_start) is not None and _as_float(raw_end) is not None
+    return _safe_float(raw_start) is not None and _safe_float(raw_end) is not None
 
 
 def _describe_circle_angle_problem(entry):
@@ -78,7 +78,7 @@ def _describe_circle_angle_problem(entry):
         set_name, missing_name = ("start_angle", "end_angle") if start_present else ("end_angle", "start_angle")
         return f"nur `{set_name}` ist gesetzt, `{missing_name}` fehlt -- beide oder keiner sind erlaubt"
     if start_present and end_present:
-        if _as_float(raw_start) is None or _as_float(raw_end) is None:
+        if _safe_float(raw_start) is None or _safe_float(raw_end) is None:
             return (
                 f"`start_angle`/`end_angle` sind gesetzt, aber nicht beide numerisch parsebar "
                 f"(`start_angle={raw_start}`, `end_angle={raw_end}`)"

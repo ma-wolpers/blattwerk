@@ -13,11 +13,38 @@ from __future__ import annotations
 PRINTABLE_WIDTH_KEY = "_printable_width_cm"
 """Optionsschlüssel, unter dem das Layout die druckbare Breite in cm mitgibt."""
 
+PRINTABLE_HEIGHT_KEY = "_printable_height_cm"
+"""Optionsschlüssel für die druckbare Höhe in cm; nicht jeder Aufrufer setzt ihn."""
+
 DEFAULT_PRINTABLE_WIDTH_CM = 18.0
 """Druckbare Breite, wenn ein Block ohne Layoutkontext gerendert wird (Tests, Direktaufrufe).
 
 Entspricht ungefähr A4 hochkant abzüglich der Standardränder.
 """
+
+
+def runtime_length_cm(options, key: str) -> float | None:
+    """Eine Länge des Laufzeitkontexts in cm, ``None`` wenn sie fehlt oder unbrauchbar ist.
+
+    Für Blöcke, die ohne Kontext anders rechnen (Zahlenstrahl: feste Breite, Kreuzworträtsel:
+    ohne Grenze) statt auf `DEFAULT_PRINTABLE_WIDTH_CM` zurückzufallen.
+
+    Args:
+        options: Blockoptionen.
+        key: `PRINTABLE_WIDTH_KEY` oder `PRINTABLE_HEIGHT_KEY`.
+
+    Returns:
+        Die Länge, wenn sie eine positive Zahl ist; sonst ``None``. Wirft nie.
+
+    Example:
+        >>> runtime_length_cm({"_printable_height_cm": "25"}, PRINTABLE_HEIGHT_KEY), runtime_length_cm({}, PRINTABLE_WIDTH_KEY)
+        (25.0, None)
+    """
+    try:
+        value = float((options or {}).get(key))
+    except (TypeError, ValueError):
+        return None
+    return value if value > 0 else None
 
 
 def printable_width_cm(options) -> float:
@@ -34,8 +61,5 @@ def printable_width_cm(options) -> float:
         >>> printable_width_cm({"_printable_width_cm": 16.5}), printable_width_cm({})
         (16.5, 18.0)
     """
-    try:
-        value = float((options or {}).get(PRINTABLE_WIDTH_KEY))
-    except (TypeError, ValueError):
-        return DEFAULT_PRINTABLE_WIDTH_CM
-    return value if value > 0 else DEFAULT_PRINTABLE_WIDTH_CM
+    value = runtime_length_cm(options, PRINTABLE_WIDTH_KEY)
+    return DEFAULT_PRINTABLE_WIDTH_CM if value is None else value

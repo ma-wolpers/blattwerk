@@ -4,6 +4,8 @@
 
 from __future__ import annotations
 
+from .answer_special_shared import _safe_float
+
 
 def _format_numberline_value(value, positive_sign=False):
     """Format numeric values with compact decimal output and comma separator."""
@@ -20,7 +22,7 @@ def _as_numberline_float(value):
     """Parse numeric values for numberline config, tolerant to decimal comma."""
     if isinstance(value, str):
         value = value.strip().replace(",", ".")
-    return _as_float(value)
+    return _safe_float(value)
 
 
 def _parse_numberline_positive_float(value, default):
@@ -29,14 +31,6 @@ def _parse_numberline_positive_float(value, default):
     if parsed is None or parsed <= 0:
         return default
     return parsed
-
-
-def _as_float(value):
-    """Convert value to float and return None on failure."""
-    try:
-        return float(value)
-    except (TypeError, ValueError):
-        return None
 
 
 def _is_visible(show_value, include_solutions):

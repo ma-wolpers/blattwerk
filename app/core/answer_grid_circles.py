@@ -2,9 +2,9 @@
 
 Ausgelagert aus `answer_grid_shapes.py` (300-Zeilen-Konvention), als dort für
 das Label-Layout die Konturabtastung (`_circle_outline`) hinzukam. Nutzt
-dieselben Bausteine wie die übrigen `_parse_*`-Funktionen (`_as_float`,
-`_normalize_show_mode`, `_is_visible` aus `answer_grid_entries.py`;
-`_GeometryCoordinateSystem` aus `answer_grid_coords.py`; `parse_svg_color`/`parse_svg_thickness` aus
+dieselben Bausteine wie die übrigen `_parse_*`-Funktionen
+(`_normalize_show_mode`, `_is_visible` aus `answer_grid_entries.py`;
+`_GeometryCoordinateSystem` aus `answer_grid_coords.py`; `_safe_float`, `parse_svg_color`/`parse_svg_thickness` aus
 `answer_special_shared.py`; die neutralen Validitätsprädikate aus
 `answer_grid_validity.py`).
 """
@@ -15,7 +15,7 @@ import math
 from dataclasses import dataclass, replace
 
 from .answer_grid_coords import to_svg
-from .answer_grid_entries import _as_float, _is_visible, _normalize_show_mode
+from .answer_grid_entries import _is_visible, _normalize_show_mode
 from .answer_grid_label_model import TIER_LINE, LabelSpec, polyline_obstacles, stroke_pad
 from .answer_grid_svg_style import _svg_fill_style_attr, _svg_shape_style_attr
 from .answer_grid_validity import (
@@ -23,7 +23,7 @@ from .answer_grid_validity import (
     _circle_center_and_radius_are_valid,
     _circle_is_full,
 )
-from .answer_special_shared import parse_svg_color, parse_svg_thickness
+from .answer_special_shared import _safe_float, parse_svg_color, parse_svg_thickness
 
 
 @dataclass(frozen=True)
@@ -72,14 +72,14 @@ def _parse_circles(raw_circles, coord_system, include_solutions):
         if not _circle_center_and_radius_are_valid(item) or not _circle_angle_fields_are_valid(item):
             continue
 
-        cx = _as_float(item["cx"])
-        cy = _as_float(item["cy"])
-        r = _as_float(item["r"])
+        cx = _safe_float(item["cx"])
+        cy = _safe_float(item["cy"])
+        r = _safe_float(item["r"])
         cgx, cgy = coord_system.point(cx, cy)
         rx, ry = coord_system.radius(r)
 
-        start_angle = _as_float(item.get("start_angle"))
-        end_angle = _as_float(item.get("end_angle"))
+        start_angle = _safe_float(item.get("start_angle"))
+        end_angle = _safe_float(item.get("end_angle"))
         if _circle_is_full(start_angle, end_angle):
             start_angle, end_angle = None, None
 

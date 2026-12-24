@@ -9,6 +9,7 @@ import math
 from ..styles.css_length import css_length_to_cm, parse_css_length
 from .answer_special_shared import _option_is_enabled
 from .answer_numberline_values import _parse_numberline_positive_float
+from .layout_runtime_context import PRINTABLE_WIDTH_KEY, runtime_length_cm
 
 
 def _resolve_numberline_width(options, config):
@@ -72,7 +73,7 @@ def _resolve_max_width_mm(options):
     if max_width_cm is not None:
         return max(60.0, max_width_cm * 10.0)
 
-    printable_width_cm = _parse_numberline_positive_float(options.get("_printable_width_cm"), None)
+    printable_width_cm = runtime_length_cm(options, PRINTABLE_WIDTH_KEY)
     if printable_width_cm is not None:
         return max(60.0, printable_width_cm * 10.0)
 
