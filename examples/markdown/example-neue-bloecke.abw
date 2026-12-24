@@ -272,3 +272,15 @@ Eine Mauer zum Addieren, eine zum Multiplizieren; `?` rechnet Blattwerk für die
 ?
 2 %{6}
 :::
+
+--
+
+## Concept Cartoon `:::conceptcartoon`
+
+Drei Meinungen, eine als Lücke, dazu die eigene Blase:
+
+:::conceptcartoon statement="Ein Schneemann schmilzt im Mantel schneller." own=true
+Lea: Der Mantel wärmt ihn, also schmilzt er schneller.
+Tim: Der Mantel hält die warme Luft draußen, er schmilzt langsamer.
+% Ali: Das macht keinen Unterschied.
+:::

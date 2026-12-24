@@ -118,3 +118,13 @@ Plakat gestalten: 15.12. - 22.12.
 % Probevortrag: 11.1. - 12.1.
 Präsentation: 14.1.
 :::
+
+## Concept Cartoon `:::conceptcartoon`
+
+Drei Meinungen, eine als Lücke, dazu die eigene Blase:
+
+:::conceptcartoon statement="Ein Schneemann schmilzt im Mantel schneller." own=true
+Lea: Der Mantel wärmt ihn, also schmilzt er schneller.
+Tim: Der Mantel hält die warme Luft draußen, er schmilzt langsamer.
+% Ali: Das macht keinen Unterschied.
+:::

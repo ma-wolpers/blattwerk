@@ -125,6 +125,13 @@ DIAGRAM_PROSE_SECTIONS: dict[str, str] = {
         "rechnet) oder `=` (Blattwerk rechnet, sichtbar). Blattwerk prüft, ob die Mauer aufgeht."
     ),
     "block:numberwall.op": ("`plus` (Standard): Summe der beiden Steine darunter; `mal`: ihr Produkt."),
+    "block:conceptcartoon": (
+        "Concept Cartoon: Sprechblasen mit konkurrierenden Meinungen zu einer Aussage, um Fehlvorstellungen "
+        "sichtbar zu machen. Je Zeile eine Person `Name: Meinung`; die Meinung steht in einer Blase über einer "
+        "schlichten Figur, drei nebeneinander, höchstens sechs. `%` macht eine Meinung zur Lücke."
+    ),
+    "block:conceptcartoon.statement": ("Die Ausgangssituation über den Blasen, z. B. `statement=\"Schwere Körper fallen schneller.\"`."),
+    "block:conceptcartoon.own": ("Ergänzt eine Figur „Ich“ mit leerer Blase „Und du?“ für die eigene Meinung."),
     "block:chart": (
         "Statistikdiagramme aus kurzen Datenzeilen. `%` am Zeilenanfang lässt einen Wert im Arbeitsblatt "
         "weg. Beim Boxplot sind die Quartile die Mediane der unteren und oberen Hälfte ohne den Median, "

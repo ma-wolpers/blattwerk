@@ -443,6 +443,19 @@ DIAGRAM_BLOCKS: tuple[DiagramBlockSpec, ...] = (
         keywords=("projekt", "zeitplan", "gruppenarbeit", "balken"),
         family=METHODS_FAMILY,
     ),
+    DiagramBlockSpec(
+        name="conceptcartoon",
+        title="Concept Cartoon",
+        module="diagram_conceptcartoon",
+        snippet=':::conceptcartoon statement="Ein Schneemann schmilzt im Mantel schneller." own=true\nLea: Der Mantel wärmt ihn, also schmilzt er schneller.\nTim: Der Mantel hält die Wärme draußen.\nAli: Das macht keinen Unterschied.[[CURSOR]]\n:::\n',
+        empty_code="CC001",
+        options=(
+            BlockOptionSpec("statement", "text", None, False, MISSING),
+            BlockOptionSpec("own", "boolean", None, False, False),
+        ),
+        keywords=("sprechblase", "fehlvorstellung", "meinung"),
+        family=METHODS_FAMILY,
+    ),
 )
 
 DIAGRAM_BLOCKS_BY_NAME = {spec.name: spec for spec in DIAGRAM_BLOCKS}

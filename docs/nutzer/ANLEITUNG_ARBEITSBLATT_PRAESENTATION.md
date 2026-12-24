@@ -295,6 +295,29 @@ Spaltenlayout für nebeneinander angeordnete Inhalte. `cols=2..6` (Standard 2) s
 :::endcolumns :::
 ```
 
+### `conceptcartoon`
+
+Concept Cartoon: Sprechblasen mit konkurrierenden Meinungen zu einer Aussage, um Fehlvorstellungen sichtbar zu machen. Je Zeile eine Person `Name: Meinung`; die Meinung steht in einer Blase über einer schlichten Figur, drei nebeneinander, höchstens sechs. `%` macht eine Meinung zur Lücke.
+
+| Option | Art | Erlaubte Werte | Geprüft? | Standard | Erklärung |
+|---|---|---|---|---|---|
+| `align` | Enum | `b`, `block`, `blocksatz`, `c`, `center`, `centre`, `j`, `justify`, `l`, `left`, `links`, `linksbuendig`, `linksbundig`, `m`, `middle`, `mitte`, `r`, `rechts`, `rechtsbuendig`, `rechtsbundig`, `right`, `zentriert` | ja | -- | Horizontale Ausrichtung des Blockinhalts: `left`/`links`, `right`/`rechts`, `center`/`mitte`/`zentriert` oder `block`/`blocksatz` (deutsche und englische Schreibweisen gleichwertig, Kurzformen `l`, `r`, `c`/`m`, `j`/`b`). |
+| `mode` | Enum | `solution`, `worksheet` | ja | -- | Blockweite Fassung, Nachfolger von `show`. In Arbeitsblatt und Klausur Sichtbarkeit: `worksheet` blendet den Block nur im Arbeitsblatt ein, `solution` nur in der Lösung; ohne `mode` **und** ohne `show` ist der Block in beiden Ausgaben sichtbar. In Präsentationen ist jeder Block sichtbar; dort wählt `mode` nur an Antwort- und Diagrammblöcken, ob ihre Lösungen eingetragen erscheinen (`solution`) oder leer bleiben (`worksheet`, Standard), und ist an allen anderen Blöcken wirkungslos (`OP004`). |
+| `own` | Bool | -- | ja | `False` | Ergänzt eine Figur „Ich“ mit leerer Blase „Und du?“ für die eigene Meinung. |
+| `show` | Enum | `both`, `solution`, `worksheet` | ja | `both` | Steuert die Sichtbarkeit des Blocks: `worksheet` (nur Arbeitsblatt), `solution` (nur Lösung) oder `both` (Standard, in beiden Ausgaben sichtbar). **Veraltet:** Neue Dokumente sollten stattdessen `mode=worksheet|solution` verwenden (`show` löst dafür die Warnung `OP003` aus, bleibt aber weiterhin funktionsfähig). |
+| `statement` | Text | -- | nein | -- | Die Ausgangssituation über den Blasen, z. B. `statement="Schwere Körper fallen schneller."`. |
+| `width` | CSS-Länge | -- | ja | `100%` | Breite des Blocks als CSS-Länge (`70%`, `12cm`, ...); Standard ist die volle Zeilenbreite. |
+
+**Beispiel** (identisch mit dem Menü "Einfügen" (Alt+I) im Editor):
+
+```markdown
+:::conceptcartoon statement="Ein Schneemann schmilzt im Mantel schneller." own=true
+Lea: Der Mantel wärmt ihn, also schmilzt er schneller.
+Tim: Der Mantel hält die Wärme draußen.
+Ali: Das macht keinen Unterschied.
+:::
+```
+
 ### `conceptmap`
 
 Begriffsnetz (Concept Map): Begriffe in Kästen, verbunden durch beschriftete Linien, z. B. `Pflanze -> Sauerstoff: produziert` (Pfeil) oder `Sonne - Pflanze: Licht` (ohne Pfeil). Anders als die Mindmap darf jeder Begriff mit jedem verbunden sein. Eine Zeile mit nur einem Begriff setzt einen Kasten ohne Verbindung. `%{…}` macht eine Beschriftung zur Lücke, `%` am Zeilenanfang die ganze Zeile. Angeordnet wird in Ebenen von oben nach unten, der erste Begriff steht oben.
