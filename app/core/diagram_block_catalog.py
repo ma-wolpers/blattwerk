@@ -262,6 +262,14 @@ DIAGRAM_BLOCKS: tuple[DiagramBlockSpec, ...] = (
         keywords=("ursache", "wirkung", "rückkopplung", "regelkreis", "mystery"),
     ),
     DiagramBlockSpec(
+        name="hierarchy",
+        title="Hierarchie/Stammbaum",
+        module="diagram_hierarchy",
+        snippet=":::hierarchy\nSchulleitung\n  Stufenleitung 5-7\n    Klassenleitungen\n  Stufenleitung 8-10\n    % Klassenleitungen[[CURSOR]]\n:::\n",
+        empty_code="HI001",
+        keywords=("organigramm", "stammbaum", "taxonomie", "baum"),
+    ),
+    DiagramBlockSpec(
         name="chart",
         title="Statistikdiagramm",
         module="diagram_chart",

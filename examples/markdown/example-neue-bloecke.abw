@@ -208,3 +208,18 @@ Nachfrage -> Preis: +
 Preis -> Angebot: +
 Angebot -> Preis: %{-}
 :::
+
+--
+
+## Hierarchie/Stammbaum `:::hierarchy`
+
+Ein Stammbaum mit Paaren und einem Kasten als Lücke:
+
+:::hierarchy
+Oma Inge + Opa Karl
+  Mama + Papa
+    Lena
+    % Jonas
+  Onkel Tim
+    Mia
+:::

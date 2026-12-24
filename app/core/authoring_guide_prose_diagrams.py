@@ -96,6 +96,13 @@ DIAGRAM_PROSE_SECTIONS: dict[str, str] = {
         "Markiert jede Rückkopplungsschleife in ihrer Mitte als „verstärkend (+)“ (gerade Zahl von −) oder "
         "„ausgleichend (−)“ (ungerade). Enthält die Schleife eine Lücke, ist auch die Marke eine."
     ),
+    "block:hierarchy": (
+        "Hierarchie von oben nach unten für Organigramme, Stammbäume und Taxonomien: eine Zeile je Kasten, "
+        "Einrückung macht ihn zum Kind der Zeile darüber, genau eine Zeile steht ganz links. `Anna + Bernd` "
+        "setzt ein Paar, die Kinder hängen an seiner Verbindungslinie. `%` macht einen Kasten zur Lücke. "
+        "Jeder Kasten hat genau einen Elternkasten; wer aus zwei gezeichneten Familien stammt, lässt sich "
+        "nicht doppelt verbinden."
+    ),
     "block:chart": (
         "Statistikdiagramme aus kurzen Datenzeilen. `%` am Zeilenanfang lässt einen Wert im Arbeitsblatt "
         "weg. Beim Boxplot sind die Quartile die Mediane der unteren und oberen Hälfte ohne den Median, "
