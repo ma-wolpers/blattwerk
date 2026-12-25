@@ -99,8 +99,11 @@ def test_fetch_image_src_returns_none_for_unrecognised_scheme():
     assert _fetch_image_src("blob:something", page=_FakePage()) is None
 
 
-def test_fetch_image_src_raises_oserror_for_missing_file():
-    with pytest.raises(OSError):
+def test_fetch_image_src_raises_a_core_error_for_missing_file():
+    """Lokale Dateien gehen über den Kern-Port (nicht ``urlopen``), also dessen Fehler."""
+    from blattwerk.core.core_files import CoreFileMissingError
+
+    with pytest.raises(CoreFileMissingError):
         _fetch_image_src("file:///this/path/does/not/exist.png", page=_FakePage())
 
 

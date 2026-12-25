@@ -61,7 +61,8 @@ from pathlib import Path
 from typing import Literal
 from urllib.parse import urlparse
 
-from .core_files import core_files
+from .core_files import CoreFileError, core_files
+from .file_uris import file_uri_to_local_path
 from .blatt_kern_pptx_export_editable_convert import _CLASSIFY_JS, _IMAGE_ONLY_BLOCK_TYPES, build_slide_elements
 
 
@@ -215,9 +216,10 @@ def _resolve_playwright_executable_path() -> str:
 
 def _fetch_image_src(src: str, page) -> bytes | None:
     """Reads the ORIGINAL bytes of a real `<img>` source instead of
-    rasterizing a screenshot of it -- `data:`/`file:` URIs are read
-    directly (both natively supported by `urllib.request.urlopen`, no
-    manual base64/path parsing needed); `http(s):` URIs are fetched via
+    rasterizing a screenshot of it -- `data:` URIs are decoded by
+    `urllib.request.urlopen` (no manual base64 parsing), `file:` URIs are
+    read through the core file port (`file_uris.file_uri_to_local_path`,
+    never `urlopen` on a file: Prinzip F, errors are `CoreFileError`); `http(s):` URIs are fetched via
     Playwright's own request API (reuses the browser's context rather than
     a separate, unauthenticated HTTP client). `None` for any other/
     unrecognised scheme, letting the caller fall back to a screenshot --
@@ -226,7 +228,9 @@ def _fetch_image_src(src: str, page) -> bytes | None:
     """
 
     scheme = urlparse(src).scheme.lower()
-    if scheme in {"data", "file"}:
+    if scheme == "file":
+        return core_files().read_bytes(file_uri_to_local_path(src))
+    if scheme == "data":
         with urllib.request.urlopen(src) as response:  # noqa: S310 -- scheme allow-listed above
             return response.read()
     if scheme in {"http", "https"}:
@@ -255,7 +259,7 @@ def _resolve_image_bytes(built: dict, page) -> bytes | None:
             image_bytes = _fetch_image_src(src, page)
             if image_bytes:
                 return image_bytes
-        except (OSError, ValueError, PlaywrightError, PlaywrightTimeoutError):
+        except (CoreFileError, OSError, ValueError, PlaywrightError, PlaywrightTimeoutError):  # OSError: URLError of data:
             pass  # falls through to the screenshot fallback below
 
     handle = page.query_selector(f'[data-pptx-index="{built["index"]}"]')

@@ -10,13 +10,12 @@ import io
 import re
 import shutil
 from pathlib import Path
-from urllib.parse import unquote, urlparse
-from urllib.request import url2pathname
 
 from .pdf_running_elements import (  # noqa: F401 -- re-exportiert (wiring.py)
     annotate_pdf_running_elements,
 )
 from .core_files import core_files
+from .file_uris import file_uri_to_local_path
 from .mathjax_support import prepare_html_for_print
 from .print_hyphenation import hyphenate_html
 from .print_service import default_print_service
@@ -37,26 +36,6 @@ _IMG_SRC_PATTERN = re.compile(
     r'(<img\b[^>]*\bsrc\s*=\s*)(["\'])(.*?)(\2)',
     flags=re.IGNORECASE,
 )
-
-
-def _file_uri_to_local_path(uri_text):
-    parsed = urlparse(str(uri_text or "").strip())
-    if parsed.scheme.lower() != "file":
-        return None
-
-    raw_path = unquote(parsed.path or "")
-    if parsed.netloc and parsed.netloc not in {"", "localhost"}:
-        raw_path = f"//{parsed.netloc}{raw_path}"
-
-    local_text = url2pathname(raw_path)
-    if (
-        len(local_text) >= 3
-        and local_text[0] in {"/", "\\"}
-        and local_text[2] == ":"
-    ):
-        local_text = local_text[1:]
-
-    return Path(local_text)
 
 
 def _open_image_with_heic_support(image_path):
@@ -98,7 +77,7 @@ def _rewrite_heic_sources_for_browser_pdf(html, temp_dir):
     def _replace(match):
         nonlocal next_index
         source_uri = match.group(3).strip()
-        local_path = _file_uri_to_local_path(source_uri)
+        local_path = file_uri_to_local_path(source_uri)
         if local_path is None or local_path.suffix.lower() not in _HEIC_EXTENSIONS:
             return match.group(0)
         if not core_files().exists(local_path):
@@ -147,7 +126,7 @@ def prewarm_pdf_printing():
 def _note_local_image_dependencies(html):
     """Meldet alle lokal eingebundenen Bilder, auch fehlende, an den Render-Beobachter."""
     for match in _IMG_SRC_PATTERN.finditer(html):
-        local_path = _file_uri_to_local_path(match.group(3))
+        local_path = file_uri_to_local_path(match.group(3))
         if local_path is not None:
             note_file_dependency(local_path)
 
