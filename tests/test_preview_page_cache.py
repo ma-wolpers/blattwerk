@@ -11,7 +11,7 @@ from blattwerk.core.blatt_validator_types import BuildDiagnostic
 from blattwerk.core.diagnostic_warnings import build_warning_payload
 from blattwerk.core.document_diagnostics import HTML_EXPORT_ONLY_CODES, without_html_export_notices
 from blattwerk.core.document_preview_build import preview_environment_stamp
-from blattwerk.core.operator_legend import OPERATOR_DATA_DIR
+from blattwerk.core.operator_legend import operator_data_dir
 from blattwerk.core.render_job import note_file_dependency, run_observed
 from blattwerk.ui.blatt_ui_export import BlattwerkAppExportMixin
 from blattwerk.ui.preview_page_cache import CachedPreview, FileDependencyCollector, PreviewPageCache
@@ -100,11 +100,12 @@ def test_printing_reports_local_images_but_not_remote_ones(tmp_path, monkeypatch
 
 
 def test_environment_stamp_notices_a_changed_operator_file(monkeypatch, tmp_path):
-    monkeypatch.setattr("blattwerk.core.document_preview_build.OPERATOR_DATA_DIR", tmp_path)
+    monkeypatch.setattr("blattwerk.core.operator_legend.operator_data_dir", lambda: tmp_path)
     before = preview_environment_stamp()
     (tmp_path / "mathe.json").write_text("{}", encoding="utf-8")
     assert preview_environment_stamp() != before
-    assert OPERATOR_DATA_DIR.name == "operatoren"
+    monkeypatch.undo()
+    assert operator_data_dir().name == "operatoren"
 
 
 def _warning(code, message="m"):

@@ -104,6 +104,9 @@ def _read(path: Path) -> tuple[str, str]:
 
 def main() -> int:
     """Schreibt Grammatik und `extension.ts`."""
+    from blattwerk.storage.core_files_adapter import install_core_files
+
+    install_core_files()
     text, newline = _read(GRAMMAR)
     updated = json.dumps(sync_grammar(json.loads(text)), ensure_ascii=False, indent=2) + "\n"
     GRAMMAR.write_bytes(updated.replace("\n", newline).encode("utf-8"))

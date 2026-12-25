@@ -5,6 +5,7 @@ from __future__ import annotations
 from pathlib import Path
 import re
 
+from .core_files import CoreFileDecodeError, CoreFileError, core_files
 from .inline_markup.style_spans import STYLE_MARKER_REGEX
 
 
@@ -34,12 +35,16 @@ def _inline_style_colors(markdown_text: str) -> list[str]:
 
 
 def read_markdown_text(input_path: Path):
-    """Liest Markdown robust (UTF-8) und ersetzt fehlerhafte Bytes bei Bedarf."""
+    """Liest Markdown robust (UTF-8) und ersetzt fehlerhafte Bytes bei Bedarf.
+
+    Nur für die Suche nach Farbnennungen: Im Ersatzweg bleiben Zeilenenden roh, das
+    stört die Suche nicht. Eine unlesbare Datei ergibt ``""`` (keine Nennungen).
+    """
     try:
-        return input_path.read_text(encoding="utf-8")
-    except UnicodeDecodeError:
-        return input_path.read_text(encoding="utf-8", errors="replace")
-    except OSError:
+        return core_files().read_text(input_path)
+    except CoreFileDecodeError:
+        return core_files().read_bytes(input_path).decode("utf-8", errors="replace")
+    except CoreFileError:
         return ""
 
 

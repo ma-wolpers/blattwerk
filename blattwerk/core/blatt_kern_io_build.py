@@ -7,6 +7,7 @@ import re
 
 import fitz
 
+from .core_files import core_files
 from .export_path_guardrails import validate_export_output_path
 from .blatt_kern_io_html import absolutize_local_image_sources, apply_image_size_options
 from .blatt_kern_io_pdf import write_pdf_from_html
@@ -184,7 +185,7 @@ def build_worksheet(
     ensure_handout_request(presentation_handout, document_type=document_type, output_suffix=out_file.suffix)
     black_screen_mode = handout_black_screen_mode(presentation_handout, black_screen_mode)
     md_file = Path(md_path)
-    text = md_file.read_text(encoding="utf-8")
+    text = core_files().read_text(md_file)
     with stage(STAGE_VALIDATE):
         inspected = inspect_markdown_text(text, cache=computation_cache, document_type=document_type)
     meta = _merge_metadata_defaults(inspected.meta, metadata_defaults)
@@ -307,7 +308,7 @@ def load_help_card_source(
         ``(md_file, meta, blocks)``.
     """
     md_file = Path(md_path)
-    text = md_file.read_text(encoding="utf-8")
+    text = core_files().read_text(md_file)
     inspected = inspect_markdown_text(text, cache=computation_cache)
     meta = _merge_metadata_defaults(inspected.meta, metadata_defaults)
     if block_on_critical:

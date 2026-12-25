@@ -13,14 +13,15 @@ with code ``MF000`` and the exception text).
 
 from __future__ import annotations
 
-from bw_gui.files import query as file_query
-
 import argparse
 import json
 import sys
 from pathlib import Path
 
+from bw_gui.files import query as file_query
+
 from blattwerk.core.exam_manifest import SCHEMA, VERSION, build_exam_manifest
+from blattwerk.storage.core_files_adapter import install_core_files
 
 
 def _failure(code: str, message: str) -> dict:
@@ -34,6 +35,7 @@ def main(argv: list[str] | None = None) -> int:
     parser.add_argument("--file", required=True, help="Path to a Blattwerk exam (.kbw)")
     parser.add_argument("--pretty", action="store_true", help="Indent the JSON for human inspection")
     args = parser.parse_args(argv)
+    install_core_files()
     if hasattr(sys.stdout, "reconfigure"):
         sys.stdout.reconfigure(encoding="utf-8")
     path = Path(args.file)

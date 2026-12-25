@@ -10,7 +10,10 @@ from __future__ import annotations
 import pytest
 
 from blattwerk.styles.blatt_styles import FONT_PROFILE_PRESETS, build_font_profile_css
-from blattwerk.styles.bundled_fonts import BUNDLED_FONTS, FONTS_DIR, font_face_css
+from blattwerk.core.core_files import core_files
+from blattwerk.styles.bundled_fonts import BUNDLED_FONTS, FONTS_ASSET, font_face_css
+
+FONTS_DIR = core_files().asset_path(FONTS_ASSET)
 
 
 def test_every_catalog_face_and_license_exists_and_nothing_is_uncatalogued():

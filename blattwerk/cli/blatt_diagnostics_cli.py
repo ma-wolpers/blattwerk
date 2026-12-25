@@ -12,6 +12,7 @@ from bw_gui.files import read_text
 from blattwerk.core.blatt_validator import has_blocking_diagnostics
 from blattwerk.core.document_diagnostics import inspect_document_path
 from blattwerk.core.blatt_kern_shared import build_block_index_line_map
+from blattwerk.storage.core_files_adapter import install_core_files
 
 
 def _line_range(text: str, line_1_based: int) -> tuple[int, int]:
@@ -97,6 +98,7 @@ def main() -> int:
         help="Return exit code 3 when the selected mode marks diagnostics as blocking",
     )
     args = parser.parse_args()
+    install_core_files()
 
     file_path = Path(args.file)
     if not file_query.exists(file_path):

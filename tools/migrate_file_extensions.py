@@ -112,6 +112,9 @@ def print_result(result) -> None:
 
 
 def main(argv=None) -> int:
+    from blattwerk.storage.core_files_adapter import install_core_files
+
+    install_core_files()
     parser = argparse.ArgumentParser(description="Blattwerk-Dateiendungs-Migration (Dry-Run standardmaessig).")
     parser.add_argument("--root", type=Path)
     parser.add_argument("--exclude", action="append", default=[])

@@ -27,6 +27,7 @@ from pathlib import Path
 
 import yaml
 
+from .core_files import core_files
 from .blatt_kern_io_html import absolutize_local_image_sources
 from .blatt_kern_io_pdf import write_pdf_from_html
 from .document_type_registry import BELOW_TITLE_HEADING_OFFSET
@@ -93,6 +94,6 @@ def build_plain_markdown(input_path: str | Path, output_path: str | Path, *, tar
         output_path, allowed_suffixes={".pdf", ".html"}, target_policy=target_policy
     )
     source_path = Path(input_path)
-    html = render_plain_markdown_html(source_path.read_text(encoding="utf-8"))
+    html = render_plain_markdown_html(core_files().read_text(source_path))
     html = absolutize_local_image_sources(html, source_path.parent)
     return write_document_output(html, target, target_policy, render_pdf=write_pdf_from_html)

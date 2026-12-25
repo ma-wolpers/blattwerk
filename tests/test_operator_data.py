@@ -12,13 +12,13 @@ import json
 import pytest
 
 from blattwerk.core.blatt_validator_constants import OPTIONAL_FRONTMATTER_FIELDS
-from blattwerk.core.operator_legend import OPERATOR_DATA_DIR
+from blattwerk.core.operator_legend import operator_data_dir
 
 _STUFE_ALLOWED_VALUES = next(
     spec.allowed_values for spec in OPTIONAL_FRONTMATTER_FIELDS if spec.name == "Stufe"
 )
 
-_DATA_FILES = sorted(OPERATOR_DATA_DIR.glob("*.json")) if OPERATOR_DATA_DIR.is_dir() else []
+_DATA_FILES = sorted(operator_data_dir().glob("*.json")) if operator_data_dir().is_dir() else []
 
 
 @pytest.fixture(params=_DATA_FILES, ids=[f.name for f in _DATA_FILES])

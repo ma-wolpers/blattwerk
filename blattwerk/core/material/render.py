@@ -15,6 +15,7 @@ from collections.abc import Mapping
 from dataclasses import replace
 from pathlib import Path
 
+from ..core_files import core_files
 from ..blatt_kern_io_pdf import write_pdf_from_html
 from ..export_path_guardrails import validate_export_output_path
 from ..document_type_registry import PREVIEW_VARIANT_OVERVIEW, PREVIEW_VARIANT_WORKSHEET
@@ -89,5 +90,5 @@ def build_material(
         ValueError: ohne gültige Unterart (siehe `render_material_html`).
     """
     target = validate_export_output_path(output_path, allowed_suffixes={".pdf", ".html"}, target_policy=target_policy)
-    html = render_material_html(Path(input_path).read_text(encoding="utf-8"), view, material_options)
+    html = render_material_html(core_files().read_text(Path(input_path)), view, material_options)
     return write_document_output(html, target, target_policy, render_pdf=write_pdf_from_html)

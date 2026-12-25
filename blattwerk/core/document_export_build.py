@@ -10,6 +10,7 @@ import zipfile
 
 from PIL import Image
 
+from .core_files import core_files
 from .kurzentwurf_runtime.build import export_pdf_from_source, render_html_from_source
 
 from .blatt_validator import BuildDiagnostic
@@ -238,7 +239,7 @@ def _export_kurzentwurf_pdf(
     target_path = validate_export_output_path(
         output_path.with_suffix(".pdf"), allowed_suffixes={".pdf"}, target_policy=target_policy
     )
-    source = input_path.read_text(encoding="utf-8")
+    source = core_files().read_text(input_path)
     runtime_options = resolve_kurzentwurf_runtime_options(kurzentwurf_options)
     # Ein Fehler (ValueError) im Block verhindert den Publish; das Ziel bleibt unberuehrt.
     with staged_export(target_path, target_policy) as staged:
@@ -263,7 +264,7 @@ def _export_kurzentwurf_html(
         output_path.with_suffix(".html"), allowed_suffixes={".html"}, target_policy=target_policy
     )
     target_path.parent.mkdir(parents=True, exist_ok=True)
-    source = input_path.read_text(encoding="utf-8")
+    source = core_files().read_text(input_path)
     runtime_options = resolve_kurzentwurf_runtime_options(kurzentwurf_options)
     html, inspection = render_html_from_source(source, **runtime_options)
     diagnostics = [to_build_diagnostic(diag) for diag in inspection.diagnostics]

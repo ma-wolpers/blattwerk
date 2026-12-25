@@ -23,12 +23,15 @@ from dataclasses import dataclass
 from functools import lru_cache
 from pathlib import Path
 
-FONTS_DIR = Path(__file__).resolve().parents[2] / "assets" / "fonts"
+from ..core.core_files import core_files
+
+FONTS_ASSET = "assets/fonts"
+"""Ordner der mitgelieferten Schriften relativ zum Programmordner (Port `core_files`)."""
 
 
 @dataclass(frozen=True)
 class FontFace:
-    """Ein Schnitt einer Familie: Datei relativ zu `FONTS_DIR`, Stil und Gewicht.
+    """Ein Schnitt einer Familie: Datei relativ zu `FONTS_ASSET`, Stil und Gewicht.
 
     Genau eines von `weight` (statischer Schnitt) oder `weight_range` (Variable Font,
     nur Fredoka) ist gesetzt.
@@ -58,7 +61,7 @@ class BundledFont:
         system_fallback: Aehnliche, unter Windows vorinstallierte Schrift: CSS-Fallback,
             Darstellung im Tk-Schriftmenue und dokumentierter PPTX-Ersatz.
         generic: Generische CSS-Familie als letzter Fallback.
-        folder: Ordner unter `FONTS_DIR`.
+        folder: Ordner unter `FONTS_ASSET`.
         faces: Die vorhandenen Schnitte.
     """
 
@@ -71,8 +74,8 @@ class BundledFont:
 
     @property
     def license_path(self) -> Path:
-        """Pfad der mitgelieferten Lizenzdatei."""
-        return FONTS_DIR / self.folder / "OFL.txt"
+        """Pfad der mitgelieferten Lizenzdatei (``CoreFileMissingError``, wenn sie fehlt)."""
+        return core_files().asset_path(f"{FONTS_ASSET}/{self.folder}/OFL.txt")
 
     def css_family(self) -> str:
         """CSS-`font-family`-Liste: eigener Font, System-Ersatz, generische Familie."""
@@ -164,20 +167,20 @@ def bundled_font_file(key: str, weight: int = 400, style: str = "normal") -> Pat
         KeyError: Familie oder Schnitt ist nicht im Katalog.
 
     Example:
-        >>> bundled_font_file("andika").name
+        >>> bundled_font_file("andika").name  # doctest: +SKIP (braucht den Port `core_files`)
         'Andika-Regular.ttf'
     """
     font = BUNDLED_FONTS_BY_KEY[key]
     for face in font.faces:
         if face.weight == weight and face.style == style:
-            return FONTS_DIR / face.path
+            return core_files().asset_path(f"{FONTS_ASSET}/{face.path}")
     raise KeyError(f"Schnitt {weight}/{style} fehlt fuer Schrift {key!r}")
 
 
 @lru_cache(maxsize=None)
 def _data_uri(relative_path: str) -> str:
     """Liest eine Schriftdatei einmal und liefert sie als `data:`-URI (gecacht)."""
-    data = (FONTS_DIR / relative_path).read_bytes()
+    data = core_files().read_asset_bytes(f"{FONTS_ASSET}/{relative_path}")
     return "data:font/ttf;base64," + base64.b64encode(data).decode("ascii")
 
 

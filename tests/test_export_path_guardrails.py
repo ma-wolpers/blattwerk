@@ -2,7 +2,8 @@ from pathlib import Path
 
 import pytest
 
-from blattwerk.core.export_path_guardrails import PROJECT_ROOT, validate_export_output_path
+from blattwerk.core.core_files import core_files
+from blattwerk.core.export_path_guardrails import validate_export_output_path
 
 
 def test_validate_export_output_path_accepts_regular_pdf_target(tmp_path):
@@ -24,7 +25,7 @@ def test_validate_export_output_path_rejects_invalid_suffix(tmp_path):
 
 
 def test_validate_export_output_path_rejects_internal_project_folder_target():
-    blocked_target = PROJECT_ROOT / ".git" / "artifact.pdf"
+    blocked_target = core_files().program_root() / ".git" / "artifact.pdf"
 
     with pytest.raises(ValueError, match="internen Projektordner"):
         validate_export_output_path(blocked_target, allowed_suffixes={".pdf"})

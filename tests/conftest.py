@@ -12,6 +12,7 @@ import pytest
 
 from blattwerk.storage import local_config_store as _local_config_store
 from blattwerk.storage import state_location as _state_location
+from blattwerk.storage.core_files_adapter import install_core_files
 
 _ROOT_LEGACY_NAMES = ("ROOT_LEGACY_RECENT_FILES_PATH", "ROOT_LEGACY_UI_SETTINGS_PATH")
 
@@ -19,6 +20,10 @@ _ROOT_LEGACY_NAMES = ("ROOT_LEGACY_RECENT_FILES_PATH", "ROOT_LEGACY_UI_SETTINGS_
 # Datenordner ist ab hier gesetzt, die echte Aufloesung samt Uebernahme des alten Ordners
 # laeuft im Testprozess nie. Die Fixture unten ersetzt ihn je Test durch tmp_path.
 _state_location._state_dir = Path(tempfile.mkdtemp(prefix="blattwerk-test-state-"))
+
+# Der Kern braucht seinen Dateizugang wie jeder Startpunkt (`core/core_files.py`); er ist
+# zustandslos und gilt daher fuer die ganze Sitzung.
+install_core_files()
 
 
 @pytest.fixture(autouse=True)

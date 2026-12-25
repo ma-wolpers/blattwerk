@@ -28,7 +28,10 @@ ROOT = Path(__file__).resolve().parents[1]
 if str(ROOT) not in sys.path:
     sys.path.insert(0, str(ROOT))
 
-from blattwerk.core.mathjax_support import ASSET_DIR, MATHJAX_VERSION  # noqa: E402
+from blattwerk.core.mathjax_support import MATHJAX_ASSET, MATHJAX_VERSION  # noqa: E402
+
+ASSET_DIR = ROOT / MATHJAX_ASSET
+"""Ziel im Checkout; das Werkzeug schreibt ins Repo, nicht ueber den Port des Programms."""
 
 PACKAGES = {
     "mathjax": ("tex-svg.js", "input/", "LICENSE", "package.json"),

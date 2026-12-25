@@ -15,14 +15,16 @@ from __future__ import annotations
 
 import json
 import re
-from pathlib import Path
+
+from .core_files import CoreFileMissingError, core_files
 
 MATHJAX_VERSION = "4.1.3"
 """Exakte Version für CDN-Link und mitgeliefertes Paket; Vendoring und Link bleiben gleich."""
 
-ASSET_DIR = Path(__file__).resolve().parents[2] / "assets" / "mathjax"
-_LOCAL_SCRIPT = ASSET_DIR / "mathjax" / "tex-svg.js"
-_LOCAL_FONTS = ASSET_DIR / "@mathjax"
+MATHJAX_ASSET = "assets/mathjax"
+"""Ordner des mitgelieferten Pakets relativ zum Programmordner (Port `core_files`)."""
+_LOCAL_SCRIPT = f"{MATHJAX_ASSET}/mathjax/tex-svg.js"
+_LOCAL_FONTS = f"{MATHJAX_ASSET}/@mathjax"
 
 _CDN_SCRIPT_TAG = f'<script defer src="https://cdn.jsdelivr.net/npm/mathjax@{MATHJAX_VERSION}/tex-svg.js"></script>'
 
@@ -132,11 +134,14 @@ def prepare_html_for_print(html: str) -> str:
         return html
     if not body_contains_math(html):
         return html.replace(_CDN_SCRIPT_TAG, "")
-    if not _LOCAL_SCRIPT.exists():
+    try:
+        script = core_files().asset_path(_LOCAL_SCRIPT)
+        fonts = core_files().asset_path(_LOCAL_FONTS)
+    except CoreFileMissingError:
         return html
-    paths = json.dumps({"fonts": _LOCAL_FONTS.as_uri()})
+    paths = json.dumps({"fonts": fonts.as_uri()})
     local_tags = (
         f"<script>window.MathJax.loader = Object.assign(window.MathJax.loader || {{}}, {{paths: {paths}}});</script>\n"
-        f'<script defer src="{_LOCAL_SCRIPT.as_uri()}"></script>'
+        f'<script defer src="{script.as_uri()}"></script>'
     )
     return html.replace(_CDN_SCRIPT_TAG, local_tags)

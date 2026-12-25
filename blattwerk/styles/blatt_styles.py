@@ -12,8 +12,9 @@ hier re-exportiert.
 
 from __future__ import annotations
 
-from pathlib import Path
 import re
+
+from ..core.core_files import CoreFileMissingError, core_files
 
 from .css_length import css_length_to_cm
 from .page_geometry import build_gutter_css
@@ -46,9 +47,16 @@ from .blatt_styles_data import (
 )
 
 
-STYLESHEET_TEMPLATE_PATH = (
-    Path(__file__).resolve().parents[2] / "assets" / "worksheet.css"
-)
+STYLESHEET_TEMPLATE_ASSET = "assets/worksheet.css"
+"""CSS-Vorlage relativ zum Programmordner. Bewusst ohne den prozessweiten Asset-Cache
+gelesen: Sie darf sich in der laufenden Sitzung ändern (Vorschau-Stempel,
+`invalidate_stylesheet_template_cache`)."""
+
+
+def stylesheet_template_modified_ns() -> int | None:
+    """Änderungszeit der CSS-Vorlage in ns; ``None``, wenn sie fehlt (für den Vorschau-Stempel)."""
+    files = core_files()
+    return files.modified_ns(files.program_root() / STYLESHEET_TEMPLATE_ASSET)
 
 
 _cached_stylesheet_template = None
@@ -301,10 +309,12 @@ def _load_stylesheet_template_text():
     if _cached_stylesheet_template is not None:
         return _cached_stylesheet_template
 
-    if not STYLESHEET_TEMPLATE_PATH.exists():
-        raise RuntimeError(f"CSS-Vorlage fehlt: {STYLESHEET_TEMPLATE_PATH}")
+    try:
+        template_path = core_files().asset_path(STYLESHEET_TEMPLATE_ASSET)
+    except CoreFileMissingError as error:
+        raise RuntimeError(f"CSS-Vorlage fehlt: {error.path}") from error
 
-    _cached_stylesheet_template = STYLESHEET_TEMPLATE_PATH.read_text(encoding="utf-8")
+    _cached_stylesheet_template = core_files().read_text(template_path)
     return _cached_stylesheet_template
 
 

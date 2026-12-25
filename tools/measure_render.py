@@ -306,6 +306,9 @@ def _print_row(scenario: Scenario, runs) -> None:
 
 def main() -> None:
     """Liest die Argumente und führt die Messung aus."""
+    from blattwerk.storage.core_files_adapter import install_core_files
+
+    install_core_files()
     parser = argparse.ArgumentParser(description=__doc__.splitlines()[0])
     parser.add_argument("--runs", type=int, default=7, help="Läufe je Szenario und Variante")
     parser.add_argument("--doc-dir", type=Path, default=None, help="Ordner für die generierten Dokumente")

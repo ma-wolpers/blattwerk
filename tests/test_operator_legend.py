@@ -304,7 +304,7 @@ def test_load_operator_data_caches_by_path_not_by_fach_slug(tmp_path, monkeypatc
         encoding="utf-8",
     )
 
-    monkeypatch.setattr(operator_legend_module, "OPERATOR_DATA_DIR", data_dir_a)
+    monkeypatch.setattr(operator_legend_module, "operator_data_dir", lambda: data_dir_a)
     dataset_a = load_operator_data("Testfach")
     assert dataset_a is not None
     assert dataset_a.operatoren[0].key == "A"
@@ -313,7 +313,7 @@ def test_load_operator_data_caches_by_path_not_by_fach_slug(tmp_path, monkeypatc
     # string-keyed cache (keyed by fach_slug alone) would incorrectly
     # return dataset_a's cached entry here instead of loading data_dir_b's
     # actual file.
-    monkeypatch.setattr(operator_legend_module, "OPERATOR_DATA_DIR", data_dir_b)
+    monkeypatch.setattr(operator_legend_module, "operator_data_dir", lambda: data_dir_b)
     dataset_b = load_operator_data("Testfach")
     assert dataset_b is not None
     assert dataset_b.operatoren[0].key == "B"
@@ -328,7 +328,7 @@ def test_load_operator_data_reuses_cache_when_file_unchanged(tmp_path, monkeypat
         '{"operatoren": [{"key": "A", "vorschlag": ["A"], "formen": ["a"], "definition": "x"}]}',
         encoding="utf-8",
     )
-    monkeypatch.setattr(operator_legend_module, "OPERATOR_DATA_DIR", data_dir)
+    monkeypatch.setattr(operator_legend_module, "operator_data_dir", lambda: data_dir)
 
     calls = []
     original = operator_legend_module._load_operator_dataset_from_path
@@ -357,6 +357,6 @@ def test_new_fach_is_pluggable_via_data_layer_alone(tmp_path, monkeypatch):
         '"formen": ["erörtern"], "definition": "Eine Streitfrage abwägend beurteilen."}]}',
         encoding="utf-8",
     )
-    monkeypatch.setattr(operator_legend_module, "OPERATOR_DATA_DIR", data_dir)
+    monkeypatch.setattr(operator_legend_module, "operator_data_dir", lambda: data_dir)
 
     assert list_operator_suggestions("Geschichte", None) == ("Erörtern",)

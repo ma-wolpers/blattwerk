@@ -47,6 +47,7 @@ from __future__ import annotations
 from decimal import Decimal
 from pathlib import Path
 
+from .core_files import core_files
 from .blatt_kern_shared import parse_blocks
 from .blatt_validator import blocking_diagnostics, inspect_markdown_text
 from .document_semantics import type_for_path
@@ -68,7 +69,7 @@ def build_exam_manifest(path: str | Path) -> dict:
     path = Path(path)
     if type_for_path(path) != EXAM_TYPE:
         return _empty({}, [{"code": "MF001", "message": f"Keine Blattwerk-Klausur (.kbw): {path.name}", "line": None}])
-    return build_exam_manifest_from_text(path.read_text(encoding="utf-8"))
+    return build_exam_manifest_from_text(core_files().read_text(path))
 
 
 def build_exam_manifest_from_text(text: str) -> dict:

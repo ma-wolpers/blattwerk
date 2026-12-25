@@ -12,6 +12,7 @@ from __future__ import annotations
 from dataclasses import dataclass
 from pathlib import Path
 
+from .core_files import core_files
 from .blatt_validator import BuildDiagnostic, inspect_markdown_text
 from .frontmatter import parse_frontmatter
 from .document_semantics import marker_diagnostics, type_for_path
@@ -81,7 +82,7 @@ def inspect_document_path(input_path: str | Path, *, document_type: str | None =
     resolved_type = document_type or type_for_path(path_obj)
     if resolved_type is None:
         raise ValueError(f"Unbekannte Dateiendung ohne expliziten Dokumenttyp: {path_obj.name}")
-    text = path_obj.read_text(encoding="utf-8")
+    text = core_files().read_text(path_obj)
     return inspect_document_text(text, document_type=resolved_type)
 
 

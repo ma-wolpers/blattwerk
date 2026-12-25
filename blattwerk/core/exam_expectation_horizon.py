@@ -23,6 +23,7 @@ from __future__ import annotations
 from html import escape
 from pathlib import Path
 
+from .core_files import core_files
 from .blatt_kern_io_pdf import write_pdf_from_html
 from .markdown_factory import new_markdown, unwrap_single_paragraph
 from .export_staging import write_document_output
@@ -269,7 +270,7 @@ def build_expectation_horizon(
     target = validate_export_output_path(
         output_path, allowed_suffixes={".pdf", ".html"}, target_policy=target_policy
     )
-    text = Path(input_path).read_text(encoding="utf-8")
+    text = core_files().read_text(Path(input_path))
     inspected = inspect_markdown_text(text, document_type="exam")
     if has_blocking_diagnostics(inspected.diagnostics):
         raise ValueError(summarize_blocking_diagnostics(inspected.diagnostics))

@@ -10,8 +10,9 @@ import pytest
 from blattwerk.core import pdf_printers, print_service
 from blattwerk.core.blatt_kern_io_build import build_worksheet
 from blattwerk.core.blatt_kern_io_pdf import find_chromium_executable, write_pdf_from_html
+from blattwerk.core.core_files import core_files
 from blattwerk.core.mathjax_support import (
-    ASSET_DIR,
+    MATHJAX_ASSET,
     MATHJAX_VERSION,
     PROFILE_DOCUMENT,
     PROFILE_KURZENTWURF,
@@ -54,6 +55,10 @@ def test_head_alone_is_no_math():
     assert not body_contains_math(_page("Nur Text."))
 
 
+def _package() -> Path:
+    return core_files().asset_path(MATHJAX_ASSET)
+
+
 def test_print_without_math_drops_the_script():
     printed = prepare_html_for_print(_page("Nur Text."))
     assert "tex-svg.js" not in printed
@@ -62,12 +67,12 @@ def test_print_without_math_drops_the_script():
 def test_print_with_math_uses_the_local_package_with_local_fonts():
     printed = prepare_html_for_print(_page("$x$"))
     assert CDN_URL not in printed
-    assert (ASSET_DIR / "mathjax" / "tex-svg.js").as_uri() in printed
-    assert (ASSET_DIR / "@mathjax").as_uri() in printed
+    assert (_package() / "mathjax" / "tex-svg.js").as_uri() in printed
+    assert (_package() / "@mathjax").as_uri() in printed
 
 
-def test_print_falls_back_to_the_cdn_without_local_package(monkeypatch, tmp_path):
-    monkeypatch.setattr("blattwerk.core.mathjax_support._LOCAL_SCRIPT", tmp_path / "fehlt.js")
+def test_print_falls_back_to_the_cdn_without_local_package(monkeypatch):
+    monkeypatch.setattr("blattwerk.core.mathjax_support._LOCAL_SCRIPT", f"{MATHJAX_ASSET}/fehlt.js")
     assert CDN_URL in prepare_html_for_print(_page("$x$"))
 
 
@@ -85,10 +90,10 @@ def test_html_export_keeps_the_portable_cdn_link(tmp_path):
 
 
 def test_vendored_package_matches_the_pinned_version():
-    assert (ASSET_DIR / "VERSION.txt").read_text(encoding="utf-8").strip() == MATHJAX_VERSION
-    assert (ASSET_DIR / "mathjax" / "LICENSE").exists()
-    assert (ASSET_DIR / "@mathjax" / "mathjax-newcm-font" / "LICENSE").exists()
-    assert (ASSET_DIR / "@mathjax" / "mathjax-newcm-font" / "svg" / "dynamic" / "double-struck.js").exists()
+    assert (_package() / "VERSION.txt").read_text(encoding="utf-8").strip() == MATHJAX_VERSION
+    assert (_package() / "mathjax" / "LICENSE").exists()
+    assert (_package() / "@mathjax" / "mathjax-newcm-font" / "LICENSE").exists()
+    assert (_package() / "@mathjax" / "mathjax-newcm-font" / "svg" / "dynamic" / "double-struck.js").exists()
 
 
 FORMULAS = [

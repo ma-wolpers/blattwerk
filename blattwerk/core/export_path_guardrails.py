@@ -21,7 +21,7 @@ from dataclasses import dataclass
 from pathlib import Path
 from typing import Iterator, Protocol
 
-PROJECT_ROOT = Path(__file__).resolve().parents[2]
+from .core_files import core_files
 
 LOCK_POLICY_ERROR = "error"
 LOCK_POLICY_ALTERNATE = "alternate_name"
@@ -109,17 +109,18 @@ _BLOCKED_TOP_LEVEL_DIRS = {
 
 def _is_inside(path: Path, base: Path) -> bool:
     try:
-        path.resolve().relative_to(base.resolve())
+        core_files().real_path(path).relative_to(core_files().real_path(base))
         return True
     except ValueError:
         return False
 
 
 def _blocked_root_folder_name(path: Path) -> str | None:
-    if not _is_inside(path, PROJECT_ROOT):
+    program_root = core_files().program_root()
+    if not _is_inside(path, program_root):
         return None
 
-    relative = path.resolve().relative_to(PROJECT_ROOT.resolve())
+    relative = core_files().real_path(path).relative_to(core_files().real_path(program_root))
     if not relative.parts:
         return None
 
@@ -154,12 +155,12 @@ def validate_export_output_path(
     if not raw_text:
         raise ValueError("Export-Zielpfad ist leer.")
 
-    target = Path(raw_text).expanduser().resolve()
+    target = core_files().real_path(Path(raw_text).expanduser())
 
     if target == Path(target.anchor):
         raise ValueError("Export-Ziel darf nicht direkt auf ein Laufwerks-Root zeigen.")
 
-    if target.exists() and target.is_dir():
+    if core_files().is_dir(target):
         raise ValueError("Export-Ziel muss eine Datei sein, kein Ordner.")
 
     suffix = target.suffix.lower()

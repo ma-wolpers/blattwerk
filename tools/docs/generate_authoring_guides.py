@@ -96,6 +96,9 @@ def generate_all() -> dict[Path, str]:
 
 
 def main(argv: list[str] | None = None) -> int:
+    from blattwerk.storage.core_files_adapter import install_core_files
+
+    install_core_files()
     args = argv if argv is not None else sys.argv[1:]
     check_only = "--check" in args
 

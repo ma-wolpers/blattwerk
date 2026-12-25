@@ -46,15 +46,26 @@ from html import escape
 from pathlib import Path
 
 from .blatt_validator_types import BuildDiagnostic
-from .export_path_guardrails import PROJECT_ROOT
+from .core_files import CoreFileError, core_files
 from .inline_markup import parse_inline_markup
 
-OPERATOR_DATA_DIR = PROJECT_ROOT / "data" / "operatoren"
+OPERATOR_DATA_ASSET = "data/operatoren"
+"""Ordner der Operatordaten relativ zum Programmordner."""
+
+
+def operator_data_dir() -> Path:
+    """Ordner der Operatordaten (`data/operatoren/<fach>.json`) im Programmordner.
+
+    Eine Funktion statt einer Konstante: Der Programmordner kommt aus dem Port
+    `core_files`, den erst der Startpunkt setzt. Tests ersetzen genau diese Funktion,
+    dann sehen Laden und Vorschau-Stempel denselben Ordner.
+    """
+    return core_files().program_root() / OPERATOR_DATA_ASSET
 
 _dataset_cache: dict[Path, tuple[int, "OperatorDataset | None"]] = {}
 """`{resolved_path: (mtime_ns, dataset)}` -- see `load_operator_data`. Keyed
 by the resolved file path (not the `Fach` name/slug) so a test that
-monkeypatches `OPERATOR_DATA_DIR` to a different temp directory can never
+monkeypatches `operator_data_dir` to a different temp directory can never
 collide with a cache entry from an earlier, differently-located file of
 the same slug."""
 
@@ -134,10 +145,12 @@ def load_operator_data(fach: str) -> OperatorDataset | None:
     fach_slug = _slugify_fach(fach)
     if not fach_slug:
         return None
-    path = (OPERATOR_DATA_DIR / f"{fach_slug}.json").resolve()
+    path = core_files().real_path(operator_data_dir() / f"{fach_slug}.json")
     try:
-        mtime_ns = path.stat().st_mtime_ns
-    except OSError:
+        mtime_ns = core_files().modified_ns(path)
+    except CoreFileError:
+        return None
+    if mtime_ns is None:
         return None
 
     cached = _dataset_cache.get(path)
@@ -152,7 +165,7 @@ def load_operator_data(fach: str) -> OperatorDataset | None:
 def _load_operator_dataset_from_path(path: Path) -> OperatorDataset | None:
     """Reads and parses one `data/operatoren/<fach>.json` file. No caching here --
     that's `load_operator_data`'s job; this is the actual I/O+parse."""
-    raw = json.loads(path.read_text(encoding="utf-8"))
+    raw = json.loads(core_files().read_text(path))
     stufengruppen = {
         str(name): tuple(str(value) for value in values)
         for name, values in (raw.get("stufengruppen") or {}).items()

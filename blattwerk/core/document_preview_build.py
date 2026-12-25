@@ -8,10 +8,11 @@ from typing import Mapping
 
 from PIL import Image
 
-from ..styles.blatt_styles import STYLESHEET_TEMPLATE_PATH
+from ..styles.blatt_styles import stylesheet_template_modified_ns
+from . import operator_legend
 from .blatt_kern_shared import get_current_school_year_label
 from .kurzentwurf_runtime.build import build_preview_images as build_kurzentwerfer_preview_images
-from .operator_legend import OPERATOR_DATA_DIR
+from .core_files import core_files
 from .pdf_raster import rasterize_pdf, temp_pdf_path
 
 from .blatt_validator import BuildDiagnostic
@@ -43,12 +44,13 @@ def preview_environment_stamp() -> tuple:
     Returns:
         Hashbares Tupel, das sich ändert, sobald sich eine dieser Quellen ändert.
     """
-    operator_files = sorted(OPERATOR_DATA_DIR.glob("*.json")) if OPERATOR_DATA_DIR.exists() else []
+    files = core_files()
+    operator_files = files.find_files(operator_legend.operator_data_dir(), "*.json")
     return (
         get_current_school_year_label(),
         datetime.now().year,
-        STYLESHEET_TEMPLATE_PATH.stat().st_mtime_ns if STYLESHEET_TEMPLATE_PATH.exists() else None,
-        tuple((path.name, path.stat().st_mtime_ns) for path in operator_files),
+        stylesheet_template_modified_ns(),
+        tuple((path.name, files.modified_ns(path)) for path in operator_files),
     )
 
 
@@ -214,7 +216,7 @@ def _build_kurzentwurf_preview_images(
     *,
     kurzentwurf_options: Mapping[str, object] | None = None,
 ) -> tuple[list[Image.Image], list[BuildDiagnostic]]:
-    source = input_path.read_text(encoding="utf-8")
+    source = core_files().read_text(input_path)
     runtime_options = resolve_kurzentwurf_runtime_options(kurzentwurf_options)
     pages, inspection = build_kurzentwerfer_preview_images(source, **runtime_options)
 

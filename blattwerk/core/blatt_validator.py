@@ -22,6 +22,7 @@ from __future__ import annotations
 from dataclasses import replace
 from pathlib import Path
 
+from .core_files import core_files
 from .blatt_kern_shared import parse_blocks
 from .frontmatter import parse_frontmatter
 from .blatt_validator_constants import (
@@ -303,5 +304,5 @@ def inspect_markdown_text(markdown_text, cache=None, document_type="worksheet"):
 def inspect_markdown_document(md_path, cache=None):
     """Read markdown file and return parsed document plus diagnostics."""
     md_file = Path(md_path)
-    text = md_file.read_text(encoding="utf-8")
+    text = core_files().read_text(md_file)
     return inspect_markdown_text(text, cache=cache)

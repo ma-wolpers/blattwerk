@@ -78,6 +78,9 @@ def migrate(root: Path, *, write: bool) -> list[tuple[Path, int]]:
 
 def main(argv: list[str] | None = None) -> int:
     """Kommandozeile: Pfad angeben, `--write` schreibt."""
+    from blattwerk.storage.core_files_adapter import install_core_files
+
+    install_core_files()
     parser = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
     parser.add_argument("path", type=Path, help="Datei oder Ordner mit Blattwerk-Dokumenten")
     parser.add_argument("--write", action="store_true", help="Änderungen schreiben (sonst nur Probelauf)")
