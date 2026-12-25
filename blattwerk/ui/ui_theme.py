@@ -1,40 +1,35 @@
 """Blattwerk-specific theme configuration.
 
-Delegates to bw_gui.theming for the canonical theme registry, color math, and
-the shared ttk baseline.  Only Blattwerk-specific widget overrides live here.
+Delegates to bw_gui.theming for the canonical theme registry, color math, the
+shared ttk baseline and the window theme (background + title bar). Only Blattwerk's
+canvas helpers live here.
 
-``THEME_ORDER`` and ``get_theme`` / ``normalize_theme_key`` are re-exported so
-existing callers across the codebase do not need import changes.
+``THEME_ORDER``, ``apply_window_theme``, ``get_theme`` and ``normalize_theme_key`` are
+bw-gui's, re-exported so the callers keep one theme module. ``get_theme`` comes from
+bw-gui's private path, which bw-gui allows for exactly this layer (``bw_gui.theming``
+module docstring).
 """
 
 from __future__ import annotations
 
-
 from bw_gui.runtime import ui
-from bw_gui.runtime.platform import apply_window_chrome_theme
-from bw_gui.theming import THEME_ORDER, configure_ttk_theme as _configure_base, normalize_theme_key as _normalize
-from bw_gui.theming._theme_manager import get_theme as _get_theme, is_dark_color
+from bw_gui.theming import THEME_ORDER, apply_window_theme, normalize_theme_key
+from bw_gui.theming import configure_ttk_theme as _configure_base
+from bw_gui.theming._theme_manager import get_theme, is_dark_color
+
+__all__ = [
+    "DEFAULT_THEME",
+    "THEME_ORDER",
+    "apply_window_theme",
+    "configure_ttk_theme",
+    "get_theme",
+    "is_dark_theme",
+    "normalize_theme_key",
+    "style_canvas",
+    "style_preview_placeholder",
+]
 
 DEFAULT_THEME = "slate_indigo"
-
-
-def normalize_theme_key(theme_key: str | None = None) -> str:
-    """Return *theme_key* if known, otherwise bw_gui's DEFAULT_THEME.
-
-    Re-exported so callers in blatt_ui_persistence can continue to import
-    from this module without change.
-    """
-    return _normalize(theme_key)
-
-
-def get_theme(theme_key: str | None = None) -> dict[str, str]:
-    """Return the fully-resolved theme dict for *theme_key*.
-
-    Wraps ``bw_gui.theming.get_theme()``, which fills semantic defaults and
-    applies intensity scaling.  Re-exported so existing callers do not need to
-    update their imports.
-    """
-    return _get_theme(theme_key)
 
 
 def is_dark_theme(theme_key: str | None = None) -> bool:
@@ -44,18 +39,6 @@ def is_dark_theme(theme_key: str | None = None) -> bool:
     highlighting preset.
     """
     return is_dark_color(get_theme(theme_key)["bg_main"])
-
-
-def apply_window_theme(window: ui.Misc, theme_key: str | None = None) -> None:
-    """Set *window*'s background to ``bg_main`` and apply the Windows title bar chrome.
-
-    Call this once per theme switch on every top-level window (main window,
-    export dialog, help preview).  The chrome call is a no-op on non-Windows
-    platforms.
-    """
-    theme = get_theme(theme_key)
-    window.configure(bg=theme["bg_main"])
-    apply_window_chrome_theme(window, prefer_dark=is_dark_theme(theme_key))
 
 
 def configure_ttk_theme(root: ui.Misc, theme_key: str | None = None) -> None:
