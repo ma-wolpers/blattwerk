@@ -5,6 +5,7 @@ from __future__ import annotations
 
 from pathlib import Path
 
+from bw_gui.files import query as file_query
 from bw_gui.runtime import widgets
 from .dialog_services import messagebox
 from ..storage.history_paths_adapter import resolve_recent_path
@@ -112,7 +113,7 @@ class BlattwerkAppPersistenceTabsMixin:
             stale_entries = []
             for path_text in list(getattr(self, "recent_files", [])):
                 file_path = resolve_recent_path(path_text)
-                if not file_path.exists():
+                if not file_query.exists(file_path):
                     stale_entries.append(path_text)
                     continue
 
@@ -169,7 +170,7 @@ class BlattwerkAppPersistenceTabsMixin:
             """Öffnet eine Datei aus der Verlaufsliste oder entfernt ungültige Einträge."""
 
             file_path = resolve_recent_path(path_text)
-            if not file_path.exists():
+            if not file_query.exists(file_path):
                 messagebox.showerror(
                     "Datei fehlt",
                     f"Die Datei existiert nicht mehr und wird aus der Liste entfernt:\n{file_path}",

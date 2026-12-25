@@ -6,6 +6,7 @@ import argparse
 import json
 from pathlib import Path
 
+from bw_gui.files import query as file_query
 from bw_gui.files import read_text
 
 from blattwerk.core.blatt_validator import has_blocking_diagnostics
@@ -98,7 +99,7 @@ def main() -> int:
     args = parser.parse_args()
 
     file_path = Path(args.file)
-    if not file_path.exists():
+    if not file_query.exists(file_path):
         print(
             json.dumps(
                 {

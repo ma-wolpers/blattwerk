@@ -4,6 +4,8 @@ from __future__ import annotations
 
 from pathlib import Path
 
+from bw_gui.files import query as file_query
+
 from .local_config_store import DEFAULT_MAX_RECENT_FILES
 
 MAX_RECENT_FILES = DEFAULT_MAX_RECENT_FILES
@@ -19,7 +21,7 @@ def normalize_recent_path(path: Path):
     """Normalize recent-file path to absolute POSIX string."""
 
     try:
-        resolved = path.expanduser().resolve()
+        resolved = file_query.real_path(path.expanduser())
     except Exception:
         resolved = Path(path)
 
@@ -35,7 +37,7 @@ def resolve_recent_path(path_text: str):
 
     candidate = Path(cleaned)
     try:
-        return candidate.expanduser().resolve()
+        return file_query.real_path(candidate.expanduser())
     except Exception:
         return candidate
 

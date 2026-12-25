@@ -16,6 +16,7 @@ from __future__ import annotations
 
 from pathlib import Path
 
+from bw_gui.files import query as file_query
 from bw_gui.files import read_bytes, read_text
 from bw_gui.runtime import widgets
 
@@ -109,7 +110,7 @@ class BlattwerkMigrationBarMixin:
         if path is not None and last_run is not None and path == last_run[1]:
             self._show_migration_bar("Datei wurde auf die neue Endung umgestellt.", "Rückgängig", self._undo_last_migration)
             return
-        if path is None or not is_migration_source(path.name) or not path.exists():
+        if path is None or not is_migration_source(path.name) or not file_query.exists(path):
             self._hide_migration_bar()
             return
         try:

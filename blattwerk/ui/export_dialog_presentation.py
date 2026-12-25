@@ -3,6 +3,7 @@
 Split out of export_dialog.py (file-size rule); bodies unchanged."""
 
 from pathlib import Path
+from bw_gui.files import query as file_query
 from bw_gui.contracts.key_spec import KeySpec
 from bw_gui.runtime import ui, widgets
 from bw_gui.widgets import Checkbox
@@ -256,7 +257,7 @@ class PresentationExportDialog(_BaseExportDialog):
             "initialfile": Path(self.output_var.get().strip() or f"export{ext}").name,
             "filetypes": [(fmt_label, f"*{ext}"), ("Alle Dateien", "*.*")],
         }
-        if self.initial_output_dir and Path(self.initial_output_dir).is_dir():
+        if file_query.is_dir(self.initial_output_dir or ""):
             dialog_kwargs["initialdir"] = self.initial_output_dir
 
         selected = filedialog.asksaveasfilename(**dialog_kwargs)

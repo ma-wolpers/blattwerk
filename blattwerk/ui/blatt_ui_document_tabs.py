@@ -8,6 +8,7 @@ from bw_gui.runtime import ui
 
 from pathlib import Path
 
+from .document_path_key import document_path_key
 from .design_defaults import DESIGN_VARS_SOURCE_ATTR, design_vars_document_type, initial_tab_design
 from .ui_constants import EDITOR_DOCUMENT_LOADED
 from ..core.help_cards_appendix import coerce_help_appendix
@@ -85,7 +86,7 @@ class BlattwerkDocumentTabsMixin:
     def _normalize_document_path(input_path: Path) -> str:
         """Builds a stable dictionary key for a document path."""
 
-        return str(Path(input_path).expanduser().resolve())
+        return document_path_key(input_path)
 
     def _build_document_tab_state(self, input_path: Path) -> dict[str, object]:
         """Creates initial per-tab state for a document."""

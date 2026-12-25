@@ -13,6 +13,8 @@ with code ``MF000`` and the exception text).
 
 from __future__ import annotations
 
+from bw_gui.files import query as file_query
+
 import argparse
 import json
 import sys
@@ -35,7 +37,7 @@ def main(argv: list[str] | None = None) -> int:
     if hasattr(sys.stdout, "reconfigure"):
         sys.stdout.reconfigure(encoding="utf-8")
     path = Path(args.file)
-    if not path.is_file():
+    if not file_query.is_file(path):
         payload, code = _failure("MF002", f"Datei nicht gefunden: {path}"), 1
     else:
         try:

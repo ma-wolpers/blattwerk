@@ -96,15 +96,20 @@ class BlattwerkAppEditorSourceMixin:
         """Computes (path, mtime_ns) for a document's on-disk source snapshot.
 
         Pure computation, no object mutation -- raises if the file cannot be
-        stat()ed (e.g. deleted between a successful read and this call).
+        examined (``FileMissingError`` if it was deleted between a successful
+        read and this call, ``FileServiceError`` if it cannot be examined).
         Shared by _load_editor_content()'s Phase A (where a failure here
         means the whole load failed, see below) and
         _update_editor_source_snapshot() (used after saving, where a failure
         is tolerated and simply skipped), so load and save never diverge on
-        how a snapshot is computed.
+        how a snapshot is computed. The external-change poll uses it too, so
+        "changed on disk" compares like with like.
         """
 
-        return input_path, int(input_path.stat().st_mtime_ns)
+        entry = file_query.file_entry(input_path)
+        if entry is None:
+            raise FileMissingError("Datei im Tab existiert nicht mehr.", path=input_path)
+        return input_path, entry.mtime_ns
 
     def _reset_editor_undo_history(self):
         """Ein neu geladener Inhalt ist die neue Undo-Grundlinie.
@@ -326,7 +331,7 @@ class BlattwerkAppEditorSourceMixin:
             return
 
         try:
-            current_mtime_ns = int(input_path.stat().st_mtime_ns)
+            current_mtime_ns = self._get_editor_source_snapshot(input_path)[1]
         except Exception:
             return
 

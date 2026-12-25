@@ -43,6 +43,8 @@ import time
 from dataclasses import dataclass
 from pathlib import Path
 
+from bw_gui.files import query as file_query
+
 SINGLE_INSTANCE_HOST = "127.0.0.1"
 SINGLE_INSTANCE_PORT = 47653
 """Arbitrary, unregistered high port. Changing it needs no migration: instances of
@@ -79,7 +81,7 @@ def startup_file_from_argv(argv: list[str]) -> str | None:
     """
     for argument in argv:
         if argument and not argument.startswith("-"):
-            return str(Path(argument).expanduser().resolve())
+            return str(file_query.real_path(Path(argument).expanduser()))
     return None
 
 

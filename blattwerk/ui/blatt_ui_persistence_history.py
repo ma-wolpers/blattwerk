@@ -4,6 +4,8 @@ Fenstergeometrie.
 
 from __future__ import annotations
 
+from bw_gui.files import query as file_query
+
 from pathlib import Path
 from ..storage.local_config_store import (
     add_recent_file,
@@ -92,7 +94,7 @@ class BlattwerkAppPersistenceHistoryMixin:
                 return None
 
             candidate = Path(saved).expanduser()
-            if candidate.is_dir():
+            if file_query.is_dir(candidate):
                 return str(candidate)
             return None
 
@@ -110,8 +112,8 @@ class BlattwerkAppPersistenceHistoryMixin:
             except Exception:
                 return
 
-            directory = candidate if candidate.is_dir() else candidate.parent
-            if not directory.is_dir():
+            directory = candidate if file_query.is_dir(candidate) else candidate.parent
+            if not file_query.is_dir(directory):
                 return
 
             dialog_dirs = self.ui_settings.get("dialog_initial_dirs")

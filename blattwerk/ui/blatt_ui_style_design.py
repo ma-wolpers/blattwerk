@@ -23,6 +23,7 @@ from ..styles.worksheet_design import (
 )
 from .ui_theme import get_theme
 
+from bw_gui.files import query as file_query
 from bw_gui.contracts.screen_geometry import Rect, Side
 from bw_gui.runtime.screen_placement import new_overlay_window, place_overlay_now
 from bw_gui.runtime import ui, widgets
@@ -227,7 +228,7 @@ class BlattwerkAppStyleDesignMixin:
                 return None
 
             path = Path(input_text)
-            return path if path.exists() else None
+            return path if file_query.exists(path) else None
 
     def _warn_if_bw_mode_has_color_mentions(self, previous_profile: str | None = None):
             """Warn if bw mode has color mentions."""

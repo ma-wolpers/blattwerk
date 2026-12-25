@@ -15,6 +15,9 @@ from collections import OrderedDict
 from dataclasses import dataclass
 from pathlib import Path
 
+from bw_gui.files import FileServiceError
+from bw_gui.files import query as file_query
+
 from ..core.render_job import RenderObserver
 
 DEFAULT_BUDGET_BYTES = 400 * 1024 * 1024
@@ -23,12 +26,18 @@ _BYTES_PER_PIXEL = 4
 
 
 def _file_state(path: Path) -> tuple[int, int] | None:
-    """Änderungszeit und Größe einer Datei; None, wenn sie fehlt."""
+    """Änderungszeit und Größe einer Datei; None, wenn sie fehlt.
+
+    Eine Datei, die sich nicht prüfen lässt, zählt wie eine fehlende: Der Eintrag gilt
+    dann nur so lange, wie sie unprüfbar bleibt, und wird beim Wiederauftauchen neu gebaut.
+    """
     try:
-        stats = path.stat()
-    except OSError:
+        entry = file_query.file_entry(path)
+    except FileServiceError:
         return None
-    return stats.st_mtime_ns, stats.st_size
+    if entry is None:
+        return None
+    return entry.mtime_ns, entry.size
 
 
 class FileDependencyCollector(RenderObserver):

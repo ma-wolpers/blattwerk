@@ -229,7 +229,7 @@ class BlattwerkAppPreviewFilesMixin:
                 return None
 
             path = Path(input_text)
-            if not path.exists():
+            if not file_query.exists(path):
                 messagebox.showerror("Datei nicht gefunden", f"Die Datei existiert nicht:\n{path}")
                 return None
 

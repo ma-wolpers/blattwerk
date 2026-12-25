@@ -2,6 +2,8 @@
 
 from __future__ import annotations
 
+from bw_gui.files import query as file_query
+
 import queue
 from pathlib import Path
 
@@ -83,7 +85,7 @@ class BlattwerkAppExternalOpenMixin:
         if not path_text:
             return
         path = Path(path_text)
-        if not path.is_file():
+        if not file_query.is_file(path):
             messagebox.showerror("Datei nicht gefunden", f"Die Datei existiert nicht:\n{path}")
             return
         self._open_input_path(path, add_recent=True, show_duplicate_message=False)

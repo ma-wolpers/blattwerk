@@ -12,6 +12,7 @@ from __future__ import annotations
 
 from pathlib import Path
 from .dialog_services import messagebox
+from .document_path_key import document_path_key
 
 from ..core.document_semantics import type_for_path, type_for_tab
 from ..core.document_type_registry import DOCUMENT_TYPE_MARKDOWN, DocumentTypeSpec, solutions_renderable, spec_for_type
@@ -31,7 +32,7 @@ class BlattwerkDocumentTypeMixin:
 
     @staticmethod
     def _document_type_path_key(input_path) -> str:
-        return str(Path(input_path).expanduser().resolve())
+        return document_path_key(input_path)
 
     def _read_document_type(self, input_path) -> str | None:
         """Typ eines Dokuments: Endung, sonst die temporäre Markdown-Interpretation.
