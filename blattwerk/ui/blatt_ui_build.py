@@ -71,7 +71,7 @@ class BlattwerkAppBuildMixin(BlattwerkPreviewBuildMixin, BlattwerkPreviewHelpApp
 
         file_row_actions = widgets.Frame(file_row)
         file_row_actions.pack(side="right")
-        widgets.Button(file_row_actions, text="Beenden", command=self.root.destroy, style="UtilityAction.TButton").pack(side="right")
+        widgets.Button(file_row_actions, text="Beenden", command=self.close, style="UtilityAction.TButton").pack(side="right")
         self.export_btn = widgets.Button(
             file_row_actions,
             text="Exportieren…",

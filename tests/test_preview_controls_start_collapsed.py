@@ -25,6 +25,8 @@ class _Var:
 class _Host(BlattwerkAppPersistenceSettingsMixin):
     """Just enough state for `_load_ui_settings`/`_save_ui_settings`."""
 
+    is_embedded = False  # standalone, like a real window outside a ModuleHost
+
     def __init__(self):
         self.preview_controls_collapsed_var = _Var(False)
         self.theme_var = _Var("light")

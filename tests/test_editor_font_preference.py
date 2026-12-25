@@ -15,7 +15,7 @@ import pytest
 from blattwerk.storage.user_preferences_adapter import normalize_user_preferences
 from blattwerk.ui.blatt_ui_persistence_settings import BlattwerkAppPersistenceSettingsMixin
 from blattwerk.ui.settings_dialog import _BlattwerkTabbedSettingsDialog, _build_dialog_spec
-from bw_gui.dialogs import TEXT_FONT_FAMILY_KEY, TEXT_FONT_SIZE_KEY, text_font_settings_fields
+from bw_gui.dialogs import TEXT_FONT_FAMILY_KEY, TEXT_FONT_SIZE_KEY, apply_text_font_settings, text_font_settings_fields
 from bw_gui.runtime import ui
 from bw_gui.testing.tk_root import create_tk_root
 from bw_gui.theming import (
@@ -80,7 +80,9 @@ def test_preference_changes_an_existing_editor_live(tk_root):
     """An editor-like Text built before the change shows the new font at once."""
 
     class _Host(BlattwerkAppPersistenceSettingsMixin):
-        pass
+        def apply_text_font_settings(self, raw):
+            """As a standalone ``BwBaseWindow``: bw-gui's function on its root."""
+            return apply_text_font_settings(self.root, raw)
 
     host = _Host()
     host.root = tk_root

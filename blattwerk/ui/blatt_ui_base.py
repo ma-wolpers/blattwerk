@@ -67,8 +67,9 @@ class BlattwerkAppBase(
 
     def build_content(self, frame) -> None:
         self.root = self  # backward-compat alias for all self.root.* calls
-        from .window_identity import apply_window_icon
-        apply_window_icon(self)
+        if not self.is_embedded:  # the icon belongs to the host window (bw-gui MODULE_HOST_CONTRACT.md)
+            from .window_identity import apply_window_icon
+            apply_window_icon(self)
 
         try:
             self._default_tk_scaling = float(self.tk.call("tk", "scaling"))

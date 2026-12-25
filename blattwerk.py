@@ -2,7 +2,6 @@
 
 from __future__ import annotations
 
-import atexit
 import sys
 
 
@@ -56,43 +55,57 @@ def main() -> int:
             return 0
         server = None
 
-    from blattwerk.bootstrap.process_locks import default_lock_dir, register_app_instance
-    from blattwerk.storage.state_location import LegacyStateConflict
+    from blattwerk.bootstrap.process_locks import AppStartBlocked, claim_app_instance
 
-    # Erster Zugriff auf den Datenordner: uebernimmt einmalig den alten Ordner im Paket.
-    # Ein Konflikt blockiert den Start mit Meldung, statt still eine Seite zu waehlen.
+    # Vor dem schweren GUI-Import: Datenordner uebernehmen (ein Konflikt blockiert mit
+    # Meldung, statt still eine Seite zu waehlen) und gegenseitiger Ausschluss mit der
+    # Dateiendungs-Migration. ``gui_module.build_window`` bekommt dieselbe Sperre zurueck.
     try:
-        lock_dir = default_lock_dir()
-    except LegacyStateConflict as conflict:
+        claim_app_instance()
+    except AppStartBlocked as blocked:
         if server is not None:
             server.stop()
-        _show_start_error(str(conflict))
-        return 1
-
-    # Gegenseitiger Ausschluss mit der Dateiendungs-Migration: erst anmelden, dann pruefen.
-    # Die Sperre lebt bis zum Prozessende (das OS gibt sie auch nach einem Absturz frei).
-    if register_app_instance(lock_dir) is None:
-        if server is not None:
-            server.stop()
-        _show_start_error(
-            "Gerade laeuft eine Migration der Blattwerk-Dateien auf die neuen Dateiendungen.\n\n"
-            "Bitte starte Blattwerk erneut, wenn sie abgeschlossen ist."
-        )
+        _show_start_error(str(blocked))
         return 1
 
     try:
-        from blattwerk.ui.blatt_ui import run_gui
+        from blattwerk.gui_module import build_window
+        from blattwerk.ui.window_identity import configure_windows_process_identity
     except ModuleNotFoundError as exc:
         if server is not None:
             server.stop()
         return _report_missing_package(exc)
 
-    from blattwerk.core.block_computation_cache import cleanup_session_caches
-
-    atexit.register(cleanup_session_caches)
-
-    run_gui(startup_file=startup_file, instance_server=server)
+    _run_window(build_window, configure_windows_process_identity, startup_file, server)
     return 0
+
+
+def _run_window(build_window, configure_identity, startup_file: str | None, server) -> None:
+    """Allein gestartet: Prozess-Identitaet, Fenster, Dateiuebergabe, Ereignisschleife.
+
+    Prozessweites (bw-gui ``MODULE_HOST_CONTRACT.md``, Invariante 4) steht hier und nicht
+    in ``gui_module``: die Windows-Prozessidentitaet vor dem ersten Fenster, der Port fuer
+    "Oeffnen mit" und nach der Schleife das fruehe Beenden des Druckbrowsers (sonst erst
+    bei ``atexit``).
+
+    Args:
+        build_window: ``blattwerk.gui_module.build_window``.
+        configure_identity: ``configure_windows_process_identity``.
+        startup_file: Beim Start zu oeffnende Datei (Kommandozeile) oder ``None``.
+        server: Gestarteter ``InstanceServer`` oder ``None`` (Port nicht belegt).
+    """
+    from blattwerk.core.print_service import set_fallback_listener, shutdown_default_print_service
+
+    configure_identity()
+    try:
+        app = build_window(startup_file=startup_file)
+        app.start_external_open_listener(server)
+        app.run()
+    finally:
+        set_fallback_listener(None)
+        shutdown_default_print_service()
+        if server is not None:
+            server.stop()
 
 
 if __name__ == "__main__":

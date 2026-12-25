@@ -28,12 +28,14 @@ from bw_gui.files import FileServiceError, delete_file
 from bw_gui.files import query as file_query
 from bw_gui.files.locks import ProcessLock, held_elsewhere, try_acquire
 
-from blattwerk.storage.state_location import state_dir
+from blattwerk.storage.state_location import LegacyStateConflict, state_dir
 
 __all__ = [
     "MIGRATION_LOCK_NAME",
+    "AppStartBlocked",
     "ProcessLock",
     "acquire_migration_lock",
+    "claim_app_instance",
     "current_app_lock",
     "default_lock_dir",
     "register_app_instance",
@@ -42,6 +44,41 @@ __all__ = [
 MIGRATION_LOCK_NAME = "migration.lock"
 
 _current_app_lock: ProcessLock | None = None
+
+MIGRATION_RUNNING_MESSAGE = (
+    "Gerade läuft eine Migration der Blattwerk-Dateien auf die neuen Dateiendungen.\n\n"
+    "Bitte starte Blattwerk erneut, wenn sie abgeschlossen ist."
+)
+
+
+class AppStartBlocked(RuntimeError):
+    """Blattwerk darf gerade nicht starten; die Meldung ist deutsch und für den Nutzer."""
+
+
+def claim_app_instance() -> ProcessLock:
+    """App-Start, allein oder als Schulpilot-Modul: Datenordner übernehmen, eigene Sperre halten.
+
+    Die eine Stelle für beide Wege (``blattwerk.py`` und ``gui_module.build_window``).
+    Je Prozess einmal: Hält der Prozess schon eine App-Sperre (``blattwerk.py`` meldet
+    sich vor dem schweren GUI-Import an, das Fenster danach noch einmal), kommt sie
+    unverändert zurück. Die Sperre lebt bis zum Prozessende (das OS gibt sie auch nach
+    einem Absturz frei).
+
+    Raises:
+        AppStartBlocked: Der alte Zustandsordner ließ sich nicht übernehmen
+            (``LegacyStateConflict``), oder gerade läuft eine Migration.
+        FileServiceError: Die Sperrdatei lässt sich nicht anlegen oder öffnen.
+    """
+    if _current_app_lock is not None:
+        return _current_app_lock
+    try:
+        lock_dir = default_lock_dir()
+    except LegacyStateConflict as conflict:
+        raise AppStartBlocked(str(conflict)) from conflict
+    lock = register_app_instance(lock_dir)
+    if lock is None:
+        raise AppStartBlocked(MIGRATION_RUNNING_MESSAGE)
+    return lock
 
 
 def current_app_lock() -> ProcessLock | None:

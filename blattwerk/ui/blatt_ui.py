@@ -25,12 +25,6 @@ from .blatt_ui_persistence import BlattwerkAppPersistenceMixin
 from .blatt_ui_preview import BlattwerkAppPreviewMixin
 from .blatt_ui_style import BlattwerkAppStyleMixin
 from .blatt_ui_tab_strip import BlattwerkAppTabStripMixin
-from blattwerk.bootstrap.single_instance import InstanceServer
-from blattwerk.bootstrap.wiring import AppDependencies, build_gui_dependencies
-from blattwerk.core.blatt_kern_io_pdf import prewarm_pdf_printing
-from blattwerk.core.print_service import set_fallback_listener, shutdown_default_print_service
-from .dialog_services import messagebox
-from .window_identity import configure_windows_process_identity
 
 
 class BlattwerkApp(
@@ -59,37 +53,3 @@ class BlattwerkApp(
     BlattwerkAppBase,
 ):
     """Vorschau-zentrierte GUI für Blattwerk."""
-
-
-def run_gui(
-    dependencies: AppDependencies | None = None,
-    startup_file: str | None = None,
-    instance_server: InstanceServer | None = None,
-):
-    """Startet die Tkinter-Anwendung.
-
-    Args:
-        dependencies: Composition-Root-Payload; Standard aus ``build_gui_dependencies()``.
-        startup_file: Absoluter Pfad einer beim Start zu öffnenden Datei (Kommandozeile).
-        instance_server: Bereits gestarteter Server, über den spätere Starts ihre Dateien
-            an dieses Fenster übergeben (wird beim Beenden gestoppt), oder ``None``, wenn
-            der Port nicht belegt werden konnte. Die Startdatei wird in beiden Fällen geöffnet.
-
-    Der Druckbrowser startet vor dem Fenster im Hintergrund (`prewarm_pdf_printing`), damit
-    schon die erste Vorschau schnell ist. Fällt er aus, zeigt die GUI die Warnung des
-    Druckdienstes als Dialog; Drucke laufen nur im Tk-Thread, der Dialog also auch.
-    """
-
-    resolved_dependencies = dependencies or build_gui_dependencies()
-    prewarm_pdf_printing()
-    configure_windows_process_identity()
-    app = BlattwerkApp(deps=resolved_dependencies, startup_file=startup_file)
-    set_fallback_listener(lambda message: messagebox.showwarning("PDF-Druck langsamer", message))
-    try:
-        app.start_external_open_listener(instance_server)
-        app.run()
-    finally:
-        set_fallback_listener(None)
-        shutdown_default_print_service()
-        if instance_server is not None:
-            instance_server.stop()

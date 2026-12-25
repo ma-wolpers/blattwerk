@@ -4,8 +4,27 @@ from __future__ import annotations
 
 from ..storage.user_preferences_adapter import get_tab_specs, normalize_user_preferences
 
-from bw_gui.dialogs import SettingsDialogSpec, SettingsFieldSpec, SettingsSectionSpec, TabbedSettingsDialog
+from bw_gui.dialogs import (
+    TEXT_FONT_FAMILY_KEY,
+    TEXT_FONT_SIZE_KEY,
+    SettingsDialogSpec,
+    SettingsFieldSpec,
+    SettingsSectionSpec,
+    TabbedSettingsDialog,
+)
 from bw_gui.runtime import ui, widgets
+
+WINDOW_WIDE_PREFERENCE_KEYS = frozenset({
+    "default_theme_key",
+    "ui_scale_percent",
+    "ui_density",
+    TEXT_FONT_FAMILY_KEY,
+    TEXT_FONT_SIZE_KEY,
+    "remember_window_geometry",
+})
+"""Preferences that act on the whole window: theme, Tk scaling, base ttk paddings, the shared
+text font, the window geometry. Embedded in a bw-gui ``ModuleHost`` the hub decides them
+(bw-gui ``MODULE_HOST_CONTRACT.md``, invariant 5), so the dialog leaves them out."""
 
 
 def _resolve_field_type(raw_type: object) -> str:
@@ -19,13 +38,19 @@ def _resolve_field_type(raw_type: object) -> str:
     return "string"
 
 
-def _build_dialog_spec() -> SettingsDialogSpec:
-    """Build shared dialog spec from Blattwerk preference tab metadata."""
+def _build_dialog_spec(hidden_keys: frozenset[str] = frozenset()) -> SettingsDialogSpec:
+    """Build shared dialog spec from Blattwerk preference tab metadata.
+
+    Args:
+        hidden_keys: Preferences left out; a tab without any remaining field is left out too.
+    """
 
     sections: list[SettingsSectionSpec] = []
     for tab_key, tab_label, tab_items in get_tab_specs():
         fields: list[SettingsFieldSpec] = []
         for pref_key, spec in tab_items:
+            if pref_key in hidden_keys:
+                continue
             field_type = _resolve_field_type(spec.get("type"))
             enum_values = tuple(str(value) for value in list(spec.get("values", []))) if field_type == "enum" else tuple()
             hint_parts: list[str] = []
@@ -54,6 +79,8 @@ def _build_dialog_spec() -> SettingsDialogSpec:
                 )
             )
 
+        if not fields:
+            continue
         sections.append(
             SettingsSectionSpec(
                 key=tab_key,
@@ -127,17 +154,36 @@ class SettingsDialog:
         initial_tab: str | None = None,
         on_live_apply=None,
         on_commit=None,
+        hidden_keys: frozenset[str] = frozenset(),
     ):
+        """Open the dialog (modal) and keep its result.
+
+        Args:
+            parent: Owner window.
+            theme_key: Theme of the dialog.
+            preferences: Current preferences (normalized here).
+            initial_tab: Tab shown first.
+            on_live_apply: Called with the values while the user changes a live field.
+            on_commit: Called with the values on Apply/Save (and Cancel after a live change).
+            hidden_keys: Preferences without a field (``WINDOW_WIDE_PREFERENCE_KEYS`` when
+                embedded). The callbacks still get them, with their current values, so a
+                hidden preference is never reset to its default.
+        """
         normalized_preferences = normalize_user_preferences(preferences)
+        kept = {key: normalized_preferences[key] for key in hidden_keys if key in normalized_preferences}
+
+        def with_kept(callback):
+            return None if callback is None else (lambda values: callback({**kept, **values}))
+
         dialog = _BlattwerkTabbedSettingsDialog(
             parent,
             title="Einstellungen",
             theme_key=theme_key,
-            spec=_build_dialog_spec(),
+            spec=_build_dialog_spec(hidden_keys),
             initial_values=normalized_preferences,
             initial_section=initial_tab,
-            on_live_apply=on_live_apply,
-            on_commit=on_commit,
+            on_live_apply=with_kept(on_live_apply),
+            on_commit=with_kept(on_commit),
         )
         self.parent = parent
         self.result = dialog.result

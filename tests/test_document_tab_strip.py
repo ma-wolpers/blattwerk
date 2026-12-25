@@ -130,17 +130,15 @@ def test_selecting_a_tab_outside_the_view_scrolls_it_into_view(harness):
     assert view_left <= notebook.winfo_x() + span[0]
 
 
-def test_restore_window_geometry_leaves_maximized_state_before_applying_geometry():
-    calls: list[tuple[str, str]] = []
-    fake_root = SimpleNamespace(
-        state=lambda value: calls.append(("state", value)),
-        geometry=lambda value: calls.append(("geometry", value)),
-    )
-    fake_app = SimpleNamespace(root=fake_root, ui_settings={"window_geometry": " 900x600+10+20 "})
+def test_restore_window_geometry_goes_through_the_window():
+    """Via ``BwBaseWindow.restore_window_geometry``: it leaves the maximized state first and
+    does nothing embedded in a ``ModuleHost`` (both tested in bw-gui)."""
+    calls: list[str] = []
+    fake_app = SimpleNamespace(restore_window_geometry=calls.append, ui_settings={"window_geometry": " 900x600+10+20 "})
 
     BlattwerkAppPersistenceMixin._restore_window_geometry_if_enabled(fake_app, {"remember_window_geometry": True})
 
-    assert calls == [("state", "normal"), ("geometry", "900x600+10+20")]
+    assert calls == ["900x600+10+20"]
 
 
 @pytest.mark.parametrize(

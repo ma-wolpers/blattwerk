@@ -136,10 +136,8 @@ class BlattwerkAppPersistenceHistoryMixin:
                 return
 
             try:
-                # bw-gui opens main windows maximized; an explicit geometry only
-                # wins over that if the maximized state is left first.
-                self.root.state("normal")
-                self.root.geometry(geometry_text.strip())
+                # Leaves the maximized state first; embedded does nothing (the host owns the window).
+                self.restore_window_geometry(geometry_text.strip())
             except Exception:
                 return
 
@@ -147,7 +145,7 @@ class BlattwerkAppPersistenceHistoryMixin:
     def _bind_window_geometry_tracking(self):
             """Track root geometry updates for optional persistence."""
 
-            if getattr(self, "root", None) is None:
+            if getattr(self, "root", None) is None or self.is_embedded:  # embedded: the host's window
                 return
             from bw_gui.runtime import on_resize
 
@@ -181,11 +179,7 @@ class BlattwerkAppPersistenceHistoryMixin:
             if not bool(preferences.get("remember_window_geometry", False)):
                 return
 
-            try:
-                geometry_text = str(self.root.geometry())
-            except Exception:
-                return
-
+            geometry_text = self.window_geometry()
             if geometry_text and self.ui_settings.get("window_geometry") != geometry_text:
                 self.ui_settings["window_geometry"] = geometry_text
                 save_ui_settings(self.ui_settings)

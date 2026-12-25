@@ -6,7 +6,6 @@ from __future__ import annotations
 
 
 from bw_gui.runtime import BwBaseWindow, widgets
-from bw_gui.dialogs import apply_text_font_settings
 from bw_gui.files import apply_export_settings
 from .blatt_ui_editor_panels import (
     EDITOR_PANELS_SETTINGS_KEY,
@@ -31,7 +30,7 @@ from ..styles.ui_profile_adapter import (
 )
 from ..styles.worksheet_design import COLOR_PROFILE_ORDER
 from .design_defaults import design_preference_keys, design_vars_document_type, stored_design, writes_general_design
-from .settings_dialog import SettingsDialog
+from .settings_dialog import WINDOW_WIDE_PREFERENCE_KEYS, SettingsDialog
 
 
 class BlattwerkAppPersistenceSettingsMixin:
@@ -49,13 +48,14 @@ class BlattwerkAppPersistenceSettingsMixin:
                 initial_tab=initial_tab,
                 on_live_apply=self._apply_user_preferences_live,
                 on_commit=self._commit_user_preferences,
+                hidden_keys=WINDOW_WIDE_PREFERENCE_KEYS if self.is_embedded else frozenset(),
             )
 
 
     def _build_current_user_preferences_payload(self) -> dict[str, object]:
             payload = normalize_user_preferences(getattr(self, "user_preferences", {}))
             payload["max_recent_files"] = int(str(getattr(self, "max_recent_files", payload.get("max_recent_files", 5))))
-            payload["default_theme_key"] = self.theme_var.get()
+            payload["default_theme_key"] = self._theme_to_store(payload.get("default_theme_key"))
             payload["default_contrast_profile"] = self.preview_contrast_var.get()
             # Die Regler zeigen die Gestaltung ihrer Gruppe (allgemein/Klausur); nur die gehört
             # in deren Schlüssel, die andere Gruppe behält ihren gespeicherten Wert.
@@ -94,11 +94,12 @@ class BlattwerkAppPersistenceSettingsMixin:
     def _apply_user_preferences_live(self, preferences: dict[str, object]):
             normalized = normalize_user_preferences(preferences)
             self.user_preferences = dict(normalized)
-            self.theme_var.set(normalized["default_theme_key"])
-            # This path changes the theme independently of apply_theme(), so it must
-            # sync the shell itself (shell theme storage + menu-bar radio refresh +
-            # window chrome) — otherwise self.theme_key silently drifts from theme_var.
-            BwBaseWindow.apply_theme(self, self.theme_var.get())
+            if not self.is_embedded:  # embedded the hub owns the window theme (bw-gui invariant 5)
+                self.theme_var.set(normalized["default_theme_key"])
+                # This path changes the theme independently of apply_theme(), so it must
+                # sync the shell itself (shell theme storage + menu-bar radio refresh +
+                # window chrome) — otherwise self.theme_key silently drifts from theme_var.
+                BwBaseWindow.apply_theme(self, self.theme_var.get())
             color_key, tint_key = design_preference_keys(design_vars_document_type(self))
             self.design_color_profile_var.set(normalized[color_key])
             self.design_tint_var.set(bool(normalized[tint_key]))
@@ -139,27 +140,8 @@ class BlattwerkAppPersistenceSettingsMixin:
                 self.set_view_fit_mode(fit_mode)
                 self.set_preview_layout_mode(layout_mode)
 
-            ui_scale_percent = int(str(normalized.get("ui_scale_percent", 100)))
-            try:
-                base_scaling = float(getattr(self, "_default_tk_scaling", 1.0) or 1.0)
-                self.root.tk.call(
-                    "tk",
-                    "scaling",
-                    max(0.7, base_scaling * (ui_scale_percent / 100.0)),
-                )
-            except Exception:
-                pass
-
-            try:
-                style = widgets.Style(self.root)
-                compact = self._ui_density == "compact"
-                button_padding = (8, 3) if compact else (12, 6)
-                option_padding = (2, 1) if compact else (6, 2)
-                style.configure("TButton", padding=button_padding)
-                style.configure("TRadiobutton", padding=option_padding)
-                style.configure("TCheckbutton", padding=option_padding)
-            except Exception:
-                pass
+            if not self.is_embedded:
+                self._apply_window_wide_preferences(normalized)
 
             self._sync_font_profile_combo()
             self._sync_font_size_profile_combo()
@@ -196,16 +178,55 @@ class BlattwerkAppPersistenceSettingsMixin:
             apply and its commit (also the one Cancel sends after a live change,
             bw-gui ``TOGGLE_CONTRACT.md``) need no widget access here. Blattwerk's
             other text fields without an own font follow the same choice on
-            purpose (one text font per app).
+            purpose (one text font per app). Embedded in a ``ModuleHost`` the font
+            belongs to the whole window and nothing is applied.
 
             Args:
                 normalized: Output of `normalize_user_preferences`; reads the
                     bw-gui keys ``text_font_family`` and ``text_font_size``.
             """
-            root = getattr(self, "root", None)
-            if root is None:
+            if getattr(self, "root", None) is None:
                 return
-            apply_text_font_settings(root, normalized)
+            self.apply_text_font_settings(normalized)  # embedded a no-op: the window's font (bw-gui invariant 5)
+
+    def _theme_to_store(self, stored: object) -> str:
+            """The theme to store as Blattwerk's own.
+
+            Standalone the window's theme. Embedded in a ``ModuleHost`` the hub owns the
+            window theme (bw-gui ``MODULE_HOST_CONTRACT.md``, invariant 5), so the stored
+            value is kept unchanged and Blattwerk started alone still finds its own.
+
+            Args:
+                stored: The value currently stored (``ui_settings["theme"]`` or the
+                    preference ``default_theme_key``).
+            """
+            return normalize_theme_key(stored if self.is_embedded else self.theme_var.get())
+
+    def _apply_window_wide_preferences(self, normalized: dict[str, object]) -> None:
+            """Apply UI scaling and density; standalone only.
+
+            Both act on the whole Tk interpreter (``tk scaling``, padding of the base ttk
+            styles), so embedded in a ``ModuleHost`` they would change every module; there
+            the hub decides them (bw-gui invariant 5) and the settings dialog hides them.
+
+            Args:
+                normalized: Output of `normalize_user_preferences`.
+            """
+            ui_scale_percent = int(str(normalized.get("ui_scale_percent", 100)))
+            try:
+                base_scaling = float(getattr(self, "_default_tk_scaling", 1.0) or 1.0)
+                self.root.tk.call("tk", "scaling", max(0.7, base_scaling * (ui_scale_percent / 100.0)))
+            except Exception:
+                pass
+            try:
+                style = widgets.Style(self.root)
+                compact = self._ui_density == "compact"
+                style.configure("TButton", padding=(8, 3) if compact else (12, 6))
+                option_padding = (2, 1) if compact else (6, 2)
+                style.configure("TRadiobutton", padding=option_padding)
+                style.configure("TCheckbutton", padding=option_padding)
+            except Exception:
+                pass
 
     def _commit_user_preferences(self, preferences: dict[str, object]):
             normalized = normalize_user_preferences(preferences)
@@ -269,7 +290,7 @@ class BlattwerkAppPersistenceSettingsMixin:
             self.ui_settings = load_ui_settings()
 
             saved_theme = normalize_theme_key(self.ui_settings.get("theme"))
-            self.theme_var.set(saved_theme)
+            self.theme_var.set(self.theme_key if self.is_embedded else saved_theme)
             resolved_profiles = resolve_persisted_design_profiles(
                 self.ui_settings,
                 color_profile_order=COLOR_PROFILE_ORDER,
@@ -292,7 +313,7 @@ class BlattwerkAppPersistenceSettingsMixin:
     def _save_ui_settings(self):
             """Speichert aktuelle UI-Einstellungen."""
 
-            self.ui_settings["theme"] = normalize_theme_key(self.theme_var.get())
+            self.ui_settings["theme"] = self._theme_to_store(self.ui_settings.get("theme"))
             # Veralteten Schluessel nicht mehr schreiben und aus alten Dateien entfernen.
             self.ui_settings.pop("preview_controls_collapsed", None)
             # Kanonisches Schema auch für alte/kaputte Werte (siehe blatt_ui_editor_panels).
@@ -317,10 +338,9 @@ class BlattwerkAppPersistenceSettingsMixin:
 
             preferences = normalize_user_preferences(getattr(self, "user_preferences", {}))
             if bool(preferences.get("remember_window_geometry", False)):
-                try:
-                    self.ui_settings["window_geometry"] = str(self.root.geometry())
-                except Exception:
-                    pass
+                geometry = self.window_geometry()  # None embedded: the host owns the window
+                if geometry is not None:
+                    self.ui_settings["window_geometry"] = geometry
             else:
                 self.ui_settings.pop("window_geometry", None)
 

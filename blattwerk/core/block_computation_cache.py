@@ -9,6 +9,7 @@ single build, or across multiple builds within one editing session. See
 
 from __future__ import annotations
 
+import atexit
 import json
 from dataclasses import dataclass
 from pathlib import Path
@@ -134,6 +135,7 @@ def get_or_compute(cache: BlockComputationCache | None, key: ComputationKey, com
 
 
 _SESSION_CACHE_PATHS: list[Path] = []
+_cleanup_registered = False
 
 
 def open_block_computation_cache(md_path: Path, persist: bool) -> BlockComputationCache:
@@ -146,21 +148,28 @@ def open_block_computation_cache(md_path: Path, persist: bool) -> BlockComputati
     `persist`, so multiple build calls within one session (e.g. a worksheet
     export followed by a solution export for the same document) still share
     results; `persist=False` additionally registers the path for best-effort
-    deletion via `cleanup_session_caches()` on clean process exit.
+    deletion via `cleanup_session_caches()` on clean process exit. The first
+    such path registers that cleanup with `atexit` itself (like the print
+    service its shutdown), so every way of running Blattwerk -- alone, as a
+    Schulpilot module, a tool -- cleans up without its entry knowing the cache.
     """
+    global _cleanup_registered
     md_path = Path(md_path)
     cache_path = md_path.parent / f".{md_path.stem}.blattwerk-cache"
     if not persist:
         _SESSION_CACHE_PATHS.append(cache_path)
+        if not _cleanup_registered:
+            atexit.register(cleanup_session_caches)
+            _cleanup_registered = True
     return BlockComputationCache(persistent_path=cache_path)
 
 
 def cleanup_session_caches() -> None:
     """Best-effort deletion of all session-scoped cache files opened this run.
 
-    Intended to be registered once via `atexit.register` at application
-    startup (see `blattwerk.py`) -- never raises, since a cleanup failure
-    must not affect shutdown. A crash that skips this leaves a stale file
+    Registered with `atexit` by `open_block_computation_cache` when the first
+    session cache is opened -- never raises, since a cleanup failure must not
+    affect shutdown. A crash that skips this leaves a stale file
     behind, which is harmless: `BlockComputationCache` re-validates the
     format version and key on every read.
     """
