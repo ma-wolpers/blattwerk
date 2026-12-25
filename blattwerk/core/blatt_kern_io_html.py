@@ -7,6 +7,7 @@ from pathlib import Path
 from urllib.parse import unquote
 
 from ..styles.css_length import normalize_css_length
+from .core_files import core_files
 from .object_alignment import normalize_object_alignment
 
 
@@ -28,10 +29,10 @@ def absolutize_local_image_sources(html, base_dir):
             return source
 
         if re.match(r"^[a-zA-Z]:[\\/]", source):
-            return Path(source).resolve().as_uri()
+            return core_files().real_path(Path(source)).as_uri()
 
         decoded_source = unquote(source)
-        return (base_dir / decoded_source).resolve().as_uri()
+        return core_files().real_path(base_dir / decoded_source).as_uri()
 
     pattern = re.compile(
         r'(<img\b[^>]*\bsrc\s*=\s*)(["\'])(.*?)(\2)', flags=re.IGNORECASE

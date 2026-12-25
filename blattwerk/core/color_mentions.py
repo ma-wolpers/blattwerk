@@ -92,7 +92,7 @@ def detect_bw_mode_color_warning_mentions(
         return []
 
     path = Path(input_path)
-    if not path.exists():
+    if not core_files().exists(path):
         return []
 
     allowed_bw_profiles = bw_profiles or {"bw"}

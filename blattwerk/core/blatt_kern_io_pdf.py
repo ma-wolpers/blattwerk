@@ -131,7 +131,7 @@ def find_chromium_executable():
             return resolved
 
     for candidate in CHROMIUM_PATH_CANDIDATES:
-        if candidate.exists():
+        if core_files().exists(candidate):
             return str(candidate)
 
     return None

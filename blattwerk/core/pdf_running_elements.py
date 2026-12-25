@@ -24,6 +24,7 @@ from ..styles.blatt_styles import (
 )
 from ..styles.bundled_fonts import bundled_font_file
 from .blatt_kern_shared import get_current_school_year_label
+from .core_files import core_files
 from .document_language import DEFAULT_LANGUAGE, label
 from .pdf_text_stamp_adapter import (
     ALIGN_CENTER,
@@ -128,7 +129,7 @@ def annotate_pdf_running_elements(
         StampError: Ein Element passt trotz Kuerzung nicht oder die PDF ist leer.
     """
     pdf_path = Path(pdf_path)
-    if not PYMUPDF_AVAILABLE or not pdf_path.exists():
+    if not PYMUPDF_AVAILABLE or not core_files().exists(pdf_path):
         return
 
     colors = resolve_pdf_running_colors(print_profile)

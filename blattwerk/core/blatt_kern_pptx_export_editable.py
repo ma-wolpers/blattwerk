@@ -61,6 +61,7 @@ from pathlib import Path
 from typing import Literal
 from urllib.parse import urlparse
 
+from .core_files import core_files
 from .blatt_kern_pptx_export_editable_convert import _CLASSIFY_JS, _IMAGE_ONLY_BLOCK_TYPES, build_slide_elements
 
 
@@ -390,7 +391,7 @@ def extract_slide_elements(
                     viewport={"width": viewport_width_px, "height": viewport_height_px}
                 )
                 page.emulate_media(media="print")
-                page.goto(html_path.resolve().as_uri())
+                page.goto(core_files().real_path(html_path).as_uri())
                 page.wait_for_timeout(mathjax_wait_ms)
 
                 raw_slides = page.evaluate(_CLASSIFY_JS, sorted(_IMAGE_ONLY_BLOCK_TYPES))

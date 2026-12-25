@@ -4,6 +4,7 @@ from __future__ import annotations
 
 from pathlib import Path
 
+from .core_files import core_files
 from .diagnostic_acknowledgment import AcknowledgedWarningsRepository, filter_unacknowledged
 from .diagnostic_identity import compute_diagnostic_identity
 from .document_diagnostics import document_warning_title, inspect_document_path, without_html_export_notices
@@ -59,7 +60,7 @@ def build_warning_payload(
         pass
 
     signature = (
-        str(Path(input_path).resolve()),
+        str(core_files().real_path(Path(input_path))),
         inspected.document_type,
         tuple((d.code, d.block_index, d.line_number, d.message) for d in diagnostics),
         context_label,
