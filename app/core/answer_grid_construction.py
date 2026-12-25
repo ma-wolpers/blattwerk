@@ -120,6 +120,27 @@ def label_for(built: Built, include_solutions: bool, unit: str) -> tuple[str, st
     return "".join(parts).strip(), ("solution" if include_solutions and solution_part else None)
 
 
+def names_measure(label) -> bool:
+    """Ob eine Beschriftung das Maß nennt oder erfragt (dann kein Punkt am rechten Winkel).
+
+    Args:
+        label: Rohwert der Stilangabe `label` (``None``, ``LABEL_SHOW``, ``LABEL_SOLVE`` oder Text).
+
+    Returns:
+        ``True`` bei `label==`, `label=?` und bei Text mit Lösungsteil (`%{…}`).
+
+    Example:
+        >>> names_measure(LABEL_SHOW), names_measure("γ"), names_measure("%{90°}"), names_measure(None)
+        (True, False, True, False)
+    """
+    if label in (LABEL_SHOW, LABEL_SOLVE):
+        return True
+    if not label:
+        return False
+    segments = parse_answer_line_visibility(label, default_show="both")["segments"]
+    return any(segment["show"] == "solution" for segment in segments)
+
+
 class _Painter:
     """Sammelt Markup, Labels und Hindernisse der Konstruktion für einen Renderlauf."""
 
@@ -301,8 +322,10 @@ class _Painter:
         """Zeichnet einen Winkelbogen.
 
         Die Richtungen der Schenkel werden im gezeichneten Raum bestimmt, damit der Bogen auch bei
-        ungleichen Schritten zwischen den gezeichneten Schenkeln liegt. Ob der Punkt für den
-        rechten Winkel erscheint, entscheidet das gerechnete Maß.
+        ungleichen Schritten zwischen den gezeichneten Schenkeln liegt. Ein rechter Winkel (nach
+        dem gerechneten Maß) trägt entweder den Punkt oder sein Maß: Steht das Maß da oder ist
+        es eine Lücke (`names_measure`), entfällt der Punkt, der sonst die Lücke verriete. Ein
+        anderes Label (etwa ein Name) steht hinter dem kleinen Bogen mit Punkt.
 
         Args:
             angle: Der Winkel.
@@ -318,12 +341,13 @@ class _Painter:
         second = self.svg(add(angle.vertex, direction(angle.start + angle.measure)))
         start = svg_heading(vertex, first)
         sweep = (svg_heading(vertex, second) - start) % 360.0
-        right = abs(angle.measure - 90.0) < 1e-6
+        dot = abs(angle.measure - 90.0) < 1e-6 and not names_measure(style.label)
         radius, distance = ANGLE_RADIUS, 0.0
         if text:
             font = LABEL_ANCHORS["grid-angle-label"][2]
-            radius, distance = angle_label_fit(start, sweep, estimate_text_width(text, font) / 2, font * TEXT_HEIGHT_FACTOR / 2, style.marks)
-        shapes, obstacles = angle_mark(vertex, start, sweep, style.marks, mode, style.color, style.thickness, style.fill, right, radius)
+            size = (estimate_text_width(text, font) / 2, font * TEXT_HEIGHT_FACTOR / 2)
+            radius, distance = angle_label_fit(start, sweep, *size, style.marks, inside=not dot)
+        shapes, obstacles = angle_mark(vertex, start, sweep, style.marks, mode, style.color, style.thickness, style.fill, dot, radius)
         self.shapes.extend(shapes)
         self.obstacles.extend(obstacles)
         if text:

@@ -210,7 +210,7 @@ def _extent(half_width, half_height, degrees):
     return half_width * abs(math.cos(math.radians(degrees))) + half_height * abs(math.sin(math.radians(degrees)))
 
 
-def angle_label_fit(start, sweep, half_width, half_height, marks):
+def angle_label_fit(start, sweep, half_width, half_height, marks, inside=True):
     """Bogenradius und Abstand des Winkelmaßes, sodass das Maß im Winkel steht.
 
     Das Maß steht auf der Winkelhalbierenden so nah am Scheitel, wie es zwischen die Schenkel
@@ -226,6 +226,8 @@ def angle_label_fit(start, sweep, half_width, half_height, marks):
         half_width: Halbe Textbreite (Rasterzellen).
         half_height: Halbe Texthöhe.
         marks: Anzahl der Bögen (`marks`, mindestens einer).
+        inside: ``False`` hält den Bogen klein und stellt das Label hinter ihn (der Bogen
+            eines rechten Winkels gehört dem Punkt, wenn das Label kein Maß ist).
 
     Returns:
         ``(bogenradius, abstand)``: Radius des innersten Bogens und Abstand der Textmitte vom
@@ -247,10 +249,30 @@ def angle_label_fit(start, sweep, half_width, half_height, marks):
     distance = min(distance, ANGLE_LABEL_MAX_DISTANCE)
     cx, cy = svg_polar((0.0, 0.0), distance, bisector)
     corner = max(math.hypot(cx + sx * half_width, cy + sy * half_height) for sx in (-1, 1) for sy in (-1, 1))
-    if corner + _LABEL_GAP <= ANGLE_LABEL_MAX_RADIUS:
+    if inside and corner + _LABEL_GAP <= ANGLE_LABEL_MAX_RADIUS:
         return max(ANGLE_RADIUS, corner + _LABEL_GAP), distance
     outer = ANGLE_RADIUS + (max(1, marks) - 1) * MARK_SPACING
     return ANGLE_RADIUS, max(distance, outer + _extent(half_width, half_height, bisector) + _LABEL_GAP)
+
+
+def sector_centroid_distance(radius, sweep):
+    """Abstand des Schwerpunkts eines Kreissektors vom Scheitel (Mitte der Winkelfläche).
+
+    Formel ``2 r sin(a) / (3 a)`` mit dem halben Öffnungswinkel ``a`` im Bogenmaß.
+
+    Args:
+        radius: Radius des Sektors.
+        sweep: Öffnung in Grad.
+
+    Returns:
+        Den Abstand auf der Winkelhalbierenden.
+
+    Example:
+        >>> round(sector_centroid_distance(0.6, 90.0), 3)
+        0.36
+    """
+    half = math.radians(sweep / 2)
+    return 2 * radius * math.sin(half) / (3 * half) if half > 1e-9 else 2 * radius / 3
 
 
 def angle_mark(vertex, start, sweep, marks, mode, color, thickness, fill, right=False, radius=ANGLE_RADIUS):
@@ -265,8 +287,9 @@ def angle_mark(vertex, start, sweep, marks, mode, color, thickness, fill, right=
         color: Eigene Farbe oder ``None``.
         thickness: Eigene Dicke oder ``None``.
         fill: Eigene Füllfarbe oder ``None`` (dann ungefüllt).
-        right: Ob der Winkel (gerechnet, nicht gezeichnet) ein rechter ist; dann kommt der
-            Punkt in den Bogen, auch wenn ungleiche Schritte ihn verzerrt zeichnen.
+        right: Ob der Punkt für den rechten Winkel gezeichnet wird (der Aufrufer entscheidet
+            nach dem gerechneten Maß und der Beschriftung); er sitzt im Schwerpunkt der
+            Bogenfläche, auch wenn ungleiche Schritte den Winkel verzerrt zeichnen.
         radius: Radius des innersten Bogens (mit Maß aus `angle_label_fit`).
 
     Returns:
@@ -284,7 +307,7 @@ def angle_mark(vertex, start, sweep, marks, mode, color, thickness, fill, right=
         shapes.append(f"<path class='grid-angle grid-mode-{mode}'{style} d='{_arc_path(vertex, arc_radius, start, sweep)}' />")
         obstacles.extend(polyline_obstacles(arc_samples(vertex, arc_radius, start, sweep), TIER_LINE, stroke_pad(thickness or 1.0)))
     if right:
-        dot_x, dot_y = svg_polar(vertex, ANGLE_RADIUS * 0.5, start + sweep / 2)
+        dot_x, dot_y = svg_polar(vertex, sector_centroid_distance(radius, sweep), start + sweep / 2)
         dot_style = f" style='fill:{color}'" if color else ""
         shapes.append(f"<circle class='grid-angle-dot grid-mode-{mode}'{dot_style} cx='{dot_x:.4f}' cy='{dot_y:.4f}' r='0.07' />")
     return shapes, obstacles

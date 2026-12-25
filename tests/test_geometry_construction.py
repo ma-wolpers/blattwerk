@@ -47,11 +47,27 @@ def test_text_gap_in_label():
 
 
 def test_angle_label_and_right_angle_dot():
-    """Winkelmaß ganzzahlig in Grad; rechte Winkel bekommen den Punkt."""
-    text = "A = (1, 1)\nB = (5, 1)\nC = (1, 4)\nWinkel(B, A, C) | label=="
-    assert labels(text)[-1] == "90°"
-    assert "grid-angle-dot" in svg(text)
+    """Winkelmaß ganzzahlig in Grad; ein rechter Winkel trägt Punkt oder Maß, nie beides."""
+    right = "A = (1, 1)\nB = (5, 1)\nC = (1, 4)\nWinkel(B, A, C)"
+    assert labels(right + " | label==")[-1] == "90°"
+    assert "grid-angle-dot" in svg(right)
+    assert "grid-angle-dot" in svg(right + ' | label="γ"')
+    for label in ("label==", "label=?", 'label="%{90°}"'):
+        assert "grid-angle-dot" not in svg(f"{right} | {label}")
+        assert "grid-angle-dot" not in svg(f"{right} | {label}", True)
     assert "grid-angle-dot" not in svg("A = (1, 1)\nB = (5, 1)\nC = (2, 4)\nWinkel(B, A, C)")
+
+
+def test_right_angle_dot_sits_in_the_middle_of_its_arc():
+    """Der Punkt sitzt im Schwerpunkt der Bogenfläche, ein Namenslabel hinter dem kleinen Bogen."""
+    drawn = svg("A = (2, 2)\nB = (6, 2)\nC = (2, 6)\nWinkel(B, A, C) | label=\"γ\"")
+    arc = re.search(r"class='grid-angle [^']*' d='M ([0-9.]+)[ ,]([0-9.]+) A ([0-9.]+)", drawn)
+    start_x, start_y, radius = (float(value) for value in arc.groups())
+    dot = re.search(r"grid-angle-dot[^>]*cx='([0-9.]+)' cy='([0-9.]+)'", drawn)
+    vertex = (start_x - radius, start_y)  # erster Schenkel zeigt nach rechts
+    distance = math.hypot(float(dot.group(1)) - vertex[0], float(dot.group(2)) - vertex[1])
+    assert radius == 0.6
+    assert abs(distance - 0.36) < 0.01
 
 
 def _angle_label_polar(construction):

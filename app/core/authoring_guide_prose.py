@@ -524,7 +524,8 @@ PROSE_SECTIONS: dict[str, str] = {
         "darf Lücken enthalten (`label=\"b = %{6 cm}\"`). Die Einheit setzt die Blockoption `unit`. "
         "Ein Winkelmaß steht immer im Winkel, zwischen den Schenkeln; der Bogen wächst dafür so weit, "
         "dass das Maß in ihm steht (nur bei sehr spitzen Winkeln steht es dahinter). "
-        "Rechte Winkel erscheinen als Bogen mit Punkt. Passt eine Angabe nicht zum Objekt (etwa "
+        "Rechte Winkel erscheinen als Bogen mit Punkt, außer ihr Maß steht da oder ist eine Lücke "
+        "(der Punkt würde die Lücke verraten). Passt eine Angabe nicht zum Objekt (etwa "
         "`marks` an einem Kreis), warnt `GK009`."
     ),
     # -- Blocktypen ----------------------------------------------------
