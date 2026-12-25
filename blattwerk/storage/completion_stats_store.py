@@ -29,42 +29,52 @@ def reset_completion_stats() -> dict[str, object]:
     return save_completion_stats({"block_type_usage": {}, "option_value_usage": {}})
 
 
-def record_block_type_usage(block_type: str, *, now_ts: float | None = None, increment: int = 1) -> dict[str, object]:
-    stats = load_completion_stats()
-    raw_usage = stats.get("block_type_usage")
-    usage = dict(raw_usage) if isinstance(raw_usage, dict) else {}
+def _bumped_entry(current: object, *, now: float, increment: int) -> dict[str, object]:
+    """Return the usage entry after *increment* more uses at *now* (count, time, decayed score).
 
-    normalized_block_type = str(block_type or "").strip().lower()
-    if not normalized_block_type or increment <= 0:
-        return stats
-
-    now = float(now_ts if now_ts is not None else time.time())
-    current = usage.get(normalized_block_type, {})
-
+    The one rule for block types and option values: the old score decays from its last
+    use to *now*, then *increment* is added. Unreadable fields of a stored entry count
+    as ``0``.
+    """
+    entry = current if isinstance(current, dict) else {}
     try:
-        previous_count = max(0, int(current.get("count", 0)))
+        previous_count = max(0, int(entry.get("count", 0)))
     except Exception:
         previous_count = 0
     try:
-        previous_last_used = max(0.0, float(current.get("last_used", 0.0)))
+        previous_last_used = max(0.0, float(entry.get("last_used", 0.0)))
     except Exception:
         previous_last_used = 0.0
     try:
-        previous_score = max(0.0, float(current.get("score", 0.0)))
+        previous_score = max(0.0, float(entry.get("score", 0.0)))
     except Exception:
         previous_score = 0.0
+    decayed_score = (
+        schema.decay_value(previous_score, from_ts=previous_last_used, to_ts=now)
+        if previous_last_used > 0
+        else previous_score
+    )
+    return {"count": previous_count + increment, "last_used": now, "score": decayed_score + float(increment)}
 
-    decayed_score = schema.decay_value(previous_score, from_ts=previous_last_used, to_ts=now) if previous_last_used > 0 else previous_score
-    usage[normalized_block_type] = {
-        "count": previous_count + int(increment),
-        "last_used": now,
-        "score": decayed_score + float(increment),
-    }
 
-    return save_completion_stats({"block_type_usage": usage})
+def record_block_type_usage(block_type: str, *, now_ts: float | None = None, increment: int = 1) -> dict[str, object]:
+    """Count *increment* uses of *block_type* and save; returns the saved statistics.
+
+    Only ``block_type_usage`` changes; the option-value statistics are kept (until
+    2026-12-25 every block-type save dropped them).
+    """
+    normalized_block_type = str(block_type or "").strip().lower()
+    if not normalized_block_type or increment <= 0:
+        return load_completion_stats()
+    return record_block_type_usage_batch({normalized_block_type: increment}, now_ts=now_ts)
 
 
 def record_block_type_usage_batch(increments: dict[str, int], *, now_ts: float | None = None) -> dict[str, object]:
+    """Count several block types at once (``{type: uses}``) and save; returns the saved statistics.
+
+    Empty types and non-positive or unreadable counts are skipped. Only
+    ``block_type_usage`` changes; the option-value statistics are kept.
+    """
     stats = load_completion_stats()
     raw_usage = stats.get("block_type_usage")
     usage = dict(raw_usage) if isinstance(raw_usage, dict) else {}
@@ -80,33 +90,10 @@ def record_block_type_usage_batch(increments: dict[str, int], *, now_ts: float |
             increment = 0
         if increment <= 0:
             continue
+        usage[normalized_block_type] = _bumped_entry(usage.get(normalized_block_type), now=now, increment=increment)
 
-        current = usage.get(normalized_block_type, {})
-        try:
-            previous_count = max(0, int(current.get("count", 0)))
-        except Exception:
-            previous_count = 0
-        try:
-            previous_last_used = max(0.0, float(current.get("last_used", 0.0)))
-        except Exception:
-            previous_last_used = 0.0
-        try:
-            previous_score = max(0.0, float(current.get("score", 0.0)))
-        except Exception:
-            previous_score = 0.0
-
-        decayed_score = (
-            schema.decay_value(previous_score, from_ts=previous_last_used, to_ts=now)
-            if previous_last_used > 0
-            else previous_score
-        )
-        usage[normalized_block_type] = {
-            "count": previous_count + increment,
-            "last_used": now,
-            "score": decayed_score + float(increment),
-        }
-
-    return save_completion_stats({"block_type_usage": usage})
+    stats["block_type_usage"] = usage
+    return save_completion_stats(stats)
 
 
 def get_block_type_decay_scores(*, now_ts: float | None = None) -> dict[str, float]:
@@ -152,6 +139,10 @@ def record_option_value_usage(
     now_ts: float | None = None,
     increment: int = 1,
 ) -> dict[str, object]:
+    """Count *increment* uses of *value* for ``block_type``/``option_key`` and save.
+
+    Only ``option_value_usage`` changes; returns the saved statistics.
+    """
     stats = load_completion_stats()
     raw_usage = stats.get("option_value_usage")
     usage = dict(raw_usage) if isinstance(raw_usage, dict) else {}
@@ -165,27 +156,7 @@ def record_option_value_usage(
     usage_key = _option_value_usage_key(block_type_norm, option_key_norm, value_norm)
 
     now = float(now_ts if now_ts is not None else time.time())
-    current = usage.get(usage_key, {})
-
-    try:
-        previous_count = max(0, int(current.get("count", 0)))
-    except Exception:
-        previous_count = 0
-    try:
-        previous_last_used = max(0.0, float(current.get("last_used", 0.0)))
-    except Exception:
-        previous_last_used = 0.0
-    try:
-        previous_score = max(0.0, float(current.get("score", 0.0)))
-    except Exception:
-        previous_score = 0.0
-
-    decayed_score = schema.decay_value(previous_score, from_ts=previous_last_used, to_ts=now) if previous_last_used > 0 else previous_score
-    usage[usage_key] = {
-        "count": previous_count + int(increment),
-        "last_used": now,
-        "score": decayed_score + float(increment),
-    }
+    usage[usage_key] = _bumped_entry(usage.get(usage_key), now=now, increment=int(increment))
 
     stats["option_value_usage"] = usage
     return save_completion_stats(stats)
