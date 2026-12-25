@@ -2,24 +2,27 @@
 
 Blattwerk beschreibt seine Einstellungen als Dicts (`PREFERENCE_SPECS`), bw-gui
 liefert gemeinsame Felder als `SettingsFieldSpec` (z. B. die Textfeld-Schrift,
-`bw_gui.dialogs.text_font_settings`). Dieses Modul wandelt solche Felder in
+`bw_gui.dialogs.text_font_settings`, die Export-Felder aus
+`bw_gui.dialogs.export_settings`). Dieses Modul wandelt solche Felder in
 Katalogeinträge um, damit Schlüssel, Auswahl, Standard und Grenzen nur in bw-gui
 stehen (SSOT) und Blattwerk höchstens das Label wählt.
 """
 
 from __future__ import annotations
 
-from bw_gui.dialogs import SettingsFieldSpec, text_font_settings_fields
+from bw_gui.dialogs import SettingsFieldSpec, export_settings_fields, text_font_settings_fields
 
-__all__ = ["preference_entries_from_fields", "text_font_preference_entries"]
+__all__ = ["export_preference_entries", "preference_entries_from_fields", "text_font_preference_entries"]
 
 
 def preference_entries_from_fields(fields: tuple[SettingsFieldSpec, ...], *, tab: str) -> dict[str, dict[str, object]]:
     """Katalogeinträge (`PREFERENCE_SPECS`-Format) für bw-gui-Felder.
 
     Args:
-        fields: Felder aus bw-gui; Schlüssel, Typ, Standard, Auswahl, Grenzen,
-            Hinweis und `live_apply` werden unverändert übernommen.
+        fields: Felder aus bw-gui; Schlüssel, Typ, Standard, Auswahl samt
+            Beschriftungen und Erklärungen je Stufe (`enum_labels`/`enum_hints`),
+            Grenzen, Hinweis und `live_apply` werden unverändert übernommen;
+            `settings_dialog._build_dialog_spec` baut daraus wieder dasselbe Feld.
         tab: Tab des Blattwerk-Einstellungsdialogs (Schlüssel aus `TAB_ORDER`).
 
     Returns:
@@ -36,6 +39,10 @@ def preference_entries_from_fields(fields: tuple[SettingsFieldSpec, ...], *, tab
         }
         if field.field_type == "enum":
             entry["values"] = list(field.enum_values)
+            if field.enum_labels:
+                entry["enum_labels"] = list(field.enum_labels)
+            if field.enum_hints:
+                entry["enum_hints"] = list(field.enum_hints)
         if field.min_value is not None:
             entry["min"] = field.min_value
         if field.max_value is not None:
@@ -57,3 +64,17 @@ def text_font_preference_entries(*, tab: str) -> dict[str, dict[str, object]]:
     """
     fields = text_font_settings_fields(family_label="Editor-Schrift", size_label="Editor-Schriftgröße (pt)")
     return preference_entries_from_fields(fields, tab=tab)
+
+
+def export_preference_entries(*, tab: str) -> dict[str, dict[str, object]]:
+    """„PDFs nach dem Export automatisch öffnen“ und „Gesperrte Zieldatei“ (bw-gui, Entscheidung 48).
+
+    Schlüssel, Werte und Standards stehen nur in bw-gui; der Schlüssel
+    ``export_locked_target_policy`` ist derselbe wie vorher in Blattwerk, ein
+    gespeicherter Wert gilt also ohne Migration weiter. Angewendet werden die Werte mit
+    ``bw_gui.files.apply_export_settings`` (Start und nach dem Speichern der Einstellungen).
+
+    Args:
+        tab: Tab des Einstellungsdialogs.
+    """
+    return preference_entries_from_fields(export_settings_fields(), tab=tab)

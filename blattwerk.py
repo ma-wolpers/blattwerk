@@ -57,10 +57,7 @@ def main() -> int:
         server = None
 
     from blattwerk.bootstrap.process_locks import default_lock_dir, register_app_instance
-    from blattwerk.storage.core_files_adapter import install_core_files
     from blattwerk.storage.state_location import LegacyStateConflict
-
-    install_core_files()
 
     # Erster Zugriff auf den Datenordner: uebernimmt einmalig den alten Ordner im Paket.
     # Ein Konflikt blockiert den Start mit Meldung, statt still eine Seite zu waehlen.

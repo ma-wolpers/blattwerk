@@ -7,7 +7,7 @@ Normalisierung leben in `user_preferences_adapter.py`, das diese Namen re-export
 # line-limit: data-only
 from __future__ import annotations
 
-from .shared_preference_fields import text_font_preference_entries
+from .shared_preference_fields import export_preference_entries, text_font_preference_entries
 from ..core.text_block_html import DEFAULT_LETTER_LIST_STYLE, LETTER_LIST_PREFERENCE, LETTER_LIST_STYLES
 from ..ui.ui_constants import (
     EDITOR_VIEW_BOTH,
@@ -30,7 +30,6 @@ from ..styles.worksheet_design import (
     DEFAULT_COLOR_PROFILE,
     COLOR_PROFILE_ORDER,
 )
-from ..core.export_path_guardrails import LOCK_POLICIES, LOCK_POLICY_ERROR
 from ..core.presentation_handout import HANDOUT_OFF, HANDOUT_OPTIONS, handout_stage_description
 from ..core.kurzentwurf_runtime.column_widths import DEFAULT_COLUMN_WEIGHTS_TEXT
 from ..core.kurzentwurf_runtime.render_html import (
@@ -399,15 +398,7 @@ PREFERENCE_SPECS = {
         "type": "bool",
         "default": True,
     },
-    "export_locked_target_policy": {
-        "tab": "export",
-        "label": "Gesperrte Zieldatei",
-        "hint": "Zieldatei noch in einem anderen Programm geöffnet: error = sofort abbrechen, "
-        "alternate_name = als „Name (neu)“ speichern",
-        "type": "enum",
-        "default": LOCK_POLICY_ERROR,
-        "values": list(LOCK_POLICIES),
-    },
+    **export_preference_entries(tab="export"),
     # Shortcuts
     "shortcuts_preview_group_enabled": {
         "tab": "shortcuts",

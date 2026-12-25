@@ -80,8 +80,8 @@ def run_gui(
     Druckdienstes als Dialog; Drucke laufen nur im Tk-Thread, der Dialog also auch.
     """
 
-    prewarm_pdf_printing()
     resolved_dependencies = dependencies or build_gui_dependencies()
+    prewarm_pdf_printing()
     configure_windows_process_identity()
     app = BlattwerkApp(deps=resolved_dependencies, startup_file=startup_file)
     set_fallback_listener(lambda message: messagebox.showwarning("PDF-Druck langsamer", message))

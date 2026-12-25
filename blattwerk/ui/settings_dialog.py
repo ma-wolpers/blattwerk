@@ -45,6 +45,8 @@ def _build_dialog_spec() -> SettingsDialogSpec:
                     field_type=field_type,
                     default=spec.get("default", ""),
                     enum_values=enum_values,
+                    enum_labels=tuple(str(label) for label in spec.get("enum_labels", ())) if field_type == "enum" else (),
+                    enum_hints=tuple(str(hint) for hint in spec.get("enum_hints", ())) if field_type == "enum" else (),
                     min_value=spec.get("min"),
                     max_value=spec.get("max"),
                     hint=" | ".join(hint_parts),

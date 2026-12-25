@@ -5,7 +5,11 @@ The core (``blattwerk/core``, ``blattwerk/styles``) never imports ``bw_gui``; it
 every ``FileServiceError`` into the core's own error of the same meaning, so the core
 never sees a bw-gui type (same rule as Kursplaner's ``infrastructure/storage.py``).
 
-Start points call :func:`install_core_files` once (app, CLIs, tools, ``tests/conftest.py``).
+Start points call :func:`install_core_files` once (GUI composition root
+``bootstrap.wiring.build_gui_dependencies``, CLIs, tools, ``tests/conftest.py``). It also
+configures the bw-gui app context (``configure_app``): ``ExportService`` needs it, and in
+a ``ModuleHost`` every module configures it while it is built (bw-gui
+``MODULE_HOST_CONTRACT.md``, invariant 4).
 """
 
 from __future__ import annotations
@@ -16,12 +20,14 @@ from pathlib import Path
 
 from bw_gui.files import (
     AssetRoot,
+    ExternalOpener,
     FileAlreadyExistsError,
     FileLockedError,
     FileMissingError,
     FileParseError,
     FileServiceError,
     read_bytes,
+    configure_app,
     read_text,
 )
 from bw_gui.files import query as file_query
@@ -34,7 +40,12 @@ from ..core.core_files import (
     CoreFileMissingError,
     use_core_files,
 )
+from ..app_info import APP_INFO
 from .state_location import PROGRAM_ROOT
+
+EXPORT_KINDS = ("pdf", "html", "png", "pptx")
+"""Inhaltsarten, die Blattwerk exportiert (ZIP ist ein Behälter, keine Art); mit ``pdf``
+bietet der Einstellungsdialog die bw-gui-Export-Felder an."""
 
 _TRANSLATION: tuple[tuple[type[FileServiceError], type[CoreFileError]], ...] = (
     (FileMissingError, CoreFileMissingError),
@@ -130,6 +141,15 @@ class BwGuiCoreFiles:
             return self._assets.read_bytes(name)
 
 
-def install_core_files() -> None:
-    """Give the core its file port; every start point calls this once before core work."""
+def install_core_files(*, external_opener: ExternalOpener | None = None) -> None:
+    """Set up the file layer: bw-gui app context and the core's file port.
+
+    Every start point calls this before core work; calling it again (tests, a module
+    rebuilt by a host) replaces both, the export settings snapshot stays.
+
+    Args:
+        external_opener: Opener for PDFs after an export; ``None`` = the system default
+            application. Tests pass ``bw_gui.testing.external_open.RecordingOpener``.
+    """
+    configure_app(APP_INFO.name, EXPORT_KINDS, external_opener=external_opener)
     use_core_files(BwGuiCoreFiles())

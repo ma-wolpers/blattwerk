@@ -3,12 +3,14 @@
 # zurück (keine "geklauten" Tastendrücke während eines Testlaufs); mit
 # TK_FOCUS_TESTS=1 deaktiviert. Siehe bw-gui docs/KEYBINDING_CONTRACT.md.
 from bw_gui.testing.background_windows import pytest_configure, pytest_unconfigure  # noqa: F401
+from bw_gui.testing.external_open import RecordingOpener, block_real_external_open  # noqa: F401
 
 
 import tempfile
 from pathlib import Path
 
 import pytest
+from bw_gui.files.context import reset_app_context
 
 from blattwerk.storage import local_config_store as _local_config_store
 from blattwerk.storage import state_location as _state_location
@@ -21,9 +23,24 @@ _ROOT_LEGACY_NAMES = ("ROOT_LEGACY_RECENT_FILES_PATH", "ROOT_LEGACY_UI_SETTINGS_
 # laeuft im Testprozess nie. Die Fixture unten ersetzt ihn je Test durch tmp_path.
 _state_location._state_dir = Path(tempfile.mkdtemp(prefix="blattwerk-test-state-"))
 
-# Der Kern braucht seinen Dateizugang wie jeder Startpunkt (`core/core_files.py`); er ist
-# zustandslos und gilt daher fuer die ganze Sitzung.
-install_core_files()
+# Der Kern braucht seinen Dateizugang wie jeder Startpunkt (`core/core_files.py`), auch
+# schon beim Sammeln der Tests; die Fixture `recorded_opener` richtet ihn je Test neu ein.
+install_core_files(external_opener=RecordingOpener())
+
+
+@pytest.fixture(autouse=True)
+def recorded_opener():
+    """Jeder Test: Dateischicht wie in der App (``install_core_files``), der Öffner zeichnet nur auf.
+
+    Export-Einstellungen sind die bw-gui-Standards, solange kein Test oder gebautes
+    Hauptfenster andere anwendet; danach wird der Kontext zurückgesetzt.
+    ``block_real_external_open`` (oben importiert) lässt jeden Test scheitern, der den
+    echten Öffner erreichen würde.
+    """
+    opener = RecordingOpener()
+    install_core_files(external_opener=opener)
+    yield opener
+    reset_app_context()
 
 
 @pytest.fixture(autouse=True)

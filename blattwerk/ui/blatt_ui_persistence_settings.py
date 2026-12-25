@@ -7,6 +7,7 @@ from __future__ import annotations
 
 from bw_gui.runtime import BwBaseWindow, widgets
 from bw_gui.dialogs import apply_text_font_settings
+from bw_gui.files import apply_export_settings
 from .blatt_ui_editor_panels import (
     EDITOR_PANELS_SETTINGS_KEY,
     normalize_editor_panels_collapsed,
@@ -106,6 +107,7 @@ class BlattwerkAppPersistenceSettingsMixin:
             self.preview_contrast_var.set(normalized["default_contrast_profile"])
             self._apply_presentation_preview_defaults(normalized)
             self._apply_editor_font(normalized)
+            apply_export_settings(normalized)
             self._responsive_controls_wrap_enabled = bool(normalized.get("responsive_controls_wrap", True))
             self._reduce_motion = bool(normalized.get("reduce_motion", False))
             self._ui_density = str(normalized.get("ui_density", "comfort") or "comfort")
