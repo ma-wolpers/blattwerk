@@ -30,6 +30,6 @@ VS Code extension for Blattwerk documents (`.abw` Arbeitsblatt, `.pbw` Praesenta
 
 For this repository, set python command to the project venv, e.g.:
 
-`a:/7thCloud/.venv/Scripts/python.exe`
+`${workspaceFolder}/.venv/Scripts/python.exe`
 
 Diagnostics run with workspace root as current directory, so imports resolve against the repository.

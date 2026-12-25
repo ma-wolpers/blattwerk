@@ -66,7 +66,7 @@ def test_answer_block_with_matching_solution_marker_has_no_an010_warning():
 def test_absolute_markdown_image_path_emits_pt001():
     text = build_document(
         ":::task\n"
-        "![Abb](A:/7thCloud/7thVault/ZZ Assets/plot.png)\n"
+        "![Abb](A:/Cloud/Vault/Bilder/plot.png)\n"
         ":::"
     )
     diagnostics = inspect_markdown_text(text).diagnostics
@@ -78,7 +78,7 @@ def test_absolute_markdown_image_path_emits_pt001():
 def test_relative_markdown_image_path_has_no_pt001():
     text = build_document(
         ":::task\n"
-        "![Abb](ZZ Assets/plot.png)\n"
+        "![Abb](Bilder/plot.png)\n"
         ":::"
     )
     codes = {d.code for d in inspect_markdown_text(text).diagnostics}

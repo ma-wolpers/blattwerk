@@ -9,7 +9,12 @@ from bw_libs.shared_gui_core import ensure_bw_gui_on_path
 ensure_bw_gui_on_path()
 from bw_gui.runtime import ui
 
-APP_USER_MODEL_ID = "7thCloud.Blattwerk.2026.03"
+APP_USER_MODEL_ID = "Blattwerk.Desktop"
+"""Taskleisten-Kennung des Programms (neutral, ohne persönliche Ordner- oder Cloud-Namen).
+
+Eine Änderung trennt angeheftete Taskleisten-Symbole vom laufenden Fenster; dann einmal
+neu anheften (im CHANGELOG vermerkt).
+"""
 
 
 def _apply_native_menu_theme(prefer_dark: bool) -> None:

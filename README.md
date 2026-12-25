@@ -14,7 +14,7 @@ Blattwerk erzeugt aus strukturierten Markdown-Dateien druckfreundliche Arbeitsbl
 - Windows (die Startpfade hier sind Windows-orientiert)
 - Python 3.10+ (empfohlen 3.11+)
 - Internetzugang für die Erstinstallation der Pakete
-- **bw-gui als Nachbarordner**: `bw-gui` (https://github.com/ma-wolpers/bw-gui) muss direkt neben `blattwerk` liegen, z. B. `A:\Code\blattwerk` und `A:\Code\bw-gui`. Blattwerk lädt die GUI-Bibliothek immer aus `..\bw-gui\src` (kein Submodul, keine Versionsbindung – es gilt der aktuelle Stand von bw-gui).
+- **bw-gui als Nachbarordner**: `bw-gui` (https://github.com/ma-wolpers/bw-gui) muss direkt neben `blattwerk` liegen, z. B. `<Code>\blattwerk` und `<Code>\bw-gui`. Blattwerk lädt die GUI-Bibliothek immer aus `..\bw-gui\src` (kein Submodul, keine Versionsbindung – es gilt der aktuelle Stand von bw-gui).
 
 ## Installation (Ersteinrichtung)
 
@@ -84,7 +84,7 @@ python -m app.cli.exam_manifest_cli --file <klausur.kbw> --pretty
 
 Empfohlene VS Code Setting in diesem Repo:
 
-- `blattwerk.diagnostics.pythonCommand = a:/7thCloud/.venv/Scripts/python.exe`
+- `blattwerk.diagnostics.pythonCommand = ${workspaceFolder}/.venv/Scripts/python.exe` (bzw. der Pfad zur eigenen venv)
 
 ## Kurzer Nutzerfluss
 
@@ -126,7 +126,7 @@ Wichtige Regeln:
 Kurzroutine fuer Integrationsarbeit auf `main`:
 
 ```powershell
-Push-Location a:/Code/blattwerk
+Push-Location <Code>/blattwerk
 git fetch origin
 git merge origin/main
 .\.venv\Scripts\python.exe tools/ci/check_ai_guardrails.py

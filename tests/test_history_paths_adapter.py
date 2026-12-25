@@ -8,7 +8,7 @@ from app.storage.history_paths_adapter import (
 
 
 def test_resolve_recent_path_keeps_absolute_paths():
-    absolute = Path("a:/Code/blattwerk/docs/ARCHITEKTUR.md")
+    absolute = Path("C:/Beispiel/blattwerk/docs/ARCHITEKTUR.md")
 
     resolved = resolve_recent_path(str(absolute))
 
@@ -16,7 +16,7 @@ def test_resolve_recent_path_keeps_absolute_paths():
 
 
 def test_normalize_recent_path_returns_absolute_posix_text():
-    path = Path("a:/Code/blattwerk/docs/ARCHITEKTUR.md")
+    path = Path("C:/Beispiel/blattwerk/docs/ARCHITEKTUR.md")
 
     normalized = normalize_recent_path(path)
 
@@ -25,9 +25,9 @@ def test_normalize_recent_path_returns_absolute_posix_text():
 
 def test_normalize_recent_entries_deduplicates_and_caps():
     entries = [
-        "a:/Code/blattwerk/docs/ARCHITEKTUR.md",
-        "a:/Code/blattwerk/docs/ARCHITEKTUR.md",
-        "a:/Code/blattwerk/app/core/blatt_validator.py",
+        "C:/Beispiel/blattwerk/docs/ARCHITEKTUR.md",
+        "C:/Beispiel/blattwerk/docs/ARCHITEKTUR.md",
+        "C:/Beispiel/blattwerk/app/core/blatt_validator.py",
     ]
 
     normalized = normalize_recent_entries(entries, max_recent_files=2)

@@ -3,7 +3,7 @@
 Answers "can this existing file be replaced right now?" - the question `os.replace`
 fails on when a viewer still holds the PDF open.
 
-Verified on Windows 11 (spike 2026-10-27, local and in the synced 7thCloud folder): a
+Verified on Windows 11 (spike 2026-10-27, local and in a cloud-synced folder): a
 target held open by *any* handle - share mode R, RW, even RWD, `open(path, "rb")` or a
 PyMuPDF document - makes `os.replace` fail (WinError 5). Opening the file with
 ``DELETE`` access and share mode ``0`` fails (ERROR_SHARING_VIOLATION, 32) in exactly

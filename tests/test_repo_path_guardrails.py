@@ -9,14 +9,14 @@ def test_absolute_path_detector_covers_main_variants():
     assert check_no_absolute_paths._looks_like_absolute_path("\\\\server\\share\\file.md")
     assert check_no_absolute_paths._looks_like_absolute_path("/var/data/file.md")
 
-    assert not check_no_absolute_paths._looks_like_absolute_path("7thVault/notes/file.md")
+    assert not check_no_absolute_paths._looks_like_absolute_path("Vault/notes/file.md")
     assert not check_no_absolute_paths._looks_like_absolute_path("https://example.com/file")
 
 
 def test_validate_file_reports_absolute_json_path(tmp_path, monkeypatch):
     payload_path = tmp_path / "state.json"
     payload_path.write_text(
-        json.dumps({"dialog_initial_dirs": {"input_markdown": "A:/7thCloud/7thVault"}}),
+        json.dumps({"dialog_initial_dirs": {"input_markdown": "A:/Cloud/Vault"}}),
         encoding="utf-8",
     )
 
