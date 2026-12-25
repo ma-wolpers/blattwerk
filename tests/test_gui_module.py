@@ -14,7 +14,7 @@ import pytest
 from bw_gui.hosting import ModuleHost
 from bw_gui.runtime._module_slot import SLOT_BUILT
 from bw_gui.testing.tk_root import create_tk_root, default_root
-from bw_gui.theming._text_font import ensure_text_font
+from bw_gui.testing.window_state import changed_window_wide_state, window_wide_state
 
 from blattwerk import gui_module
 from blattwerk.bootstrap import process_locks
@@ -48,8 +48,7 @@ def test_blattwerk_builds_into_a_module_host_and_keeps_the_window_wide_appearanc
     save_user_preferences({"default_theme_key": OWN_THEME, "ui_scale_percent": 120, "text_font_size": 15,
                            "remember_window_geometry": True})
     host = create_tk_root(lambda: ModuleHost(start_maximized=False, theme_key=HOST_THEME))
-    scaling_before = float(host.tk_root.tk.call("tk", "scaling"))
-    font_size_before = int(ensure_text_font(host.tk_root).cget("size"))
+    before = window_wide_state(host.tk_root)
     closed = False
     with default_root(host.tk_root):  # Blattwerk creates images without ``master``; the host is the only root
         try:
@@ -60,8 +59,8 @@ def test_blattwerk_builds_into_a_module_host_and_keeps_the_window_wide_appearanc
             assert window.tk_root is host.tk_root
             assert host.tk_root.title() == "Schulpilot – Blattwerk"
             assert host.theme_key == HOST_THEME == window.theme_key == window.theme_var.get()
-            assert float(host.tk_root.tk.call("tk", "scaling")) == scaling_before  # no 120 %
-            assert int(ensure_text_font(host.tk_root).cget("size")) == font_size_before  # no 15 pt
+            # invariant 11: no 120 % scaling, no 15 pt text font, no own styles, handlers or icon
+            assert changed_window_wide_state(before, window_wide_state(host.tk_root)) == []
 
             other = next(key for key in ("porcelain", "charcoal") if key != HOST_THEME)
             window.apply_theme(other)  # Ansicht radio: switches the whole window ...
