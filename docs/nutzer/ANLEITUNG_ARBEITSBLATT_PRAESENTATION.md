@@ -1843,6 +1843,142 @@ Eine Liste aus `x`/`y`-Punkten, die als sortierte Polylinie verbunden werden. Im
 
 Erlaubte Keys: `color`, `label`, `show`, `thickness`, `x`, `y`.
 
+### `construction`
+
+Konstruktionen wie in GeoGebra: Unter `construction: |` steht je Zeile eine Anweisung `Name = Befehl(Argumente)`, Blattwerk rechnet und zeichnet. Freie Punkte sind Koordinaten `A = (1, 2)` (mit Achse mathematisch, sonst Rasterzellen ab links unten), Zahlen stehen für sich (`r = 3`, Winkel `40°`), Dezimalzahlen mit Punkt (`2.5`), weil das Komma Argumente trennt. Ohne Namen wird ein Objekt nur gezeichnet (`Strecke(A, B)`). Namen gelten ab ihrer Zeile, Befehle sind deutsch, Groß-/Kleinschreibung egal, Umlaute dürfen als ae/oe/ue/ss stehen. Wo eine Zahl erwartet wird, darf auch eine Strecke (ihre Länge) oder ein Winkel (sein Gradmaß) stehen, und es lässt sich rechnen: `Kreis(M, Länge(A, B) / 2)`. Winkel zählen gegen den Uhrzeigersinn: `Winkel(B, A, C)` ist im Dreieck ABC der Innenwinkel α. Gibt es mehrere Lösungen (Schnittpunkte, Tangenten, Dreieck im SsW-Fall), sind sie von links nach rechts geordnet (bei gleichem x von unten nach oben): `S, T = Schneide(k, g)` verteilt sie auf Namen, `Schneide(k, g, 2)` wählt die zweite, ohne Namen erscheinen alle. Das Bild eines benannten Vielecks unter einer Abbildung bekommt Bildpunkte `A'`, `B'` …, die danach benutzbar sind. `%` vor einer Zeile zeigt das Objekt nur in der Lösung, `§` nur im Arbeitsblatt. Fehlerhafte Zeilen werden nicht gezeichnet; der Validator nennt die Zeile im Block und nur die Ursache, Folgezeilen schweigen (`GK001`-`GK012`). Grenzen: keine Ortslinien und keine Kegelschnitte außer Kreisen; Namen gelten nur im eigenen Block; bei ungleichen `step_x`/`step_y` werden Kreise zu Ellipsen (Warnung `GK011`).
+
+Benannte Angaben dürfen griechisch geschrieben werden (`α` = `alpha`, `β` = `beta`, `γ` = `gamma`); die Nummer einer Lösung steht als letztes Argument oder als `n=`.
+
+#### Darstellung hinter `|`
+
+`hidden` rechnet ein Hilfsobjekt, ohne es zu zeichnen. `arcs` zeichnet einen Kreis nur als kurze Zirkelbögen an den Punkten, die auf ihm liegen. `line=dashed` strichelt, `color=`, `thickness=` und `fill=` wie bei den übrigen Sektionen. `marks=1`, `2` oder `3` setzt Querstriche auf Strecken bzw. Bögen an Winkeln (gleich lange Strecken, gleiche Winkel). Punkte tragen ihren Namen; `label=""` blendet ihn aus, `label="Text"` beschriftet jedes Objekt. `label==` schreibt das Maß hin (Länge, Winkel ganzzahlig in Grad, Fläche, Radius), `label=?` macht es im Arbeitsblatt zur Schreiblinie und zeigt es in der Lösung; ein Text darf Lücken enthalten (`label="b = %{6 cm}"`). Die Einheit setzt die Blockoption `unit`. Ein Winkelmaß steht immer im Winkel, zwischen den Schenkeln; der Bogen wächst dafür so weit, dass das Maß in ihm steht (nur bei sehr spitzen Winkeln steht es dahinter). Rechte Winkel erscheinen als Bogen mit Punkt. Passt eine Angabe nicht zum Objekt (etwa `marks` an einem Kreis), warnt `GK009`.
+
+Stilangaben: `hidden`, `arcs`, `line`, `color`, `thickness`, `fill`, `marks`, `label`.
+
+#### Befehle
+
+Die Beispiele setzen diese Objekte voraus:
+
+```text
+A = (1, 1)
+B = (7, 1)
+C = (3, 5)
+P = (8, 4)
+M = (4, 3)
+g = Gerade(A, B)
+s = Strecke(A, C)
+k = Kreis(M, 2)
+V = Vieleck(A, B, C)
+```
+
+##### Punkte
+
+| Form | Bedeutung | Beispiel |
+| --- | --- | --- |
+| `Punkt(P, länge, winkel)` | Punkt im Abstand `länge` von P in Richtung `winkel` (0° nach rechts, gegen den Uhrzeigersinn). | `Q = Punkt(A, 4, 30°)` |
+| `Punkt(k, winkel)` | Punkt auf dem Kreis k in Richtung `winkel` vom Mittelpunkt aus. | `Q = Punkt(k, 45°)` |
+| `Punkt(s, anteil)` | Punkt auf der Strecke s beim Anteil 0 (Anfang) bis 1 (Ende). | `Q = Punkt(s, 0.25)` |
+| `Mittelpunkt(A, B)` | Mitte der Strecke AB. | `Mab = Mittelpunkt(A, B)` |
+| `Mittelpunkt(s)` | Mitte der Strecke s. | `Ms = Mittelpunkt(s)` |
+| `Mittelpunkt(k)` | Mittelpunkt des Kreises oder Bogens k. | `Mk = Mittelpunkt(k)` |
+| `Schneide(a, b)` | Schnittpunkte zweier Linien, Kreise oder Vielecke; Strecken, Strahlen und Bögen nur innerhalb ihrer Grenzen. Mehrere Schnittpunkte: von links nach rechts (bei gleichem x von unten), wählen mit `Schneide(a, b, 2)` oder `S, T = Schneide(a, b)`. | `S, T = Schneide(k, Gerade(A, M))` |
+| `Lotfußpunkt(P, g)` | Fußpunkt des Lots von P auf die Gerade durch g. | `F = Lotfußpunkt(C, g)` |
+| `Schwerpunkt(A, B, C)` | Schnittpunkt der Seitenhalbierenden des Dreiecks ABC. | `S = Schwerpunkt(A, B, C)` |
+| `Umkreismittelpunkt(A, B, C)` | Schnittpunkt der Mittelsenkrechten des Dreiecks ABC. | `U = Umkreismittelpunkt(A, B, C)` |
+| `Inkreismittelpunkt(A, B, C)` | Schnittpunkt der Winkelhalbierenden des Dreiecks ABC. | `I = Inkreismittelpunkt(A, B, C)` |
+| `Höhenschnittpunkt(A, B, C)` | Schnittpunkt der Höhen des Dreiecks ABC. | `H = Höhenschnittpunkt(A, B, C)` |
+| `Dreieckspunkt(A, B, …)` | Dritte Ecke C des Dreiecks über der Grundseite c = AB aus genau zwei der Angaben `a`, `b`, `α`, `β`, `γ` (auch `alpha`, `beta`, `gamma`); C liegt links von A→B. Hat SsW zwei Lösungen, wählt `n=2` die zweite. | `Q = Dreieckspunkt(A, B, a=5, b=4)` |
+
+##### Linien
+
+| Form | Bedeutung | Beispiel |
+| --- | --- | --- |
+| `Strecke(A, B)` | Strecke von A nach B. | `c = Strecke(A, B)` |
+| `Gerade(A, B)` | Gerade durch A und B (über die ganze Zeichenfläche). | `h = Gerade(A, C)` |
+| `Strahl(A, B)` | Strahl ab A durch B. | `r = Strahl(A, C)` |
+| `Vektor(A, B)` | Pfeil von A nach B (auch für `Verschiebe`). | `v = Vektor(A, M)` |
+| `Senkrechte(P, g)` | Gerade durch P, senkrecht zu g. | `l = Senkrechte(C, g)` |
+| `Parallele(P, g)` | Gerade durch P, parallel zu g. | `p = Parallele(C, g)` |
+| `Parallele(g, abstand)` | Parallele zu g im Abstand `abstand`, links der Richtung von g (negativ: rechts). | `p = Parallele(g, 2)` |
+| `Mittelsenkrechte(A, B)` | Mittelsenkrechte der Strecke AB. | `m = Mittelsenkrechte(A, B)` |
+| `Mittelsenkrechte(s)` | Mittelsenkrechte der Strecke s. | `m = Mittelsenkrechte(s)` |
+| `Winkelhalbierende(A, S, B)` | Winkelhalbierende des Winkels bei S von SA gegen den Uhrzeigersinn bis SB, als Strahl ab S. | `w = Winkelhalbierende(B, A, C)` |
+| `Tangente(P, k)` | Tangenten von P an den Kreis k: zwei von außen (Reihenfolge nach ihren Berührpunkten), eine, wenn P auf k liegt. | `t1, t2 = Tangente(P, k)` |
+| `Höhe(A, B, C)` | Höhe von A auf die Gerade BC, als Strecke bis zum Fußpunkt. | `ha = Höhe(A, B, C)` |
+| `Seitenhalbierende(A, B, C)` | Strecke von A zur Mitte von BC. | `sa = Seitenhalbierende(A, B, C)` |
+
+##### Kreise
+
+| Form | Bedeutung | Beispiel |
+| --- | --- | --- |
+| `Kreis(M, r)` | Kreis um M mit Radius r (auch eine Strecke als Radius). | `k1 = Kreis(A, 3)` |
+| `Kreis(M, A)` | Kreis um M durch A. | `k1 = Kreis(M, A)` |
+| `Kreis(A, B, C)` | Kreis durch A, B und C. | `k1 = Kreis(A, B, C)` |
+| `Umkreis(A, B, C)` | Umkreis des Dreiecks ABC. | `u = Umkreis(A, B, C)` |
+| `Inkreis(A, B, C)` | Inkreis des Dreiecks ABC. | `i = Inkreis(A, B, C)` |
+| `Thaleskreis(A, B)` | Kreis mit der Strecke AB als Durchmesser. | `th = Thaleskreis(A, B)` |
+| `Kreisbogen(M, A, B)` | Bogen um M mit Radius MA, gegen den Uhrzeigersinn von A bis zur Richtung von B. | `b1 = Kreisbogen(A, B, C)` |
+| `Kreissektor(M, A, B)` | Wie `Kreisbogen`, mit den Radien zum Mittelpunkt (Tortenstück). | `ks = Kreissektor(A, B, C)` |
+
+##### Flächen
+
+| Form | Bedeutung | Beispiel |
+| --- | --- | --- |
+| `Vieleck(A, B, C, …)` | Vieleck mit den Ecken in dieser Reihenfolge (mindestens drei). | `D = Vieleck(A, B, P, C)` |
+| `Vieleck(A, B, n)` | Regelmäßiges n-Eck über der Seite AB, links von A→B. | `Q6 = Vieleck(A, B, 6)` |
+
+##### Abbildungen
+
+| Form | Bedeutung | Beispiel |
+| --- | --- | --- |
+| `Spiegle(objekt, g)` | Achsenspiegelung an der Geraden durch g. | `V2 = Spiegle(V, Gerade(C, P))` |
+| `Spiegle(objekt, Z)` | Punktspiegelung am Punkt Z. | `A2 = Spiegle(A, M)` |
+| `Drehe(objekt, winkel, Z)` | Drehung um Z gegen den Uhrzeigersinn. | `V2 = Drehe(V, 90°, A)` |
+| `Verschiebe(objekt, v)` | Verschiebung um den Vektor v. | `k2 = Verschiebe(k, Vektor(A, B))` |
+| `Verschiebe(objekt, A, B)` | Verschiebung um den Pfeil von A nach B. | `k2 = Verschiebe(k, A, C)` |
+| `Streckung(objekt, Z, k)` | Zentrische Streckung an Z mit dem Faktor k (negativ: über Z hinaus). | `V2 = Streckung(V, A, 0.5)` |
+
+##### Maße
+
+| Form | Bedeutung | Beispiel |
+| --- | --- | --- |
+| `Winkel(A, S, B)` | Winkel bei S von SA gegen den Uhrzeigersinn bis SB, mit Winkelbogen (90° als Quadrat mit Punkt). | `α = Winkel(B, A, C)` |
+| `Länge(A, B)` | Abstand der Punkte A und B (Zahl). | `d = Länge(A, B)` |
+| `Länge(s)` | Länge der Strecke s (Zahl). | `d = Länge(s)` |
+| `Abstand(P, Q)` | Abstand zweier Punkte (Zahl). | `d = Abstand(A, C)` |
+| `Abstand(P, g)` | Abstand von P zur Geraden durch g (Zahl). | `d = Abstand(C, g)` |
+| `Fläche(V)` | Flächeninhalt des Vielecks V (Zahl). | `f = Fläche(V)` |
+| `Fläche(k)` | Flächeninhalt des Kreises k (Zahl). | `f = Fläche(k)` |
+| `Umfang(V)` | Umfang des Vielecks V (Zahl). | `u1 = Umfang(V)` |
+| `Umfang(k)` | Umfang des Kreises k (Zahl). | `u1 = Umfang(k)` |
+
+##### Zahlen
+
+| Form | Bedeutung | Beispiel |
+| --- | --- | --- |
+| `x(P)` | x-Koordinate von P. | `q = x(A)` |
+| `y(P)` | y-Koordinate von P. | `q = y(A)` |
+| `wurzel(z)` | Quadratwurzel. | `q = wurzel(2)` |
+| `sin(winkel)` | Sinus (Winkel in Grad). | `q = sin(30°)` |
+| `cos(winkel)` | Kosinus (Winkel in Grad). | `q = cos(60°)` |
+| `tan(winkel)` | Tangens (Winkel in Grad). | `q = tan(45°)` |
+
+#### Beispiel
+
+```markdown
+:::geometry width=12 height=8 scale=1cm unit=cm
+construction: |
+  A = (2, 1.5)
+  B = (9, 1.5)
+  C = Dreieckspunkt(A, B, a=5, b=6)
+  V = Vieleck(A, B, C)
+  c = Strecke(A, B) | label==
+  α = Winkel(B, A, C) | label=?
+  % U = Umkreismittelpunkt(A, B, C)
+  % u = Umkreis(A, B, C) | line=dashed
+:::
+```
+
 ### Repräsentatives Beispiel
 
 ```markdown

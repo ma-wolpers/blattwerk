@@ -17,6 +17,7 @@ from app.core.insert_placeholders import strip_insert_placeholders
 from app.core.markdown_conventions import MarkdownConventionCatalog
 from app.core.option_prose_resolution import build_majority_variant_map, resolve_option_prose_key
 
+from authoring_guide_render_construction import render_construction_section
 from authoring_guide_render_shared import _AUTOGEN_HEADER, _fenced, _prose, _render_inline_marks_section
 
 
@@ -150,6 +151,7 @@ def _render_geometry_section(catalog: MarkdownConventionCatalog) -> str:
     for entry in sorted(geometry.entries, key=lambda e: e.section):
         keys = ", ".join(f"`{key}`" for key in sorted(entry.allowed_keys))
         parts.append(f"### `{entry.section}`\n\n{_prose(f'geometry:{entry.section}')}\n\nErlaubte Keys: {keys}.")
+    parts.append(f"### `construction`\n\n{render_construction_section()}")
 
     example = (
         "```markdown\n"

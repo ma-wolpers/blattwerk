@@ -36,6 +36,8 @@ def _geometry_prose_keys() -> tuple[str, ...]:
         "geometry:polygons",
         "geometry:circles",
         "geometry:functions",
+        "geometry:construction",
+        "geometry:construction_style",
     )
 
 

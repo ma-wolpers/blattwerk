@@ -110,6 +110,31 @@ sequence:
 
 --
 
+Konstruktion wie mit Zirkel und Lineal: Blattwerk rechnet die Lösung selbst, `%` zeigt die Schritte nur in der Lösung:
+
+:::task
+**Konstruiere** das Dreieck $ABC$ mit $c = 7$ cm, $b = 6$ cm und $a = 5$ cm. **Konstruiere** dann seinen Umkreis und **miss** den Winkel $\alpha$.
+:::
+
+:::geometry scale=1cm unit=cm width=12 height=9 background=dots
+construction: |
+  A = (2, 3.5)
+  B = (9, 3.5)
+  c = Strecke(A, B) | label==
+  % C = Dreieckspunkt(A, B, a=5, b=6)
+  % Kreis(A, 6) | arcs
+  % Kreis(B, 5) | arcs
+  % Strecke(A, C)
+  % Strecke(B, C)
+  % Mittelsenkrechte(A, B) | line=dashed
+  % Mittelsenkrechte(B, C) | line=dashed
+  % U = Umkreismittelpunkt(A, B, C)
+  % Umkreis(A, B, C)
+  % α = Winkel(B, A, C) | label==
+:::
+
+--
+
 # Zahlengerade `:::numberline`
 
 Ganze Zahlen mit Lücken, dazu negative Zahlen und ein feinerer Maßstab:

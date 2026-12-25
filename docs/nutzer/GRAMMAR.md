@@ -156,6 +156,23 @@ block_name        = "aidsplit"
 - `sequence`-Einträge haben `x`, `y` (und optional `label`); alle Einträge werden als sortierte Polylinie verbunden.
 - `pairs`-Einträge haben `x1`, `y1`, `x2`, `y2`; jeder Eintrag wird als eigene Strecke gerendert. Optionaler Key `line`: `solid` | `dashed` (Standard: `dashed`).
 - In Numberline-YAML (`labels`, `answers`, `arcs`) ist Element-Sichtbarkeit nur als `show: "§"|"%"|"&"` erlaubt.
+- Geometry-Sektion `construction` ist Text (`construction: |`), eine Anweisung je Zeile; Sichtbarkeit über den Zeilenmarker `§`/`%`/`&` vor der Anweisung. Befehle und Formen stehen in der Anleitung (Abschnitt `construction`, aus der Befehlstabelle erzeugt):
+
+```ebnf
+statement   = [ marker ] [ names "=" ] expr [ "|" style ] ;
+names       = name { "," name } ;
+expr        = term { ( "+" | "-" ) term } ;
+term        = power { ( "*" | "/" ) power } ;
+power       = unary [ "^" power ] ;                       (* rechtsassoziativ *)
+unary       = [ "-" ] atom ;
+atom        = number [ "°" ] | name | call | "(" expr ")" | "(" expr "," expr ")" ;
+call        = name "(" [ argument { "," argument } ] ")" ;
+argument    = expr | name "=" expr ;                      (* benannte Angabe, z. B. a=5, α=40° *)
+style       = item { "," item } ;
+item        = key [ "=" ( quoted | value ) ] ;            (* hidden, arcs, line, color, thickness, fill, marks, label *)
+number      = digit { digit } [ "." digit { digit } ] ;   (* Dezimalpunkt: das Komma trennt Argumente *)
+name        = letter { letter | digit | "_" | "'" } ;
+```
 - In textbasierten Antwort-Blockinhalten sind zwei Marker-Varianten erlaubt:
     - Legacy-Zeilenmarker als eigenes Token am absoluten Zeilenanfang:
         - `§` -> worksheet

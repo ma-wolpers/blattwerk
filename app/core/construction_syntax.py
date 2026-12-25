@@ -39,6 +39,9 @@ _ASSIGN = re.compile(rf"^\s*(?P<names>{NAME_PATTERN}(?:\s*,\s*{NAME_PATTERN})*)\
 _STYLE_ITEM = re.compile(r'^(?P<key>[A-Za-z_]+)\s*(?:=\s*(?P<value>"(?:[^"\\]|\\.)*"|.*))?$')
 _DECIMAL_COMMA = re.compile(r"\d,\d")
 
+STYLE_KEYS = ("hidden", "arcs", "line", "color", "thickness", "fill", "marks", "label")
+"""Stilangaben hinter ``|`` in der Reihenfolge der Doku; Warnung `GK009` und Anleitung lesen sie hier."""
+
 LABEL_SHOW = SHOW_TOKEN
 """`label==`: der berechnete Wert steht sichtbar da (Zeichen wie bei `sumtable`)."""
 LABEL_SOLVE = SOLVE_TOKEN
@@ -180,7 +183,7 @@ def parse_style(text: str, line: int) -> tuple[Style, list[ParseIssue]]:
             else:
                 warn("`marks` ist 1, 2 oder 3.")
         else:
-            warn(f"Unbekannte Stilangabe `{key}`; erlaubt sind hidden, arcs, color, thickness, fill, line, label, marks.")
+            warn(f"Unbekannte Stilangabe `{key}`; erlaubt sind {', '.join(STYLE_KEYS)}.")
     return style, issues
 
 

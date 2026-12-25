@@ -493,6 +493,40 @@ PROSE_SECTIONS: dict[str, str] = {
         "(Standard `solid`; ungültige Werte meldet `AN012`, wie bei `pairs`). `color`/`thickness` "
         "wie bei `points`."
     ),
+    "geometry:construction": (
+        "Konstruktionen wie in GeoGebra: Unter `construction: |` steht je Zeile eine Anweisung "
+        "`Name = Befehl(Argumente)`, Blattwerk rechnet und zeichnet. Freie Punkte sind Koordinaten "
+        "`A = (1, 2)` (mit Achse mathematisch, sonst Rasterzellen ab links unten), Zahlen stehen "
+        "für sich (`r = 3`, Winkel `40°`), Dezimalzahlen mit Punkt (`2.5`), weil das Komma Argumente "
+        "trennt. Ohne Namen wird ein Objekt nur gezeichnet (`Strecke(A, B)`). Namen gelten ab ihrer "
+        "Zeile, Befehle sind deutsch, Groß-/Kleinschreibung egal, Umlaute dürfen als ae/oe/ue/ss "
+        "stehen. Wo eine Zahl erwartet wird, darf auch eine Strecke (ihre Länge) oder ein Winkel "
+        "(sein Gradmaß) stehen, und es lässt sich rechnen: `Kreis(M, Länge(A, B) / 2)`. Winkel "
+        "zählen gegen den Uhrzeigersinn: `Winkel(B, A, C)` ist im Dreieck ABC der Innenwinkel α. "
+        "Gibt es mehrere Lösungen (Schnittpunkte, Tangenten, Dreieck im SsW-Fall), sind sie von "
+        "links nach rechts geordnet (bei gleichem x von unten nach oben): `S, T = Schneide(k, g)` "
+        "verteilt sie auf Namen, `Schneide(k, g, 2)` wählt die zweite, ohne Namen erscheinen alle. "
+        "Das Bild eines benannten Vielecks unter einer Abbildung bekommt Bildpunkte `A'`, `B'` …, "
+        "die danach benutzbar sind. `%` vor einer Zeile zeigt das Objekt nur in der Lösung, `§` nur "
+        "im Arbeitsblatt. Fehlerhafte Zeilen werden nicht gezeichnet; der Validator nennt die Zeile "
+        "im Block und nur die Ursache, Folgezeilen schweigen (`GK001`-`GK012`). Grenzen: keine "
+        "Ortslinien und keine Kegelschnitte außer Kreisen; Namen gelten nur im eigenen Block; bei "
+        "ungleichen `step_x`/`step_y` werden Kreise zu Ellipsen (Warnung `GK011`)."
+    ),
+    "geometry:construction_style": (
+        "`hidden` rechnet ein Hilfsobjekt, ohne es zu zeichnen. `arcs` zeichnet einen Kreis nur als "
+        "kurze Zirkelbögen an den Punkten, die auf ihm liegen. `line=dashed` strichelt, `color=`, "
+        "`thickness=` und `fill=` wie bei den übrigen Sektionen. `marks=1`, `2` oder `3` setzt "
+        "Querstriche auf Strecken bzw. Bögen an Winkeln (gleich lange Strecken, gleiche Winkel). "
+        "Punkte tragen ihren Namen; `label=\"\"` blendet ihn aus, `label=\"Text\"` beschriftet jedes "
+        "Objekt. `label==` schreibt das Maß hin (Länge, Winkel ganzzahlig in Grad, Fläche, Radius), "
+        "`label=?` macht es im Arbeitsblatt zur Schreiblinie und zeigt es in der Lösung; ein Text "
+        "darf Lücken enthalten (`label=\"b = %{6 cm}\"`). Die Einheit setzt die Blockoption `unit`. "
+        "Ein Winkelmaß steht immer im Winkel, zwischen den Schenkeln; der Bogen wächst dafür so weit, "
+        "dass das Maß in ihm steht (nur bei sehr spitzen Winkeln steht es dahinter). "
+        "Rechte Winkel erscheinen als Bogen mit Punkt. Passt eine Angabe nicht zum Objekt (etwa "
+        "`marks` an einem Kreis), warnt `GK009`."
+    ),
     # -- Blocktypen ----------------------------------------------------
     "block:material": (
         "Kontext- und Erklärmaterial, das vor einer Aufgabe eingeblendet wird. Optionale `title` "

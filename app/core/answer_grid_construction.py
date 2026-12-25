@@ -20,6 +20,9 @@ import math
 
 from .answer_grid_circles import ParsedCircle, draw_circle
 from .answer_grid_construction_marks import (
+    ANGLE_RADIUS,
+    angle_label_area,
+    angle_label_fit,
     angle_mark,
     arrow_head,
     clip_line,
@@ -27,9 +30,18 @@ from .answer_grid_construction_marks import (
     sector_path,
     segment_marks,
     svg_heading,
+    svg_polar,
 )
 from .answer_grid_coords import to_svg
-from .answer_grid_label_model import LabelSpec, polyline_obstacles, stroke_pad, TIER_LINE
+from .answer_grid_label_model import (
+    LABEL_ANCHORS,
+    TEXT_HEIGHT_FACTOR,
+    TIER_LINE,
+    LabelSpec,
+    estimate_text_width,
+    polyline_obstacles,
+    stroke_pad,
+)
 from .answer_grid_sections import draw_point, draw_segment
 from .answer_grid_shapes import ParsedPolygon, draw_polygon
 from .answer_grid_svg_style import _svg_fill_style_attr, _svg_shape_style_attr
@@ -295,7 +307,9 @@ class _Painter:
         Args:
             angle: Der Winkel.
             built: Objekt samt Stil.
-            text: Label-Text, steht auf der Winkelhalbierenden.
+            text: Label-Text. Er steht im Winkel: auf der Winkelhalbierenden, im Bogen, wenn
+                der dafür nicht zu groß wird (`angle_label_fit`), und als Flächenlabel im
+                Winkelsektor, damit das Label-Layout ihn nicht aus dem Winkel schiebt.
             label_mode: Sichtbarkeit nur fürs Label.
         """
         style, mode = built.style, built.show
@@ -305,13 +319,19 @@ class _Painter:
         start = svg_heading(vertex, first)
         sweep = (svg_heading(vertex, second) - start) % 360.0
         right = abs(angle.measure - 90.0) < 1e-6
-        shapes, obstacles, position = angle_mark(vertex, start, sweep, style.marks, mode, style.color, style.thickness, style.fill, right)
+        radius, distance = ANGLE_RADIUS, 0.0
+        if text:
+            font = LABEL_ANCHORS["grid-angle-label"][2]
+            radius, distance = angle_label_fit(start, sweep, estimate_text_width(text, font) / 2, font * TEXT_HEIGHT_FACTOR / 2, style.marks)
+        shapes, obstacles = angle_mark(vertex, start, sweep, style.marks, mode, style.color, style.thickness, style.fill, right, radius)
         self.shapes.extend(shapes)
         self.obstacles.extend(obstacles)
         if text:
+            position = svg_polar(vertex, distance, start + sweep / 2)
             self.labels.append(LabelSpec(
                 text=text, css_class=f"grid-angle-label grid-mode-{label_mode or mode}", x=position[0], y=position[1],
-                kind="angle", anchor=vertex, style_attr=_svg_fill_style_attr(style.color),
+                kind="area", anchor=position, style_attr=_svg_fill_style_attr(style.color),
+                area=angle_label_area(vertex, start, sweep, distance),
             ))
 
 

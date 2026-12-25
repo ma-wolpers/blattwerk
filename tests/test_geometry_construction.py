@@ -1,5 +1,6 @@
 """Zeichnen der Sektion `construction` in `:::geometry` (Szene, Labels, Lücken, Sichtbarkeit)."""
 
+import math
 import re
 
 import yaml
@@ -51,6 +52,28 @@ def test_angle_label_and_right_angle_dot():
     assert labels(text)[-1] == "90°"
     assert "grid-angle-dot" in svg(text)
     assert "grid-angle-dot" not in svg("A = (1, 1)\nB = (5, 1)\nC = (2, 4)\nWinkel(B, A, C)")
+
+
+def _angle_label_polar(construction):
+    """Lage des platzierten Winkelmaßes relativ zum Scheitel: (Richtung in Grad, Abstand)."""
+    scene, placement = layout_geometry_scene(OPTIONS, {"construction": construction}, resolve_geometry_frame(OPTIONS), True)
+    index = next(i for i, spec in enumerate(scene.labels) if "grid-angle-label" in spec.css_class)
+    vertex = scene.labels[index].area[0]
+    x, y = placement.positions[index]
+    return math.degrees(math.atan2(vertex[1] - y, x - vertex[0])) % 360.0, math.hypot(x - vertex[0], y - vertex[1])
+
+
+def test_angle_measure_stands_inside_the_angle():
+    """Das Winkelmaß steht zwischen den Schenkeln, bei nicht zu spitzen Winkeln im (vergrößerten) Bogen."""
+    text = "A = (2, 2)\nB = (6, 2)\nC = (2, 6)\nWinkel(B, A, C) | label=="
+    direction, distance = _angle_label_polar(text)
+    assert 0.0 < direction < 90.0
+    radius = float(re.search(r"class='grid-angle [^']*' d='M [^A]*A ([0-9.]+)", svg(text, True)).group(1))
+    assert radius > 0.6 and distance < radius
+    acute = _angle_label_polar("A = (1, 2)\nB = (8, 2)\nC = (8, 4)\nWinkel(B, A, C) | label==")
+    assert 0.0 < acute[0] < 16.0
+    reflex = _angle_label_polar("A = (5, 4)\nB = (7, 4)\nC = (5.5, 6)\nWinkel(C, A, B) | label==")
+    assert not 0.0 <= reflex[0] <= 76.0
 
 
 def test_solution_only_objects_and_hidden_objects():
