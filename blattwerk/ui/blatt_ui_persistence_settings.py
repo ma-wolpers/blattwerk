@@ -43,7 +43,7 @@ class BlattwerkAppPersistenceSettingsMixin:
             """Öffnet den zentralen tab-basierten Einstellungsdialog."""
             current = self._build_current_user_preferences_payload()
 
-            dialog = SettingsDialog(
+            SettingsDialog(
                 self.root,
                 theme_key=self.theme_var.get(),
                 preferences=current,

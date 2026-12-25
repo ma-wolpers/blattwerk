@@ -104,9 +104,6 @@ class BlattwerkAppEditorCompletionContextMixin(BlattwerkAppEditorFrontmatterMixi
         left_stripped = left_text.lstrip()
         line_indent = len(left_text) - len(left_stripped)
         stripped_line = line_text.strip()
-        is_block_header_line = bool(re.match(r"^\s*:::", line_text))
-        is_closing_only_line = stripped_line == ":::"
-        is_opening_header_line = is_block_header_line and not is_closing_only_line
 
         if left_stripped.startswith(":::"):
             after_fence = left_stripped[3:]

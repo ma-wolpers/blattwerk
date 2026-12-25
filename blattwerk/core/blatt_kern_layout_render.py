@@ -45,7 +45,6 @@ from .blatt_kern_shared import (
     annotate_standalone_subtasks,
     assign_task_numbers,
     format_meta_line,
-    get_copyright_text,
     get_current_school_year_label,
     is_hole_punch_layout_enabled,
     split_sections,
@@ -219,8 +218,6 @@ def render_html(
         reserve_gutters=True,
         has_word_notes=has_word_notes,
     ) + build_inline_font_css(inline_font_keys, font_profile)
-
-    copyright_text = get_copyright_text(meta)
 
     return mark_emoji_glyphs(f"""<!DOCTYPE html>
 <html lang="{html_lang(language)}">

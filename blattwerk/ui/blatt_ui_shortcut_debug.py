@@ -182,7 +182,7 @@ class BlattwerkShortcutDebugMixin:
         ).pack(side="left", padx=(8, 0))
         widgets.Button(
             toolbar,
-            text="Schliessen",
+            text="Schließen",
             style="TButton",
             command=lambda: self._set_shortcut_debug_overlay_visible(False),
         ).pack(side="right")
