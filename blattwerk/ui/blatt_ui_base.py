@@ -253,6 +253,8 @@ class BlattwerkAppBase(
             self._bind_window_geometry_tracking()
         if hasattr(self, "_maybe_apply_startup_file_preference"):
             self._maybe_apply_startup_file_preference()
+        # Hinweise zur Einstellungsdatei erst, wenn das Fenster steht (local_config_file).
+        self.root.after_idle(self._show_local_config_notices)
 
     def open_settings(self) -> None:
         self._open_local_settings_dialog()

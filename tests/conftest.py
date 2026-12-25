@@ -13,6 +13,7 @@ import pytest
 from bw_gui.files.context import reset_app_context
 
 from blattwerk.storage import local_config_store as _local_config_store
+from blattwerk.storage.local_config_file import take_config_notices
 from blattwerk.storage import state_location as _state_location
 from blattwerk.storage.core_files_adapter import install_core_files
 
@@ -53,9 +54,16 @@ def _isolate_local_config(tmp_path, monkeypatch):
     wuerde der erste Zugriff den echten alten Zustandsordner uebernehmen (verschieben).
     Deshalb ist der aufgeloeste Datenordner (`state_location._state_dir`) gesetzt, die
     Aufloesung laeuft im Test nie. Tests, die eigene Pfade brauchen, setzen ihn selbst.
+
+    Die prozessweiten Hinweise zur Einstellungsdatei werden vorher und nachher geleert:
+    Ein liegengebliebener Hinweis liesse einen spaeteren App-Start-Test einen modalen
+    Dialog oeffnen.
     """
+    take_config_notices()
     state_dir = tmp_path / "blattwerk_state"
     state_dir.mkdir()
     monkeypatch.setattr(_state_location, "_state_dir", state_dir)
     for name in _ROOT_LEGACY_NAMES:
         monkeypatch.setattr(_local_config_store, name, state_dir / f"root.{name.lower()}.json")
+    yield
+    take_config_notices()

@@ -11,6 +11,7 @@ from .blatt_ui_editor_panels import (
     EDITOR_PANELS_SETTINGS_KEY,
     normalize_editor_panels_collapsed,
 )
+from .dialog_services import messagebox
 from .ui_theme import normalize_theme_key
 from ..storage.local_config_store import (
     load_system_settings,
@@ -21,6 +22,7 @@ from ..storage.local_config_store import (
     save_ui_settings,
     save_user_preferences,
 )
+from ..storage.local_config_file import take_config_notices
 from ..storage.system_settings_adapter import normalize_system_settings_payload
 from ..storage.user_preferences_adapter import normalize_user_preferences
 from ..storage.history_paths_adapter import normalize_recent_entries
@@ -308,6 +310,18 @@ class BlattwerkAppPersistenceSettingsMixin:
             self.user_preferences = normalize_user_preferences(loaded_preferences)
             self._restore_window_geometry_if_enabled(self.user_preferences)
             self._apply_user_preferences_live(self.user_preferences)
+
+
+    def _show_local_config_notices(self):
+            """Zeigt beim Start einmal, was mit der Einstellungsdatei passiert ist.
+
+            Hinweise entstehen, wenn die Datei kaputt war (beiseitegelegt) oder sich nicht
+            lesen ließ (bleibt unverändert, wird nicht ersetzt), siehe
+            ``storage.local_config_file``. Ohne Hinweis passiert nichts.
+            """
+            notices = take_config_notices()
+            if notices:
+                messagebox.showwarning("Einstellungen", "\n\n".join(notices))
 
 
     def _save_ui_settings(self):

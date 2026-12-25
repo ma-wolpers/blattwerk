@@ -5,9 +5,10 @@ from __future__ import annotations
 from copy import deepcopy
 from pathlib import Path
 
-from bw_gui.files import FileServiceError, atomic_write_json, delete_file, read_json_or_default
+from bw_gui.files import FileMissingError, FileServiceError, atomic_write_json, delete_file, read_json
 
 from . import acknowledged_warnings_schema, completion_stats_schema
+from .local_config_file import read_stored_config
 from .state_location import PROGRAM_ROOT, state_dir
 
 DEFAULT_MAX_RECENT_FILES = 5
@@ -21,14 +22,6 @@ LEGACY_RECENT_FILES_NAME = "blattwerk_recent.json"
 LEGACY_UI_SETTINGS_NAME = "blattwerk_ui_settings.json"
 ROOT_LEGACY_RECENT_FILES_PATH = PROGRAM_ROOT / ".blattwerk_recent.json"
 ROOT_LEGACY_UI_SETTINGS_PATH = PROGRAM_ROOT / ".blattwerk_ui_settings.json"
-
-_UNREADABLE_IS_DEFAULT = ("missing", "unreadable", "invalid")
-"""Lesefehler, bei denen eine Konfigurationsdatei als nicht vorhanden gilt.
-
-GRENZE: Auch eine gesperrte oder kaputte Datei liefert die Standardwerte, und das naechste
-Speichern ersetzt sie (Verhalten unveraendert uebernommen, gemeldet 2026-12-25).
-"""
-
 
 SYSTEM_KEY = "system"
 UI_SETTINGS_KEY = "ui_settings"
@@ -124,18 +117,39 @@ def local_config_path() -> Path:
 def load_local_config() -> dict[str, object]:
     """Liest die lokale Konfiguration normalisiert; fehlend oder unlesbar = Standardwerte.
 
+    Kaputter Inhalt wird dabei beiseitegelegt, und fuer die Oberflaeche entsteht ein Hinweis
+    (``local_config_file.read_stored_config``).
+
     Raises:
         LegacyStateConflict: beim ersten Zugriff, siehe ``state_location.state_dir``.
     """
-    payload = read_json_or_default(local_config_path(), None, tolerate=_UNREADABLE_IS_DEFAULT)
+    payload, _replaceable = read_stored_config(local_config_path())
     if payload is None:
         return deepcopy(DEFAULT_LOCAL_CONFIG)
     return normalize_local_config(payload)
 
 
 def save_local_config(config: dict[str, object]) -> dict[str, object]:
+    """Normalisiert *config* und schreibt sie atomar, ausser die Datei ist nicht lesbar.
+
+    Liegt dort eine Datei, die sich nicht lesen laesst (gesperrt, keine Rechte, Sichern
+    misslungen), bleibt sie unveraendert: Ein Ersetzen wuerde die Einstellungen darin
+    vernichten. Der Hinweis dazu entsteht beim Lesen (``read_stored_config``).
+
+    Args:
+        config: Die ganze Konfiguration.
+
+    Returns:
+        Die normalisierte Konfiguration, auch wenn nicht geschrieben wurde.
+
+    Raises:
+        FileServiceError: Das Schreiben selbst schlug fehl.
+    """
     normalized = normalize_local_config(config)
-    atomic_write_json(local_config_path(), normalized)
+    path = local_config_path()
+    _payload, replaceable = read_stored_config(path)
+    if replaceable:
+        atomic_write_json(path, normalized)
     return normalized
 
 
@@ -210,20 +224,42 @@ def remove_recent_file(recent_files: list[str], path_text: str) -> list[str]:
     return [item for item in recent_files if item != path_text]
 
 
-def _load_legacy_payload(path: Path) -> object:
-    """Liest eine Altdatei; fehlend oder unlesbar ergibt ``None``."""
-    return read_json_or_default(path, None, tolerate=_UNREADABLE_IS_DEFAULT)
+def _load_legacy_payload(path: Path, unreadable: set[Path]) -> object:
+    """Liest eine Altdatei; fehlend oder unlesbar ergibt ``None``.
+
+    Args:
+        path: Die Altdatei.
+        unreadable: Hier landet *path*, wenn die Datei da ist, sich aber nicht lesen laesst;
+            sie wird dann nicht geloescht, damit ihr Inhalt nicht verloren geht.
+    """
+    try:
+        return read_json(path)
+    except FileMissingError:
+        return None
+    except FileServiceError:
+        unreadable.add(path)
+        return None
 
 
 def migrate_legacy_config(delete_legacy_files: bool = True) -> dict[str, object]:
+    """Uebernimmt alte Einzeldateien (zuletzt geoeffnet, UI-Einstellungen) in die Konfiguration.
+
+    Args:
+        delete_legacy_files: Gelesene Altdateien danach loeschen; eine Altdatei, die da ist,
+            sich aber nicht lesen laesst, bleibt immer liegen.
+
+    Returns:
+        Die normalisierte Konfiguration.
+    """
     config = load_local_config()
+    unreadable: set[Path] = set()
     changed = False
     legacy_recent_path = state_dir() / LEGACY_RECENT_FILES_NAME
     legacy_ui_path = state_dir() / LEGACY_UI_SETTINGS_NAME
 
-    ui_payload = _load_legacy_payload(legacy_ui_path)
+    ui_payload = _load_legacy_payload(legacy_ui_path, unreadable)
     if ui_payload is None:
-        ui_payload = _load_legacy_payload(ROOT_LEGACY_UI_SETTINGS_PATH)
+        ui_payload = _load_legacy_payload(ROOT_LEGACY_UI_SETTINGS_PATH, unreadable)
     if isinstance(ui_payload, dict):
         merged_ui = dict(ui_payload)
         current_ui = config.get(UI_SETTINGS_KEY)
@@ -232,9 +268,9 @@ def migrate_legacy_config(delete_legacy_files: bool = True) -> dict[str, object]
         config[UI_SETTINGS_KEY] = merged_ui
         changed = True
 
-    recent_payload = _load_legacy_payload(legacy_recent_path)
+    recent_payload = _load_legacy_payload(legacy_recent_path, unreadable)
     if recent_payload is None:
-        recent_payload = _load_legacy_payload(ROOT_LEGACY_RECENT_FILES_PATH)
+        recent_payload = _load_legacy_payload(ROOT_LEGACY_RECENT_FILES_PATH, unreadable)
     if isinstance(recent_payload, dict):
         legacy_recent = recent_payload.get("recent_files")
     elif isinstance(recent_payload, list):
@@ -258,6 +294,8 @@ def migrate_legacy_config(delete_legacy_files: bool = True) -> dict[str, object]
             ROOT_LEGACY_RECENT_FILES_PATH,
             ROOT_LEGACY_UI_SETTINGS_PATH,
         ):
+            if path in unreadable:
+                continue
             try:
                 delete_file(path, missing_ok=True)
             except FileServiceError:
