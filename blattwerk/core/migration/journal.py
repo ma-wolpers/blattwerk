@@ -16,9 +16,11 @@ Garantien (Plan 2.4):
 from __future__ import annotations
 
 import json
-import os
 import zlib
 from pathlib import Path
+
+from ..core_files import core_files
+from .files_port import migration_files
 
 
 class JournalCorrupt(Exception):
@@ -35,17 +37,14 @@ class Journal:
 
     def __init__(self, path: Path) -> None:
         self.path = Path(path)
-        self._seq = len(read_journal(self.path)) if self.path.exists() else 0
+        self._seq = len(read_journal(self.path)) if core_files().exists(self.path) else 0
 
     def append(self, record: dict) -> dict:
         """Schreibt einen Eintrag verbindlich (kehrt erst nach `fsync` zurück)."""
         self._seq += 1
         payload = {"seq": self._seq, **record}
         line = json.dumps({**payload, "crc32": _crc(payload)}, ensure_ascii=False) + "\n"
-        with open(self.path, "a", encoding="utf-8", newline="\n") as handle:
-            handle.write(line)
-            handle.flush()
-            os.fsync(handle.fileno())
+        migration_files().append_durable(self.path, line)
         return payload
 
 
@@ -55,9 +54,9 @@ def read_journal(path: Path) -> list[dict]:
     Raises:
         JournalCorrupt: bei einer kaputten Zeile, die nicht die letzte ist.
     """
-    if not Path(path).exists():
+    if not core_files().exists(Path(path)):
         return []
-    raw_lines = Path(path).read_text(encoding="utf-8").split("\n")
+    raw_lines = core_files().read_text(Path(path)).split("\n")
     if raw_lines and raw_lines[-1] == "":
         raw_lines.pop()
     records = []

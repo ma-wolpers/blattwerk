@@ -1,5 +1,6 @@
 """Scan, Ausschlüsse, Plan-Validierung, Laufzeitprüfungen und Pfadvergleich der Migration."""
 
+import dataclasses
 import json
 import os
 import subprocess
@@ -81,7 +82,13 @@ def test_size_guard_and_non_utf8_are_skip_reasons(tmp_path):
 
 def test_cloud_placeholders_are_not_read(tmp_path, monkeypatch):
     root = make_tree(tmp_path, {"platzhalter.md": WORKSHEET})
-    monkeypatch.setattr(plan_module, "file_attributes", lambda _stat: plan_module.PLACEHOLDER_ATTRIBUTES)
+    real_stat = plan_module.stat
+
+    def placeholder_stat(path, **kwargs):
+        result = real_stat(path, **kwargs)
+        return dataclasses.replace(result, is_cloud_placeholder=path.name == "platzhalter.md")
+
+    monkeypatch.setattr(plan_module, "stat", placeholder_stat)
 
     plan = scan(root)
 

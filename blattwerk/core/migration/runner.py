@@ -19,6 +19,7 @@ from dataclasses import dataclass, field
 from datetime import datetime
 from pathlib import Path
 
+from ..core_files import core_files
 from .classify import STATUS_SAFE, classify
 from .context import (
     COMMITTED,
@@ -32,7 +33,8 @@ from .context import (
     SkipItem,
 )
 from .forward import FORWARD_STEPS, ensure_side_state_applied
-from .fs_ops import is_link_or_reparse
+from .files_port import migration_files
+from .fs_ops import exists, is_link_or_reparse, read_bytes, real_path
 from .journal import Journal, read_journal
 from .plan import FORCEABLE_STATUSES, MigrationPlan, PlanInvalid, target_name
 from .rewrite import decode_utf8
@@ -65,25 +67,25 @@ class RunResult:
 def new_run_dir(base_dir: Path) -> Path:
     """Legt einen neuen Run-Ordner an (`<zeitstempel>-<kurz-id>`)."""
     run_dir = Path(base_dir) / f"{datetime.now():%Y%m%d-%H%M%S}-{uuid.uuid4().hex[:8]}"
-    run_dir.mkdir(parents=True, exist_ok=False)
+    migration_files().create_dir(run_dir)
     return run_dir
 
 
 def write_plan(plan: MigrationPlan, run_dir: Path) -> Path:
     path = Path(run_dir) / PLAN_NAME
-    path.write_text(plan.to_json(), encoding="utf-8")
+    core_files().write_bytes(path, plan.to_json().encode("utf-8"))
     return path
 
 
 def load_plan(run_dir: Path) -> MigrationPlan:
-    return MigrationPlan.from_json((Path(run_dir) / PLAN_NAME).read_text(encoding="utf-8"))
+    return MigrationPlan.from_json(core_files().read_text(Path(run_dir) / PLAN_NAME))
 
 
 def runtime_check(plan: MigrationPlan, entry) -> None:
     """Sicherheitsprüfungen vor jedem Eintrag; wirft `SkipItem` bei Abweichung."""
-    root = Path(plan.root).resolve()
-    src = (root / entry.source).resolve()
-    dst = (root / entry.target).resolve()
+    root = real_path(Path(plan.root))
+    src = real_path(root / entry.source)
+    dst = real_path(root / entry.target)
     for path in (src, dst):
         if root not in path.parents:
             raise SkipItem("plan_invalid: Pfad außerhalb des Plan-Roots")
@@ -94,12 +96,12 @@ def runtime_check(plan: MigrationPlan, entry) -> None:
         parent = parent.parent
     if dst.parent != src.parent or dst.name != target_name(src.name, entry.target_type):
         raise SkipItem("plan_invalid: Zielpfad folgt nicht der Namensregel")
-    if not src.exists():
+    if not exists(src):
         return  # Fortsetzen nach der Quarantäne: Prüfung erfolgt über das Journal
     if is_link_or_reparse(src):
         raise SkipItem("plan_invalid: Quelle ist inzwischen ein Symlink/Reparse Point")
     try:
-        result = classify(src.name, decode_utf8(src.read_bytes()))
+        result = classify(src.name, decode_utf8(read_bytes(src)))
     except UnicodeDecodeError as error:
         raise SkipItem("changed_since_plan: nicht mehr UTF-8") from error
     if getattr(entry, "forced", False):
@@ -152,7 +154,7 @@ def _rollback_after_failure(ctx, store, resolver, result, reason, *, skipped: bo
 def execute_plan(run_dir: Path, *, store, resolver) -> RunResult:
     """Führt genau den Plan in `run_dir` aus (kein neuer Scan)."""
     run_dir = Path(run_dir)
-    if (run_dir / JOURNAL_NAME).exists():
+    if exists(run_dir / JOURNAL_NAME):
         raise PlanConsumed(str(run_dir))
     plan = load_plan(run_dir)
     return _run(plan, run_dir, store, resolver, check=True)

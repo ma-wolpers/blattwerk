@@ -11,7 +11,6 @@ mehrdeutigen Zuständen `CONFLICT` gemeldet statt nach Hash zu entscheiden.
 
 from __future__ import annotations
 
-import os
 from pathlib import Path
 
 from .context import (
@@ -29,13 +28,19 @@ from .context import (
     SkipItem,
 )
 from ..content_hash import sha256_hex as _sha
+from ..core_files import CoreFileError, CoreFileExistsError, CoreFileMissingError
 from .fs_ops import (
     ChangedDuringRead,
     FileIdentity,
+    ensure_dir,
+    exists,
     identity_of,
     is_readonly,
+    read_bytes,
     read_with_identity,
+    remove,
     rename_no_replace,
+    same_inode,
     set_creation_time,
     set_readonly,
     set_times,
@@ -47,7 +52,7 @@ from .rewrite import decode_utf8, encode_utf8, rewrite_for_target
 
 def rewritten_bytes(ctx: ItemContext) -> bytes:
     """Deterministischer Rewrite aus dem verifizierten Backup (Plan-Bytes)."""
-    data = ctx.backup.read_bytes()
+    data = read_bytes(ctx.backup)
     result = encode_utf8(rewrite_for_target(decode_utf8(data), ctx.entry.target_type))
     if _sha(result) != ctx.entry.rewrite_sha256:
         raise SkipItem("plan_invalid: Rewrite-Hash passt nicht mehr zur aktuellen Migrationslogik")
@@ -65,18 +70,18 @@ def ensure_backed_up(ctx: ItemContext) -> None:
     if ctx.reached(BACKED_UP):
         return
     plan = ctx.plan_identity
-    if ctx.backup.exists():
-        ctx.backup.unlink()  # eigener, unvollständiger Versuch im Run-Ordner
+    if exists(ctx.backup):
+        remove(ctx.backup)  # eigener, unvollständiger Versuch im Run-Ordner
     try:
         data, identity = read_with_identity(ctx.src)
-    except (FileNotFoundError, ChangedDuringRead) as error:
+    except (CoreFileMissingError, ChangedDuringRead) as error:
         raise SkipItem(f"changed_since_plan: {error}") from error
     if not _matches_plan(identity, plan) or identity.mtime_ns != plan.mtime_ns:
         raise SkipItem("changed_since_plan: Quelle weicht vom Plan-Fingerprint ab")
-    ctx.backup.parent.mkdir(parents=True, exist_ok=True)
+    ensure_dir(ctx.backup.parent)
     write_new_file(ctx.backup, data)
     if identity_of(ctx.backup).sha256 != plan.sha256:
-        ctx.backup.unlink()
+        remove(ctx.backup)
         raise SkipItem("changed_since_plan: Backup stimmt nicht mit dem Plan-Hash überein")
     ctx.mark(BACKED_UP, backup_sha256=plan.sha256)
 
@@ -84,7 +89,7 @@ def ensure_backed_up(ctx: ItemContext) -> None:
 def _target_ok(ctx: ItemContext, data_sha: str) -> bool:
     """Ziel existiert mit erwartetem Rewrite-Hash und der journalierten Identität."""
     recorded = ctx.recorded("target_identity")
-    if not ctx.dst.exists() or recorded is None:
+    if not exists(ctx.dst) or recorded is None:
         return False
     identity = identity_of(ctx.dst)
     expected = FileIdentity.from_dict(recorded)
@@ -100,25 +105,25 @@ def ensure_target_written(ctx: ItemContext) -> None:
     data = rewritten_bytes(ctx)
     expected_sha = _sha(data)
     tmp_identity = ctx.recorded("tmp_identity")
-    if ctx.dst.exists():
-        if ctx.tmp.exists() and tmp_identity and _same_inode_ok(ctx.tmp, ctx.dst, expected_sha):
-            os.unlink(ctx.tmp)  # POSIX-Zwischenzustand nach link: beide Namen, ein Inode
+    if exists(ctx.dst):
+        if exists(ctx.tmp) and tmp_identity and _same_inode_ok(ctx.tmp, ctx.dst, expected_sha):
+            remove(ctx.tmp)  # POSIX-Zwischenzustand nach link: beide Namen, ein Inode
         elif not (tmp_identity and _identity_equals(ctx.dst, tmp_identity, expected_sha)):
             raise ConflictError("target_exists", f"Ziel existiert bereits: {ctx.dst}")
         ctx.mark(TARGET_WRITTEN, target_identity=tmp_identity)
         return
-    if ctx.tmp.exists():
-        content = ctx.tmp.read_bytes()
+    if exists(ctx.tmp):
+        content = read_bytes(ctx.tmp)
         if not data.startswith(content):
             raise ConflictError("foreign_temp", f"Unerwartete Temp-Datei: {ctx.tmp}")
-        os.unlink(ctx.tmp)  # eigener, abgebrochener Schreibversuch (Präfix der erwarteten Bytes)
+        remove(ctx.tmp)  # eigener, abgebrochener Schreibversuch (Präfix der erwarteten Bytes)
     ctx.intent("write_target")
     identity = write_new_file(ctx.tmp, data)
     ctx.intent("rename_target", tmp_identity=identity.as_dict())
     try:
         rename_no_replace(ctx.tmp, ctx.dst)
-    except FileExistsError as error:
-        os.unlink(ctx.tmp)
+    except CoreFileExistsError as error:
+        remove(ctx.tmp)
         raise ConflictError("target_exists", f"Ziel ist nach dem Plan entstanden: {ctx.dst}") from error
     ctx.mark(TARGET_WRITTEN, target_identity=identity.as_dict())
 
@@ -130,8 +135,7 @@ def _identity_equals(path: Path, identity_dict: dict, sha: str) -> bool:
 
 
 def _same_inode_ok(path_a: Path, path_b: Path, sha: str) -> bool:
-    stat_a, stat_b = os.stat(path_a), os.stat(path_b)
-    return stat_a.st_ino != 0 and (stat_a.st_dev, stat_a.st_ino) == (stat_b.st_dev, stat_b.st_ino) and identity_of(path_b).sha256 == sha
+    return same_inode(path_a, path_b) and identity_of(path_b).sha256 == sha
 
 
 def ensure_target_verified(ctx: ItemContext) -> None:
@@ -165,7 +169,7 @@ def ensure_target_attributes(ctx: ItemContext) -> None:
 
 def _require(ok: bool) -> None:
     if not ok:
-        raise OSError("vom Betriebssystem abgelehnt")
+        raise CoreFileError("vom Betriebssystem abgelehnt")
 
 
 def _check_target_before_destroying_source(ctx: ItemContext) -> None:
@@ -180,11 +184,11 @@ def ensure_source_quarantined(ctx: ItemContext) -> None:
         return
     _check_target_before_destroying_source(ctx)
     plan = ctx.plan_identity
-    src_exists, quarantine_exists = ctx.src.exists(), ctx.quarantine.exists()
+    src_exists, quarantine_exists = exists(ctx.src), exists(ctx.quarantine)
     if src_exists and quarantine_exists:
         if not (plan.has_inode() and _same_inode_ok(ctx.src, ctx.quarantine, plan.sha256)):
             raise ConflictError("quarantine_conflict", f"Quelle und Quarantäne unterschiedlich: {ctx.src}")
-        os.unlink(ctx.src)  # POSIX-Zwischenzustand
+        remove(ctx.src)  # POSIX-Zwischenzustand
     elif src_exists:
         if not _matches_plan(identity_of(ctx.src), plan):
             raise SkipItem("changed_since_plan: Quelle vor der Quarantäne verändert")
@@ -215,13 +219,13 @@ def ensure_source_removed(ctx: ItemContext) -> None:
     """Unmittelbar vor dem irreversiblen Löschen erneut die Zielprüfung (R6-2)."""
     if ctx.reached(SOURCE_REMOVED):
         return
-    if ctx.quarantine.exists():
+    if exists(ctx.quarantine):
         _check_target_before_destroying_source(ctx)
         if not _matches_plan(identity_of(ctx.quarantine), ctx.plan_identity):
             raise ConflictError("source_changed", f"Quarantänedatei verändert: {ctx.quarantine}")
         ctx.intent("remove_source")
-        os.unlink(ctx.quarantine)
-    elif ctx.src.exists():
+        remove(ctx.quarantine)
+    elif exists(ctx.src):
         raise ConflictError("source_reappeared", f"Unter dem Originalnamen liegt wieder eine Datei: {ctx.src}")
     ctx.mark(SOURCE_REMOVED)
 

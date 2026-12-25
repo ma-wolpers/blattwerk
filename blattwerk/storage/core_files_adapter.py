@@ -83,7 +83,7 @@ def core_error_for(error: FileServiceError) -> CoreFileError:
 
 
 @contextmanager
-def _translated() -> Iterator[None]:
+def translated_errors() -> Iterator[None]:
     """Re-raise a ``FileServiceError`` as the matching core error (cause kept)."""
     try:
         yield
@@ -98,7 +98,7 @@ def _translated_scratch_dir(prefix: str) -> Iterator[Path]:
     The block itself only calls port methods, which translate already; a
     ``FileServiceError`` here therefore comes from creating or removing the folder.
     """
-    with _translated(), scratch_dir(prefix) as folder:
+    with translated_errors(), scratch_dir(prefix) as folder:
         yield folder
 
 
@@ -117,17 +117,17 @@ class BwGuiCoreFiles:
 
     def read_text(self, path: Path) -> str:
         """See ``CoreFiles.read_text``."""
-        with _translated():
+        with translated_errors():
             return read_text(Path(path))
 
     def read_bytes(self, path: Path) -> bytes:
         """See ``CoreFiles.read_bytes``."""
-        with _translated():
+        with translated_errors():
             return read_bytes(Path(path))
 
     def modified_ns(self, path: Path) -> int | None:
         """See ``CoreFiles.modified_ns``."""
-        with _translated():
+        with translated_errors():
             entry = file_query.file_entry(Path(path))
         return None if entry is None else entry.mtime_ns
 
@@ -145,12 +145,12 @@ class BwGuiCoreFiles:
 
     def find_files(self, folder: Path, pattern: str) -> list[Path]:
         """See ``CoreFiles.find_files``."""
-        with _translated():
+        with translated_errors():
             return file_query.find_files(Path(folder), pattern)
 
     def real_path(self, path: Path) -> Path:
         """See ``CoreFiles.real_path``."""
-        with _translated():
+        with translated_errors():
             return file_query.real_path(Path(path))
 
     def program_root(self) -> Path:
@@ -159,7 +159,7 @@ class BwGuiCoreFiles:
 
     def asset_path(self, name: str) -> Path:
         """See ``CoreFiles.asset_path``."""
-        with _translated():
+        with translated_errors():
             return self._assets.path_for_library(name)
 
     def scratch_dir(self, prefix: str):
@@ -168,7 +168,7 @@ class BwGuiCoreFiles:
 
     def prepare_export_target(self, target: Path) -> Path:
         """See ``CoreFiles.prepare_export_target``."""
-        with _translated():
+        with translated_errors():
             return self._export_service().prepare_target(Path(target))
 
     def publish_export(self, target: Path, data: bytes, *, kind: str) -> Path:
@@ -185,39 +185,39 @@ class BwGuiCoreFiles:
 
     def write_bytes(self, path: Path, data: bytes) -> None:
         """See ``CoreFiles.write_bytes`` (``files.atomic_write_bytes``, replacing)."""
-        with _translated():
+        with translated_errors():
             atomic_write_bytes(Path(path), data, on_existing=OnExisting.REPLACE)
 
     def replace_file(self, source: Path, target: Path) -> None:
         """See ``CoreFiles.replace_file`` (``files.move``, replacing)."""
-        with _translated():
+        with translated_errors():
             move(Path(source), Path(target), on_existing=OnExisting.REPLACE)
 
     def delete_file(self, path: Path, *, missing_ok: bool = False) -> None:
         """See ``CoreFiles.delete_file``."""
-        with _translated():
+        with translated_errors():
             delete_file(Path(path), missing_ok=missing_ok)
 
     def ensure_dir(self, path: Path) -> Path:
         """See ``CoreFiles.ensure_dir``."""
-        with _translated():
+        with translated_errors():
             return ensure_dir(Path(path))
 
     def run_program(
         self, args: Sequence[str | Path], *, timeout: float, env: Mapping[str, str] | None = None
     ) -> ProgramResult:
         """See ``CoreFiles.run_program`` (``files.run_program``; timeout and start errors translated)."""
-        with _translated():
+        with translated_errors():
             return run_program(args, timeout=timeout, env=env)
 
     def read_asset_bytes(self, name: str) -> bytes:
         """See ``CoreFiles.read_asset_bytes``."""
-        with _translated():
+        with translated_errors():
             return self._assets.read_bytes(name)
 
 
 def install_core_files(*, external_opener: ExternalOpener | None = None) -> None:
-    """Set up the file layer: bw-gui app context and the core's file port.
+    """Set up the file layer: bw-gui app context, the core's file port and its migration facet.
 
     Every start point calls this before core work; calling it again (tests, a module
     rebuilt by a host) replaces both, the export settings snapshot stays.
@@ -226,5 +226,8 @@ def install_core_files(*, external_opener: ExternalOpener | None = None) -> None
         external_opener: Opener for PDFs after an export; ``None`` = the system default
             application. Tests pass ``bw_gui.testing.external_open.RecordingOpener``.
     """
+    from .migration_files_adapter import install_migration_files  # imports this module
+
     configure_app(APP_INFO.name, EXPORT_KINDS, external_opener=external_opener)
     use_core_files(BwGuiCoreFiles())
+    install_migration_files()

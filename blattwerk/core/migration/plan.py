@@ -15,20 +15,13 @@ from __future__ import annotations
 
 import fnmatch
 import json
-import os
 from dataclasses import asdict, dataclass, field
 from pathlib import Path
 
 from ..document_type_registry import spec_for_type
 from .classify import CLASSIFIER_VERSION, LEGACY_SCHILD_SUFFIX, STATUS_SAFE, classify, is_migration_source
-from .fs_ops import (
-    PLACEHOLDER_ATTRIBUTES,
-    FileIdentity,
-    birthtime_ns,
-    file_attributes,
-    is_hidden,
-    is_link_or_reparse,
-)
+from .files_port import FileStat, migration_files
+from .fs_ops import FileIdentity, exists, is_link_or_reparse, read_bytes, real_path, stat
 from ..content_hash import sha256_hex
 from .rewrite import REWRITE_VERSION, EditUnsafe, decode_utf8, encode_utf8, rewrite_for_target
 
@@ -130,33 +123,33 @@ def _excluded(relative: str, patterns: tuple[str, ...]) -> bool:
 
 
 def iter_candidates(root: Path, excludes: tuple[str, ...]):
-    """Liefert `(pfad, relativ, lstat)` aller Kandidaten (`.md`, `.sbw`) bzw. Skip-Gründe als `(pfad, relativ, grund)`."""
+    """Liefert `(pfad, relativ, lstat)` aller Kandidaten (`.md`, `.sbw`) bzw. Skip-Gründe als `(pfad, relativ, grund)`.
+
+    *lstat* ist der ``FileStat`` des Eintrags selbst (Links nicht verfolgt).
+    """
     stack = [root]
     while stack:
         directory = stack.pop()
-        with os.scandir(directory) as iterator:
-            entries = sorted(iterator, key=lambda entry: entry.name)
-        for entry in entries:
-            path = Path(entry.path)
+        for path in migration_files().list_dir(directory):
             relative = path.relative_to(root).as_posix()
-            if entry.name == ".git" or _excluded(relative, excludes):
+            if path.name == ".git" or _excluded(relative, excludes):
                 continue
-            lstat_result = os.lstat(path)
-            if is_link_or_reparse(path):
-                if is_migration_source(entry.name):
+            lstat_result = stat(path, follow_links=False)
+            if lstat_result.is_link_or_reparse:
+                if is_migration_source(path.name):
                     yield path, relative, SKIP_REPARSE
                 continue
-            if is_hidden(path, lstat_result):
+            if lstat_result.hidden:
                 continue
-            if entry.is_dir(follow_symlinks=False):
+            if lstat_result.is_dir:
                 stack.append(path)
-            elif is_migration_source(entry.name):
+            elif is_migration_source(path.name):
                 yield path, relative, lstat_result
 
 
 def scan(root: Path, *, excludes: tuple[str, ...] = (), max_size: int = DEFAULT_MAX_SIZE_BYTES) -> MigrationPlan:
     """Scannt `root` und erzeugt den Plan (liest nur Kandidaten, schreibt nichts)."""
-    resolved_root = Path(root).resolve()
+    resolved_root = real_path(Path(root))
     plan = MigrationPlan(root=str(resolved_root))
     all_excludes = tuple(DEFAULT_EXCLUDES) + tuple(excludes)
     for path, relative, info in iter_candidates(resolved_root, all_excludes):
@@ -182,40 +175,43 @@ def plan_forced_files(root: Path, files: list[Path], target_type: str, *, max_si
     Alle anderen Sicherheitsregeln (Ausschlüsse, Rewrite-Verifikation,
     Laufzeitprüfungen außer dem Klassifikationsabgleich) gelten unverändert.
     """
-    resolved_root = Path(root).resolve()
+    resolved_root = real_path(Path(root))
     plan = MigrationPlan(root=str(resolved_root))
     for raw in files:
-        path = Path(raw).resolve()
+        path = real_path(Path(raw))
         relative = path.relative_to(resolved_root).as_posix()
-        if is_link_or_reparse(path) or not path.name.lower().endswith(".md"):
-            plan.report.append(ReportItem(relative, SKIP_REPARSE if path.exists() else "fehlt"))
+        if not exists(path):
+            plan.report.append(ReportItem(relative, "fehlt"))
             continue
-        result = _plan_file(path, relative, os.lstat(path), len(plan.entries) + 1, max_size, forced_type=target_type)
+        if is_link_or_reparse(path) or not path.name.lower().endswith(".md"):
+            plan.report.append(ReportItem(relative, SKIP_REPARSE))
+            continue
+        result = _plan_file(path, relative, stat(path, follow_links=False), len(plan.entries) + 1, max_size, forced_type=target_type)
         (plan.report if isinstance(result, ReportItem) else plan.entries).append(result)
     return plan
 
 
 def plan_single_file(path: Path, *, max_size: int = DEFAULT_MAX_SIZE_BYTES) -> MigrationPlan:
     """Ein-Datei-Plan für die GUI-Migration (dieselbe Planungslogik wie der Batch-Scan)."""
-    resolved = Path(path).resolve()
+    resolved = real_path(Path(path))
     plan = MigrationPlan(root=str(resolved.parent))
     if is_link_or_reparse(resolved):
         plan.report.append(ReportItem(resolved.name, SKIP_REPARSE))
         return plan
-    result = _plan_file(resolved, resolved.name, os.lstat(resolved), 1, max_size)
+    result = _plan_file(resolved, resolved.name, stat(resolved, follow_links=False), 1, max_size)
     (plan.report if isinstance(result, ReportItem) else plan.entries).append(result)
     return plan
 
 
-def _plan_file(path: Path, relative: str, lstat_result, item_id: int, max_size: int, *, forced_type: str | None = None):
-    attributes = file_attributes(lstat_result)
-    if attributes & PLACEHOLDER_ATTRIBUTES:
+def _plan_file(path: Path, relative: str, lstat_result: FileStat, item_id: int, max_size: int, *, forced_type: str | None = None):
+    attributes = lstat_result.attributes
+    if lstat_result.is_cloud_placeholder:
         return ReportItem(relative, SKIP_NOT_LOCAL)
-    if lstat_result.st_size > max_size:
+    if lstat_result.size > max_size:
         return ReportItem(relative, SKIP_TOO_LARGE)
-    atime_ns, mtime_ns = lstat_result.st_atime_ns, lstat_result.st_mtime_ns
-    creation_ns = birthtime_ns(lstat_result)
-    data = path.read_bytes()
+    atime_ns, mtime_ns = lstat_result.atime_ns, lstat_result.mtime_ns
+    creation_ns = lstat_result.birthtime_ns
+    data = read_bytes(path)
     try:
         text = decode_utf8(data)
     except UnicodeDecodeError:
@@ -233,7 +229,7 @@ def _plan_file(path: Path, relative: str, lstat_result, item_id: int, max_size: 
         rewritten = rewrite_for_target(text, target_type)
     except EditUnsafe:
         return ReportItem(relative, SKIP_REWRITE_UNSAFE, result.signals)
-    identity = FileIdentity(len(data), mtime_ns, sha256_hex(data), lstat_result.st_dev, lstat_result.st_ino)
+    identity = FileIdentity(len(data), mtime_ns, sha256_hex(data), lstat_result.dev, lstat_result.ino)
     return PlanEntry(
         item_id=item_id,
         source=relative,
@@ -241,7 +237,7 @@ def _plan_file(path: Path, relative: str, lstat_result, item_id: int, max_size: 
         target_type=target_type,
         identity=identity.as_dict(),
         attributes=attributes,
-        readonly=not (lstat_result.st_mode & 0o200),
+        readonly=lstat_result.readonly,
         atime_ns=atime_ns,
         mtime_ns=mtime_ns,
         birthtime_ns=creation_ns,
