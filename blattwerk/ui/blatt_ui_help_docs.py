@@ -4,13 +4,16 @@ from __future__ import annotations
 
 from pathlib import Path
 
+from bw_gui.files import AssetRoot, FileServiceError, read_text
+from bw_gui.files import query as file_query
 from bw_gui.runtime import listbox_selection, on_listbox_select, ui, widgets
 from bw_gui.widgets import configure_doc_text_theme, html_to_events, render_events_into_text
 
 from ..core.markdown_factory import new_markdown
 from .ui_theme import apply_window_theme, configure_ttk_theme
 
-HELP_DOCS_DIR = Path(__file__).resolve().parents[2] / "docs" / "nutzer"
+HELP_DOCS_DIR = AssetRoot(__file__, "../../docs/nutzer").root
+"""Mitgelieferte Nutzer-Dokumentation (gebündelte Dateien, nur lesend)."""
 HELP_DOCS_MARKDOWN_EXTENSIONS = ["fenced_code", "tables", "sane_lists"]
 
 
@@ -18,11 +21,11 @@ def _help_doc_label(path: Path) -> str:
     """Derives a display label from a doc's first H1 heading, falling back to its filename."""
 
     try:
-        for line in path.read_text(encoding="utf-8").splitlines():
+        for line in read_text(path).splitlines():
             stripped = line.strip()
             if stripped.startswith("# "):
                 return stripped[2:].strip()
-    except OSError:
+    except FileServiceError:
         pass
     return path.stem.replace("_", " ").title()
 
@@ -35,9 +38,7 @@ def discover_help_docs(directory: Path) -> list[tuple[str, Path]]:
     show a friendly message rather than crash on a broken installation.
     """
 
-    if not directory.is_dir():
-        return []
-    return [(_help_doc_label(path), path) for path in sorted(directory.glob("*.md"))]
+    return [(_help_doc_label(path), path) for path in file_query.find_files(directory, "*.md")]
 
 
 class BlattwerkAppHelpDocsMixin:
@@ -131,8 +132,8 @@ class BlattwerkAppHelpDocsMixin:
         """Converts one markdown doc to HTML and renders it into the popup's Text widget."""
 
         try:
-            raw_text = path.read_text(encoding="utf-8")
-        except OSError as error:
+            raw_text = read_text(path)
+        except FileServiceError as error:
             self._render_help_docs_message(f"Datei konnte nicht gelesen werden: {error}")
             return
 

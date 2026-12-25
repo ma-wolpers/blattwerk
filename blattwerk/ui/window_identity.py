@@ -4,7 +4,15 @@ from __future__ import annotations
 
 import sys
 from pathlib import Path
+
+from bw_gui.files import AssetRoot, FileServiceError
 from bw_gui.runtime import ui
+
+_ASSETS = AssetRoot(__file__, "../../assets")
+"""Gebündelte Programmdateien (Icon), nur lesend."""
+
+WINDOW_ICON_NAME = "app.ico"
+"""Dateiname des Fenster-Icons in ``assets/`` (bei Umbenennungen mitziehen; Test prüft es)."""
 
 APP_USER_MODEL_ID = "Blattwerk.Desktop"
 """Taskleisten-Kennung des Programms (neutral, ohne persönliche Ordner- oder Cloud-Namen).
@@ -189,8 +197,9 @@ def apply_window_icon(window: ui.Misc) -> None:
     if not sys.platform.startswith("win"):
         return
 
-    icon_path = Path(__file__).resolve().parents[2] / "assets" / "blattwerk.ico"
-    if not icon_path.exists():
+    try:
+        icon_path = _ASSETS.path_for_library(WINDOW_ICON_NAME)
+    except FileServiceError:
         return
 
     try:

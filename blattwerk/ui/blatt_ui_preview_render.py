@@ -6,6 +6,9 @@ from __future__ import annotations
 
 import logging
 from pathlib import Path
+
+from bw_gui.files import read_bytes
+
 from .dialog_services import messagebox
 from .preview_page_cache import CachedPreview, FileDependencyCollector
 from ..core.block_computation_cache import open_block_computation_cache
@@ -57,7 +60,7 @@ class BlattwerkAppPreviewRenderMixin:
             )
             return (
                 str(input_path),
-                input_path.read_bytes(),
+                read_bytes(input_path),
                 repr(sorted(options.items())),
                 preview_environment_stamp(),
             )

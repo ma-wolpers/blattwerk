@@ -16,6 +16,7 @@ from __future__ import annotations
 
 from pathlib import Path
 
+from bw_gui.files import read_bytes, read_text
 from bw_gui.runtime import widgets
 
 from ..bootstrap.process_locks import acquire_migration_lock, current_app_lock, default_lock_dir
@@ -94,7 +95,7 @@ class BlattwerkMigrationBarMixin:
         editor = getattr(self, "editor_widget", None)
         if editor is not None:
             return editor.get("1.0", "end-1c")
-        return path.read_text(encoding="utf-8")
+        return read_text(path)
 
     def _refresh_migration_bar(self) -> None:
         """Zeigt je nach Klassifikation des aktiven `.md`/`.sbw`-Buffers Leiste, Hinweis oder nichts.
@@ -146,9 +147,9 @@ class BlattwerkMigrationBarMixin:
         # damit es später nicht in den alten Pfad schreibt.
         if hasattr(self, "_flush_unsaved_editor_changes") and not self._flush_unsaved_editor_changes():
             return
-        # Der Editor speichert per `write_text` (Textmodus: unter Windows CRLF), der Tk-Buffer
-        # hält LF. Verglichen wird deshalb nach universeller Zeilenend-Dekodierung.
-        if path.read_text(encoding="utf-8") != self._active_buffer_text(path):
+        # Der Editor speichert mit den Zeilenenden des Systems (`write_document_text`: unter
+        # Windows CRLF), der Tk-Buffer hält LF. `read_text` dekodiert universell.
+        if read_text(path) != self._active_buffer_text(path):
             messagebox.showwarning("Migration", "Gespeicherter Stand und Editor stimmen nicht überein. Bitte erneut speichern.")
             return
         plan = plan_single_file(path)
@@ -164,7 +165,7 @@ class BlattwerkMigrationBarMixin:
             return
         target = Path(plan.root) / plan.entries[0].target
         self._replace_tab_path(path, target)
-        if sha256_hex(target.read_bytes()) != plan.entries[0].rewrite_sha256:
+        if sha256_hex(read_bytes(target)) != plan.entries[0].rewrite_sha256:
             messagebox.showwarning("Migration", f"Die neue Datei weicht vom erwarteten Stand ab: {target.name}")
         self._migration_last_run = (run_dir, target, path)
         self._refresh_migration_bar()

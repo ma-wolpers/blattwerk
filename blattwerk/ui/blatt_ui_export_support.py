@@ -5,6 +5,9 @@ Diagnose-Hinweise, Dateinamen je Ansicht (`_export_targets`) und Build-Requests.
 from __future__ import annotations
 
 from pathlib import Path
+
+from bw_gui.files import read_text
+
 from .dialog_services import messagebox
 from ..core.help_cards_appendix import HELP_APPENDIX_NONE
 from ..core.presentation_handout import HANDOUT_OFF
@@ -58,7 +61,7 @@ class BlattwerkAppExportSupportMixin:
         """Counts currently visible lernhilfen blocks for a given document and mode."""
 
         try:
-            text = input_path.read_text(encoding="utf-8")
+            text = read_text(input_path)
             inspected = inspect_markdown_text(text)
         except Exception:
             return 0
