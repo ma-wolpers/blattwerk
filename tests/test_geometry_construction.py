@@ -111,3 +111,36 @@ def test_existing_sections_and_construction_mix_in_document_order():
     payload = yaml.safe_load("points:\n  - {x: 1, y: 1, label: P}\nconstruction: |\n  Q = (2, 2)\n")
     scene, _ = layout_geometry_scene(options, payload, resolve_geometry_frame(options), False)
     assert [spec.text for spec in scene.labels] == ["P", "Q"]
+
+
+def diagnostics(block):
+    """`(code, message)` der Geometry-Meldungen eines Dokuments mit genau diesem Block."""
+    from app.core.blatt_validator import inspect_markdown_text
+
+    text = f"---\ndocument_type: worksheet\nTitel: T\nFach: F\nThema: T\n---\n\n{block}\n"
+    return [(d.code, d.message) for d in inspect_markdown_text(text, document_type="worksheet").diagnostics
+            if d.code.startswith(("GK", "AN059", "OP001"))]
+
+
+def test_validator_reports_construction_issues_with_block_lines():
+    """Meldungen tragen die Zeile im Block (unter `construction: |`), Folgezeilen schweigen."""
+    found = diagnostics(":::geometry width=10 height=6\npoints: []\nconstruction: |\n  A = (1, 1)\n  k = Kreis(A\n  M = Mittelpunkt(k)\n  g = Geradee(A, (2, 2))\n:::")
+    assert [code for code, _ in found] == ["GK001", "GK002"]
+    assert "Zeile 4 im Block" in found[0][1]
+    assert "Zeile 6 im Block" in found[1][1] and "Gerade" in found[1][1]
+
+
+def test_validator_points_outside_and_unequal_steps():
+    """`GK010` für Punkte außerhalb der Fläche, `GK011` bei ungleichen Schritten mit Kreisen."""
+    found = diagnostics(":::geometry width=10 height=6\nconstruction: |\n  P = (30, 2)\n  Q = (40, 2) | hidden\n:::")
+    assert [code for code, _ in found] == ["GK010"]
+    found = diagnostics(":::geometry width=10 height=6 axis=true origin=5,3 step_x=1 step_y=2\nconstruction: |\n  Kreis((0, 0), 1)\n:::")
+    assert [code for code, _ in found] == ["GK011"]
+
+
+def test_validator_unknown_section_and_non_text_construction():
+    """Tippfehler in der Sektion (`AN059`); eine Liste statt Text ist `GK001`; `unit` ist bekannt."""
+    found = diagnostics(":::geometry unit=cm\nconstructoin: |\n  A = (1, 1)\n:::")
+    assert [code for code, _ in found] == ["AN059"]
+    found = diagnostics(":::geometry\nconstruction:\n  - A = (1, 1)\n:::")
+    assert [code for code, _ in found] == ["GK001"]

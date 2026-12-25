@@ -857,6 +857,11 @@ PROSE_SECTIONS: dict[str, str] = {
         "Zellgröße als CSS-Länge, z. B. `scale=0.4cm` oder `scale=6mm` (Standard variiert je Blocktyp, "
         "siehe Besonderheit unten)."
     ),
+    "option:unit": (
+        "Einheit der Maße, die eine Konstruktion mit `label==` bzw. `label=?` hinschreibt (z. B. `unit=cm`: "
+        "`3,5 cm`, Flächen `12 cm²`; Winkel immer in Grad). Ohne Angabe stehen die Zahlen ohne Einheit. Damit "
+        "Zahl und gezeichnete Länge übereinstimmen, passt `scale` dazu (`unit=cm` mit `scale=1cm`)."
+    ),
     "option:steps": (
         "Anzahl der Stufen einer Skala (Standard und erlaubter Bereich je Blocktyp, siehe Besonderheit unten)."
     ),

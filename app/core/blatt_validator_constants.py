@@ -421,6 +421,7 @@ BLOCK_OPTION_SPECS: dict[str, tuple[BlockOptionSpec, ...]] = {
         BlockOptionSpec("step_x", "number", None, False, 1.0),
         BlockOptionSpec("step_y", "number", None, False, 1.0),
         BlockOptionSpec("margin", "number", None, False, GEOMETRY_MARGIN_DEFAULT),
+        BlockOptionSpec("unit", "text", None, False, MISSING),  # Einheit der Maße in `construction` (label==)
         _OPT_FRAME,
         _OPT_ALIGN,
     ),

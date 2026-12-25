@@ -16,6 +16,7 @@ from .answer_numberline_parse import _build_number_line_config, _parse_number_li
 from .answer_numberline_values import _as_numberline_float
 from .answer_table_content import parse_table_content_payload
 from .answer_table_layout import parse_positional_option_list
+from .blatt_validator_construction import check_construction, check_geometry_sections
 from .answer_special_shared import _safe_int
 
 _DEFAULT_TABLE_ROWS = 4
@@ -109,12 +110,14 @@ def _check_functions(collect, payload) -> None:
 
 
 def check_geometry(collect, options, content) -> None:
-    """Prüft Punkte gegen die Fläche und Funktionsterme."""
+    """Prüft Sektionsnamen, Punkte gegen die Fläche, Funktionsterme und die Konstruktion."""
     try:
         payload = yaml.safe_load(content or "")
     except yaml.YAMLError:
         return
     if not isinstance(payload, dict):
         return
+    check_geometry_sections(collect, payload)
     _check_points(collect, options, payload)
     _check_functions(collect, payload)
+    check_construction(collect, options, payload, content)
