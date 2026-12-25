@@ -12,13 +12,13 @@ import pytest
 
 from bw_gui.menu._menu_mnemonics import collect_mnemonics
 
-from app.core.document_type_registry import DOCUMENT_TYPE_EXAM, DOCUMENT_TYPE_KURZENTWURF, DOCUMENT_TYPE_PRESENTATION, DOCUMENT_TYPE_WORKSHEET
-from app.ui.blatt_shortcuts import PAGE_FORMAT_INTENTS, build_preview_keybinding_registry
-from app.ui.blatt_ui_document_tabs import BlattwerkDocumentTabsMixin
-from app.ui.blatt_ui_menu_items import BlattwerkAppMenuItemsMixin
-from app.ui.blatt_ui_menu_view import BlattwerkAppMenuViewMixin
-from app.ui.blatt_ui_preview_toolbar import BlattwerkAppPreviewToolbarMixin
-from app.ui.ui_constants import EDITOR_VIEW_BOTH, VIEW_FIT_WIDTH, VIEW_LAYOUT_SINGLE
+from blattwerk.core.document_type_registry import DOCUMENT_TYPE_EXAM, DOCUMENT_TYPE_KURZENTWURF, DOCUMENT_TYPE_PRESENTATION, DOCUMENT_TYPE_WORKSHEET
+from blattwerk.ui.blatt_shortcuts import PAGE_FORMAT_INTENTS, build_preview_keybinding_registry
+from blattwerk.ui.blatt_ui_document_tabs import BlattwerkDocumentTabsMixin
+from blattwerk.ui.blatt_ui_menu_items import BlattwerkAppMenuItemsMixin
+from blattwerk.ui.blatt_ui_menu_view import BlattwerkAppMenuViewMixin
+from blattwerk.ui.blatt_ui_preview_toolbar import BlattwerkAppPreviewToolbarMixin
+from blattwerk.ui.ui_constants import EDITOR_VIEW_BOTH, VIEW_FIT_WIDTH, VIEW_LAYOUT_SINGLE
 
 _RECORDED = frozenset({
     "prev_page", "next_page", "_compile_now", "open_export_dialog", "open_help_preview_window", "pick_input",

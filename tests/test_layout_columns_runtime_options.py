@@ -8,8 +8,8 @@ from __future__ import annotations
 
 import pytest
 
-from app.core import blatt_kern_layout_columns as columns
-from app.core.blatt_kern_shared import parse_blocks
+from blattwerk.core import blatt_kern_layout_columns as columns
+from blattwerk.core.blatt_kern_shared import parse_blocks
 
 CLOSED = ":::columns cols=2 :::\n:::task\nA\n:::\n:::nextcol :::\n:::task\nB\n:::\n:::endcolumns :::\n"
 UNCLOSED = ":::columns cols=2 :::\n:::task\nA\n:::\n:::nextcol :::\n:::task\nB\n:::\n"

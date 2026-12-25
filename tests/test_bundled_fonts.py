@@ -9,8 +9,8 @@ from __future__ import annotations
 
 import pytest
 
-from app.styles.blatt_styles import FONT_PROFILE_PRESETS, build_font_profile_css
-from app.styles.bundled_fonts import BUNDLED_FONTS, FONTS_DIR, font_face_css
+from blattwerk.styles.blatt_styles import FONT_PROFILE_PRESETS, build_font_profile_css
+from blattwerk.styles.bundled_fonts import BUNDLED_FONTS, FONTS_DIR, font_face_css
 
 
 def test_every_catalog_face_and_license_exists_and_nothing_is_uncatalogued():
@@ -73,8 +73,8 @@ def test_bundled_fonts_are_selectable_profiles_and_embedded_when_selected():
 
 def _render_pdf_fonts(tmp_path, font_profile):
     fitz = pytest.importorskip("fitz")
-    from app.core.blatt_kern_io_build import build_worksheet
-    from app.core.blatt_kern_io_pdf import find_chromium_executable
+    from blattwerk.core.blatt_kern_io_build import build_worksheet
+    from blattwerk.core.blatt_kern_io_pdf import find_chromium_executable
 
     if find_chromium_executable() is None:
         pytest.skip("kein Chromium-Browser fuer den PDF-Druck")

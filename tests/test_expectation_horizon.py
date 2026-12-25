@@ -3,7 +3,7 @@
 import fitz
 import pytest
 
-from app.core.exam_expectation_horizon import build_expectation_horizon, build_expectation_horizon_html
+from blattwerk.core.exam_expectation_horizon import build_expectation_horizon, build_expectation_horizon_html
 
 HEAD = "---\ndocument_type: exam\nTitel: Klausur 1\nFach: Mathe\nDatum: 1.10.\n---\n"
 
@@ -94,7 +94,7 @@ def test_html_and_pdf_export(tmp_path):
 
 
 def test_export_dialog_offers_expectation_horizon_only_as_pdf_or_html():
-    from app.ui.export_dialog_worksheet import WorksheetExportDialog
+    from blattwerk.ui.export_dialog_worksheet import WorksheetExportDialog
 
     class _Var:
         def __init__(self, value):
@@ -120,8 +120,8 @@ def test_horizon_uses_the_smaller_base_font():
 
 
 def _preview(source, document_type="exam"):
-    from app.core.build_requests import WorksheetDesignOptions
-    from app.core.document_preview_build import build_preview_images_for_document
+    from blattwerk.core.build_requests import WorksheetDesignOptions
+    from blattwerk.core.document_preview_build import build_preview_images_for_document
 
     return build_preview_images_for_document(
         source,

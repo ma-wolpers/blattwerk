@@ -11,9 +11,9 @@ import re
 
 import pytest
 
-from app.core.blatt_kern_layout_render import render_html
-from app.core.inline_markup.spans import drop_comment_only_lines, strip_comments
-from app.core.kurzentwurf_runtime.build import render_html_from_source
+from blattwerk.core.blatt_kern_layout_render import render_html
+from blattwerk.core.inline_markup.spans import drop_comment_only_lines, strip_comments
+from blattwerk.core.kurzentwurf_runtime.build import render_html_from_source
 
 
 @pytest.mark.parametrize(

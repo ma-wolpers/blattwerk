@@ -1,7 +1,7 @@
 # Blattwerk Grammar (Canonical)
 
 Diese Datei definiert die kanonische Grammatik fuer Blattwerk-Markdown.
-`docs/nutzer/ANLEITUNG_ARBEITSBLATT_PRAESENTATION.md` (automatisch generiert aus `app/core/markdown_conventions.py`) bleibt die normative Fachreferenz; diese Datei fokussiert die formale Sprache.
+`docs/nutzer/ANLEITUNG_ARBEITSBLATT_PRAESENTATION.md` (automatisch generiert aus `blattwerk/core/markdown_conventions.py`) bleibt die normative Fachreferenz; diese Datei fokussiert die formale Sprache.
 
 ## 1. Lexer-Ebene (vereinfacht)
 
@@ -10,7 +10,7 @@ Diese Datei definiert die kanonische Grammatik fuer Blattwerk-Markdown.
 - `BLOCK_CLOSE` := `:::` auf eigener Zeile
 - `SECTION_BREAK` := `---` oder `--` ausserhalb des Frontmatters
 - `SELF_CLOSING_BLOCK` := `:::name ... :::`
-- Inline-Formatierungs-Marker (zentral in `app/core/inline_markup/`, siehe Abschnitt 10 der
+- Inline-Formatierungs-Marker (zentral in `blattwerk/core/inline_markup/`, siehe Abschnitt 10 der
   Arbeitsblatt-Anleitung fuer alle Details/Beispiele):
     - `EMPHASIS_STAR` := `*text*` | `**text**` | `***text***`
     - `EMPHASIS_UNDERSCORE` := `_text_` | `__text__`
@@ -29,13 +29,13 @@ Diese Datei definiert die kanonische Grammatik fuer Blattwerk-Markdown.
       (pt) | `#farbe`/`#rgb`/`#rrggbb` | Schriftname (mit `-` in Anfuehrungszeichen); je Art
       hoechstens einmal, verschachtelbar (erbt pro Eigenschaft), endet spaetestens an Leerzeile,
       Listenpunkt, Tabellenzelle oder Blockende; `\-<` ist ein woertliches `-<`
-      (`app/core/inline_markup/style_spans.py`)
+      (`blattwerk/core/inline_markup/style_spans.py`)
 
 Hinweise:
 - Optionen werden als `key=value` gelesen; Trennzeichen ist Leerraum.
 - Alles ausserhalb erkannter Bloecke bleibt Raw-Markdown.
 - Auswertungsreihenfolge fuer Inline-Formatierung (autoritativ in
-  `app/core/inline_markup/syntax.py`): `COMMENT` zuerst verworfen, danach
+  `blattwerk/core/inline_markup/syntax.py`): `COMMENT` zuerst verworfen, danach
   `$...$`/`$$...$$`-Mathematik geschuetzt, danach `CODE_SPAN`/`FENCED_CODE`
   geschuetzt, erst danach die restlichen Marker geparst -- Mathematik und
   Code-Inhalt werden dadurch nie als Formatierung fehlinterpretiert.

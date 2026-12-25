@@ -7,15 +7,15 @@ from pathlib import Path
 import fitz
 import pytest
 
-import app.core.document_preview_build as preview_module
-from app.core.build_requests import WorksheetBuildRequest
-from app.core.document_type_registry import (
+import blattwerk.core.document_preview_build as preview_module
+from blattwerk.core.build_requests import WorksheetBuildRequest
+from blattwerk.core.document_type_registry import (
     DOCUMENT_TYPE_EXAM,
     DOCUMENT_TYPE_KURZENTWURF,
     DOCUMENT_TYPE_PRESENTATION,
     DOCUMENT_TYPE_WORKSHEET,
 )
-from app.core.help_cards_appendix import (
+from blattwerk.core.help_cards_appendix import (
     HELP_APPENDIX_MODES,
     HELP_APPENDIX_NONE,
     HELP_APPENDIX_SHEET,
@@ -131,7 +131,7 @@ def test_preview_build_passes_appendix_to_worksheet_request(monkeypatch, tmp_pat
         _worksheet_pdf(Path(request.output_path), pages=1)
 
     monkeypatch.setattr(preview_module, "build_worksheet_from_request", _fake_build)
-    from app.core.build_requests import WorksheetDesignOptions
+    from blattwerk.core.build_requests import WorksheetDesignOptions
 
     images, _diagnostics = preview_module.build_preview_images_for_document(
         tmp_path / "blatt.abw", document_type=DOCUMENT_TYPE_WORKSHEET, include_solutions=False,
@@ -144,7 +144,7 @@ def test_preview_build_passes_appendix_to_worksheet_request(monkeypatch, tmp_pat
 
 
 def test_build_worksheet_rejects_appendix_for_html(tmp_path):
-    from app.core.blatt_kern_io_build import build_worksheet
+    from blattwerk.core.blatt_kern_io_build import build_worksheet
 
     source = tmp_path / "blatt.abw"
     source.write_text("---\nTitel: T\n---\n:::help\nx\n:::\n", encoding="utf-8")
@@ -154,8 +154,8 @@ def test_build_worksheet_rejects_appendix_for_html(tmp_path):
 
 def test_real_worksheet_pdf_gets_a6_appendix_after_a4_pages(tmp_path):
     """End-to-end mit Chromium: A4-Arbeitsblatt, danach eine A6-Lernhilfe."""
-    from app.core.blatt_kern_io_build import build_worksheet
-    from app.core.blatt_kern_io_pdf import find_chromium_executable
+    from blattwerk.core.blatt_kern_io_build import build_worksheet
+    from blattwerk.core.blatt_kern_io_pdf import find_chromium_executable
 
     if find_chromium_executable() is None:
         pytest.skip("kein Chromium-Browser fuer den PDF-Druck")

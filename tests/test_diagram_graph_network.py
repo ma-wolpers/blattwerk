@@ -2,12 +2,12 @@
 
 from __future__ import annotations
 
-from app.core.blatt_validator import inspect_markdown_text
-from app.core.diagram_block_dispatch import render_diagram_block
-from app.core.diagram_graph import parse as parse_graph
-from app.core.diagram_layout_tree import PLACEHOLDER, circle_layout, free_layout, tree_children, tree_layout
-from app.core.diagram_network import parse as parse_network
-from app.core.diagram_network import symbol_for
+from blattwerk.core.blatt_validator import inspect_markdown_text
+from blattwerk.core.diagram_block_dispatch import render_diagram_block
+from blattwerk.core.diagram_graph import parse as parse_graph
+from blattwerk.core.diagram_layout_tree import PLACEHOLDER, circle_layout, free_layout, tree_children, tree_layout
+from blattwerk.core.diagram_network import parse as parse_network
+from blattwerk.core.diagram_network import symbol_for
 
 HEAD = "---\nTitel: T\nFach: I\nThema: X\n---\n"
 

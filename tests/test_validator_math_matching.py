@@ -2,7 +2,7 @@
 
 Aus `test_blatt_validator.py` nach Themen aufgeteilt (300-Zeilen-Regel), Tests unverändert."""
 
-from app.core.blatt_validator import inspect_markdown_text
+from blattwerk.core.blatt_validator import inspect_markdown_text
 from validator_doc_support import build_document
 
 

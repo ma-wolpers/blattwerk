@@ -10,9 +10,9 @@ import string
 
 import pytest
 
-from app.core.blatt_validator import has_blocking_diagnostics, inspect_markdown_text
-from app.core.document_labels_data import DEFAULT_LANGUAGE, LABELS, LANGUAGES, PLURAL_RULES
-from app.core.document_language import (
+from blattwerk.core.blatt_validator import has_blocking_diagnostics, inspect_markdown_text
+from blattwerk.core.document_labels_data import DEFAULT_LANGUAGE, LABELS, LANGUAGES, PLURAL_RULES
+from blattwerk.core.document_language import (
     html_lang,
     label,
     label_html,

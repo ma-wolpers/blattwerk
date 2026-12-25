@@ -31,12 +31,12 @@ if str(ROOT) not in sys.path:
 
 from PIL import Image  # noqa: E402
 
-from app.core import blatt_kern_io_pdf, pdf_printers, print_service  # noqa: E402
-from app.core.build_requests import WorksheetDesignOptions  # noqa: E402
-from app.core.document_preview_build import build_preview_images_for_document  # noqa: E402
-from app.core.document_semantics import type_for_path  # noqa: E402
-from app.core.help_cards_appendix import HELP_APPENDIX_NONE, HELP_APPENDIX_SHEET  # noqa: E402
-from app.core.render_job import RenderObserver, run_observed  # noqa: E402
+from blattwerk.core import blatt_kern_io_pdf, pdf_printers, print_service  # noqa: E402
+from blattwerk.core.build_requests import WorksheetDesignOptions  # noqa: E402
+from blattwerk.core.document_preview_build import build_preview_images_for_document  # noqa: E402
+from blattwerk.core.document_semantics import type_for_path  # noqa: E402
+from blattwerk.core.help_cards_appendix import HELP_APPENDIX_NONE, HELP_APPENDIX_SHEET  # noqa: E402
+from blattwerk.core.render_job import RenderObserver, run_observed  # noqa: E402
 
 HEAD = "---\nTitel: Messung\nFach: Mathematik\nThema: Synthetisch\n---\n"
 HEARTBEAT_SECONDS = 0.005

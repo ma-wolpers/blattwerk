@@ -5,14 +5,14 @@ from __future__ import annotations
 import re
 from pathlib import Path
 
-from app.core.blatt_kern_layout_render import render_html
-from app.core.blatt_kern_shared import parse_blocks
-from app.core.blatt_validator import has_blocking_diagnostics, inspect_markdown_text
-from app.core.block_insert_menu_families import BLOCK_INSERT_FAMILIES
-from app.core.block_insert_snippets import BLOCK_INSERT_SNIPPETS
-from app.core.operator_legend import MatchedOperator, render_operator_legend_html
-from app.core.operator_legend_blocks import operator_block_coverages
-from app.core.page_end_probes import PROBE_KIND_LEGEND, probe_uri
+from blattwerk.core.blatt_kern_layout_render import render_html
+from blattwerk.core.blatt_kern_shared import parse_blocks
+from blattwerk.core.blatt_validator import has_blocking_diagnostics, inspect_markdown_text
+from blattwerk.core.block_insert_menu_families import BLOCK_INSERT_FAMILIES
+from blattwerk.core.block_insert_snippets import BLOCK_INSERT_SNIPPETS
+from blattwerk.core.operator_legend import MatchedOperator, render_operator_legend_html
+from blattwerk.core.operator_legend_blocks import operator_block_coverages
+from blattwerk.core.page_end_probes import PROBE_KIND_LEGEND, probe_uri
 
 META = {"Titel": "T", "Fach": "Informatik"}
 HEAD = "---\ndocument_type: {dt}\nTitel: T\nFach: Informatik\nThema: X\n---\n"
@@ -164,7 +164,7 @@ def test_insert_menu_and_snippet():
 
 def test_operator_legend_html_key_is_only_set_by_operator_legend_blocks():
     """Guard: nur `operator_legend_blocks` schreibt das Tabellen-HTML an den Block."""
-    app_dir = Path(__file__).resolve().parents[1] / "app"
+    app_dir = Path(__file__).resolve().parents[1] / "blattwerk"
     writers = sorted(
         path.relative_to(app_dir).as_posix()
         for path in app_dir.rglob("*.py")

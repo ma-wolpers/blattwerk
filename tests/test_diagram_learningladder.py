@@ -2,9 +2,9 @@
 
 from __future__ import annotations
 
-from app.core.blatt_validator import inspect_markdown_text
-from app.core.diagram_block_dispatch import render_diagram_block
-from app.core.selfcheck_items import TASK_REF_LABELS_OPTION, annotate_selfcheck_task_references
+from blattwerk.core.blatt_validator import inspect_markdown_text
+from blattwerk.core.diagram_block_dispatch import render_diagram_block
+from blattwerk.core.selfcheck_items import TASK_REF_LABELS_OPTION, annotate_selfcheck_task_references
 
 HEAD = "---\nTitel: T\nFach: M\nThema: X\n---\n"
 STEPS = "- Erweitern -> a\n- Gleichnamig\n  Nur Zähler addieren.\n- Ungleichnamig -> b"

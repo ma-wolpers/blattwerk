@@ -1,4 +1,4 @@
-"""Tests für `app/core/block_insert_snippets.py` -- die einzige Quelle der Vorlagen
+"""Tests für `blattwerk/core/block_insert_snippets.py` -- die einzige Quelle der Vorlagen
 des Editor-Menüs "Einfügen".
 
 Ein Snippet ist ein minimales, bequemes Beispiel (kein vollständige
@@ -12,12 +12,12 @@ Die Menü-Familien-Zuordnung selbst (`BLOCK_INSERT_FAMILIES`/
 dort ebenfalls gegen `BLOCK_INSERT_SNIPPETS` als Quelle der Wahrheit.
 """
 
-from app.core.block_insert_snippets import BLOCK_INSERT_SNIPPETS
-from app.core.blatt_kern_shared_parsing import _SELF_CLOSING_BLOCK_PATTERN
-from app.core.blatt_validator_constants import BODYLESS_BLOCK_TYPES
-from app.core.insert_placeholders import strip_insert_placeholders
-from app.core.blatt_validator import inspect_markdown_text
-from app.core.markdown_conventions import collect_markdown_conventions
+from blattwerk.core.block_insert_snippets import BLOCK_INSERT_SNIPPETS
+from blattwerk.core.blatt_kern_shared_parsing import _SELF_CLOSING_BLOCK_PATTERN
+from blattwerk.core.blatt_validator_constants import BODYLESS_BLOCK_TYPES
+from blattwerk.core.insert_placeholders import strip_insert_placeholders
+from blattwerk.core.blatt_validator import inspect_markdown_text
+from blattwerk.core.markdown_conventions import collect_markdown_conventions
 
 _CONTEXT_BEFORE = {"operators": ":::task\n!!Bestimme!! die Nullstellen.\n:::\n"}
 

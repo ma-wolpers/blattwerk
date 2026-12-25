@@ -5,7 +5,7 @@ from __future__ import annotations
 import fitz
 import pytest
 
-from app.core.pdf_text_stamp_adapter import replacing_pdf
+from blattwerk.core.pdf_text_stamp_adapter import replacing_pdf
 
 
 def _write_pdf(path, page_count):

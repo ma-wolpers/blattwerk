@@ -2,10 +2,10 @@
 
 from __future__ import annotations
 
-from app.core.blatt_validator_region import compute_block_region_id
-from app.core.block_computation_cache import ComputationKey
-from app.core.content_hash import sha256_hex, short_identity_hash
-from app.core.kurzentwurf_runtime.region import compute_phase_region_id
+from blattwerk.core.blatt_validator_region import compute_block_region_id
+from blattwerk.core.block_computation_cache import ComputationKey
+from blattwerk.core.content_hash import sha256_hex, short_identity_hash
+from blattwerk.core.kurzentwurf_runtime.region import compute_phase_region_id
 
 
 def test_known_values_stay_stable():

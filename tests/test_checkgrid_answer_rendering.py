@@ -1,6 +1,6 @@
 import re
 
-from app.core.answer_special_checkgrid import (
+from blattwerk.core.answer_special_checkgrid import (
     estimate_checkgrid_weight,
     parse_checkgrid_payload,
     render_checkgrid_answer,

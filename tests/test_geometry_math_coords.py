@@ -7,12 +7,12 @@ from pathlib import Path
 
 import pytest
 
-from app.core.answer_grid_axis import _clamp_axis_origin, _iter_axis_tick_positions
-from app.core.answer_grid_coords import to_svg
-from app.core.answer_grid_coords import _GeometryCoordinateSystem
-from app.core.answer_grid_plot import render_geometry_answer
+from blattwerk.core.answer_grid_axis import _clamp_axis_origin, _iter_axis_tick_positions
+from blattwerk.core.answer_grid_coords import to_svg
+from blattwerk.core.answer_grid_coords import _GeometryCoordinateSystem
+from blattwerk.core.answer_grid_plot import render_geometry_answer
 
-APP_CORE = Path(__file__).resolve().parents[1] / "app" / "core"
+APP_CORE = Path(__file__).resolve().parents[1] / "blattwerk" / "core"
 
 
 def _render(options, content):

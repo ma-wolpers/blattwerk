@@ -6,8 +6,8 @@ import re
 
 import pytest
 
-from app.core.hyphenation_adapter import PYPHEN_AVAILABLE, SOFT_HYPHEN, hyphenator_for
-from app.core.print_hyphenation import MARK_ATTRIBUTE, MARK_CLASS, hyphenate_html
+from blattwerk.core.hyphenation_adapter import PYPHEN_AVAILABLE, SOFT_HYPHEN, hyphenator_for
+from blattwerk.core.print_hyphenation import MARK_ATTRIBUTE, MARK_CLASS, hyphenate_html
 
 pytestmark = pytest.mark.skipif(not PYPHEN_AVAILABLE, reason="pyphen nicht installiert")
 
@@ -108,7 +108,7 @@ def test_hyphenator_for_unknown_language_is_none():
 def test_pdf_hyphenates_only_words_that_do_not_fit(tmp_path):
     """Ende-zu-Ende: Nur das Wort in der schmalen Spalte wird getrennt, die Textebene bleibt sonst sauber."""
     fitz = pytest.importorskip("fitz")
-    from app.core.blatt_kern_io_pdf import find_chromium_executable, write_pdf_from_html
+    from blattwerk.core.blatt_kern_io_pdf import find_chromium_executable, write_pdf_from_html
 
     if find_chromium_executable() is None:
         pytest.skip("kein Chromium-Browser fuer den PDF-Druck")

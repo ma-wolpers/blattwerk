@@ -9,9 +9,9 @@ import stat
 
 import pytest
 
-from app.core.migration import forward, journal as journal_module
-from app.core.migration.journal import JournalCorrupt, read_journal
-from app.core.migration.runner import execute_plan, resume_run, undo_run
+from blattwerk.core.migration import forward, journal as journal_module
+from blattwerk.core.migration.journal import JournalCorrupt, read_journal
+from blattwerk.core.migration.runner import execute_plan, resume_run, undo_run
 
 from migration_helpers import WORKSHEET, ScriptedResolver, make_tree, planned_run, store_with
 
@@ -173,7 +173,7 @@ def test_target_changed_before_source_removal_keeps_source(tmp_path, monkeypatch
         return original(ctx)
 
     steps = tuple(edit_target_then_remove if s is original else s for s in forward.FORWARD_STEPS)
-    monkeypatch.setattr("app.core.migration.runner.FORWARD_STEPS", steps)
+    monkeypatch.setattr("blattwerk.core.migration.runner.FORWARD_STEPS", steps)
     result = execute_plan(run_dir, store=None, resolver=ScriptedResolver("ueberspringen", default="behalten"))
 
     assert result.conflicts or result.kept or result.skipped
@@ -191,7 +191,7 @@ def test_crash_between_readonly_clear_and_delete_restores_readonly_on_undo(tmp_p
         raise SimulatedCrash()
 
     steps = tuple(crash if s is original_remove else s for s in forward.FORWARD_STEPS)
-    monkeypatch.setattr("app.core.migration.runner.FORWARD_STEPS", steps)
+    monkeypatch.setattr("blattwerk.core.migration.runner.FORWARD_STEPS", steps)
     with pytest.raises(SimulatedCrash):
         execute_plan(run_dir, store=None, resolver=ScriptedResolver())
     monkeypatch.undo()

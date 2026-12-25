@@ -15,16 +15,16 @@ Einstiegspunkte und eigene Coderaeume, teilen sich aber dieses Referenzdokument.
 
 ## Einstiegspunkte
 
-- Python API: `app/core/blatt_validator.py`
+- Python API: `blattwerk/core/blatt_validator.py`
   - `inspect_markdown_text(...)`
   - `inspect_markdown_document(...)`
   - `has_blocking_diagnostics(...)`
   - `summarize_blocking_diagnostics(...)`
-- Build-Orchestrierung: `app/core/blatt_kern_io_build.py`
+- Build-Orchestrierung: `blattwerk/core/blatt_kern_io_build.py`
   - `build_worksheet(..., block_on_critical=True)`
   - `build_help_cards(..., block_on_critical=True)`
-  - Exportziel-Guardrails: `app/core/export_path_guardrails.py`
-- CLI Bridge (JSON): `python -m app.cli.blatt_diagnostics_cli --file <datei.md>`
+  - Exportziel-Guardrails: `blattwerk/core/export_path_guardrails.py`
+- CLI Bridge (JSON): `python -m blattwerk.cli.blatt_diagnostics_cli --file <datei.md>`
 
 ## Headless-Nutzung (ohne GUI)
 
@@ -33,7 +33,7 @@ Qt-App zu starten:
 
 ```bash
 # Nur validieren, Diagnosen als JSON auf stdout
-python -m app.cli.blatt_diagnostics_cli --file datei.md --pretty --mode standard
+python -m blattwerk.cli.blatt_diagnostics_cli --file datei.md --pretty --mode standard
 # --fail-on-blocking gibt Exit-Code 3 zurueck, wenn `mode` blockierende Diagnosen enthaelt
 ```
 
@@ -254,9 +254,9 @@ Subprozess siehe `tests/test_blatt_diagnostics_cli.py` (Validator) sowie
 
 ## Kurzentwurf-DSL (KZF)
 
-Eigenes Diagnosesystem fuer den Kurzentwurf-Dokumenttyp (`app/core/kurzentwurf_runtime/`,
+Eigenes Diagnosesystem fuer den Kurzentwurf-Dokumenttyp (`blattwerk/core/kurzentwurf_runtime/`,
 nicht der Blattwerk-`:::`-Blockdialekt). Einstiegspunkt: `inspect_kurzentwerfer_text(...)`
-in `app/core/kurzentwurf_runtime/validator.py`. Ein Dokument mit mindestens einer
+in `blattwerk/core/kurzentwurf_runtime/validator.py`. Ein Dokument mit mindestens einer
 `error`-Diagnose liefert kein validiertes `KurzentwurfDocument` (siehe
 `InspectionResult.has_errors`).
 
@@ -291,12 +291,12 @@ in `app/core/kurzentwurf_runtime/validator.py`. Ein Dokument mit mindestens eine
 
 ## Material (MBW)
 
-Diagnosen des Material-Dokumenttyps (`.mbw`, `app/core/material/validator.py`,
+Diagnosen des Material-Dokumenttyps (`.mbw`, `blattwerk/core/material/validator.py`,
 Einstiegspunkt `inspect_material_text(...)`). Der Renderer ist bei Optionen tolerant; der
 Validator macht sichtbar, was er stillschweigend ueberspringt oder ersetzt. Die Codes
 `SBW001`-`SBW003` der frueheren Schilder (`.sbw`) entfallen.
 
-- `MBW001` (error): `art:` fehlt oder nennt keine bekannte Unterart (`app/core/material/kinds.py`); ohne Unterart wird nichts gerendert.
+- `MBW001` (error): `art:` fehlt oder nennt keine bekannte Unterart (`blattwerk/core/material/kinds.py`); ohne Unterart wird nichts gerendert.
 - `MBW002` (error): Das Dokument enthaelt keinen Abschnitt.
 - `MBW003` (warning): Auf einen `---`-Trenner folgt ein leerer Abschnitt (doppelter oder abschliessender Trenner); mit Zeilennummer des Trenners.
 - `MBW004` (warning): Ungueltiger Wert fuer `ausrichtung`, `fett`, `schriftgroesse`, `pro_seite`, `kopien`, `rand` oder `mischen` (0-80 mm) -- es gilt der Standardwert der Unterart.

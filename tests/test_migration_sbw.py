@@ -1,10 +1,10 @@
 """Migration `.sbw` (ehemals Schilder) → `.mbw` (Material, `art: schilder`) über das Migrations-Framework."""
 
-from app.core.migration.classify import STATUS_SAFE, classify, is_migration_source
-from app.core.migration.plan import target_name
-from app.core.migration.rewrite import rewrite_for_target
-from app.core.migration.runner import execute_plan, undo_run
-from app.core.material.validator import inspect_material_text
+from blattwerk.core.migration.classify import STATUS_SAFE, classify, is_migration_source
+from blattwerk.core.migration.plan import target_name
+from blattwerk.core.migration.rewrite import rewrite_for_target
+from blattwerk.core.migration.runner import execute_plan, undo_run
+from blattwerk.core.material.validator import inspect_material_text
 
 from migration_helpers import ScriptedResolver, make_tree, planned_run, store_with
 

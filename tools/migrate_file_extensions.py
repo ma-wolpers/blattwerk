@@ -12,7 +12,7 @@ Ablauf:
 
 Die Ausgabe enthält ausschließlich Pfade, Zieltypen, Status/Skip-Gründe und
 Signalnamen -- nie Dateiinhalte. `--write/--resume/--undo` verweigern, solange
-Blattwerk läuft (Lock-Protokoll in `app/bootstrap/process_locks.py`).
+Blattwerk läuft (Lock-Protokoll in `blattwerk/bootstrap/process_locks.py`).
 Exit-Codes: 0 ok, 1 Fehler/abgelehnt, 2 Konflikte bzw. nicht-interaktive
 Entscheidungen, 4 Blattwerk läuft.
 """
@@ -27,9 +27,9 @@ from pathlib import Path
 REPO_ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(REPO_ROOT))
 
-from app.bootstrap.process_locks import acquire_migration_lock, default_lock_dir  # noqa: E402
-from app.core.migration.plan import DEFAULT_MAX_SIZE_BYTES, plan_forced_files, scan  # noqa: E402
-from app.core.migration.runner import (  # noqa: E402
+from blattwerk.bootstrap.process_locks import acquire_migration_lock, default_lock_dir  # noqa: E402
+from blattwerk.core.migration.plan import DEFAULT_MAX_SIZE_BYTES, plan_forced_files, scan  # noqa: E402
+from blattwerk.core.migration.runner import (  # noqa: E402
     PlanConsumed,
     PlanInvalid,
     execute_plan,
@@ -38,8 +38,8 @@ from app.core.migration.runner import (  # noqa: E402
     undo_run,
     write_plan,
 )
-from app.storage.migration_side_state_store import LocalConfigSideStateStore  # noqa: E402
-from app.storage.state_location import default_runs_dir  # noqa: E402
+from blattwerk.storage.migration_side_state_store import LocalConfigSideStateStore  # noqa: E402
+from blattwerk.storage.state_location import default_runs_dir  # noqa: E402
 
 PROMPTS = {"ueberspringen": "[ü]berspringen", "abbrechen": "[a]bbrechen", "behalten": "[b]ehalten", "parallel": "[p]arallel wiederherstellen"}
 

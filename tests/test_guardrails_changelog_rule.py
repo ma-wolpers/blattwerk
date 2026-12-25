@@ -1,6 +1,6 @@
 """Changelog rule of the AI guardrails (`tools/ci/guardrails_process.py`).
 
-CHANGELOG.md is user-facing only: app/library changes need an entry unless the staged
+CHANGELOG.md is user-facing only: blattwerk/library changes need an entry unless the staged
 DEVELOPMENT_LOG entry marks them as internal; tooling/governance never needs one.
 """
 
@@ -22,23 +22,23 @@ def _errors(staged, dev_log_lines=None):
 
 def test_app_change_without_changelog_fails():
     """A staged app change needs a changelog entry."""
-    assert _errors({"app/core/x.py"})
+    assert _errors({"blattwerk/core/x.py"})
 
 
 def test_app_change_with_changelog_passes():
     """Staging CHANGELOG.md satisfies the rule."""
-    assert not _errors({"app/ui/y.py", "CHANGELOG.md"})
+    assert not _errors({"blattwerk/ui/y.py", "CHANGELOG.md"})
 
 
 def test_internal_app_change_with_opt_out_marker_passes():
     """A staged dev-log line with the marker exempts purely internal changes."""
     lines = ["- **Refactor.** Ausgabe unveraendert. Kein CHANGELOG-Eintrag (rein intern)."]
-    assert not _errors({"app/core/x.py", "docs/intern/DEVELOPMENT_LOG.md"}, lines)
+    assert not _errors({"blattwerk/core/x.py", "docs/intern/DEVELOPMENT_LOG.md"}, lines)
 
 
 def test_marker_must_be_in_added_lines():
     """An unrelated added dev-log line does not exempt the change."""
-    assert _errors({"app/core/a.py", "docs/intern/DEVELOPMENT_LOG.md"}, ["- Feature X."])
+    assert _errors({"blattwerk/core/a.py", "docs/intern/DEVELOPMENT_LOG.md"}, ["- Feature X."])
 
 
 def test_tooling_and_governance_need_no_changelog():

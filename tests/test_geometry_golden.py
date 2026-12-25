@@ -21,7 +21,7 @@ from pathlib import Path
 
 import pytest
 
-from app.core.answer_grid_plot import render_geometry_answer
+from blattwerk.core.answer_grid_plot import render_geometry_answer
 
 GOLDEN_DIR = Path(__file__).parent / "golden" / "geometry"
 _AXIS = {"width": "10", "height": "10", "axis": "true"}

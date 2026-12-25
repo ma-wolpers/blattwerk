@@ -11,16 +11,16 @@ Greift wie `authoring_guide_render_shared.py` bewusst qualifiziert auf
 unabhängige Kopie des Namens liest.
 
 Die Options-Prosa-Auflösung selbst (`resolve_option_prose_key`/
-`build_majority_variant_map`) lebt in `app.core.option_prose_resolution`
+`build_majority_variant_map`) lebt in `blattwerk.core.option_prose_resolution`
 -- gemeinsam genutzt mit der Editor-Autocomplete-Detailspalte, keine
 zweite, unabhängig gepflegte Kopie hier.
 """
 
 from __future__ import annotations
 
-from app.core import authoring_guide_prose
-from app.core.markdown_conventions import MarkdownConventionCatalog
-from app.core.option_prose_resolution import build_majority_variant_map, resolve_option_prose_key
+from blattwerk.core import authoring_guide_prose
+from blattwerk.core.markdown_conventions import MarkdownConventionCatalog
+from blattwerk.core.option_prose_resolution import build_majority_variant_map, resolve_option_prose_key
 
 
 class ProseCoverageError(Exception):

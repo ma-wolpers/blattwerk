@@ -10,18 +10,18 @@ damit die Anleitung nicht veralten kann: `generate_authoring_guides.py
 
 from __future__ import annotations
 
-from app.core.document_type_registry import (
+from blattwerk.core.document_type_registry import (
     DOCUMENT_TYPE_MATERIAL,
     PREVIEW_VARIANT_OVERVIEW,
     PREVIEW_VARIANT_WORKSHEET,
     VIEW_FILE_SUFFIXES,
     preview_variant_label,
 )
-from app.core.document_type_templates import build_new_document_content
-from app.core.markdown_conventions import MarkdownConventionCatalog
-from app.core.material.kind_domino import MIN_PAIRS
-from app.core.material.kinds import DOMINO, KIND_KEY, KINDS, SCHILDER, MaterialKind
-from app.core.material.options import (
+from blattwerk.core.document_type_templates import build_new_document_content
+from blattwerk.core.markdown_conventions import MarkdownConventionCatalog
+from blattwerk.core.material.kind_domino import MIN_PAIRS
+from blattwerk.core.material.kinds import DOMINO, KIND_KEY, KINDS, SCHILDER, MaterialKind
+from blattwerk.core.material.options import (
     ALL_OPTIONS,
     FONT_SIZE_MODES,
     OPTION_BOLD,
@@ -36,9 +36,9 @@ from app.core.material.options import (
     grid_shape,
     resolve_options,
 )
-from app.core.material.pairs import BLOCK_SEPARATOR, ESCAPED_SEPARATOR, PAIR_SEPARATOR
-from app.core.material.source import SEPARATOR
-from app.ui.export_content_choices import export_content_choices
+from blattwerk.core.material.pairs import BLOCK_SEPARATOR, ESCAPED_SEPARATOR, PAIR_SEPARATOR
+from blattwerk.core.material.source import SEPARATOR
+from blattwerk.ui.export_content_choices import export_content_choices
 
 from authoring_guide_render_shared import _AUTOGEN_HEADER, _fenced, _letter_list_hint
 

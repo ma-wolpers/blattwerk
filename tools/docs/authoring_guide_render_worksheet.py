@@ -1,21 +1,21 @@
 """Rendert die Arbeitsblatt-/Präsentations-Anleitung (`docs/nutzer/ANLEITUNG_ARBEITSBLATT_PRAESENTATION.md`).
 
 Verbraucht ausschließlich `MarkdownConventionCatalog`-Fakten
-(`app/core/markdown_conventions.py`) und redaktionelle Prosa
+(`blattwerk/core/markdown_conventions.py`) und redaktionelle Prosa
 (`authoring_guide_prose.PROSE_SECTIONS`, über `authoring_guide_render_shared._prose`)
 -- erfindet selbst kein DSL-Wissen.
 """
 
 from __future__ import annotations
 
-from app.core import authoring_guide_prose
-from app.core.blatt_validator_constants import MISSING
-from app.core.block_insert_menu_families import INSERT_MENU_ALT, INSERT_MENU_LABEL, mnemonic_for
-from app.core.document_type_registry import DOCUMENT_TYPE_PRESENTATION, DOCUMENT_TYPE_WORKSHEET
-from app.core.document_type_templates import build_new_document_content
-from app.core.insert_placeholders import strip_insert_placeholders
-from app.core.markdown_conventions import MarkdownConventionCatalog
-from app.core.option_prose_resolution import build_majority_variant_map, resolve_option_prose_key
+from blattwerk.core import authoring_guide_prose
+from blattwerk.core.blatt_validator_constants import MISSING
+from blattwerk.core.block_insert_menu_families import INSERT_MENU_ALT, INSERT_MENU_LABEL, mnemonic_for
+from blattwerk.core.document_type_registry import DOCUMENT_TYPE_PRESENTATION, DOCUMENT_TYPE_WORKSHEET
+from blattwerk.core.document_type_templates import build_new_document_content
+from blattwerk.core.insert_placeholders import strip_insert_placeholders
+from blattwerk.core.markdown_conventions import MarkdownConventionCatalog
+from blattwerk.core.option_prose_resolution import build_majority_variant_map, resolve_option_prose_key
 
 from authoring_guide_render_construction import render_construction_section
 from authoring_guide_render_shared import _AUTOGEN_HEADER, _fenced, _prose, _render_inline_marks_section
@@ -188,7 +188,7 @@ def render_worksheet_presentation_guide(catalog: MarkdownConventionCatalog) -> s
         "Diese Anleitung ist die normative Referenz für den Blattwerk-Markdown-Dialekt, "
         "den Arbeitsblätter und Präsentationen gemeinsam nutzen (dieselben `:::`-Blöcke, "
         "dasselbe Frontmatter). Sie wird automatisch aus dem Code erzeugt "
-        "(`app/core/markdown_conventions.py`) -- Blocktypen, Optionen und Frontmatter-Felder "
+        "(`blattwerk/core/markdown_conventions.py`) -- Blocktypen, Optionen und Frontmatter-Felder "
         "können hier nicht veralten, weil sie direkt aus den Konstanten stammen, die der "
         "Validator selbst zur Prüfung verwendet. Reine Stilpräferenzen (keine Korrektheitsregeln) "
         "stehen separat in [`docs/nutzer/EMPFEHLUNGEN_STIL_ARBEITSBLATT_PRAESENTATION.md`]"
@@ -232,7 +232,7 @@ def render_worksheet_presentation_guide(catalog: MarkdownConventionCatalog) -> s
         "Text im Editor markieren und eine Marker-Taste drücken formatiert die Auswahl direkt -- "
         "ohne Auswahl tippt dieselbe Taste normalen Text. Dieselbe Syntax funktioniert überall, wo "
         "Markdown-Text vorkommt (Absätze, Antwortfelder, Kurzentwurf-Zellen), da sie zentral in "
-        "`app/core/inline_markup/` interpretiert wird.\n\n"
+        "`blattwerk/core/inline_markup/` interpretiert wird.\n\n"
         + _render_inline_marks_section(catalog, "worksheet"),
     ]
 

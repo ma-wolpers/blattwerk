@@ -4,15 +4,15 @@ from __future__ import annotations
 
 import pytest
 
-from app.core.blatt_validator import inspect_markdown_text
-from app.core.diagram_block_dispatch import render_diagram_block
-from app.core.diagram_expression import Expr, ExpressionError, Grammar, parse_expression
-from app.core.diagram_flow import parse as parse_flow
-from app.core.diagram_logic import _GRAMMAR, evaluate, variables_of
-from app.core.diagram_logic import parse as parse_logic
-from app.core.diagram_sequence import parse as parse_sequence
-from app.core.diagram_syntax import parse as parse_syntax
-from app.core.struktogramm_parse import parse_struktogramm
+from blattwerk.core.blatt_validator import inspect_markdown_text
+from blattwerk.core.diagram_block_dispatch import render_diagram_block
+from blattwerk.core.diagram_expression import Expr, ExpressionError, Grammar, parse_expression
+from blattwerk.core.diagram_flow import parse as parse_flow
+from blattwerk.core.diagram_logic import _GRAMMAR, evaluate, variables_of
+from blattwerk.core.diagram_logic import parse as parse_logic
+from blattwerk.core.diagram_sequence import parse as parse_sequence
+from blattwerk.core.diagram_syntax import parse as parse_syntax
+from blattwerk.core.struktogramm_parse import parse_struktogramm
 from struktogramm_go_examples import GO_EXAMPLES
 
 HEAD = "---\nTitel: T\nFach: I\nThema: X\n---\n"
@@ -103,7 +103,7 @@ def test_sequence_template_hides_names_and_messages_in_worksheet():
 
 def test_sequence_template_uses_equal_column_gaps():
     """Mit versteckten Nachrichten sind alle Abstände gleich: keine Spalte verrät eine lange Nachricht."""
-    from app.core.diagram_sequence import _column_centers
+    from blattwerk.core.diagram_sequence import _column_centers
 
     model, _issues = parse_sequence(_TEMPLATE)
     centers = [_column_centers(model)[name] for name in model.participants]

@@ -1,4 +1,4 @@
-from app.core.crossword_symbol_presets import ALL_SYMBOL_THEMES, SYMBOL_THEME_NAMES, symbol_theme_by_name
+from blattwerk.core.crossword_symbol_presets import ALL_SYMBOL_THEMES, SYMBOL_THEME_NAMES, symbol_theme_by_name
 
 
 def test_symbol_theme_by_name_returns_matching_theme():

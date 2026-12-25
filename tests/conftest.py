@@ -10,8 +10,8 @@ from pathlib import Path
 
 import pytest
 
-from app.storage import local_config_store as _local_config_store
-from app.storage import state_location as _state_location
+from blattwerk.storage import local_config_store as _local_config_store
+from blattwerk.storage import state_location as _state_location
 
 _ROOT_LEGACY_NAMES = ("ROOT_LEGACY_RECENT_FILES_PATH", "ROOT_LEGACY_UI_SETTINGS_PATH")
 

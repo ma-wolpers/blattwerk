@@ -1,5 +1,5 @@
-from app.core.blatt_kern_io_html import apply_image_size_options
-from app.core.blatt_kern_task_render import render_block
+from blattwerk.core.blatt_kern_io_html import apply_image_size_options
+from blattwerk.core.blatt_kern_task_render import render_block
 
 
 def test_qrcode_block_renders_clickable_anchor_with_href():

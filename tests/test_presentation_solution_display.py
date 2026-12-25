@@ -11,13 +11,13 @@ from pathlib import Path
 
 import pytest
 
-from app.core.blatt_kern_layout_render import render_html
-from app.core.blatt_validator import inspect_markdown_text
-from app.core.blatt_validator_constants import BLOCK_OPTION_SPECS
-from app.core.block_availability import BLOCK_AVAILABILITY
-from app.core.block_mode_policy import SOLUTION_VARIANT_BLOCK_TYPES, deprecated_ignored_options
-from app.core.completion_catalogs import get_completion_options_for_block
-from app.core.document_type_registry import (
+from blattwerk.core.blatt_kern_layout_render import render_html
+from blattwerk.core.blatt_validator import inspect_markdown_text
+from blattwerk.core.blatt_validator_constants import BLOCK_OPTION_SPECS
+from blattwerk.core.block_availability import BLOCK_AVAILABILITY
+from blattwerk.core.block_mode_policy import SOLUTION_VARIANT_BLOCK_TYPES, deprecated_ignored_options
+from blattwerk.core.completion_catalogs import get_completion_options_for_block
+from blattwerk.core.document_type_registry import (
     DOCUMENT_TYPE_SPECS,
     SOLUTION_DISPLAY_NONE,
     SOLUTION_DISPLAY_PER_BLOCK,
@@ -27,7 +27,7 @@ from app.core.document_type_registry import (
 )
 
 META = {"Titel": "T", "Fach": "M", "Thema": "X"}
-APP_CORE = Path(__file__).resolve().parents[1] / "app" / "core"
+APP_CORE = Path(__file__).resolve().parents[1] / "blattwerk" / "core"
 
 
 def _head(document_type):

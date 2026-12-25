@@ -1,6 +1,6 @@
 import re
 
-from app.styles.blatt_styles import build_font_size_profile_css
+from blattwerk.styles.blatt_styles import build_font_size_profile_css
 
 
 def _extract_font_size_base(css_text: str) -> str:

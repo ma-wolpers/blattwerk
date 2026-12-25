@@ -7,9 +7,9 @@ from fractions import Fraction
 
 import pytest
 
-from app.core.diagram_block_dispatch import render_diagram_block, validate_diagram_blocks
-from app.core.diagram_placevalue_model import decimal_text, fraction_tex, minimal_places, parse, resolve_columns, row_value
-from app.core.document_language import LANGUAGE_OPTION_KEY
+from blattwerk.core.diagram_block_dispatch import render_diagram_block, validate_diagram_blocks
+from blattwerk.core.diagram_placevalue_model import decimal_text, fraction_tex, minimal_places, parse, resolve_columns, row_value
+from blattwerk.core.document_language import LANGUAGE_OPTION_KEY
 
 
 def _codes(options, content) -> list[str]:
@@ -158,7 +158,7 @@ def test_first_three_decimal_places_get_book_colors():
 
 def test_place_value_palette_is_red_blue_green_and_gray_in_black_white():
     """Buchfarben: rot, blau, grün unabhängig vom Profil; S/W wie die ersten Datengrautöne."""
-    from app.styles.diagram_palette import data_palette, place_value_palette
+    from blattwerk.styles.diagram_palette import data_palette, place_value_palette
 
     def channels(color: str) -> tuple[int, int, int]:
         return tuple(int(color[i: i + 2], 16) for i in (1, 3, 5))

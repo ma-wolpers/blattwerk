@@ -1,12 +1,12 @@
 """Wachsende Antwortflächen: Höhenoptionen sind Mindestmaße, Text liegt im Fluss.
 
-Siehe `app/core/answer_area_markup.py`. Ob der Text die Fläche im Druck wirklich
+Siehe `blattwerk/core/answer_area_markup.py`. Ob der Text die Fläche im Druck wirklich
 vergrößert, entscheidet das CSS; hier wird das Markup-Modell festgehalten, auf dem es
 aufbaut (kein Absolut-Overlay für Text, Mindestmaße als Style, Liniatur bis Seitenhöhe).
 """
 
-from app.core.answer_area_markup import RULING_LINES_PER_AREA, ruled_lines_html
-from app.core.blatt_kern_answer_dispatch import _render_answer_block
+from blattwerk.core.answer_area_markup import RULING_LINES_PER_AREA, ruled_lines_html
+from blattwerk.core.blatt_kern_answer_dispatch import _render_answer_block
 
 LONG_SOLUTION = "% " + ("Ein langer Lösungssatz, der mehrfach umbricht. " * 6).strip()
 

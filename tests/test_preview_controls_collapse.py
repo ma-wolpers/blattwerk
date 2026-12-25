@@ -1,4 +1,4 @@
-from app.ui.blatt_ui_build import BlattwerkAppBuildMixin
+from blattwerk.ui.blatt_ui_build import BlattwerkAppBuildMixin
 
 
 class _FakeVar:

@@ -11,13 +11,13 @@ from __future__ import annotations
 import re
 from decimal import Decimal
 
-from app.core.blatt_kern_layout_render import render_html
-from app.core.blatt_kern_shared import parse_blocks
-from app.core.blatt_validator import inspect_markdown_text
-from app.core.evaluation_table import build_evaluation_table
-from app.core.exam_analysis import analyze_exam, format_analysis_lines
-from app.core.exam_expectation_horizon import build_expectation_horizon_html
-from app.core.points_model import build_points_model, points_badge
+from blattwerk.core.blatt_kern_layout_render import render_html
+from blattwerk.core.blatt_kern_shared import parse_blocks
+from blattwerk.core.blatt_validator import inspect_markdown_text
+from blattwerk.core.evaluation_table import build_evaluation_table
+from blattwerk.core.exam_analysis import analyze_exam, format_analysis_lines
+from blattwerk.core.exam_expectation_horizon import build_expectation_horizon_html
+from blattwerk.core.points_model import build_points_model, points_badge
 
 HEAD = "---\ndocument_type: exam\nTitel: T\nFach: M\nThema: X\n---\n"
 WITH_BONUS_SUBTASK = (

@@ -6,12 +6,12 @@ from fractions import Fraction
 
 import pytest
 
-from app.core.blatt_validator_constants import BLOCK_ALLOWED_OPTIONS, BLOCK_OPTION_SPECS
-from app.core.block_insert_menu_families import BLOCK_INSERT_FAMILIES
-from app.core.block_mode_policy import SOLUTION_VARIANT_BLOCK_TYPES
-from app.core.computed_cells import Constraint, parse_cell_token, solve
-from app.core.derived_block_dispatch import render_derived_block, validate_derived_blocks
-from app.core.derived_sumtable import parse
+from blattwerk.core.blatt_validator_constants import BLOCK_ALLOWED_OPTIONS, BLOCK_OPTION_SPECS
+from blattwerk.core.block_insert_menu_families import BLOCK_INSERT_FAMILIES
+from blattwerk.core.block_mode_policy import SOLUTION_VARIANT_BLOCK_TYPES
+from blattwerk.core.computed_cells import Constraint, parse_cell_token, solve
+from blattwerk.core.derived_block_dispatch import render_derived_block, validate_derived_blocks
+from blattwerk.core.derived_sumtable import parse
 
 FOUR_FIELD = "12|%{8}|20\n?|15|=\n=|?|50\n"
 

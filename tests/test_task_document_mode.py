@@ -1,9 +1,9 @@
 import re
 
-from app.core.blatt_kern_layout_render import render_html
-from app.core.blatt_kern_help_render import collect_labeled_help_blocks, render_help_cards_html
-from app.core.blatt_kern_task_render import render_block
-from app.core.blatt_kern_shared import parse_blocks
+from blattwerk.core.blatt_kern_layout_render import render_html
+from blattwerk.core.blatt_kern_help_render import collect_labeled_help_blocks, render_help_cards_html
+from blattwerk.core.blatt_kern_task_render import render_block
+from blattwerk.core.blatt_kern_shared import parse_blocks
 
 
 def test_task_work_hint_is_hidden_in_test_mode():

@@ -14,17 +14,17 @@ from decimal import Decimal
 
 import pytest
 
-from app.core.blatt_kern_shared import parse_blocks
-from app.core.blatt_kern_task_render import render_block
-from app.core.blatt_validator import has_blocking_diagnostics, inspect_markdown_text
-from app.core.exam_expectation_horizon import build_expectation_horizon, build_expectation_horizon_html
-from app.core.points_suffix import (
+from blattwerk.core.blatt_kern_shared import parse_blocks
+from blattwerk.core.blatt_kern_task_render import render_block
+from blattwerk.core.blatt_validator import has_blocking_diagnostics, inspect_markdown_text
+from blattwerk.core.exam_expectation_horizon import build_expectation_horizon, build_expectation_horizon_html
+from blattwerk.core.points_suffix import (
     SUFFIX_INVALID,
     SUFFIX_NONE,
     SUFFIX_VALID,
     parse_points_suffix,
 )
-from app.core.expectation_items import collect_expectation_targets, parse_expectation_items
+from blattwerk.core.expectation_items import collect_expectation_targets, parse_expectation_items
 
 HEAD = "---\ndocument_type: exam\nTitel: T\nFach: M\nThema: X\n---\n"
 SNAIL_6C = (
@@ -197,7 +197,7 @@ def test_expectation_horizon_marks_paths_and_shows_plain_points():
 @pytest.mark.parametrize("suffix", ["(1a/2P)", "(0,5abP)"])
 def test_unreadable_suffix_blocks_validation_and_every_export_path(tmp_path, suffix):
     """Integration: Fehler im Validator, Horizont-Export wirft ohne Datei, Klausur-Export blockiert, Vorschau läuft."""
-    from app.core.blatt_kern_io_build import build_worksheet
+    from blattwerk.core.blatt_kern_io_build import build_worksheet
 
     body = f":::task points=2 afb=1\nA\n:::\n:::expectation\n1. a {suffix}\n2. b (1P)\n:::\n"
     diagnostics = inspect_markdown_text(HEAD + body, document_type="exam").diagnostics

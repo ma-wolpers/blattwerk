@@ -10,10 +10,10 @@ Arbeitsblatt-Anleitung nutzen.
 
 from __future__ import annotations
 
-from app.core.document_type_registry import DOCUMENT_TYPE_EXAM
-from app.core.document_type_templates import build_new_document_content
-from app.core.expectation_kinds import EXPECTATION_KINDS
-from app.core.markdown_conventions import MarkdownConventionCatalog
+from blattwerk.core.document_type_registry import DOCUMENT_TYPE_EXAM
+from blattwerk.core.document_type_templates import build_new_document_content
+from blattwerk.core.expectation_kinds import EXPECTATION_KINDS
+from blattwerk.core.markdown_conventions import MarkdownConventionCatalog
 
 from authoring_guide_render_shared import _AUTOGEN_HEADER, _fenced, _prose
 

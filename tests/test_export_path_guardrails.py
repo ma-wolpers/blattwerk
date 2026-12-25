@@ -2,7 +2,7 @@ from pathlib import Path
 
 import pytest
 
-from app.core.export_path_guardrails import PROJECT_ROOT, validate_export_output_path
+from blattwerk.core.export_path_guardrails import PROJECT_ROOT, validate_export_output_path
 
 
 def test_validate_export_output_path_accepts_regular_pdf_target(tmp_path):

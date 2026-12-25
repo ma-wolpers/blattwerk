@@ -8,9 +8,9 @@ from __future__ import annotations
 
 import pytest
 
-from app.core.blatt_kern_layout_render import render_html
-from app.core.blatt_validator import has_blocking_diagnostics, inspect_markdown_text
-from app.core.document_font import resolve_document_font_profile
+from blattwerk.core.blatt_kern_layout_render import render_html
+from blattwerk.core.blatt_validator import has_blocking_diagnostics, inspect_markdown_text
+from blattwerk.core.document_font import resolve_document_font_profile
 
 HEAD = "---\nTitel: T\nFach: M\nThema: X\n{extra}---\n:::task\nA\n:::\n"
 

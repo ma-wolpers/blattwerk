@@ -7,10 +7,10 @@ ids in sichtbare Aufgabennummern, das gerenderte HTML (Erklärung, Spalte
 
 from __future__ import annotations
 
-from app.core.blatt_kern_layout_render import render_html
-from app.core.blatt_kern_shared import parse_blocks
-from app.core.blatt_validator import inspect_markdown_text
-from app.core.selfcheck_items import parse_selfcheck_items
+from blattwerk.core.blatt_kern_layout_render import render_html
+from blattwerk.core.blatt_kern_shared import parse_blocks
+from blattwerk.core.blatt_validator import inspect_markdown_text
+from blattwerk.core.selfcheck_items import parse_selfcheck_items
 
 DOC_BODY = (
     ":::task title=\"Eins\" id=eins\nA\n:::\n"

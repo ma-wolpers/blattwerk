@@ -1,11 +1,11 @@
-"""Tests für das zentrale Inline-Markup-Paket (`app.core.inline_markup`)."""
+"""Tests für das zentrale Inline-Markup-Paket (`blattwerk.core.inline_markup`)."""
 
 import markdown
 import pytest
 
-from app.core.inline_markup import parse_inline_markup, render_inline_markup
-from app.core.inline_markup.markdown_bridge import register_inline_markup_bridge
-from app.core.math_span_protection import convert_markdown_with_math
+from blattwerk.core.inline_markup import parse_inline_markup, render_inline_markup
+from blattwerk.core.inline_markup.markdown_bridge import register_inline_markup_bridge
+from blattwerk.core.math_span_protection import convert_markdown_with_math
 
 
 class TestEscalation:

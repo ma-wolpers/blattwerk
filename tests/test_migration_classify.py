@@ -2,7 +2,7 @@
 
 import pytest
 
-from app.core.migration.classify import classify
+from blattwerk.core.migration.classify import classify
 
 WS_HEAD = "---\nTitel: T\nFach: M\nThema: X\n"
 

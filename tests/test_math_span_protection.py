@@ -9,10 +9,10 @@ not drift between them.
 
 import pytest
 
-from app.core import answer_special_shared
-from app.core import blatt_kern_shared_parsing
-from app.core.answer_line_markers import filter_answer_content_for_mode
-from app.core.math_span_protection import (
+from blattwerk.core import answer_special_shared
+from blattwerk.core import blatt_kern_shared_parsing
+from blattwerk.core.answer_line_markers import filter_answer_content_for_mode
+from blattwerk.core.math_span_protection import (
     _wrap_math_span_bold,
     protect_math_spans,
     restore_math_spans,

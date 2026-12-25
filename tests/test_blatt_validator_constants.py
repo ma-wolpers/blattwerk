@@ -1,4 +1,4 @@
-from app.core.blatt_validator_constants import (
+from blattwerk.core.blatt_validator_constants import (
     BLOCK_ALLOWED_OPTIONS,
     BLOCK_OPTION_KEY_ALIASES,
     OPTION_VALUE_STYLE_CATALOGS,

@@ -1,4 +1,4 @@
-from app.core.blatt_kern_shared import build_block_index_line_map, parse_blocks
+from blattwerk.core.blatt_kern_shared import build_block_index_line_map, parse_blocks
 
 
 def test_block_index_line_map_matches_parse_blocks_order_for_mixed_content():

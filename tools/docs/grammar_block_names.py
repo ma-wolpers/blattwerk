@@ -9,7 +9,7 @@ from __future__ import annotations
 
 from pathlib import Path
 
-from app.core.blatt_validator_constants import KNOWN_BLOCK_TYPES
+from blattwerk.core.blatt_validator_constants import KNOWN_BLOCK_TYPES
 
 GRAMMAR_PATH = Path(__file__).resolve().parents[2] / "docs" / "nutzer" / "GRAMMAR.md"
 BEGIN_MARK = "(* BEGIN generiert aus KNOWN_BLOCK_TYPES *)"

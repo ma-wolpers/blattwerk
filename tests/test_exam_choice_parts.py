@@ -7,14 +7,14 @@ from decimal import Decimal
 
 import pytest
 
-from app.core.blatt_kern_layout_render import render_html
-from app.core.blatt_kern_shared import parse_blocks
-from app.core.blatt_validator import has_blocking_diagnostics, inspect_markdown_text
-from app.core.evaluation_table import build_evaluation_table
-from app.core.exam_analysis import analyze_exam, format_analysis_lines
-from app.core.exam_expectation_horizon import build_expectation_horizon_html
-from app.core.exam_parts import exam_max_points, resolve_exam_parts
-from app.core.points_model import build_points_model
+from blattwerk.core.blatt_kern_layout_render import render_html
+from blattwerk.core.blatt_kern_shared import parse_blocks
+from blattwerk.core.blatt_validator import has_blocking_diagnostics, inspect_markdown_text
+from blattwerk.core.evaluation_table import build_evaluation_table
+from blattwerk.core.exam_analysis import analyze_exam, format_analysis_lines
+from blattwerk.core.exam_expectation_horizon import build_expectation_horizon_html
+from blattwerk.core.exam_parts import exam_max_points, resolve_exam_parts
+from blattwerk.core.points_model import build_points_model
 
 HEAD = "---\ndocument_type: exam\nTitel: T\nFach: M\nThema: X\n---\n"
 
@@ -146,8 +146,8 @@ def test_choice_marker_outside_exam_is_an_error():
 def test_pdf_puts_each_choice_part_on_its_own_page(tmp_path):
     """End-to-end: jeder Wahlteil beginnt im PDF auf einer eigenen Seite mit Ankreuzfeld."""
     fitz = pytest.importorskip("fitz")
-    from app.core.blatt_kern_io_build import build_worksheet
-    from app.core.blatt_kern_io_pdf import find_chromium_executable
+    from blattwerk.core.blatt_kern_io_build import build_worksheet
+    from blattwerk.core.blatt_kern_io_pdf import find_chromium_executable
 
     if find_chromium_executable() is None:
         pytest.skip("kein Chromium-Browser fuer den PDF-Druck")

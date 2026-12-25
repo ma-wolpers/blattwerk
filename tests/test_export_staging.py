@@ -11,14 +11,14 @@ from pathlib import Path
 
 import pytest
 
-import app.core.blatt_kern_io_build as io_build
-import app.core.export_staging as staging
-from app.core.export_path_guardrails import (
+import blattwerk.core.blatt_kern_io_build as io_build
+import blattwerk.core.export_staging as staging
+from blattwerk.core.export_path_guardrails import (
     LOCK_POLICY_ALTERNATE,
     ExportTargetPolicy,
     LockedExportTargetError,
 )
-from app.core.export_staging import staged_export, write_document_output
+from blattwerk.core.export_staging import staged_export, write_document_output
 
 windows_only = pytest.mark.skipif(sys.platform != "win32", reason="Windows-Sperrsemantik")
 PRESENTATION = "---\nTitel: Folien\n---\n\n## Folie 1\n\n:::info\nHallo\n:::\n"

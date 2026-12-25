@@ -1,10 +1,10 @@
-"""Gestaltungs-Voreinstellungen je Dokumenttyp-Gruppe (`app/ui/design_defaults.py`)."""
+"""Gestaltungs-Voreinstellungen je Dokumenttyp-Gruppe (`blattwerk/ui/design_defaults.py`)."""
 
 from __future__ import annotations
 
-from app.core.document_type_registry import DESIGN_DEFAULTS_EXAM, DESIGN_DEFAULTS_GENERAL, design_defaults_group
-from app.storage.user_preferences_adapter import normalize_user_preferences
-from app.ui.design_defaults import design_preference_keys, initial_tab_design, stored_design, writes_general_design
+from blattwerk.core.document_type_registry import DESIGN_DEFAULTS_EXAM, DESIGN_DEFAULTS_GENERAL, design_defaults_group
+from blattwerk.storage.user_preferences_adapter import normalize_user_preferences
+from blattwerk.ui.design_defaults import design_preference_keys, initial_tab_design, stored_design, writes_general_design
 
 UI_SETTINGS = {"worksheet_color_profile": "terracotta", "worksheet_tint": True}
 

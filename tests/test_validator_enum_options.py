@@ -9,9 +9,9 @@ from __future__ import annotations
 
 import pytest
 
-from app.core.blatt_validator_block_options import _OWN_BRANCH_ENUM_OPTIONS, _validate_block_options
-from app.core.blatt_validator_constants import BLOCK_OPTION_SPECS
-from app.core.diagram_block_catalog import DIAGRAM_BLOCK_NAMES
+from blattwerk.core.blatt_validator_block_options import _OWN_BRANCH_ENUM_OPTIONS, _validate_block_options
+from blattwerk.core.blatt_validator_constants import BLOCK_OPTION_SPECS
+from blattwerk.core.diagram_block_catalog import DIAGRAM_BLOCK_NAMES
 
 _CHECKED_ENUMS = sorted(
     (block_type, spec.name)

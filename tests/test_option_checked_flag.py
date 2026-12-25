@@ -7,9 +7,9 @@ fest, dass jede so markierte Option einen unsinnigen Wert wirklich meldet.
 
 import pytest
 
-from app.core.blatt_validator import inspect_markdown_text
-from app.core.blatt_validator_constants import BLOCK_OPTION_SPECS
-from app.core.blatt_validator_specs import FORM_CHECKED_KINDS
+from blattwerk.core.blatt_validator import inspect_markdown_text
+from blattwerk.core.blatt_validator_constants import BLOCK_OPTION_SPECS
+from blattwerk.core.blatt_validator_specs import FORM_CHECKED_KINDS
 from validator_doc_support import build_document
 
 _FORM_CODES = {"OP006", "OP007", "OP008"}

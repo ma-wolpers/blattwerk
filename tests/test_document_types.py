@@ -2,8 +2,8 @@
 
 import pytest
 
-from app.core.frontmatter import parse_frontmatter
-from app.core.document_semantics import (
+from blattwerk.core.frontmatter import parse_frontmatter
+from blattwerk.core.document_semantics import (
     Absent,
     Canonical,
     Invalid,
@@ -12,7 +12,7 @@ from app.core.document_semantics import (
     type_for_path,
     type_for_tab,
 )
-from app.core.document_type_registry import (
+from blattwerk.core.document_type_registry import (
     BLATTWERK_EXTENSIONS,
     DOCUMENT_TYPE_EXAM,
     DOCUMENT_TYPE_KURZENTWURF,
@@ -31,10 +31,10 @@ from app.core.document_type_registry import (
     solutions_renderable,
     spec_for_type,
 )
-from app.core.document_type_templates import build_new_document_content, get_new_document_dialog_defaults
-from app.ui.blatt_ui_base import BlattwerkAppBase
-from app.ui.blatt_ui_document_type import BlattwerkDocumentTypeMixin
-from app.ui.blatt_ui_preview import BlattwerkAppPreviewMixin
+from blattwerk.core.document_type_templates import build_new_document_content, get_new_document_dialog_defaults
+from blattwerk.ui.blatt_ui_base import BlattwerkAppBase
+from blattwerk.ui.blatt_ui_document_type import BlattwerkDocumentTypeMixin
+from blattwerk.ui.blatt_ui_preview import BlattwerkAppPreviewMixin
 
 
 @pytest.mark.parametrize(
@@ -148,7 +148,7 @@ def test_build_presentation_template_uses_pagebreak_not_framebreak_between_disti
 )
 def test_templates_with_comment_syntax_show_an_example_comment(document_type):
     """Jede Vorlage, deren Format `%%`-Kommentare kennt, zeigt eine eigene Kommentarzeile."""
-    from app.core.inline_markup.spans import COMMENT_PATTERN, comment_only_line_indices
+    from blattwerk.core.inline_markup.spans import COMMENT_PATTERN, comment_only_line_indices
 
     content = build_new_document_content(document_type, {})
 
@@ -176,7 +176,7 @@ def test_markdown_template_uses_html_comment_and_material_keeps_frontmatter_comm
 
 @pytest.mark.parametrize("document_type", [DOCUMENT_TYPE_WORKSHEET, DOCUMENT_TYPE_PRESENTATION])
 def test_worksheet_and_presentation_templates_validate_without_errors(document_type):
-    from app.core.blatt_validator import inspect_markdown_text
+    from blattwerk.core.blatt_validator import inspect_markdown_text
 
     content = build_new_document_content(document_type, {})
     inspected = inspect_markdown_text(content, document_type=document_type)
@@ -186,7 +186,7 @@ def test_worksheet_and_presentation_templates_validate_without_errors(document_t
 
 def test_exam_template_validates_and_ends_with_page_filling_closing_field():
     """Die Klausurvorlage endet mit „Was möchtest du mir noch mitteilen?“ und einem `fill=page`-Feld."""
-    from app.core.blatt_validator import inspect_markdown_text
+    from blattwerk.core.blatt_validator import inspect_markdown_text
 
     content = build_new_document_content(DOCUMENT_TYPE_EXAM, {})
     inspected = inspect_markdown_text(content, document_type=DOCUMENT_TYPE_EXAM)
@@ -209,7 +209,7 @@ def test_kurzentwurf_template_validates_without_any_diagnostic():
     """Die Vorlage ist zugleich der Schnellstart in ANLEITUNG_KURZENTWURF.md und wird
     gern als Muster kopiert -- sie darf deshalb auch keine Warnung (z. B. KZF152/KZF154)
     auslösen."""
-    from app.core.kurzentwurf_runtime.validator import inspect_kurzentwerfer_text
+    from blattwerk.core.kurzentwurf_runtime.validator import inspect_kurzentwerfer_text
 
     content = build_new_document_content(DOCUMENT_TYPE_KURZENTWURF, {})
     result = inspect_kurzentwerfer_text(content)
@@ -221,9 +221,9 @@ def test_kurzentwurf_template_validates_without_any_diagnostic():
 def test_kurzentwurf_template_names_a_social_form_in_every_segment():
     """Die Vorlage soll die Stilregel "U> in jedem Segment" vorleben; Antizipationen
     stehen nur dort, wo eine Gesprächsform genannt ist (siehe `expects_anticipation`)."""
-    from app.core.kurzentwurf_runtime.dsl_segments import expects_anticipation
-    from app.core.kurzentwurf_runtime.model import SOCIAL_FORM_SPECS
-    from app.core.kurzentwurf_runtime.validator import inspect_kurzentwerfer_text
+    from blattwerk.core.kurzentwurf_runtime.dsl_segments import expects_anticipation
+    from blattwerk.core.kurzentwurf_runtime.model import SOCIAL_FORM_SPECS
+    from blattwerk.core.kurzentwurf_runtime.validator import inspect_kurzentwerfer_text
 
     known = {token for spec in SOCIAL_FORM_SPECS for token in spec.tokens}
     document = inspect_kurzentwerfer_text(build_new_document_content(DOCUMENT_TYPE_KURZENTWURF, {})).document
@@ -237,7 +237,7 @@ def test_kurzentwurf_template_names_a_social_form_in_every_segment():
 
 
 def test_removed_preferences_are_dropped_and_have_no_effect():
-    from app.storage.user_preferences_adapter import normalize_user_preferences
+    from blattwerk.storage.user_preferences_adapter import normalize_user_preferences
 
     normalized = normalize_user_preferences(
         {"document_type_detection_mode": "hybrid", "default_work_emoji_visible": False}
@@ -308,11 +308,11 @@ def test_unknown_extension_is_markdown_only_after_explicit_interpretation(tmp_pa
     dummy = _TypeDummy()
 
     assert dummy._read_document_type(document) is None
-    monkeypatch.setattr("app.ui.blatt_ui_document_type.messagebox.askyesno", lambda *a, **k: False)
+    monkeypatch.setattr("blattwerk.ui.blatt_ui_document_type.messagebox.askyesno", lambda *a, **k: False)
     assert dummy._confirm_open_unknown_extension(document) is False
     assert dummy._read_document_type(document) is None
 
-    monkeypatch.setattr("app.ui.blatt_ui_document_type.messagebox.askyesno", lambda *a, **k: True)
+    monkeypatch.setattr("blattwerk.ui.blatt_ui_document_type.messagebox.askyesno", lambda *a, **k: True)
     assert dummy._confirm_open_unknown_extension(document) is True
     assert dummy._read_document_type(document) == DOCUMENT_TYPE_MARKDOWN
     assert dummy._requires_markdown_save_as(document) is True
@@ -320,7 +320,7 @@ def test_unknown_extension_is_markdown_only_after_explicit_interpretation(tmp_pa
 
 def test_known_extension_never_asks(monkeypatch, tmp_path):
     monkeypatch.setattr(
-        "app.ui.blatt_ui_document_type.messagebox.askyesno",
+        "blattwerk.ui.blatt_ui_document_type.messagebox.askyesno",
         lambda *a, **k: pytest.fail("darf nicht fragen"),
     )
     assert _TypeDummy()._confirm_open_unknown_extension(tmp_path / "blatt.abw") is True
@@ -408,7 +408,7 @@ class _GateHost(BlattwerkAppPreviewMixin):
 
 
 def _gate_host(document_type):
-    from app.ui.blatt_ui_document_tabs import BlattwerkDocumentTabsMixin
+    from blattwerk.ui.blatt_ui_document_tabs import BlattwerkDocumentTabsMixin
 
     host_type = type("_Host", (BlattwerkDocumentTabsMixin, _GateHost), {})
     return host_type(document_type)

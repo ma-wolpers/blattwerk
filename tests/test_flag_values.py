@@ -6,11 +6,11 @@ import doctest
 
 import pytest
 
-from app.core import flag_values
-from app.core.answer_special_selfcheck import expand, parse
-from app.core.blatt_kern_answer_choice import is_true_false_mode
-from app.core.blatt_validator import inspect_markdown_text
-from app.core.points_model import is_bonus
+from blattwerk.core import flag_values
+from blattwerk.core.answer_special_selfcheck import expand, parse
+from blattwerk.core.blatt_kern_answer_choice import is_true_false_mode
+from blattwerk.core.blatt_validator import inspect_markdown_text
+from blattwerk.core.points_model import is_bonus
 
 HEAD = "---\nTitel: T\nFach: M\nThema: X\n---\n"
 

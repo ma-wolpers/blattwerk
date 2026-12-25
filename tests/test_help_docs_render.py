@@ -1,4 +1,4 @@
-"""Tests für die reine Doc-Discovery-Logik des Hilfe-Popups (`app/ui/blatt_ui_help_docs.py`).
+"""Tests für die reine Doc-Discovery-Logik des Hilfe-Popups (`blattwerk/ui/blatt_ui_help_docs.py`).
 
 Deckt nur das ab, was ohne laufendes Tk-Fenster testbar ist: welche Dateien
 aus einem Ordner als Katalog erscheinen, in welcher Reihenfolge, mit welchem
@@ -8,7 +8,7 @@ ist an anderer Stelle abgedeckt; hier geht es nur um die Blattwerk-seitige
 Dateiauswahl.
 """
 
-from app.ui.blatt_ui_help_docs import discover_help_docs
+from blattwerk.ui.blatt_ui_help_docs import discover_help_docs
 
 
 def test_discovers_markdown_files_sorted_by_filename(tmp_path):

@@ -1,4 +1,4 @@
-"""Tests for `app.core.option_prose_resolution` -- the shared resolver deciding
+"""Tests for `blattwerk.core.option_prose_resolution` -- the shared resolver deciding
 which `PROSE_SECTIONS` key explains a block option (moved from
 `tools/docs/authoring_guide_coverage.py`, now the single source both the
 doc generator and the editor completion overlay use).
@@ -6,9 +6,9 @@ doc generator and the editor completion overlay use).
 
 from dataclasses import replace
 
-from app.core.blatt_validator_constants import BlockOptionSpec, MISSING
-from app.core.markdown_conventions import collect_markdown_conventions
-from app.core.option_prose_resolution import (
+from blattwerk.core.blatt_validator_constants import BlockOptionSpec, MISSING
+from blattwerk.core.markdown_conventions import collect_markdown_conventions
+from blattwerk.core.option_prose_resolution import (
     OptionProseResolution,
     build_majority_variant_map,
     resolve_option_prose_key,

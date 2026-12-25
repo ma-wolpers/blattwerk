@@ -23,9 +23,9 @@ from pathlib import Path
 
 import pytest
 
-from app.core.blatt_kern_io_build import build_worksheet
-from app.core.blatt_kern_pptx_export import _slide_size_emu
-from app.core.build_requests import WorksheetDesignOptions
+from blattwerk.core.blatt_kern_io_build import build_worksheet
+from blattwerk.core.blatt_kern_pptx_export import _slide_size_emu
+from blattwerk.core.build_requests import WorksheetDesignOptions
 
 try:
     import playwright  # noqa: F401
@@ -36,7 +36,7 @@ except ImportError:
 
 
 def _browser_available() -> bool:
-    from app.core.blatt_kern_io_pdf import find_chromium_executable
+    from blattwerk.core.blatt_kern_io_pdf import find_chromium_executable
 
     return bool(find_chromium_executable())
 
@@ -90,7 +90,7 @@ def rendered_presentation_html(tmp_path) -> Path:
 
 
 def test_extract_slide_elements_finds_two_slides(rendered_presentation_html):
-    from app.core.blatt_kern_pptx_export_editable import extract_slide_elements
+    from blattwerk.core.blatt_kern_pptx_export_editable import extract_slide_elements
 
     width_emu, height_emu = _slide_size_emu("presentation_16_9")
     results = extract_slide_elements(rendered_presentation_html, width_emu, height_emu, mathjax_wait_ms=3000)
@@ -103,7 +103,7 @@ def test_extract_slide_elements_captures_full_sentence_around_inline_formula(ren
     # Regression for the mixed-content gap found during implementation:
     # plain text nodes sitting next to an <mjx-container> formula inside
     # the same paragraph must not silently vanish.
-    from app.core.blatt_kern_pptx_export_editable import extract_slide_elements
+    from blattwerk.core.blatt_kern_pptx_export_editable import extract_slide_elements
 
     width_emu, height_emu = _slide_size_emu("presentation_16_9")
     results = extract_slide_elements(rendered_presentation_html, width_emu, height_emu, mathjax_wait_ms=3000)
@@ -156,7 +156,7 @@ def test_extract_slide_elements_captures_mixed_bold_italic_text_as_ordered_runs(
     # whole paragraph's flat style) -- in document order, each run's own
     # bold/italic flag correct, with no lost/duplicated text or whitespace
     # across the run boundaries.
-    from app.core.blatt_kern_pptx_export_editable import extract_slide_elements
+    from blattwerk.core.blatt_kern_pptx_export_editable import extract_slide_elements
 
     width_emu, height_emu = _slide_size_emu("presentation_16_9")
     results = extract_slide_elements(rendered_mixed_formatting_html, width_emu, height_emu, mathjax_wait_ms=1000)
@@ -184,7 +184,7 @@ def test_extract_slide_elements_table_block_becomes_a_real_table(rendered_presen
     # a real `kind="table"` element with actual cell content/geometry
     # (`cells: [["A", "B"], ["1", "2"]]` from `_SAMPLE_MARKDOWN`), not a
     # picture.
-    from app.core.blatt_kern_pptx_export_editable import extract_slide_elements
+    from blattwerk.core.blatt_kern_pptx_export_editable import extract_slide_elements
 
     width_emu, height_emu = _slide_size_emu("presentation_16_9")
     results = extract_slide_elements(rendered_presentation_html, width_emu, height_emu, mathjax_wait_ms=3000)
@@ -232,7 +232,7 @@ def test_extract_slide_elements_table_with_merged_cell_roundtrips_through_real_p
 
     from pptx import Presentation as PptxPresentation
 
-    from app.core.blatt_kern_pptx_export import build_presentation_pptx
+    from blattwerk.core.blatt_kern_pptx_export import build_presentation_pptx
 
     md_path = tmp_path / "merged_table.md"
     md_path.write_text(_MERGED_TABLE_MARKDOWN, encoding="utf-8")
@@ -301,7 +301,7 @@ def test_extract_slide_elements_captures_slide_chrome_as_two_images(rendered_chr
     # specifically for wide-and-short "chrome-shaped" images (near full
     # slide width, well under a quarter of slide height) rather than
     # asserting an exact total image count.
-    from app.core.blatt_kern_pptx_export_editable import extract_slide_elements
+    from blattwerk.core.blatt_kern_pptx_export_editable import extract_slide_elements
 
     width_emu, height_emu = _slide_size_emu("presentation_16_9")
     results = extract_slide_elements(rendered_chrome_only_html, width_emu, height_emu, mathjax_wait_ms=1000)
@@ -363,7 +363,7 @@ def test_extract_slide_elements_uses_original_image_bytes_not_a_screenshot(rende
     # fast path in `_resolve_image_bytes` actually engaged, not just its
     # screenshot fallback (which would produce different, larger PNG bytes
     # for the same 1x1 source image once re-rendered/re-encoded).
-    from app.core.blatt_kern_pptx_export_editable import extract_slide_elements
+    from blattwerk.core.blatt_kern_pptx_export_editable import extract_slide_elements
 
     width_emu, height_emu = _slide_size_emu("presentation_16_9")
     results = extract_slide_elements(rendered_image_html, width_emu, height_emu, mathjax_wait_ms=1000)
@@ -374,7 +374,7 @@ def test_extract_slide_elements_uses_original_image_bytes_not_a_screenshot(rende
 
 
 def test_extract_slide_elements_positions_stay_within_slide_bounds(rendered_presentation_html):
-    from app.core.blatt_kern_pptx_export_editable import extract_slide_elements
+    from blattwerk.core.blatt_kern_pptx_export_editable import extract_slide_elements
 
     width_emu, height_emu = _slide_size_emu("presentation_16_9")
     results = extract_slide_elements(rendered_presentation_html, width_emu, height_emu, mathjax_wait_ms=3000)

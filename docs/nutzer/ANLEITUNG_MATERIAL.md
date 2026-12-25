@@ -1,5 +1,5 @@
 <!--
-Automatisch generiert aus app/core/markdown_conventions.py.
+Automatisch generiert aus blattwerk/core/markdown_conventions.py.
 NICHT VON HAND BEARBEITEN.
 Neu erzeugen: python tools/docs/generate_authoring_guides.py
 -->

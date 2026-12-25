@@ -11,8 +11,8 @@ from pathlib import Path
 
 import pytest
 
-import app.core.blatt_kern_io_build as build_module
-from app.core.export_path_guardrails import (
+import blattwerk.core.blatt_kern_io_build as build_module
+from blattwerk.core.export_path_guardrails import (
     LOCK_POLICY_ALTERNATE,
     LOCK_POLICY_ERROR,
     ExportTargetPolicy,
@@ -21,7 +21,7 @@ from app.core.export_path_guardrails import (
     resolve_locked_target,
     validate_export_output_path,
 )
-from app.storage.file_lock_probe_adapter import default_lock_probe
+from blattwerk.storage.file_lock_probe_adapter import default_lock_probe
 
 WORKSHEET = "---\nTitel: Test\n---\n\n:::info\nHallo\n:::\n"
 

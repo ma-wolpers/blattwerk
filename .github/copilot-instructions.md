@@ -26,8 +26,8 @@ Pflichtregeln:
 - Nach solchen Aenderungen immer mindestens `pytest-verify` und `guardrails-verify` ausfuehren.
 
 7. Zentrale UI-Module
-- Tasten nur in den Tabellen, die sie binden: `app/ui/blatt_shortcuts.py` (Fenster), `app/ui/editor_commands.py` (Schreibbereich, Menue „Bearbeiten“), bw-gui `MULTICURSOR_COMMANDS` (Rueckgaengig/Zwischenablage).
-- Menuehinweise und Kuerzeluebersicht daraus ableiten (`_intent_command`/`_intent_radio`, `app/ui/shortcut_overview.py`), nie Tastentext von Hand schreiben.
+- Tasten nur in den Tabellen, die sie binden: `blattwerk/ui/blatt_shortcuts.py` (Fenster), `blattwerk/ui/editor_commands.py` (Schreibbereich, Menue „Bearbeiten“), bw-gui `MULTICURSOR_COMMANDS` (Rueckgaengig/Zwischenablage).
+- Menuehinweise und Kuerzeluebersicht daraus ableiten (`_intent_command`/`_intent_radio`, `blattwerk/ui/shortcut_overview.py`), nie Tastentext von Hand schreiben.
 - Pop-ups mit bw-gui-Dialogbausteinen bauen.
 
 8. Strict bw-gui-only-Policy

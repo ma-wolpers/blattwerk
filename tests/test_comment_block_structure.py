@@ -10,13 +10,13 @@ from __future__ import annotations
 
 import pytest
 
-from app.core.blatt_kern_shared import parse_blocks
-from app.core.blatt_kern_shared_parsing import build_block_index_line_map
-from app.core.blatt_validator import inspect_markdown_text
-from app.core.block_line_scan import LineKind, scan_block_lines
-from app.core.inline_markup.spans import comment_only_line_indices, strip_comments
-from app.core.kurzentwurf_runtime.build import render_html_from_source
-from app.core.kurzentwurf_runtime.validator import inspect_kurzentwerfer_text
+from blattwerk.core.blatt_kern_shared import parse_blocks
+from blattwerk.core.blatt_kern_shared_parsing import build_block_index_line_map
+from blattwerk.core.blatt_validator import inspect_markdown_text
+from blattwerk.core.block_line_scan import LineKind, scan_block_lines
+from blattwerk.core.inline_markup.spans import comment_only_line_indices, strip_comments
+from blattwerk.core.kurzentwurf_runtime.build import render_html_from_source
+from blattwerk.core.kurzentwurf_runtime.validator import inspect_kurzentwerfer_text
 from validator_doc_support import build_document
 
 _COMMENTED_BLOCK = ":::task\nA\n:::\n\n%%Notiz\n:::info\nalt\n:::%%\n\n-+\n\n:::task\nB\n:::"

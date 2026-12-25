@@ -8,7 +8,7 @@ introducing a new wrapping element -- these tests pin that contract (no
 new element, attribute on the existing root, harmless for empty output).
 """
 
-from app.core.blatt_kern_task_render import render_block
+from blattwerk.core.blatt_kern_task_render import render_block
 
 
 def test_info_block_root_gets_tagged_without_a_new_wrapper_element():

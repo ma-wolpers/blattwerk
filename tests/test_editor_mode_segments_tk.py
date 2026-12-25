@@ -16,9 +16,9 @@ from bw_gui.runtime import ui, widgets
 from bw_gui.testing.tk_root import create_tk_root
 from bw_gui.theming import configure_ttk_theme
 
-from app.ui.blatt_shortcuts import build_preview_keybinding_registry
-from app.ui.blatt_ui_build import BlattwerkAppBuildMixin
-from app.ui.ui_constants import EDITOR_VIEW_BOTH, EDITOR_VIEW_EDITOR_ONLY, EDITOR_VIEW_PREVIEW_ONLY
+from blattwerk.ui.blatt_shortcuts import build_preview_keybinding_registry
+from blattwerk.ui.blatt_ui_build import BlattwerkAppBuildMixin
+from blattwerk.ui.ui_constants import EDITOR_VIEW_BOTH, EDITOR_VIEW_EDITOR_ONLY, EDITOR_VIEW_PREVIEW_ONLY
 
 MODES = (EDITOR_VIEW_PREVIEW_ONLY, EDITOR_VIEW_BOTH, EDITOR_VIEW_EDITOR_ONLY)
 

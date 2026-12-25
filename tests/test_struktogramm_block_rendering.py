@@ -1,9 +1,9 @@
-"""Tests für den Struktogramm-Renderer (`app/core/answer_special_struktogramm.py`)."""
+"""Tests für den Struktogramm-Renderer (`blattwerk/core/answer_special_struktogramm.py`)."""
 
 import pytest
 
-from app.core.answer_special_struktogramm import estimate_struktogramm_weight, render_struktogramm_block
-from app.core.blatt_kern_task_render import render_block
+from blattwerk.core.answer_special_struktogramm import estimate_struktogramm_weight, render_struktogramm_block
+from blattwerk.core.blatt_kern_task_render import render_block
 from struktogramm_go_examples import GO_EXAMPLE_1, GO_EXAMPLE_3, GO_EXAMPLES
 
 

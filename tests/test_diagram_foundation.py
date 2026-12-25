@@ -4,15 +4,15 @@ from __future__ import annotations
 
 import re
 
-from app.core._editable_convert_js import _IMAGE_ONLY_BLOCK_TYPES
-from app.core.authoring_guide_prose import PROSE_SECTIONS
-from app.core.blatt_validator_constants import BLOCK_ALLOWED_OPTIONS, KNOWN_BLOCK_TYPES
-from app.core.block_insert_snippets import BLOCK_INSERT_SNIPPETS
-from app.core.block_line_scan import scan_block_lines
-from app.core.diagram_block_catalog import DIAGRAM_BLOCKS
-from app.core.diagram_block_dispatch import estimate_diagram_weight, render_diagram_block
-from app.core.diagram_text import iter_source_lines, make_cell, render_cell
-from app.core.insert_placeholders import strip_insert_placeholders
+from blattwerk.core._editable_convert_js import _IMAGE_ONLY_BLOCK_TYPES
+from blattwerk.core.authoring_guide_prose import PROSE_SECTIONS
+from blattwerk.core.blatt_validator_constants import BLOCK_ALLOWED_OPTIONS, KNOWN_BLOCK_TYPES
+from blattwerk.core.block_insert_snippets import BLOCK_INSERT_SNIPPETS
+from blattwerk.core.block_line_scan import scan_block_lines
+from blattwerk.core.diagram_block_catalog import DIAGRAM_BLOCKS
+from blattwerk.core.diagram_block_dispatch import estimate_diagram_weight, render_diagram_block
+from blattwerk.core.diagram_text import iter_source_lines, make_cell, render_cell
+from blattwerk.core.insert_placeholders import strip_insert_placeholders
 
 EXISTING_CODE_PREFIXES = {"AN", "BL", "CW", "EV", "FM", "IM", "KL", "MA", "MJ", "OP", "PK", "PT", "QR", "SC", "SL"}
 
@@ -76,7 +76,7 @@ def test_diagram_colors_come_only_from_the_color_profile():
     import re
     from pathlib import Path
 
-    from app.styles.worksheet_design import build_design_css
+    from blattwerk.styles.worksheet_design import build_design_css
 
     css = Path(__file__).resolve().parents[1].joinpath("assets", "worksheet.css").read_text(encoding="utf-8")
     start = css.index("/* Diagrammblöcke")
@@ -92,7 +92,7 @@ def test_diagram_colors_come_only_from_the_color_profile():
 
 def test_text_width_counts_what_a_formula_shows():
     """LaTeX-Befehle zählen nicht mit, sichtbare Zeichen schon."""
-    from app.core.diagram_svg import text_width
+    from blattwerk.core.diagram_svg import text_width
 
     assert text_width("$\\frac{1}{2}$") == text_width("12")
     assert text_width("abc") > text_width("a")
@@ -104,7 +104,7 @@ def test_text_and_gaps_always_stand_on_a_light_ground():
     import re
     from pathlib import Path
 
-    from app.styles.diagram_palette import data_palette
+    from blattwerk.styles.diagram_palette import data_palette
 
     css = Path(__file__).resolve().parents[1].joinpath("assets", "worksheet.css").read_text(encoding="utf-8")
     for number in range(1, 5):
@@ -128,8 +128,8 @@ def test_diagrams_use_flat_shades_without_gradients_or_blur():
 
 def test_data_palette_is_colorful_except_in_black_and_white():
     """Mehrere klar verschiedene Farben; im Schwarz-Weiß-Profil nur Grau."""
-    from app.styles.diagram_palette import DATA_COLOR_COUNT, data_palette
-    from app.styles.worksheet_design import COLOR_PROFILE_ORDER, build_design_css
+    from blattwerk.styles.diagram_palette import DATA_COLOR_COUNT, data_palette
+    from blattwerk.styles.worksheet_design import COLOR_PROFILE_ORDER, build_design_css
 
     colorful = data_palette("#4C5ED9", False)
     assert len(set(colorful)) == DATA_COLOR_COUNT
@@ -174,7 +174,7 @@ def test_pie_has_one_offset_for_the_whole_circle():
 
 def test_untinted_mode_whitens_surfaces_but_keeps_class_headers_and_offsets():
     """Ohne Tönung sind Flächen weiß; Klassenköpfe, Bruchteile und der Versatz bleiben farbig."""
-    from app.styles.worksheet_design import build_design_css
+    from blattwerk.styles.worksheet_design import build_design_css
 
     assert "--tint: 0" in build_design_css("indigo", tint=False)
     header = render_diagram_block("classdiagram", {}, "klasse A\n    - x: Ganzzahl")
@@ -185,7 +185,7 @@ def test_gray_profile_is_black_and_white_with_tint():
     """Das frühere Profil „Grau“ wird zu S/W; S/W mit Tönung hat seine hellen Grautöne."""
     import re
 
-    from app.styles.worksheet_design import COLOR_PROFILE_ORDER, build_design_css, normalize_color_profile
+    from blattwerk.styles.worksheet_design import COLOR_PROFILE_ORDER, build_design_css, normalize_color_profile
 
     assert "default" not in COLOR_PROFILE_ORDER
     for old in ("default", "standard", "grau", "Grau"):

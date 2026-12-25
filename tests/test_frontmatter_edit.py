@@ -1,9 +1,9 @@
-"""Tests für die gemeinsame Frontmatter-Edit-Engine (`app/core/frontmatter_edit.py`)."""
+"""Tests für die gemeinsame Frontmatter-Edit-Engine (`blattwerk/core/frontmatter_edit.py`)."""
 
 import pytest
 
-from app.core.frontmatter import BOM
-from app.core.frontmatter_edit import EditUnsafe, FrontmatterEditor
+from blattwerk.core.frontmatter import BOM
+from blattwerk.core.frontmatter_edit import EditUnsafe, FrontmatterEditor
 
 
 def _edit(text, *, remove=(), set_values=None):

@@ -39,5 +39,5 @@ def test_has_relevant_changes_detects_guardrail_script_itself():
 
 
 def test_has_relevant_changes_returns_false_for_unrelated_paths():
-    changed = {"docs/ARCHITEKTUR.md", "app/core/blatt_validator.py"}
+    changed = {"docs/ARCHITEKTUR.md", "blattwerk/core/blatt_validator.py"}
     assert check_no_absolute_paths._has_relevant_changes(changed) is False

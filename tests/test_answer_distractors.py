@@ -4,11 +4,11 @@ from __future__ import annotations
 
 import re
 
-from app.core.answer_special_ordering import parse_ordering_entries, render_ordering_answer
-from app.core.blatt_kern_answer_choice import _render_cloze_answer
-from app.core.blatt_kern_shared import _new_markdown_converter
-from app.core.blatt_validator_answers import check_cloze, check_matching, check_ordering
-from app.core.diagram_validation import DiagnosticCollector
+from blattwerk.core.answer_special_ordering import parse_ordering_entries, render_ordering_answer
+from blattwerk.core.blatt_kern_answer_choice import _render_cloze_answer
+from blattwerk.core.blatt_kern_shared import _new_markdown_converter
+from blattwerk.core.blatt_validator_answers import check_cloze, check_matching, check_ordering
+from blattwerk.core.diagram_validation import DiagnosticCollector
 
 ORDERING = "- Teig anrühren\n- Backen\n- ~ Auto waschen\n- Servieren"
 MATCHING = 'left:\n  - "Hund"\n  - "Katze"\n  - "~ Einhorn"\nright:\n  - "miaut"\n  - "bellt"\nmatches:\n  - "1-2"\n  - "2-1"\n'

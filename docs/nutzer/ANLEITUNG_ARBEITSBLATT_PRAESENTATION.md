@@ -1,12 +1,12 @@
 <!--
-Automatisch generiert aus app/core/markdown_conventions.py.
+Automatisch generiert aus blattwerk/core/markdown_conventions.py.
 NICHT VON HAND BEARBEITEN.
 Neu erzeugen: python tools/docs/generate_authoring_guides.py
 -->
 
 # Arbeitsblatt & Präsentation erstellen
 
-Diese Anleitung ist die normative Referenz für den Blattwerk-Markdown-Dialekt, den Arbeitsblätter und Präsentationen gemeinsam nutzen (dieselben `:::`-Blöcke, dasselbe Frontmatter). Sie wird automatisch aus dem Code erzeugt (`app/core/markdown_conventions.py`) -- Blocktypen, Optionen und Frontmatter-Felder können hier nicht veralten, weil sie direkt aus den Konstanten stammen, die der Validator selbst zur Prüfung verwendet. Reine Stilpräferenzen (keine Korrektheitsregeln) stehen separat in [`docs/nutzer/EMPFEHLUNGEN_STIL_ARBEITSBLATT_PRAESENTATION.md`](EMPFEHLUNGEN_STIL_ARBEITSBLATT_PRAESENTATION.md).
+Diese Anleitung ist die normative Referenz für den Blattwerk-Markdown-Dialekt, den Arbeitsblätter und Präsentationen gemeinsam nutzen (dieselben `:::`-Blöcke, dasselbe Frontmatter). Sie wird automatisch aus dem Code erzeugt (`blattwerk/core/markdown_conventions.py`) -- Blocktypen, Optionen und Frontmatter-Felder können hier nicht veralten, weil sie direkt aus den Konstanten stammen, die der Validator selbst zur Prüfung verwendet. Reine Stilpräferenzen (keine Korrektheitsregeln) stehen separat in [`docs/nutzer/EMPFEHLUNGEN_STIL_ARBEITSBLATT_PRAESENTATION.md`](EMPFEHLUNGEN_STIL_ARBEITSBLATT_PRAESENTATION.md).
 
 ## 1. Grundidee
 
@@ -2000,7 +2000,7 @@ Für textbasierte Antwort-Blocktypen (`lines`, `grid`, ...) steuern Zeilenmarker
 
 ## 10. Inline-Formatierung
 
-Text im Editor markieren und eine Marker-Taste drücken formatiert die Auswahl direkt -- ohne Auswahl tippt dieselbe Taste normalen Text. Dieselbe Syntax funktioniert überall, wo Markdown-Text vorkommt (Absätze, Antwortfelder, Kurzentwurf-Zellen), da sie zentral in `app/core/inline_markup/` interpretiert wird.
+Text im Editor markieren und eine Marker-Taste drücken formatiert die Auswahl direkt -- ohne Auswahl tippt dieselbe Taste normalen Text. Dieselbe Syntax funktioniert überall, wo Markdown-Text vorkommt (Absätze, Antwortfelder, Kurzentwurf-Zellen), da sie zentral in `blattwerk/core/inline_markup/` interpretiert wird.
 
 - ***kursiv* -> **fett** -> ***fett und kursiv*****: `*text*` kursiv, `**text**` fett, `***text***` fett und kursiv zugleich -- im Editor per Auswahl markieren und wiederholt `*` drücken: erster Druck kursiv, zweiter fett, dritter fett+kursiv, vierter entfernt die Formatierung wieder.
 - **_kursiv_ -> __unterstrichen__**: `_text_` kursiv (Alias zu `*text*`), `__text__` unterstrichen -- im Editor per Auswahl markieren und wiederholt `_` drücken: erster Druck kursiv, zweiter unterstrichen, dritter entfernt die Formatierung wieder. Anders als bei `*` bedeutet der doppelte Marker hier **nicht** Fett, sondern Unterstreichung.

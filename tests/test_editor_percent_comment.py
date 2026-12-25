@@ -11,8 +11,8 @@ import tkinter as tk
 import pytest
 from bw_gui.testing.tk_root import create_tk_root
 
-from app.ui.blatt_ui_editor_keys import BlattwerkAppEditorKeysMixin
-from app.ui.editor_marker_shortcuts import apply_percent_marker
+from blattwerk.ui.blatt_ui_editor_keys import BlattwerkAppEditorKeysMixin
+from blattwerk.ui.editor_marker_shortcuts import apply_percent_marker
 
 
 def _apply(before, selected, after, is_multiline=False):
@@ -107,7 +107,7 @@ def test_without_selection_percent_is_typed_normally(tk_root):
 
 def _at_caret(line, cursor):
     """Menü ohne Auswahl: schaltet *line* mit dem Cursor an Spalte *cursor* um; Ergebnis mit ``|``."""
-    from app.ui.editor_marker_shortcuts import apply_percent_at_caret
+    from blattwerk.ui.editor_marker_shortcuts import apply_percent_at_caret
 
     edit = apply_percent_at_caret(line[:cursor], line[cursor:])
     assert (edit.strip_left, edit.strip_right) == (cursor, len(line) - cursor)

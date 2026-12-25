@@ -8,9 +8,9 @@ from __future__ import annotations
 
 import pytest
 
-from app.core.blatt_validator import inspect_markdown_text
-from app.core.block_insert_snippets import BLOCK_INSERT_SNIPPETS, IMAGE_INSERT_SNIPPET
-from app.core.block_insert_transform import BlockInsertError, plan_block_insert
+from blattwerk.core.blatt_validator import inspect_markdown_text
+from blattwerk.core.block_insert_snippets import BLOCK_INSERT_SNIPPETS, IMAGE_INSERT_SNIPPET
+from blattwerk.core.block_insert_transform import BlockInsertError, plan_block_insert
 
 _FRONTMATTER = "---\nTitel: T\nFach: M\nThema: X\n---\n"
 

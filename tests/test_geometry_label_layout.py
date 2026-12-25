@@ -13,18 +13,18 @@ import fitz
 import pytest
 import yaml
 
-from app.core.answer_grid_frame import resolve_geometry_frame
-from app.core.answer_grid_label_candidates import AXIS_NAME_MAX_GAP
-from app.core.answer_grid_label_geometry import (
+from blattwerk.core.answer_grid_frame import resolve_geometry_frame
+from blattwerk.core.answer_grid_label_candidates import AXIS_NAME_MAX_GAP
+from blattwerk.core.answer_grid_label_geometry import (
     boxes_intersection_area,
     distance_point_to_box,
     point_in_polygon,
     segment_length_inside,
 )
-from app.core.answer_grid_label_model import TIER_POINT, estimate_text_width, text_box
-from app.core.answer_grid_plot import render_geometry_answer
-from app.core.answer_grid_primitives import layout_geometry_scene
-from app.core.blatt_validator import inspect_markdown_text
+from blattwerk.core.answer_grid_label_model import TIER_POINT, estimate_text_width, text_box
+from blattwerk.core.answer_grid_plot import render_geometry_answer
+from blattwerk.core.answer_grid_primitives import layout_geometry_scene
+from blattwerk.core.blatt_validator import inspect_markdown_text
 
 AXIS = {"axis": "true", "origin": "5,4", "width": "12", "height": "8"}
 HEAD = "---\ndocument_type: worksheet\nTitel: T\nFach: M\nThema: X\n---\n"
@@ -141,7 +141,7 @@ def _css_rules():
      "grid-axis-label", "grid-axis-label grid-axis-label-y", "grid-axis-label grid-axis-name"],
 )
 def test_label_anchors_match_css(css_class):
-    from app.core.answer_grid_label_model import LabelSpec
+    from blattwerk.core.answer_grid_label_model import LabelSpec
 
     rules = _css_rules()
     effective = {"text-anchor": "start", "dominant-baseline": "auto"}

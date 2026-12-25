@@ -6,7 +6,7 @@ import math
 
 import pytest
 
-from app.core.construction_math import (
+from blattwerk.core.construction_math import (
     angle_at,
     circumcenter,
     dilate,
@@ -23,7 +23,7 @@ from app.core.construction_math import (
     rotate,
     tangent_points,
 )
-from app.core.construction_triangle import third_point
+from blattwerk.core.construction_triangle import third_point
 
 
 def _close(point, expected, places=6):

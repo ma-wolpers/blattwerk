@@ -2,9 +2,9 @@
 
 from __future__ import annotations
 
-from app.core.diagram_edges import parse_edge_line
-from app.core.diagram_layout import layered_layout
-from app.core.diagram_route import Box, box_exit, diamond_exit, ellipse_exit, orthogonal_route
+from blattwerk.core.diagram_edges import parse_edge_line
+from blattwerk.core.diagram_layout import layered_layout
+from blattwerk.core.diagram_route import Box, box_exit, diamond_exit, ellipse_exit, orthogonal_route
 
 
 def _overlaps(layout, sizes) -> list[tuple[str, str]]:

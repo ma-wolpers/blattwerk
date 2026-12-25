@@ -12,9 +12,9 @@ from tkinter import font as tkfont
 
 import pytest
 
-from app.storage.user_preferences_adapter import normalize_user_preferences
-from app.ui.blatt_ui_persistence_settings import BlattwerkAppPersistenceSettingsMixin
-from app.ui.settings_dialog import _BlattwerkTabbedSettingsDialog, _build_dialog_spec
+from blattwerk.storage.user_preferences_adapter import normalize_user_preferences
+from blattwerk.ui.blatt_ui_persistence_settings import BlattwerkAppPersistenceSettingsMixin
+from blattwerk.ui.settings_dialog import _BlattwerkTabbedSettingsDialog, _build_dialog_spec
 from bw_gui.dialogs import TEXT_FONT_FAMILY_KEY, TEXT_FONT_SIZE_KEY, text_font_settings_fields
 from bw_gui.runtime import ui
 from bw_gui.testing.tk_root import create_tk_root
@@ -30,7 +30,7 @@ from bw_gui.theming import (
 
 def test_entries_come_from_bw_gui_with_blattwerk_labels():
     """Keys, choice and limits are bw-gui's; only the labels are Blattwerk's."""
-    from app.storage.user_preferences_specs import PREFERENCE_SPECS
+    from blattwerk.storage.user_preferences_specs import PREFERENCE_SPECS
 
     family_field, size_field = text_font_settings_fields()
     family, size = PREFERENCE_SPECS[TEXT_FONT_FAMILY_KEY], PREFERENCE_SPECS[TEXT_FONT_SIZE_KEY]

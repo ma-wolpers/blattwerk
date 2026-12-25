@@ -1,13 +1,13 @@
-"""Tests für den Doku-Collector (`app/core/markdown_conventions.py`)."""
+"""Tests für den Doku-Collector (`blattwerk/core/markdown_conventions.py`)."""
 
-from app.core.answer_grid_entries import GEOMETRY_ENTRY_ALLOWED_KEYS
-from app.core.blatt_validator import inspect_markdown_text
-from app.core.blatt_validator_constants import (
+from blattwerk.core.answer_grid_entries import GEOMETRY_ENTRY_ALLOWED_KEYS
+from blattwerk.core.blatt_validator import inspect_markdown_text
+from blattwerk.core.blatt_validator_constants import (
     BLOCK_OPTION_SPECS,
     KNOWN_BLOCK_TYPES,
     KNOWN_GRID_LINE_STYLES,
 )
-from app.core.markdown_conventions import collect_markdown_conventions
+from blattwerk.core.markdown_conventions import collect_markdown_conventions
 
 
 def _option_names(block_spec):

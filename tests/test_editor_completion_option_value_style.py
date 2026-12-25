@@ -1,4 +1,4 @@
-from app.ui.blatt_ui_editor_completion_context import (
+from blattwerk.ui.blatt_ui_editor_completion_context import (
     BlattwerkAppEditorCompletionContextMixin,
     _format_option_value_label,
 )

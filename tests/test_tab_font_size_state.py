@@ -1,8 +1,8 @@
 from pathlib import Path
 
-from app.ui.blatt_ui_base import BlattwerkAppBase
-from app.ui.blatt_ui_document_type import BlattwerkDocumentTypeMixin
-from app.ui.ui_constants import EDITOR_DOCUMENT_LOADED
+from blattwerk.ui.blatt_ui_base import BlattwerkAppBase
+from blattwerk.ui.blatt_ui_document_type import BlattwerkDocumentTypeMixin
+from blattwerk.ui.ui_constants import EDITOR_DOCUMENT_LOADED
 
 
 class _Var:

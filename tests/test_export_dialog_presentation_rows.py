@@ -26,7 +26,7 @@ withdrawn window never is, regardless of `pack()` state.
 import pytest
 from bw_gui.testing.tk_root import create_tk_root
 
-from app.ui.export_dialog import PresentationExportDialog
+from blattwerk.ui.export_dialog import PresentationExportDialog
 
 
 @pytest.fixture
@@ -41,7 +41,7 @@ def _build_dialog(tk_root, *, editable_pptx_available: bool, monkeypatch):
     from bw_gui.runtime import ui
 
     monkeypatch.setattr(
-        "app.ui.export_dialog_presentation.is_editable_pptx_available", lambda: editable_pptx_available
+        "blattwerk.ui.export_dialog_presentation.is_editable_pptx_available", lambda: editable_pptx_available
     )
 
     dialog = object.__new__(PresentationExportDialog)

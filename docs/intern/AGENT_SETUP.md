@@ -28,7 +28,7 @@ Bei Widerspruechen gilt docs/nutzer/GRAMMAR.md vor docs/nutzer/ANLEITUNG_ARBEITS
 
 Nach jeder Blattwerk-Markdown-Aenderung die Datei validieren:
 
-.venv/Scripts/python.exe -m app.cli.blatt_diagnostics_cli --file <DATEI>
+.venv/Scripts/python.exe -m blattwerk.cli.blatt_diagnostics_cli --file <DATEI>
 
 (aus dem Repo-Ordner; sonst der Python der eigenen venv)
 

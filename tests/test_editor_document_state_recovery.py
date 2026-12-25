@@ -10,8 +10,8 @@ import tkinter as tk
 
 import pytest
 
-from app.ui.blatt_ui_persistence import BlattwerkAppPersistenceMixin
-from app.ui.ui_constants import (
+from blattwerk.ui.blatt_ui_persistence import BlattwerkAppPersistenceMixin
+from blattwerk.ui.ui_constants import (
     EDITOR_DOCUMENT_LOADED,
     EDITOR_DOCUMENT_NOT_LOADED,
 )

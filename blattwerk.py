@@ -39,7 +39,7 @@ def main() -> int:
     (z. B. "Öffnen mit") soll sich sofort anfühlen, und es entsteht kein zweites Fenster.
     """
     try:
-        from app.bootstrap.single_instance import InstanceServer, forward_to_running_instance, startup_file_from_argv
+        from blattwerk.bootstrap.single_instance import InstanceServer, forward_to_running_instance, startup_file_from_argv
     except ModuleNotFoundError as exc:
         return _report_missing_package(exc)
 
@@ -56,8 +56,8 @@ def main() -> int:
             return 0
         server = None
 
-    from app.bootstrap.process_locks import default_lock_dir, register_app_instance
-    from app.storage.state_location import LegacyStateConflict
+    from blattwerk.bootstrap.process_locks import default_lock_dir, register_app_instance
+    from blattwerk.storage.state_location import LegacyStateConflict
 
     # Erster Zugriff auf den Datenordner: uebernimmt einmalig den alten Ordner im Paket.
     # Ein Konflikt blockiert den Start mit Meldung, statt still eine Seite zu waehlen.
@@ -81,13 +81,13 @@ def main() -> int:
         return 1
 
     try:
-        from app.ui.blatt_ui import run_gui
+        from blattwerk.ui.blatt_ui import run_gui
     except ModuleNotFoundError as exc:
         if server is not None:
             server.stop()
         return _report_missing_package(exc)
 
-    from app.core.block_computation_cache import cleanup_session_caches
+    from blattwerk.core.block_computation_cache import cleanup_session_caches
 
     atexit.register(cleanup_session_caches)
 

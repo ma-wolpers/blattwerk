@@ -4,9 +4,9 @@ from pathlib import Path
 
 import pytest
 
-from app.core.migration.side_state import InMemorySideStateStore
-from app.ui import blatt_ui_migration_bar as bar_module
-from app.ui.blatt_ui_migration_bar import BlattwerkMigrationBarMixin
+from blattwerk.core.migration.side_state import InMemorySideStateStore
+from blattwerk.ui import blatt_ui_migration_bar as bar_module
+from blattwerk.ui.blatt_ui_migration_bar import BlattwerkMigrationBarMixin
 
 from migration_helpers import WORKSHEET
 

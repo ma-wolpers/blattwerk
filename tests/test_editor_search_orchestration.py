@@ -1,4 +1,4 @@
-from app.ui.blatt_ui_editor_search import BlattwerkAppEditorSearchMixin
+from blattwerk.ui.blatt_ui_editor_search import BlattwerkAppEditorSearchMixin
 from bw_gui.contracts.events import EventResult
 
 

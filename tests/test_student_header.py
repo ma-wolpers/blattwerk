@@ -4,13 +4,13 @@ from datetime import date
 
 import pytest
 
-from app.core.blatt_kern_layout_render import render_html
-from app.core.blatt_kern_shared import parse_blocks
-from app.core.blatt_validator import inspect_markdown_text
-from app.core.document_type_registry import DOCUMENT_TYPE_EXAM
-from app.core.document_type_templates import build_new_document_content
-from app.core.exam_expectation_horizon import build_expectation_horizon_html
-from app.core.student_header import render_student_header
+from blattwerk.core.blatt_kern_layout_render import render_html
+from blattwerk.core.blatt_kern_shared import parse_blocks
+from blattwerk.core.blatt_validator import inspect_markdown_text
+from blattwerk.core.document_type_registry import DOCUMENT_TYPE_EXAM
+from blattwerk.core.document_type_templates import build_new_document_content
+from blattwerk.core.exam_expectation_horizon import build_expectation_horizon_html
+from blattwerk.core.student_header import render_student_header
 
 HEAD = "---\ndocument_type: exam\nTitel: T\nFach: M\nThema: X\nshow_student_header: ja\n"
 

@@ -6,10 +6,10 @@ Frueher begann jede nummerierte Liste in Blattwerk-Dokumenten bei 1
 
 from __future__ import annotations
 
-from app.core.answer_line_markers import render_answer_content_html_for_mode
-from app.core.blatt_kern_answer_choice import _render_choice_fragment
-from app.core.blatt_kern_shared import _new_markdown_converter, convert_markdown_with_math, normalize_markdown
-from app.core.markdown_factory import new_markdown
+from blattwerk.core.answer_line_markers import render_answer_content_html_for_mode
+from blattwerk.core.blatt_kern_answer_choice import _render_choice_fragment
+from blattwerk.core.blatt_kern_shared import _new_markdown_converter, convert_markdown_with_math, normalize_markdown
+from blattwerk.core.markdown_factory import new_markdown
 
 
 def test_block_converter_keeps_list_start_number():

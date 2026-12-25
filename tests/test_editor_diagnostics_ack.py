@@ -8,9 +8,9 @@ from pathlib import Path
 
 import pytest
 
-from app.storage import local_config_store as lcs
-from app.ui.blatt_ui_editor_diagnostics import BlattwerkAppEditorDiagnosticsMixin
-from app.ui.blatt_ui_editor_diagnostics_ack import BlattwerkAppEditorDiagnosticsAckMixin
+from blattwerk.storage import local_config_store as lcs
+from blattwerk.ui.blatt_ui_editor_diagnostics import BlattwerkAppEditorDiagnosticsMixin
+from blattwerk.ui.blatt_ui_editor_diagnostics_ack import BlattwerkAppEditorDiagnosticsAckMixin
 from bw_gui.contracts.events import EventResult
 
 
@@ -72,10 +72,10 @@ class _DummyDiagnosticsApp(BlattwerkAppEditorDiagnosticsAckMixin, BlattwerkAppEd
 
 @pytest.fixture
 def temp_config(tmp_path, monkeypatch):
-    from app.storage import state_location
+    from blattwerk.storage import state_location
 
     monkeypatch.setattr(state_location, "_state_dir", tmp_path / "state")
-    from app.storage import acknowledged_warnings_store as store
+    from blattwerk.storage import acknowledged_warnings_store as store
 
     doc_path = tmp_path / "doc.md"
     doc_path.write_text("x", encoding="utf-8")
@@ -101,7 +101,7 @@ def test_unacknowledged_warning_shows_unchecked_glyph(temp_config):
 
 
 def test_checkbox_click_toggles_and_persists(temp_config):
-    from app.storage import acknowledged_warnings_store as store
+    from blattwerk.storage import acknowledged_warnings_store as store
 
     app = _DummyDiagnosticsApp(str(temp_config))
     app._set_editor_diagnostics([_warning_item("ident-1")])
@@ -162,7 +162,7 @@ def test_error_row_is_never_ackable(temp_config):
 
 
 def test_previously_acknowledged_warning_renders_checked_after_refresh(temp_config):
-    from app.storage import acknowledged_warnings_store as store
+    from blattwerk.storage import acknowledged_warnings_store as store
 
     store.set_acknowledged(str(temp_config), "ident-1", True)
 
@@ -175,7 +175,7 @@ def test_previously_acknowledged_warning_renders_checked_after_refresh(temp_conf
 
 
 def test_clear_acknowledged_resets_only_current_document(temp_config, tmp_path):
-    from app.storage import acknowledged_warnings_store as store
+    from blattwerk.storage import acknowledged_warnings_store as store
 
     other_doc = tmp_path / "other.md"
     other_doc.write_text("y", encoding="utf-8")

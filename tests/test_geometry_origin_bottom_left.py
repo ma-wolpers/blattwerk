@@ -8,8 +8,8 @@ from __future__ import annotations
 
 import re
 
-from app.core.answer_grid_coords import to_svg
-from app.core.answer_grid_plot import render_geometry_answer
+from blattwerk.core.answer_grid_coords import to_svg
+from blattwerk.core.answer_grid_plot import render_geometry_answer
 
 
 def _render(options, content):

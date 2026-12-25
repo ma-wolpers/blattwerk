@@ -9,8 +9,8 @@ from __future__ import annotations
 import pytest
 from bw_gui.testing.tk_root import create_tk_root
 
-from app.core.block_insert_snippets import BLOCK_INSERT_SNIPPETS
-from app.ui.blatt_ui_editor_multicursor import MATH_CROSSING_MESSAGE
+from blattwerk.core.block_insert_snippets import BLOCK_INSERT_SNIPPETS
+from blattwerk.ui.blatt_ui_editor_multicursor import MATH_CROSSING_MESSAGE
 from editor_state_support import _RealEditor, _write, no_real_dialogs  # noqa: F401  (fixture)
 
 

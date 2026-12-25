@@ -1,9 +1,9 @@
 from pathlib import Path
 
-from app.core.blatt_validator import BuildDiagnostic
-from app.core.build_requests import WorksheetDesignOptions
-from app.core.document_preview_build import build_preview_images_for_document
-from app.core.document_type_registry import DOCUMENT_TYPE_KURZENTWURF, DOCUMENT_TYPE_WORKSHEET
+from blattwerk.core.blatt_validator import BuildDiagnostic
+from blattwerk.core.build_requests import WorksheetDesignOptions
+from blattwerk.core.document_preview_build import build_preview_images_for_document
+from blattwerk.core.document_type_registry import DOCUMENT_TYPE_KURZENTWURF, DOCUMENT_TYPE_WORKSHEET
 
 
 def test_preview_dispatch_uses_worksheet_builder(monkeypatch, tmp_path):
@@ -16,7 +16,7 @@ def test_preview_dispatch_uses_worksheet_builder(monkeypatch, tmp_path):
         calls.append((path, kwargs))
         return (["worksheet-page"], [BuildDiagnostic(code="PT002", message="warn")])
 
-    monkeypatch.setattr("app.core.document_preview_build._build_worksheet_preview_images", _fake_worksheet_builder)
+    monkeypatch.setattr("blattwerk.core.document_preview_build._build_worksheet_preview_images", _fake_worksheet_builder)
 
     pages, diagnostics = build_preview_images_for_document(
         input_path,
@@ -43,7 +43,7 @@ def test_preview_dispatch_forwards_presentation_ignore_framebreaks(monkeypatch, 
         raise _StopEarly()
 
     monkeypatch.setattr(
-        "app.core.document_preview_build.build_worksheet_from_request",
+        "blattwerk.core.document_preview_build.build_worksheet_from_request",
         _fake_build_worksheet_from_request,
     )
 
@@ -78,7 +78,7 @@ def test_preview_dispatch_uses_kurzentwurf_builder(monkeypatch, tmp_path):
         calls.append((path, kwargs))
         return (["kurzentwurf-page"], [BuildDiagnostic(code="KZF999", message="ok")])
 
-    monkeypatch.setattr("app.core.document_preview_build._build_kurzentwurf_preview_images", _fake_kurzentwurf_builder)
+    monkeypatch.setattr("blattwerk.core.document_preview_build._build_kurzentwurf_preview_images", _fake_kurzentwurf_builder)
 
     pages, diagnostics = build_preview_images_for_document(
         input_path,
@@ -116,7 +116,7 @@ def test_preview_dispatch_raises_readable_kurzentwurf_error(monkeypatch, tmp_pat
         has_errors = True
 
     monkeypatch.setattr(
-        "app.core.document_preview_build.build_kurzentwerfer_preview_images",
+        "blattwerk.core.document_preview_build.build_kurzentwerfer_preview_images",
         lambda source, **kwargs: ([], _Inspection()),
     )
 

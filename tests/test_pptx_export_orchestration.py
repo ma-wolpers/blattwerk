@@ -18,14 +18,14 @@ from pathlib import Path
 import pytest
 from pptx import Presentation
 
-from app.core.blatt_kern_pptx_export import build_presentation_pptx
-from app.core.blatt_kern_pptx_export_editable import (
+from blattwerk.core.blatt_kern_pptx_export import build_presentation_pptx
+from blattwerk.core.blatt_kern_pptx_export_editable import (
     EditableExportUnavailable,
     RenderableElement,
     SlideExtractionResult,
     TextRun,
 )
-from app.core.build_requests import WorksheetDesignOptions
+from blattwerk.core.build_requests import WorksheetDesignOptions
 
 _DESIGN = WorksheetDesignOptions("indigo", "segoe", "normal")
 
@@ -50,14 +50,14 @@ def _stub_build_worksheet_from_request(monkeypatch):
     `extract_slide_elements` never actually reads it."""
 
     monkeypatch.setattr(
-        "app.core.blatt_kern_pptx_export.build_worksheet_from_request", lambda request: None
+        "blattwerk.core.blatt_kern_pptx_export.build_worksheet_from_request", lambda request: None
     )
 
 
 def test_editable_true_uses_editable_path_and_writes_real_shapes(tmp_path, monkeypatch):
     _stub_build_worksheet_from_request(monkeypatch)
     monkeypatch.setattr(
-        "app.core.blatt_kern_pptx_export.extract_slide_elements",
+        "blattwerk.core.blatt_kern_pptx_export.extract_slide_elements",
         lambda *_args, **_kwargs: [SlideExtractionResult(elements=[_text_element("Folie 1 Text")])],
     )
 
@@ -79,7 +79,7 @@ def test_editable_true_uses_editable_path_and_writes_real_shapes(tmp_path, monke
 def test_stage_b_rasterizes_only_the_failed_slide_and_reports_pptx001(tmp_path, monkeypatch):
     _stub_build_worksheet_from_request(monkeypatch)
     monkeypatch.setattr(
-        "app.core.blatt_kern_pptx_export.extract_slide_elements",
+        "blattwerk.core.blatt_kern_pptx_export.extract_slide_elements",
         lambda *_a, **_k: [
             SlideExtractionResult(elements=[_text_element("editierbare Folie")]),
             SlideExtractionResult(elements=None, raster_image_bytes=_ONE_PX_PNG, raster_reason="Timeout beim Screenshot"),
@@ -109,12 +109,12 @@ def test_stage_b_rasterizes_only_the_failed_slide_and_reports_pptx001(tmp_path, 
 def test_stage_c_falls_back_to_full_raster_and_reports_pptx002(tmp_path, monkeypatch):
     _stub_build_worksheet_from_request(monkeypatch)
     monkeypatch.setattr(
-        "app.core.blatt_kern_pptx_export.extract_slide_elements",
+        "blattwerk.core.blatt_kern_pptx_export.extract_slide_elements",
         lambda *_a, **_k: (_ for _ in ()).throw(EditableExportUnavailable("kein Browser gefunden")),
     )
     raster_calls = []
     monkeypatch.setattr(
-        "app.core.blatt_kern_pptx_export._build_presentation_pptx_raster",
+        "blattwerk.core.blatt_kern_pptx_export._build_presentation_pptx_raster",
         lambda **kwargs: raster_calls.append(kwargs),
     )
 
@@ -134,12 +134,12 @@ def test_stage_c_falls_back_to_full_raster_and_reports_pptx002(tmp_path, monkeyp
 def test_editable_false_never_touches_the_editable_path(tmp_path, monkeypatch):
     called = []
     monkeypatch.setattr(
-        "app.core.blatt_kern_pptx_export.extract_slide_elements",
+        "blattwerk.core.blatt_kern_pptx_export.extract_slide_elements",
         lambda *_a, **_k: called.append(True),
     )
     raster_calls = []
     monkeypatch.setattr(
-        "app.core.blatt_kern_pptx_export._build_presentation_pptx_raster",
+        "blattwerk.core.blatt_kern_pptx_export._build_presentation_pptx_raster",
         lambda **kwargs: raster_calls.append(kwargs),
     )
 
@@ -159,12 +159,12 @@ def test_unexpected_bug_in_editable_path_propagates_instead_of_silently_falling_
     # Stage-C trigger.
     _stub_build_worksheet_from_request(monkeypatch)
     monkeypatch.setattr(
-        "app.core.blatt_kern_pptx_export.extract_slide_elements",
+        "blattwerk.core.blatt_kern_pptx_export.extract_slide_elements",
         lambda *_a, **_k: (_ for _ in ()).throw(ValueError("bug: geometry math blew up")),
     )
     raster_calls = []
     monkeypatch.setattr(
-        "app.core.blatt_kern_pptx_export._build_presentation_pptx_raster",
+        "blattwerk.core.blatt_kern_pptx_export._build_presentation_pptx_raster",
         lambda **kwargs: raster_calls.append(kwargs),
     )
 

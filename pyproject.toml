@@ -1,0 +1,37 @@
+# Einzige Quelle für Paketdaten und Laufzeit-Abhängigkeiten (wie bei Korrektor und Kartograph).
+# requirements.txt installiert nur bw-gui und dieses Programm bearbeitbar (-e .),
+# Schulpilot bindet es per `-e ../blattwerk` ein. Nachbar-Repos (bw-gui) stehen
+# bewusst nicht hier: pip würde sie sonst auf PyPI suchen.
+# Die Version kommt aus blattwerk/app_info.py (VERSION).
+# Optional und bewusst nicht hier: playwright für den experimentellen editierbaren
+# PPTX-Export (requirements-editable-pptx.txt).
+[build-system]
+requires = ["setuptools>=68"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "blattwerk"
+description = "Blattwerk: Arbeitsblätter, Präsentationen, Klausuren und Kurzentwürfe aus Markdown"
+requires-python = ">=3.11"
+dependencies = [
+    "markdown>=3.5",
+    "PyYAML>=6.0",
+    "Pillow>=10.0.0",
+    "qrcode>=8.0",
+    "pillow-heif>=0.21.0",
+    "PyMuPDF>=1.24.0",
+    "python-pptx>=1.0.0",
+    "pyphen>=0.15",
+]
+dynamic = ["version"]
+
+[tool.setuptools.dynamic]
+version = { attr = "blattwerk.app_info.VERSION" }
+
+# Nur das Paket, nie tests/, tools/ oder das Startskript blattwerk.py: Mehrere
+# Programme teilen sich in Schulpilot eine Umgebung.
+# GRENZE(paketdaten): assets/ (MathJax, Schriften) und data/ (Operatorenlisten) liegen
+# neben dem Paket und werden über den Repo-Ordner gefunden; das trägt nur die
+# bearbeitbare Installation (-e), kein gebautes Wheel.
+[tool.setuptools.packages.find]
+include = ["blattwerk", "blattwerk.*"]

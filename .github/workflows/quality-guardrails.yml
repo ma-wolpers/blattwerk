@@ -53,5 +53,5 @@ jobs:
 
       - name: Verify integrated Kurzentwurf runtime
         run: |
-          test -d app/core/kurzentwurf_runtime
-          test -f app/core/kurzentwurf_runtime/build.py
+          test -d blattwerk/core/kurzentwurf_runtime
+          test -f blattwerk/core/kurzentwurf_runtime/build.py

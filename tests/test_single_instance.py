@@ -16,16 +16,16 @@ from types import SimpleNamespace
 import pytest
 
 
-import app.bootstrap.single_instance as single_instance
-from app.bootstrap.single_instance import (
+import blattwerk.bootstrap.single_instance as single_instance
+from blattwerk.bootstrap.single_instance import (
     InstanceServer,
     OpenRequest,
     forward_to_running_instance,
     startup_file_from_argv,
 )
-from app.ui import blatt_ui_external_open
-from app.ui.blatt_ui_external_open import BlattwerkAppExternalOpenMixin
-from app.ui.blatt_ui_persistence import BlattwerkAppPersistenceMixin
+from blattwerk.ui import blatt_ui_external_open
+from blattwerk.ui.blatt_ui_external_open import BlattwerkAppExternalOpenMixin
+from blattwerk.ui.blatt_ui_persistence import BlattwerkAppPersistenceMixin
 
 
 def _free_port() -> int:

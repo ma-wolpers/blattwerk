@@ -1,4 +1,4 @@
-from app.ui.blatt_ui_editor_completion_context import BlattwerkAppEditorCompletionContextMixin
+from blattwerk.ui.blatt_ui_editor_completion_context import BlattwerkAppEditorCompletionContextMixin
 from editor_text_fake import FakeEditorText
 
 

@@ -15,9 +15,9 @@ from __future__ import annotations
 
 import re
 
-from app.core.block_line_scan import scan_block_lines
-from app.ui.blatt_ui_editor import BlattwerkAppEditorMixin
-from app.ui.blatt_ui_editor_diagnostics import BlattwerkAppEditorDiagnosticsMixin
+from blattwerk.core.block_line_scan import scan_block_lines
+from blattwerk.ui.blatt_ui_editor import BlattwerkAppEditorMixin
+from blattwerk.ui.blatt_ui_editor_diagnostics import BlattwerkAppEditorDiagnosticsMixin
 from bw_gui.contracts.key_event import RawKey, classify_key
 from bw_gui.contracts.key_modifiers import TkBackend
 

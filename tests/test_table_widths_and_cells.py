@@ -9,9 +9,9 @@ from __future__ import annotations
 
 import pytest
 
-from app.core.answer_table_layout import resolve_table_column_widths, widths_count_mismatch
-from app.core.blatt_kern_answer_table import _render_table_answer
-from app.core.blatt_validator import inspect_markdown_text
+from blattwerk.core.answer_table_layout import resolve_table_column_widths, widths_count_mismatch
+from blattwerk.core.blatt_kern_answer_table import _render_table_answer
+from blattwerk.core.blatt_validator import inspect_markdown_text
 
 CELLS = 'cells:\n  - ["2. Wie entsteht es?", ""]\n  - ["2025. Jahr", ""]\n'
 

@@ -8,8 +8,8 @@ selbst.
 
 import re
 
-from app.core.kurzentwurf_runtime.build import render_html_from_source
-from app.core.kurzentwurf_runtime.render_html import KEEP_TOGETHER_ROW_CLASS, KEEP_WITH_NEXT_ROW_CLASS
+from blattwerk.core.kurzentwurf_runtime.build import render_html_from_source
+from blattwerk.core.kurzentwurf_runtime.render_html import KEEP_TOGETHER_ROW_CLASS, KEEP_WITH_NEXT_ROW_CLASS
 
 
 def _row_classes(body: str) -> list[set[str]]:

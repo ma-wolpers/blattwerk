@@ -12,10 +12,10 @@ from decimal import Decimal
 
 import pytest
 
-from app.core.blatt_validator import inspect_markdown_text
-from app.core.exam_expectation_horizon import build_expectation_horizon_html
-from app.core.points_model import format_signed_points
-from app.core.expectation_items import parse_expectation_items, expectation_points_total
+from blattwerk.core.blatt_validator import inspect_markdown_text
+from blattwerk.core.exam_expectation_horizon import build_expectation_horizon_html
+from blattwerk.core.points_model import format_signed_points
+from blattwerk.core.expectation_items import parse_expectation_items, expectation_points_total
 
 HEAD = "---\ndocument_type: exam\nTitel: T\nFach: M\nThema: X\n---\n"
 CHECKBOXES = (

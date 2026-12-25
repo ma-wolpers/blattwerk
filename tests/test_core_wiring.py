@@ -1,6 +1,6 @@
-from app.core import wiring
-from app.core.blatt_kern_io_build import build_worksheet
-from app.core.blatt_kern_layout_render import render_html
+from blattwerk.core import wiring
+from blattwerk.core.blatt_kern_io_build import build_worksheet
+from blattwerk.core.blatt_kern_layout_render import render_html
 
 
 def test_wiring_exposes_stable_build_entrypoints():

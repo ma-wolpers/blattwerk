@@ -13,10 +13,10 @@ from decimal import Decimal
 
 import pytest
 
-from app.core.blatt_validator import inspect_markdown_text
-from app.core.exam_expectation_horizon import build_expectation_horizon_html
-from app.core.expectation_kinds import EXPECTATION_KINDS, resolve_expectation_kind
-from app.core.expectation_items import parse_expectation_items, expectation_points_total
+from blattwerk.core.blatt_validator import inspect_markdown_text
+from blattwerk.core.exam_expectation_horizon import build_expectation_horizon_html
+from blattwerk.core.expectation_kinds import EXPECTATION_KINDS, resolve_expectation_kind
+from blattwerk.core.expectation_items import parse_expectation_items, expectation_points_total
 
 HEAD = "---\ndocument_type: exam\nTitel: T\nFach: M\nThema: X\n---\n"
 
@@ -108,7 +108,7 @@ def test_horizon_without_kinds_has_no_legend():
 
 def test_completion_detail_uses_legend_sentence_for_every_kind():
     """Completion-Detail, Legende und Anleitung teilen sich `ExpectationKind.description`."""
-    from app.core.completion_catalogs import get_completion_expectation_kind_detail
+    from blattwerk.core.completion_catalogs import get_completion_expectation_kind_detail
 
     for kind in EXPECTATION_KINDS:
         detail = get_completion_expectation_kind_detail(kind)
@@ -127,6 +127,6 @@ def test_completion_detail_uses_legend_sentence_for_every_kind():
     ],
 )
 def test_completion_kinds_filter_by_any_token_in_catalog_order(prefix, expected_keys):
-    from app.core.completion_catalogs import get_completion_expectation_kinds
+    from blattwerk.core.completion_catalogs import get_completion_expectation_kinds
 
     assert [kind.key for kind in get_completion_expectation_kinds(prefix)] == expected_keys

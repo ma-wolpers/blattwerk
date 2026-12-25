@@ -1,11 +1,6 @@
-markdown>=3.5
-PyYAML>=6.0
-Pillow>=10.0.0
-qrcode>=8.0
-pillow-heif>=0.21.0
-PyMuPDF>=1.24.0
-python-pptx>=1.0.0
-pyphen>=0.15
-
+# Laufzeit-Abhängigkeiten stehen in pyproject.toml (einzige Quelle); hier nur die
+# bearbeitbaren Installationen.
 # bw-gui (gemeinsames GUI-Toolkit) als bearbeitbares Paket aus dem Nachbar-Checkout.
 -e ../bw-gui
+# Blattwerk selbst (Paket blattwerk), damit `import blattwerk` überall dieses Repo findet.
+-e .

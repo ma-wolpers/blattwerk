@@ -1,8 +1,8 @@
-"""Tests für Speichern-unter mit Typwechsel (`app/core/save_as_staging.py`)."""
+"""Tests für Speichern-unter mit Typwechsel (`blattwerk/core/save_as_staging.py`)."""
 
-from app.core.document_semantics import marker_diagnostics
-from app.core.frontmatter import parse_frontmatter
-from app.core.save_as_staging import stage_save_as_content
+from blattwerk.core.document_semantics import marker_diagnostics
+from blattwerk.core.frontmatter import parse_frontmatter
+from blattwerk.core.save_as_staging import stage_save_as_content
 
 WORKSHEET = "---\ndocument_type: worksheet\nTitel: T\nFach: M\nThema: X\n---\n:::task\nA\n:::\n"
 

@@ -19,7 +19,7 @@ Verbindliche Regeln:
 
 3. Public-Kommunikation
 - Nutzerrelevante Aenderungen werden in `CHANGELOG.md` gepflegt.
-- Rein interne Aenderungen unter `app/` (Refactor, Tooling, Tests) bekommen keinen Changelog-Eintrag; ihr Eintrag in `docs/intern/DEVELOPMENT_LOG.md` enthaelt dann den Satz `Kein CHANGELOG-Eintrag` (vom Guardrail geprueft).
+- Rein interne Aenderungen unter `blattwerk/` (Refactor, Tooling, Tests) bekommen keinen Changelog-Eintrag; ihr Eintrag in `docs/intern/DEVELOPMENT_LOG.md` enthaelt dann den Satz `Kein CHANGELOG-Eintrag` (vom Guardrail geprueft).
 - PRs verwenden die Checkliste in `.github/pull_request_template.md`.
 
 4. Automatische Gates
@@ -31,8 +31,8 @@ Verbindliche Regeln:
 - Nach solchen Aenderungen sind mindestens `pytest-verify` und `guardrails-verify` verpflichtend.
 
 6. Zentrale UI-Steuerung
-- Tasten stehen nur in den Tabellen, die sie binden: Fenster-Tasten (modusabhaengig) in `app/ui/blatt_shortcuts.py`, Tasten des Schreibbereichs (inkl. Menue „Bearbeiten“) in `app/ui/editor_commands.py`, Rueckgaengig/Wiederholen/Zwischenablage in bw-guis `MULTICURSOR_COMMANDS`. Vertrag: bw-gui `KeyBindingDefinition`/`KeySpec` (`bw_gui.contracts`).
-- Neue Shortcuts kommen zuerst in eine dieser Tabellen. Menueeintraege mit Taste entstehen daraus (`_intent_command`/`_intent_radio` bzw. die Befehlstabelle), die Kuerzeluebersicht ueber `app/ui/shortcut_overview.py`; Tastentext wird nie von Hand geschrieben.
+- Tasten stehen nur in den Tabellen, die sie binden: Fenster-Tasten (modusabhaengig) in `blattwerk/ui/blatt_shortcuts.py`, Tasten des Schreibbereichs (inkl. Menue „Bearbeiten“) in `blattwerk/ui/editor_commands.py`, Rueckgaengig/Wiederholen/Zwischenablage in bw-guis `MULTICURSOR_COMMANDS`. Vertrag: bw-gui `KeyBindingDefinition`/`KeySpec` (`bw_gui.contracts`).
+- Neue Shortcuts kommen zuerst in eine dieser Tabellen. Menueeintraege mit Taste entstehen daraus (`_intent_command`/`_intent_radio` bzw. die Befehlstabelle), die Kuerzeluebersicht ueber `blattwerk/ui/shortcut_overview.py`; Tastentext wird nie von Hand geschrieben.
 - Pop-ups: bw-gui-Dialogbausteine (Regel 7); eine eigene Pop-up-Policy gibt es in Blattwerk nicht.
 
 7. Strict bw-gui-only-Policy

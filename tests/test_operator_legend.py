@@ -1,12 +1,12 @@
-"""Tests for `app.core.operator_legend`: Formen-Matching, Stufengruppen-
+"""Tests for `blattwerk.core.operator_legend`: Formen-Matching, Stufengruppen-
 Auflösung, `OPR001`/`OPR003`, and the worksheet-only legend placement.
 """
 
 from pathlib import Path
 
-from app.core.blatt_kern_io_build import build_worksheet
-from app.core.blatt_validator import inspect_markdown_text
-from app.core.operator_legend import (
+from blattwerk.core.blatt_kern_io_build import build_worksheet
+from blattwerk.core.blatt_validator import inspect_markdown_text
+from blattwerk.core.operator_legend import (
     _operator_available,
     _resolve_matched_groups,
     _slugify_fach,
@@ -43,7 +43,7 @@ def test_slugify_fach_handles_non_string_input():
 def test_collect_used_operators_is_a_pure_no_op_without_any_marker(monkeypatch):
     calls = []
     monkeypatch.setattr(
-        "app.core.operator_legend.load_operator_data",
+        "blattwerk.core.operator_legend.load_operator_data",
         lambda fach: calls.append(fach) or None,
     )
     matched, diagnostics = collect_used_operators(
@@ -134,7 +134,7 @@ def test_render_operator_legend_html_empty_for_no_matches():
 
 
 def test_render_operator_legend_html_lists_key_and_definition():
-    from app.core.operator_legend import MatchedOperator
+    from blattwerk.core.operator_legend import MatchedOperator
 
     html = render_operator_legend_html([MatchedOperator(key="Bestimmen", definition="Ergebnis ermitteln.")])
     assert "<table class='operator-legend'>" in html
@@ -143,7 +143,7 @@ def test_render_operator_legend_html_lists_key_and_definition():
 
 
 def test_render_operator_legend_html_has_no_heading():
-    from app.core.operator_legend import MatchedOperator
+    from blattwerk.core.operator_legend import MatchedOperator
 
     html = render_operator_legend_html([MatchedOperator(key="Bestimmen", definition="Ergebnis ermitteln.")])
     assert "<h4" not in html
@@ -202,7 +202,7 @@ def test_kurzentwurf_runtime_never_imports_operator_legend():
     # operator_legend.py is Arbeitsblatt-only (see Haus/Garage-Prinzip) --
     # this pins down that the Kurzentwurf renderer never wires it in, so a
     # future change can't silently make the legend leak into Kurzentwurf.
-    render_html_source = Path("app/core/kurzentwurf_runtime/render_html.py").read_text(encoding="utf-8")
+    render_html_source = Path("blattwerk/core/kurzentwurf_runtime/render_html.py").read_text(encoding="utf-8")
     assert "operator_legend" not in render_html_source
 
 
@@ -289,7 +289,7 @@ def test_legend_and_autocomplete_agree_on_stufe_availability():
 
 
 def test_load_operator_data_caches_by_path_not_by_fach_slug(tmp_path, monkeypatch):
-    import app.core.operator_legend as operator_legend_module
+    import blattwerk.core.operator_legend as operator_legend_module
 
     data_dir_a = tmp_path / "a"
     data_dir_b = tmp_path / "b"
@@ -320,7 +320,7 @@ def test_load_operator_data_caches_by_path_not_by_fach_slug(tmp_path, monkeypatc
 
 
 def test_load_operator_data_reuses_cache_when_file_unchanged(tmp_path, monkeypatch):
-    import app.core.operator_legend as operator_legend_module
+    import blattwerk.core.operator_legend as operator_legend_module
 
     data_dir = tmp_path / "cache_test"
     data_dir.mkdir()
@@ -348,7 +348,7 @@ def test_load_operator_data_reuses_cache_when_file_unchanged(tmp_path, monkeypat
 def test_new_fach_is_pluggable_via_data_layer_alone(tmp_path, monkeypatch):
     # A brand-new Fach becomes available purely by adding a data file --
     # no change to completion_catalogs.py or the UI layer is needed.
-    import app.core.operator_legend as operator_legend_module
+    import blattwerk.core.operator_legend as operator_legend_module
 
     data_dir = tmp_path / "new_fach_dir"
     data_dir.mkdir()

@@ -4,8 +4,8 @@ from __future__ import annotations
 
 import pytest
 
-from app.core.blatt_validator_columns import analyze_columns_structure, index_in_columns_scope
-from app.core.columns_count import COLUMNS_DEFAULT, COLUMNS_MAX, COLUMNS_MIN, resolve_columns_count
+from blattwerk.core.blatt_validator_columns import analyze_columns_structure, index_in_columns_scope
+from blattwerk.core.columns_count import COLUMNS_DEFAULT, COLUMNS_MAX, COLUMNS_MIN, resolve_columns_count
 
 
 @pytest.mark.parametrize("options, expected", [

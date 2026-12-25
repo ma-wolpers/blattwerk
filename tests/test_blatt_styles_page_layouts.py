@@ -1,4 +1,4 @@
-from app.styles.blatt_styles import (
+from blattwerk.styles.blatt_styles import (
     build_page_layout_css,
     resolve_printable_height_cm,
     resolve_printable_width_cm,
@@ -22,7 +22,7 @@ def test_a6_portrait_unknown_falls_back_to_a4_only_for_missing_keys():
     # Regressionsschutz: ein spaeter versehentlich entfernter a6_portrait-Key
     # duerfte NICHT still auf A4 zurueckfallen -- dieser Test dokumentiert,
     # dass "a6_portrait" ein eigenstaendiger, registrierter Schluessel ist.
-    from app.styles.blatt_styles import PAGE_LAYOUTS
+    from blattwerk.styles.blatt_styles import PAGE_LAYOUTS
 
     assert "a6_portrait" in PAGE_LAYOUTS
     assert PAGE_LAYOUTS["a6_portrait"]["page_size_css"] == "10.5cm 14.8cm"

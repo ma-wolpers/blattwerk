@@ -9,8 +9,8 @@ from __future__ import annotations
 from bw_gui.runtime import on_text_modified
 from bw_gui.testing.keys import press_key
 
-from app.ui.blatt_ui_editor_block_insert import MULTICURSOR_INSERT_MESSAGE
-from app.ui.blatt_ui_editor_completion_popup import BlattwerkAppEditorCompletionPopupMixin
+from blattwerk.ui.blatt_ui_editor_block_insert import MULTICURSOR_INSERT_MESSAGE
+from blattwerk.ui.blatt_ui_editor_completion_popup import BlattwerkAppEditorCompletionPopupMixin
 from editor_state_support import _RealEditor, _write, no_real_dialogs, tk_root  # noqa: F401  (fixtures)
 
 CTRL, ALT = 0x4, 0x20000

@@ -1,6 +1,6 @@
 import re
 
-from app.core.answer_special_ordering import (
+from blattwerk.core.answer_special_ordering import (
     estimate_ordering_weight,
     parse_ordering_items,
     render_ordering_answer,

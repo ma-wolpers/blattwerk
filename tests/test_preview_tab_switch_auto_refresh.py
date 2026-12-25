@@ -1,4 +1,4 @@
-from app.ui.blatt_ui_preview import BlattwerkAppPreviewMixin
+from blattwerk.ui.blatt_ui_preview import BlattwerkAppPreviewMixin
 
 
 class _DummyPreview(BlattwerkAppPreviewMixin):

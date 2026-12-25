@@ -2,8 +2,8 @@
 
 import pytest
 
-from app.core.document_diagnostics import inspect_document_path, inspect_document_text
-from app.core.document_type_registry import (
+from blattwerk.core.document_diagnostics import inspect_document_path, inspect_document_text
+from blattwerk.core.document_type_registry import (
     DOCUMENT_TYPE_KURZENTWURF,
     DOCUMENT_TYPE_MARKDOWN,
     DOCUMENT_TYPE_WORKSHEET,

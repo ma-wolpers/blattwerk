@@ -4,8 +4,8 @@ from __future__ import annotations
 
 import fitz
 
-import app.ui.help_card_images as images_module
-from app.core.help_card_pages import HelpCardPages, HelpCardPlacement
+import blattwerk.ui.help_card_images as images_module
+from blattwerk.core.help_card_pages import HelpCardPages, HelpCardPlacement
 
 
 class _Design:

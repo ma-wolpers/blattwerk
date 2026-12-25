@@ -1,6 +1,6 @@
 """Tests für die neuen `:::geometry`-Objekttypen `polygons`/`circles`."""
 
-from app.core.blatt_kern_answer_dispatch import _render_answer_block
+from blattwerk.core.blatt_kern_answer_dispatch import _render_answer_block
 
 
 def test_polygon_valid_triangle_renders_as_polygon_element():

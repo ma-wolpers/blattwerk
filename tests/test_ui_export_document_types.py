@@ -1,8 +1,8 @@
-from app.ui.blatt_ui_document_type import BlattwerkDocumentTypeMixin
+from blattwerk.ui.blatt_ui_document_type import BlattwerkDocumentTypeMixin
 from pathlib import Path
 
-from app.core.document_type_registry import DOCUMENT_TYPE_KURZENTWURF, DOCUMENT_TYPE_MATERIAL, DOCUMENT_TYPE_WORKSHEET
-from app.ui.blatt_ui_export import BlattwerkAppExportMixin
+from blattwerk.core.document_type_registry import DOCUMENT_TYPE_KURZENTWURF, DOCUMENT_TYPE_MATERIAL, DOCUMENT_TYPE_WORKSHEET
+from blattwerk.ui.blatt_ui_export import BlattwerkAppExportMixin
 
 
 class _Var:
@@ -36,7 +36,7 @@ def test_show_export_diagnostics_skips_kurzentwurf(monkeypatch, tmp_path):
     called = {"warning_payload": 0, "messagebox": 0}
 
     monkeypatch.setattr(
-        "app.ui.blatt_ui_export_support.build_warning_payload",
+        "blattwerk.ui.blatt_ui_export_support.build_warning_payload",
         lambda *args, **kwargs: (
             called.__setitem__("warning_payload", called["warning_payload"] + 1)
             or {
@@ -47,7 +47,7 @@ def test_show_export_diagnostics_skips_kurzentwurf(monkeypatch, tmp_path):
         ),
     )
     monkeypatch.setattr(
-        "app.ui.blatt_ui_export_support.messagebox.showwarning",
+        "blattwerk.ui.blatt_ui_export_support.messagebox.showwarning",
         lambda *args, **kwargs: called.__setitem__("messagebox", called["messagebox"] + 1),
     )
 
@@ -66,7 +66,7 @@ def test_open_worksheet_export_dialog_disables_mode_selection_for_kurzentwurf(mo
             seen.update(kwargs)
             self.result = None
 
-    monkeypatch.setattr("app.ui.blatt_ui_export_dialogs.WorksheetExportDialog", _FakeDialog)
+    monkeypatch.setattr("blattwerk.ui.blatt_ui_export_dialogs.WorksheetExportDialog", _FakeDialog)
 
     app.open_worksheet_export_dialog(input_path=tmp_path / "kurzentwurf.md")
 
@@ -83,7 +83,7 @@ def test_open_worksheet_export_dialog_keeps_mode_selection_for_worksheet(monkeyp
             seen.update(kwargs)
             self.result = None
 
-    monkeypatch.setattr("app.ui.blatt_ui_export_dialogs.WorksheetExportDialog", _FakeDialog)
+    monkeypatch.setattr("blattwerk.ui.blatt_ui_export_dialogs.WorksheetExportDialog", _FakeDialog)
 
     app.open_worksheet_export_dialog(input_path=tmp_path / "blatt.md")
 
@@ -101,7 +101,7 @@ def test_material_export_offers_sheets_overview_and_both(monkeypatch, tmp_path):
             seen.update(kwargs)
             self.result = None
 
-    monkeypatch.setattr("app.ui.blatt_ui_export_dialogs.WorksheetExportDialog", _FakeDialog)
+    monkeypatch.setattr("blattwerk.ui.blatt_ui_export_dialogs.WorksheetExportDialog", _FakeDialog)
 
     app.open_worksheet_export_dialog(input_path=tmp_path / "karten.mbw")
 
@@ -151,7 +151,7 @@ def test_render_lernhilfe_card_images_uses_per_card_page_fitting(monkeypatch, tm
         seen.update(kwargs)
         return ["bild"]
 
-    monkeypatch.setattr("app.ui.blatt_ui_export_help_cards.render_help_card_images", _fake_render_help_card_images)
+    monkeypatch.setattr("blattwerk.ui.blatt_ui_export_help_cards.render_help_card_images", _fake_render_help_card_images)
 
     app = _DummyExportApp(DOCUMENT_TYPE_WORKSHEET)
     app._worksheet_design_options = lambda: _DummyDesignOptions()

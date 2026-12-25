@@ -142,7 +142,7 @@ async function runValidation(
 function executeDiagnosticsCli(document: vscode.TextDocument): Promise<CliPayload> {
   const config = vscode.workspace.getConfiguration("blattwerk");
   const pythonCommand = config.get<string>("diagnostics.pythonCommand", "python");
-  const cliModule = config.get<string>("diagnostics.cliModule", "app.cli.blatt_diagnostics_cli");
+  const cliModule = config.get<string>("diagnostics.cliModule", "blattwerk.cli.blatt_diagnostics_cli");
   const extraArgs = config.get<string[]>("diagnostics.extraArgs", []);
 
   const workspaceFolder = vscode.workspace.getWorkspaceFolder(document.uri);

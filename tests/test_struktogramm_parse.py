@@ -6,9 +6,9 @@ sie müssen ohne jede Diagnose durchlaufen. Fehlerfälle prüfen je einen `SG`-C
 
 import pytest
 
-from app.core.blatt_validator import inspect_markdown_text
-from app.core.struktogramm_parse import Branch, Loop, Statement, Switch, parse_struktogramm
-from app.core.struktogramm_validation import ends_with_return, validate_struktogramm_block
+from blattwerk.core.blatt_validator import inspect_markdown_text
+from blattwerk.core.struktogramm_parse import Branch, Loop, Statement, Switch, parse_struktogramm
+from blattwerk.core.struktogramm_validation import ends_with_return, validate_struktogramm_block
 from struktogramm_go_examples import GO_EXAMPLE_3, GO_EXAMPLE_4, GO_EXAMPLES
 
 

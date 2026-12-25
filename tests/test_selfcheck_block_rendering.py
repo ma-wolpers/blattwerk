@@ -2,10 +2,10 @@
 
 import re
 
-from app.core.blatt_validator_constants import BLOCK_ALLOWED_OPTIONS
-from app.core.block_insert_menu_families import BLOCK_INSERT_FAMILIES
-from app.core.block_mode_policy import SOLUTION_VARIANT_BLOCK_TYPES
-from app.core.derived_block_dispatch import render_derived_block, validate_derived_blocks
+from blattwerk.core.blatt_validator_constants import BLOCK_ALLOWED_OPTIONS
+from blattwerk.core.block_insert_menu_families import BLOCK_INSERT_FAMILIES
+from blattwerk.core.block_mode_policy import SOLUTION_VARIANT_BLOCK_TYPES
+from blattwerk.core.derived_block_dispatch import render_derived_block, validate_derived_blocks
 
 _CONTENT = "- Ich kann das Thema erklaeren.\n- Ich kann Aufgaben dazu loesen.\n"
 

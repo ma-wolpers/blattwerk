@@ -13,12 +13,12 @@ from bw_gui.contracts.key_spec import overlaps
 from bw_gui.contracts.multicursor_commands import MULTICURSOR_COMMANDS
 from bw_gui.menu._menu_mnemonics import collect_mnemonics
 
-from app.ui.blatt_ui_block_insert_menu import BlattwerkAppBlockInsertMenuMixin
-from app.ui.blatt_ui_menu_edit import BlattwerkAppMenuEditMixin, greyed_menu_items
-from app.ui.blatt_ui_menu_items import BlattwerkAppMenuItemsMixin
-from app.ui.editor_commands import EDITOR_MENU_GROUPS, MULTICURSOR_COMMAND_LABELS, EditorCommand, build_editor_commands
-from app.ui.editor_marker_shortcuts import MARKER_KEY_ACTIONS
-from app.ui.ui_constants import EDITOR_DOCUMENT_LOADED, EDITOR_DOCUMENT_NOT_LOADED, EDITOR_VIEW_BOTH, EDITOR_VIEW_PREVIEW_ONLY
+from blattwerk.ui.blatt_ui_block_insert_menu import BlattwerkAppBlockInsertMenuMixin
+from blattwerk.ui.blatt_ui_menu_edit import BlattwerkAppMenuEditMixin, greyed_menu_items
+from blattwerk.ui.blatt_ui_menu_items import BlattwerkAppMenuItemsMixin
+from blattwerk.ui.editor_commands import EDITOR_MENU_GROUPS, MULTICURSOR_COMMAND_LABELS, EditorCommand, build_editor_commands
+from blattwerk.ui.editor_marker_shortcuts import MARKER_KEY_ACTIONS
+from blattwerk.ui.ui_constants import EDITOR_DOCUMENT_LOADED, EDITOR_DOCUMENT_NOT_LOADED, EDITOR_VIEW_BOTH, EDITOR_VIEW_PREVIEW_ONLY
 
 
 class _Var:

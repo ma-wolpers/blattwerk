@@ -7,10 +7,10 @@ import sys
 
 import pytest
 
-from app.core.migration import plan as plan_module
-from app.core.migration.plan import MigrationPlan, PlanInvalid, scan, target_name
-from app.core.migration.runner import execute_plan, load_plan
-from app.core.migration.side_state import InMemorySideStateStore, canonical_path_key
+from blattwerk.core.migration import plan as plan_module
+from blattwerk.core.migration.plan import MigrationPlan, PlanInvalid, scan, target_name
+from blattwerk.core.migration.runner import execute_plan, load_plan
+from blattwerk.core.migration.side_state import InMemorySideStateStore, canonical_path_key
 
 from migration_helpers import WORKSHEET, ScriptedResolver, make_tree, planned_run
 
@@ -163,8 +163,8 @@ def test_side_state_store_renames_only_matching_entries(tmp_path):
 
 
 def test_forced_type_migrates_conflict_file_as_exam(tmp_path):
-    from app.core.migration.plan import plan_forced_files
-    from app.core.migration.runner import new_run_dir, write_plan
+    from blattwerk.core.migration.plan import plan_forced_files
+    from blattwerk.core.migration.runner import new_run_dir, write_plan
 
     text = "---\ndocument_type: worksheet\nmode: test\nTitel: T\nFach: M\nThema: X\n---\n:::task\nA\n:::\n"
     root = make_tree(tmp_path, {"test.md": text, "notiz.md": "# Notiz\n"})
@@ -184,8 +184,8 @@ def test_forced_type_migrates_conflict_file_as_exam(tmp_path):
 
 
 def test_forced_entry_still_checks_fingerprint(tmp_path):
-    from app.core.migration.plan import plan_forced_files
-    from app.core.migration.runner import new_run_dir, write_plan
+    from blattwerk.core.migration.plan import plan_forced_files
+    from blattwerk.core.migration.runner import new_run_dir, write_plan
 
     root = make_tree(tmp_path, {"test.md": WORKSHEET})
     run_dir = new_run_dir(tmp_path / "runs")

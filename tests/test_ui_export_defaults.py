@@ -1,5 +1,5 @@
-from app.storage.user_preferences_adapter import normalize_user_preferences
-from app.ui.blatt_ui_export import (
+from blattwerk.storage.user_preferences_adapter import normalize_user_preferences
+from blattwerk.ui.blatt_ui_export import (
     _normalize_choice,
     _resolve_export_default_format,
     _resolve_export_default_page_format,
@@ -137,8 +137,8 @@ def test_normalize_user_preferences_coerces_option_value_show_abbreviations():
 
 
 def test_handout_preference_defaults_to_one_and_offers_every_stage():
-    from app.core.presentation_handout import HANDOUT_OFF, HANDOUT_OPTIONS
-    from app.storage.user_preferences_specs import PREFERENCE_SPECS
+    from blattwerk.core.presentation_handout import HANDOUT_OFF, HANDOUT_OPTIONS
+    from blattwerk.storage.user_preferences_specs import PREFERENCE_SPECS
 
     spec = PREFERENCE_SPECS["default_presentation_handout"]
 
@@ -150,7 +150,7 @@ def test_handout_preference_defaults_to_one_and_offers_every_stage():
 
 
 def test_resolve_export_default_handout_reads_preference_and_falls_back():
-    from app.ui.export_defaults import _resolve_export_default_handout
+    from blattwerk.ui.export_defaults import _resolve_export_default_handout
 
     assert _resolve_export_default_handout({"default_presentation_handout": "2"}) == 2
     assert _resolve_export_default_handout({"default_presentation_handout": "4"}) == 4

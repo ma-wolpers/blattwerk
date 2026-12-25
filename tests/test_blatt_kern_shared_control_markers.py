@@ -4,9 +4,9 @@ import re
 
 import pytest
 
-from app.core.blatt_kern_shared_data import CONTROL_MARKERS
-from app.core.blatt_validator_constants import BLOCK_ALLOWED_OPTIONS, KNOWN_BLOCK_TYPES
-from app.core.blatt_kern_shared import parse_blocks
+from blattwerk.core.blatt_kern_shared_data import CONTROL_MARKERS
+from blattwerk.core.blatt_validator_constants import BLOCK_ALLOWED_OPTIONS, KNOWN_BLOCK_TYPES
+from blattwerk.core.blatt_kern_shared import parse_blocks
 
 
 def test_control_marker_names_are_unique():

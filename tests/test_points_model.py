@@ -6,16 +6,16 @@ from pathlib import Path
 
 import pytest
 
-from app.core.blatt_kern_shared import parse_blocks
-from app.core.blatt_validator import inspect_markdown_text
-from app.core.points_model import (
+from blattwerk.core.blatt_kern_shared import parse_blocks
+from blattwerk.core.blatt_validator import inspect_markdown_text
+from blattwerk.core.points_model import (
     NON_NUMERIC,
     STATUS_INCONSISTENT,
     STATUS_OK,
     build_points_model,
     parse_points,
 )
-from app.core.expectation_items import collect_expectation_targets
+from blattwerk.core.expectation_items import collect_expectation_targets
 
 HEAD = "---\ndocument_type: worksheet\nTitel: T\nFach: M\nThema: X\n---\n"
 
@@ -135,14 +135,14 @@ def test_points_diagnostics_only_for_worksheet_and_exam():
 
 
 def test_errors_block_export():
-    from app.core.blatt_validator import has_blocking_diagnostics
+    from blattwerk.core.blatt_validator import has_blocking_diagnostics
 
     body = ":::task points=10\nA\n:::\n:::subtask points=3\na\n:::\n:::subtask points=4\nb\n:::\n"
     assert has_blocking_diagnostics(inspect_markdown_text(HEAD + body).diagnostics)
 
 
 def test_renderer_shows_points_display_also_non_numeric_and_subtask_points():
-    from app.core.blatt_kern_task_render import render_block
+    from blattwerk.core.blatt_kern_task_render import render_block
 
     task_html = render_block("task", {"points": "ca. 5", "_show_task_label": "1"}, "A", include_solutions=False)
     sub_html = render_block("subtask", {"points": "2,5"}, "a", include_solutions=False)
@@ -158,13 +158,13 @@ def _diags(body):
 
 @pytest.mark.parametrize(("raw", "expected"), [("0.5", "0,5"), ("2,50", "2,5"), ("3", "3"), ("ca. 5", "ca. 5"), ("  ", None)])
 def test_points_label_normalizes_numbers_and_keeps_text(raw, expected):
-    from app.core.points_model import points_label
+    from blattwerk.core.points_model import points_label
 
     assert points_label({"points": raw}) == expected
 
 
 def test_renderer_shows_half_points_with_german_comma_and_escapes_task_points():
-    from app.core.blatt_kern_task_render import render_block
+    from blattwerk.core.blatt_kern_task_render import render_block
 
     task_html = render_block("task", {"points": "0.5", "_show_task_label": "1"}, "A", include_solutions=False)
     sub_html = render_block("subtask", {"points": "1.5"}, "a", include_solutions=False)
@@ -175,7 +175,7 @@ def test_renderer_shows_half_points_with_german_comma_and_escapes_task_points():
 
 
 def test_half_points_sum_in_evaluation_table():
-    from app.core.evaluation_table import build_evaluation_table, render_evaluation_html
+    from blattwerk.core.evaluation_table import build_evaluation_table, render_evaluation_html
 
     body = ":::task\nA\n:::\n:::subtask points=0,5\na\n:::\n:::subtask points=1,5\nb\n:::\n:::task points=2,5\nB\n:::\n"
     table = build_evaluation_table(parse_blocks(body), {"level": "subtask"}, "worksheet")
@@ -193,7 +193,7 @@ def test_subtask_points_have_fixed_right_column_like_task_header():
 
 
 def test_raw_points_option_is_read_only_in_points_model():
-    app_root = Path(__file__).resolve().parents[1] / "app"
+    app_root = Path(__file__).resolve().parents[1] / "blattwerk"
     offenders = []
     for path in app_root.rglob("*.py"):
         if path.name == "points_model.py":

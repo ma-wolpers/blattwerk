@@ -2,9 +2,9 @@
 
 from __future__ import annotations
 
-from app.core.blatt_validator import inspect_markdown_text
-from app.core.diagram_block_dispatch import render_diagram_block
-from app.core.diagram_pyramid import MAX_LEVELS, _band_bounds, _band_height, parse
+from blattwerk.core.blatt_validator import inspect_markdown_text
+from blattwerk.core.diagram_block_dispatch import render_diagram_block
+from blattwerk.core.diagram_pyramid import MAX_LEVELS, _band_bounds, _band_height, parse
 
 HEAD = "---\nTitel: T\nFach: M\nThema: X\n---\n"
 

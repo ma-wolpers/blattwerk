@@ -5,9 +5,9 @@ import stat
 
 import pytest
 
-from app.core.migration.journal import read_journal
-from app.core.migration.plan import scan
-from app.core.migration.runner import PlanConsumed, execute_plan, resume_run, undo_run
+from blattwerk.core.migration.journal import read_journal
+from blattwerk.core.migration.plan import scan
+from blattwerk.core.migration.runner import PlanConsumed, execute_plan, resume_run, undo_run
 
 from migration_helpers import PRESENTATION, WORKSHEET, ScriptedResolver, make_tree, planned_run, store_with
 

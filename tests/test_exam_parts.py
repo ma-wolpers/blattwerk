@@ -7,8 +7,8 @@ from decimal import Decimal
 
 import pytest
 
-from app.core.blatt_kern_shared import parse_blocks
-from app.core.exam_parts import (
+from blattwerk.core.blatt_kern_shared import parse_blocks
+from blattwerk.core.exam_parts import (
     PART_KIND_AID,
     PART_KIND_CHOICE,
     ChoiceGroup,

@@ -1,4 +1,4 @@
-from app.ui.blatt_ui_editor_search import (
+from blattwerk.ui.blatt_ui_editor_search import (
     _find_all_matches,
     _resolve_initial_match_index,
     _resolve_next_match_index,

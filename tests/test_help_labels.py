@@ -6,9 +6,9 @@ Zuordnung Lernhilfe -> (Teil-)Aufgabe (`blatt_kern_shared_blocks`).
 
 from __future__ import annotations
 
-from app.core.blatt_kern_help_render import collect_labeled_help_blocks
-from app.core.blatt_kern_layout_render import render_html
-from app.core.blatt_kern_shared import assign_help_blocks, help_block_labels
+from blattwerk.core.blatt_kern_help_render import collect_labeled_help_blocks
+from blattwerk.core.blatt_kern_layout_render import render_html
+from blattwerk.core.blatt_kern_shared import assign_help_blocks, help_block_labels
 
 META = {"Titel": "T", "Fach": "M", "Thema": "X"}
 

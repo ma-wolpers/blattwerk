@@ -26,8 +26,8 @@ SHIFT, CONTROL = 0x0001, 0x0004
 @pytest.fixture(scope="module")
 def app(tmp_path_factory):
     """Ein Hauptfenster für das Modul (ein Tk-Interpreter; isolierte Konfiguration)."""
-    from app.storage import local_config_store, state_location
-    from app.ui.blatt_ui import BlattwerkApp
+    from blattwerk.storage import local_config_store, state_location
+    from blattwerk.ui.blatt_ui import BlattwerkApp
 
     state_dir = tmp_path_factory.mktemp("blattwerk_start_state")
     patcher = pytest.MonkeyPatch()

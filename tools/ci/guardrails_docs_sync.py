@@ -23,7 +23,7 @@ def _check_authoring_guides_sync(errors: list[str]) -> None:
     Wird in `main()` **unconditionally** aufgerufen (vor der Staged-File-
     Gate-Liste), nicht hinter `GUARDRAIL_RELEVANT_PATHS` -- eine Aenderung
     an den zugrundeliegenden Code-Katalogen (Validator-/Parser-/
-    Kurzentwurf-Konstanten in `app/core/markdown_conventions.py`) darf
+    Kurzentwurf-Konstanten in `blattwerk/core/markdown_conventions.py`) darf
     diese Pruefung nie unbemerkt umgehen, selbst wenn die betroffene Datei
     aus der Pfadliste vergessen wurde. `_staged_files()` liest ohnehin nur
     lokal gestagte Aenderungen; in CI (frischer Checkout, kein Staged-

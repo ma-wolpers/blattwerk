@@ -1,4 +1,4 @@
-"""Tests for the `!!Operator!!` inline marker (`app.core.inline_markup`).
+"""Tests for the `!!Operator!!` inline marker (`blattwerk.core.inline_markup`).
 
 Covers parsing (`Run.bold`/`Run.operator`), HTML rendering (visually
 identical to `**fett**`), escaping, and cross-renderer parity between the
@@ -10,9 +10,9 @@ single authoritative interpretation shared by both document types.
 
 import markdown
 
-from app.core.inline_markup import parse_inline_markup, render_inline_markup
-from app.core.inline_markup.markdown_bridge import register_inline_markup_bridge
-from app.core.math_span_protection import convert_markdown_with_math
+from blattwerk.core.inline_markup import parse_inline_markup, render_inline_markup
+from blattwerk.core.inline_markup.markdown_bridge import register_inline_markup_bridge
+from blattwerk.core.math_span_protection import convert_markdown_with_math
 
 
 def test_operator_marker_sets_bold_and_operator_flags():

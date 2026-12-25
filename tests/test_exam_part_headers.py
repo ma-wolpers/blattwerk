@@ -12,10 +12,10 @@ import re
 
 import pytest
 
-from app.core.blatt_kern_layout_render import render_html
-from app.core.blatt_kern_shared import parse_blocks
-from app.core.exam_expectation_horizon import build_expectation_horizon_html
-from app.core.exam_part_render import AID_PART_LABELS
+from blattwerk.core.blatt_kern_layout_render import render_html
+from blattwerk.core.blatt_kern_shared import parse_blocks
+from blattwerk.core.exam_expectation_horizon import build_expectation_horizon_html
+from blattwerk.core.exam_part_render import AID_PART_LABELS
 
 HEADER = "class=\"student-header\""
 META_ON = {"Titel": "T", "show_student_header": "ja", "Lerngruppe": "11.6", "Datum": "01.10.2026"}
@@ -72,7 +72,7 @@ def test_part_b_page_of_the_pdf_starts_with_the_header(tmp_path):
     """Echte PDF: Die Seite von Teil B enthält Name, Lerngruppe und Datum."""
     import fitz
 
-    from app.core.blatt_kern_io_build import build_worksheet
+    from blattwerk.core.blatt_kern_io_build import build_worksheet
 
     source = tmp_path / "klausur.kbw"
     source.write_text(
@@ -125,8 +125,8 @@ def test_pdf_pages_with_header_are_exactly_the_part_starts(tmp_path):
     Teil A ist künstlich zweiseitig (`-=`-Abstand), damit es auch eine Seite ohne Kopf gibt.
     """
     fitz = pytest.importorskip("fitz")
-    from app.core.blatt_kern_io_build import build_worksheet
-    from app.core.blatt_kern_io_pdf import find_chromium_executable
+    from blattwerk.core.blatt_kern_io_build import build_worksheet
+    from blattwerk.core.blatt_kern_io_pdf import find_chromium_executable
 
     if find_chromium_executable() is None:
         pytest.skip("kein Chromium-Browser fuer den PDF-Druck")

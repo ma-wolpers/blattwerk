@@ -7,10 +7,10 @@ from pathlib import Path
 import fitz
 import pytest
 
-from app.core import pdf_printers, print_service
-from app.core.blatt_kern_io_build import build_worksheet
-from app.core.blatt_kern_io_pdf import find_chromium_executable, write_pdf_from_html
-from app.core.mathjax_support import (
+from blattwerk.core import pdf_printers, print_service
+from blattwerk.core.blatt_kern_io_build import build_worksheet
+from blattwerk.core.blatt_kern_io_pdf import find_chromium_executable, write_pdf_from_html
+from blattwerk.core.mathjax_support import (
     ASSET_DIR,
     MATHJAX_VERSION,
     PROFILE_DOCUMENT,
@@ -67,7 +67,7 @@ def test_print_with_math_uses_the_local_package_with_local_fonts():
 
 
 def test_print_falls_back_to_the_cdn_without_local_package(monkeypatch, tmp_path):
-    monkeypatch.setattr("app.core.mathjax_support._LOCAL_SCRIPT", tmp_path / "fehlt.js")
+    monkeypatch.setattr("blattwerk.core.mathjax_support._LOCAL_SCRIPT", tmp_path / "fehlt.js")
     assert CDN_URL in prepare_html_for_print(_page("$x$"))
 
 

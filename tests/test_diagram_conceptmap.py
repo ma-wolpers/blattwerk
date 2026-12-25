@@ -2,10 +2,10 @@
 
 from __future__ import annotations
 
-from app.core.blatt_validator import inspect_markdown_text
-from app.core.diagram_block_dispatch import render_diagram_block
-from app.core.diagram_conceptmap import _choose_bend, parse
-from app.core.diagram_route import Box
+from blattwerk.core.blatt_validator import inspect_markdown_text
+from blattwerk.core.diagram_block_dispatch import render_diagram_block
+from blattwerk.core.diagram_conceptmap import _choose_bend, parse
+from blattwerk.core.diagram_route import Box
 
 HEAD = "---\nTitel: T\nFach: M\nThema: X\n---\n"
 

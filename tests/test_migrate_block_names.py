@@ -5,8 +5,8 @@ from __future__ import annotations
 import importlib.util
 from pathlib import Path
 
-from app.core.blatt_validator import inspect_markdown_text
-from app.core.blatt_validator_constants import KNOWN_BLOCK_TYPES, REMOVED_BLOCK_NAMES
+from blattwerk.core.blatt_validator import inspect_markdown_text
+from blattwerk.core.blatt_validator_constants import KNOWN_BLOCK_TYPES, REMOVED_BLOCK_NAMES
 
 _TOOL = Path(__file__).resolve().parents[1] / "tools" / "migrate_block_names.py"
 _spec = importlib.util.spec_from_file_location("migrate_block_names", _TOOL)

@@ -5,11 +5,11 @@ from __future__ import annotations
 import json
 from pathlib import Path
 
-from app.cli import exam_manifest_cli
-from app.core.blatt_kern_shared import parse_blocks
-from app.core.blatt_kern_shared_blocks import annotate_standalone_subtasks, assign_task_numbers
-from app.core.exam_manifest import SCHEMA, VERSION, build_exam_manifest, build_exam_manifest_from_text
-from app.core.frontmatter import content_after_frontmatter
+from blattwerk.cli import exam_manifest_cli
+from blattwerk.core.blatt_kern_shared import parse_blocks
+from blattwerk.core.blatt_kern_shared_blocks import annotate_standalone_subtasks, assign_task_numbers
+from blattwerk.core.exam_manifest import SCHEMA, VERSION, build_exam_manifest, build_exam_manifest_from_text
+from blattwerk.core.frontmatter import content_after_frontmatter
 
 EXAM = """---
 document_type: exam

@@ -2,8 +2,8 @@
 
 from __future__ import annotations
 
-from app.core.kurzentwurf_runtime.dsl import parse_kurzentwerfer_text
-from app.core.kurzentwurf_runtime.dsl_line_roles import (
+from blattwerk.core.kurzentwurf_runtime.dsl import parse_kurzentwerfer_text
+from blattwerk.core.kurzentwurf_runtime.dsl_line_roles import (
     ROLE_BLANK,
     ROLE_COLUMN_SWITCH,
     ROLE_COMMENT,
@@ -13,7 +13,7 @@ from app.core.kurzentwurf_runtime.dsl_line_roles import (
     ROLE_PHASE,
     ROLE_SEPARATOR,
 )
-from app.core.kurzentwurf_runtime.highlight import kurzentwurf_highlight_spans
+from blattwerk.core.kurzentwurf_runtime.highlight import kurzentwurf_highlight_spans
 
 _SOURCE = "\n".join(
     [

@@ -29,7 +29,7 @@ from bw_gui.runtime import create_root, topmost_window, ui
 from bw_gui.runtime.overlay_stack import OverlayCategory, register_overlay, unregistered_visible_toplevels
 from bw_gui.testing.tk_root import create_tk_root
 
-from app.ui.blatt_ui_shortcut_runtime import BlattwerkShortcutRuntimeMixin
+from blattwerk.ui.blatt_ui_shortcut_runtime import BlattwerkShortcutRuntimeMixin
 
 
 class _FormerRegistry:

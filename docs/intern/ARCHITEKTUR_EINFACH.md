@@ -17,7 +17,7 @@ So vermeiden wir Klebercode und Verwirrung.
 
 ## Wer macht was?
 
-- `app/core`
+- `blattwerk/core`
   - Das ist der Programmkern.
   - Hier werden fachliche Entscheidungen getroffen.
   - Parse, Validate, Render und Build passieren hier.
@@ -25,16 +25,16 @@ So vermeiden wir Klebercode und Verwirrung.
   - Ein gemeinsamer Cache (`block_computation_cache.py`) sorgt dafuer, dass teure Blockberechnungen (z. B. ein Kreuzworträtsel-Raster) nicht doppelt gerechnet werden, wenn Validate und Render kurz hintereinander laufen.
   - `operator_legend.py` weiss als einzige Stelle, was ein `!!Operator!!`-Marker fachlich bedeutet (Fach-Operatorenliste, Stufen-Verfuegbarkeit) und versorgt Validierung, Arbeitsblatt-Legende und Editor-Autocomplete aus denselben Daten.
 
-- `app/ui`
+- `blattwerk/ui`
   - Hier ist die Oberfläche.
   - Sie nimmt Eingaben an und zeigt Ergebnisse.
   - Sie soll keine Fachregeln erfinden.
-  - Tasten stehen nur dort, wo sie gebunden werden: Fenster-Tasten in `app/ui/blatt_shortcuts.py`, Tasten des Schreibbereichs in `app/ui/editor_commands.py`, Rückgängig und Zwischenablage in bw-gui. Menütexte mit Taste in Klammern und die Liste im Menü „Shortcuts“ werden daraus erzeugt.
+  - Tasten stehen nur dort, wo sie gebunden werden: Fenster-Tasten in `blattwerk/ui/blatt_shortcuts.py`, Tasten des Schreibbereichs in `blattwerk/ui/editor_commands.py`, Rückgängig und Zwischenablage in bw-gui. Menütexte mit Taste in Klammern und die Liste im Menü „Shortcuts“ werden daraus erzeugt.
   - Die Menüs „Bearbeiten“ und „Einfügen“ sind grau, solange der Schreibbereich nicht benutzbar ist (nur Vorschau oder kein Dokument).
   - Pop-ups (Dialoge) kommen aus bw-gui; eine eigene Pop-up-Regelung hat Blattwerk nicht.
-  - HSM-Vertragslogik (Intent-Katalog, Escape-Prioritaet, Transition-Regeln) liegt zentral in bw-gui (`bw_gui.contracts.hsm`) und `app/ui/ui_intents.py`.
+  - HSM-Vertragslogik (Intent-Katalog, Escape-Prioritaet, Transition-Regeln) liegt zentral in bw-gui (`bw_gui.contracts.hsm`) und `blattwerk/ui/ui_intents.py`.
   - Geoeffnete Markdown-Dateien laufen als Tabs in einer Dokumentleiste; jedes Blatt bleibt als eigener UI-Zustand erhalten.
-  - Bereichsauswahl und Tabs sitzen in einer gemeinsamen modernen Steuerleiste; Segment- und Tab-Stile kommen zentral aus `app/ui/ui_theme.py`.
+  - Bereichsauswahl und Tabs sitzen in einer gemeinsamen modernen Steuerleiste; Segment- und Tab-Stile kommen zentral aus `blattwerk/ui/ui_theme.py`.
   - Beim Tab-Wechsel stellt die UI dokumentbezogene Vorschau-Einstellungen wieder her (z. B. Ansicht Aufgabe/Loesung/Erwartungshorizont, DIN A4/A5, Kontrast und Gestaltung).
   - Dazu gehoeren auch Praesentationsoptionen wie Folienformat und Black-Screen-Modus.
   - Beim Tab-Wechsel werden auch Zoom, aktive Seite und Scrollposition des jeweiligen Blatts wiederhergestellt.
@@ -48,22 +48,22 @@ So vermeiden wir Klebercode und Verwirrung.
   - Der Schreibbereich ist gesperrt und deaktiviert dargestellt, solange kein Dokument geladen ist -- er bekommt dann weder beim Wechsel der Ansicht noch per Mausklick Tastaturfokus, und ein bereits vorhandener Fokus wird ihm aktiv entzogen, sobald kein Dokument mehr geladen ist. Damit funktionieren globale Kurzbefehle wie "Datei oeffnen" zuverlaessig. Ein neues Dokument wird erst dann als geladen angezeigt, wenn Inhalt und die zugehoerigen internen Vergleichsdaten vollstaendig bereitstehen -- schlaegt das fehl, bleibt der Schreibbereich sauber leer statt einen falschen oder veralteten Stand zu zeigen.
   - Der Schreibbereich speichert Aenderungen debounced direkt in die Markdown-Datei.
   - Der Schreibbereich zeigt Live-Diagnostik aus dem Programmkern passend zum Dokumenttyp und markiert nur betroffene Zeilen in der UI.
-  - Warnungen in dieser Diagnostik-Liste koennen einzeln als gelesen abgehakt werden (Checkbox, Rechtsklick-Menue). Der Abhak-Zustand wird in `app/storage` gespeichert und ist an "Zuletzt geoeffnet" gekoppelt. Der Programmkern greift auf diesen Speicher nur ueber eine kleine Schnittstelle zu, nie direkt -- so bleibt die Regel "Kern kennt keine Speicherdetails" auch hier eingehalten.
+  - Warnungen in dieser Diagnostik-Liste koennen einzeln als gelesen abgehakt werden (Checkbox, Rechtsklick-Menue). Der Abhak-Zustand wird in `blattwerk/storage` gespeichert und ist an "Zuletzt geoeffnet" gekoppelt. Der Programmkern greift auf diesen Speicher nur ueber eine kleine Schnittstelle zu, nie direkt -- so bleibt die Regel "Kern kennt keine Speicherdetails" auch hier eingehalten.
   - Syntax-Highlighting und Completion sind UI-Funktionen; ihre fachlichen Vorschlagsquellen kommen weiterhin aus dem Programmkern.
-  - Completion-Kandidaten kommen zentral aus `app/core/completion_catalogs.py`; die UI hält dafür keine eigenen statischen Fachlisten.
+  - Completion-Kandidaten kommen zentral aus `blattwerk/core/completion_catalogs.py`; die UI hält dafür keine eigenen statischen Fachlisten.
   - Als Folding-Ersatz gibt es eine Struktur-Outline im UI, die direkt zu Frontmatter/Blockstellen springt.
   - Die Vorschau wird weiterhin bewusst manuell aktualisiert.
 
-- `app/storage`
+- `blattwerk/storage`
   - Hier werden Daten gespeichert und geladen.
   - Pfade und Konfigurationswerte werden hier normalisiert.
 
-- `app/styles`
+- `blattwerk/styles`
   - Hier werden Profile und Designregeln aufgelöst.
   - Hier gehört das Aussehen hin, nicht die Fachlogik.
   - Die Breiten der Randspalten (links Aufgabensymbole, rechts Worterklärungen) stehen an genau einer Stelle (`page_geometry.py`) und speisen sowohl das CSS als auch die Inhaltsbreite für die Spaltenschätzung.
 
-- `app/cli`
+- `blattwerk/cli`
   - Das ist ein Adapter für Werkzeuge wie die Diagnostik-CLI.
 
 ## Feste Regeln fuer Dokumente
@@ -73,13 +73,13 @@ So vermeiden wir Klebercode und Verwirrung.
 - Ein Feld `mode` gibt es nicht mehr. Ob etwas als Folien gezeigt wird oder ohne Sozialform-Symbole, sagt die Typbeschreibung in `document_type_registry.py`. Ob die Loesung sichtbar ist, waehlt man in Vorschau und Export.
 - Bei einer unbekannten Endung fragt Blattwerk, ob es die Datei als Markdown lesen soll. Gespeichert wird dann nur eine neue `.md`-Datei.
 - `.md`-Dateien werden als normales Markdown gezeigt (mit Tabellen, Code und Formeln), Blattwerk-Bloecke darin nicht.
-- Wo das Frontmatter (der `---`-Kopf mit `Titel`, `Fach` usw.) anfaengt und aufhoert, entscheidet nur `app/core/frontmatter.py`. Die erste Zeile muss genau `---` sein, Schluss ist die naechste Zeile `---` oder `...`. Ein `---` mitten in einer Zeile beendet den Kopf nicht.
-- Wer Frontmatter-Eintraege aendern will (z. B. spaeter die Migration oder Schnellkorrekturen), benutzt nur `app/core/frontmatter_edit.py`. Es aendert nur die betroffenen Zeilen und prueft danach, dass alles andere Zeichen fuer Zeichen gleich geblieben ist. Ist das nicht sicher moeglich, bricht es ab, statt etwas kaputt zu machen.
+- Wo das Frontmatter (der `---`-Kopf mit `Titel`, `Fach` usw.) anfaengt und aufhoert, entscheidet nur `blattwerk/core/frontmatter.py`. Die erste Zeile muss genau `---` sein, Schluss ist die naechste Zeile `---` oder `...`. Ein `---` mitten in einer Zeile beendet den Kopf nicht.
+- Wer Frontmatter-Eintraege aendern will (z. B. spaeter die Migration oder Schnellkorrekturen), benutzt nur `blattwerk/core/frontmatter_edit.py`. Es aendert nur die betroffenen Zeilen und prueft danach, dass alles andere Zeichen fuer Zeichen gleich geblieben ist. Ist das nicht sicher moeglich, bricht es ab, statt etwas kaputt zu machen.
 - Der Kopf von Kurzentwuerfen hat einen eigenen, toleranten Leser und ist davon ausgenommen.
 
 ## Umstellung alter `.md`-Dateien (Migration)
 
-- `app/core/migration/` stellt alte Blattwerk-Dateien mit Endung `.md` auf die neuen Endungen um. Es migriert nur Dateien, deren Typ eindeutig erkennbar ist; alles Unklare oder Widersprüchliche bleibt liegen und wird gemeldet.
+- `blattwerk/core/migration/` stellt alte Blattwerk-Dateien mit Endung `.md` auf die neuen Endungen um. Es migriert nur Dateien, deren Typ eindeutig erkennbar ist; alles Unklare oder Widersprüchliche bleibt liegen und wird gemeldet.
 - Zuerst wird nur geplant (Dry-Run). Erst ein zweiter Aufruf führt genau diesen Plan aus.
 - Jede Datei wird vorher gesichert, das Ziel wird nie überschrieben, jeder Schritt wird in einem Journal festgehalten. Bricht etwas ab, lässt sich der Lauf fortsetzen oder rückgängig machen.
 - Während einer Migration startet Blattwerk nicht, und während Blattwerk läuft, startet keine Migration.
@@ -102,10 +102,10 @@ Zusatz im Kern:
 - Warntexte aufbereiten (`diagnostic_warnings.py`)
 - Typisierte Build-Anfragen (`build_requests.py`)
 - Dokumenttyp-Routing und Diagnostikadapter (`document_types.py`, `document_preview_build.py`, `document_export_build.py`, `document_diagnostics.py`)
-- Eingebettete Kurzentwurf-Runtime (`app/core/kurzentwurf_runtime`)
-- Material: Druckbögen zum Ausschneiden; jede Datei nennt ihre Unterart (`art: schilder` …), die Unterarten stehen in einer Registry (`app/core/material/kinds.py`), alle teilen dieselbe Bogen-Engine (`app/core/material/sheet.py`)
+- Eingebettete Kurzentwurf-Runtime (`blattwerk/core/kurzentwurf_runtime`)
+- Material: Druckbögen zum Ausschneiden; jede Datei nennt ihre Unterart (`art: schilder` …), die Unterarten stehen in einer Registry (`blattwerk/core/material/kinds.py`), alle teilen dieselbe Bogen-Engine (`blattwerk/core/material/sheet.py`)
 - Zentrale Inline-Formatierung -- fett/kursiv/unterstrichen/Hervorhebung/durchgestrichen/Hoch-/
-  Tiefstellung/Code/Spoiler/Kommentar/Worterklärung (`app/core/inline_markup`); alle Renderpfade und der
+  Tiefstellung/Code/Spoiler/Kommentar/Worterklärung (`blattwerk/core/inline_markup`); alle Renderpfade und der
   Editor lesen dieselbe Marker-Tabelle statt eigenen Code dafür zu besitzen
 - Fachregel für BW/Farbhinweise (`color_mentions.py`)
 - Generische Identitaet fuer abgehakte Warnungen (`diagnostic_identity.py`/`diagnostic_acknowledgment.py`) -- kennt keine Blocktypen oder Dokumentarten, jede Diagnosequelle liefert ihre eigene Region/Anker selbst
@@ -171,6 +171,6 @@ Diese Datei ist kein Aenderungsprotokoll.
 
 ## Diagramme
 
-- Jeder Diagrammblock steht genau einmal in `app/core/diagram_block_catalog.py`. Menü, Prüfungen, Hervorhebung und Export lesen von dort.
+- Jeder Diagrammblock steht genau einmal in `blattwerk/core/diagram_block_catalog.py`. Menü, Prüfungen, Hervorhebung und Export lesen von dort.
 - Der Text eines Blocks wird von seinem Modul gelesen. Dieselbe Lesung nutzen Vorschau und Prüfung.
 - Farben kommen nur aus dem Farbprofil. Im Schwarz-Weiß-Profil sind sie grau.

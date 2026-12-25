@@ -1,5 +1,5 @@
-from app.core.blatt_validator_constants import BODYLESS_BLOCK_TYPES
-from app.core.completion_catalogs import (
+from blattwerk.core.blatt_validator_constants import BODYLESS_BLOCK_TYPES
+from blattwerk.core.completion_catalogs import (
     get_completion_block_option_detail,
     get_completion_block_type_detail,
     get_completion_frontmatter_field_detail,

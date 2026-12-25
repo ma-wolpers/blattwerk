@@ -4,7 +4,7 @@ needed -- these feed `build_slide_elements` the same shape of dict
 `_CLASSIFY_JS` (`page.evaluate(...)`) would return, fabricated directly.
 """
 
-from app.core.blatt_kern_pptx_export_editable_convert import (
+from blattwerk.core.blatt_kern_pptx_export_editable_convert import (
     _IMAGE_ONLY_BLOCK_TYPES,
     _is_bold,
     _is_italic,

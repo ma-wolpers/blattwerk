@@ -50,8 +50,8 @@ def _render_first_page(tmp_path, body):
         Der Text der ersten PDF-Seite.
     """
     fitz = pytest.importorskip("fitz")
-    from app.core.blatt_kern_io_build import build_worksheet
-    from app.core.blatt_kern_io_pdf import find_chromium_executable
+    from blattwerk.core.blatt_kern_io_build import build_worksheet
+    from blattwerk.core.blatt_kern_io_pdf import find_chromium_executable
 
     if find_chromium_executable() is None:
         pytest.skip("kein Chromium-Browser fuer den PDF-Druck")

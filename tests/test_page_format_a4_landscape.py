@@ -11,12 +11,12 @@ from pathlib import Path
 
 import pytest
 
-import app.ui.blatt_ui_export_dialogs as dialogs_module
-from app.core.answer_numberline_scale import _resolve_max_width_mm
-from app.core.blatt_kern_pptx_export import _slide_size_emu
-from app.core.pdf_running_elements import is_large_running_layout
-from app.storage.user_preferences_adapter import PREFERENCE_SPECS
-from app.styles.blatt_styles import (
+import blattwerk.ui.blatt_ui_export_dialogs as dialogs_module
+from blattwerk.core.answer_numberline_scale import _resolve_max_width_mm
+from blattwerk.core.blatt_kern_pptx_export import _slide_size_emu
+from blattwerk.core.pdf_running_elements import is_large_running_layout
+from blattwerk.storage.user_preferences_adapter import PREFERENCE_SPECS
+from blattwerk.styles.blatt_styles import (
     PAGE_LAYOUTS,
     PRESENTATION_PAGE_FORMATS,
     WORKSHEET_PAGE_FORMAT_LABELS,
@@ -26,9 +26,9 @@ from app.styles.blatt_styles import (
     resolve_printable_height_cm,
     resolve_printable_width_cm,
 )
-from app.ui.blatt_ui_export import BlattwerkAppExportMixin
-from app.ui.blatt_ui_preview import BlattwerkAppPreviewMixin
-from app.ui.export_defaults import (
+from blattwerk.ui.blatt_ui_export import BlattwerkAppExportMixin
+from blattwerk.ui.blatt_ui_preview import BlattwerkAppPreviewMixin
+from blattwerk.ui.export_defaults import (
     _ALLOWED_PRESENTATION_PAGE_FORMATS,
     _ALLOWED_WORKSHEET_PAGE_FORMATS,
 )
@@ -195,8 +195,8 @@ def test_numberline_never_exceeds_its_column():
 def test_landscape_worksheet_pdf_has_landscape_pages(tmp_path):
     """End-to-end: ein Arbeitsblatt in A4 quer ergibt Querformat-Seiten mit A4-Kopf/Fuss."""
     fitz = pytest.importorskip("fitz")
-    from app.core.blatt_kern_io_build import build_worksheet
-    from app.core.blatt_kern_io_pdf import find_chromium_executable
+    from blattwerk.core.blatt_kern_io_build import build_worksheet
+    from blattwerk.core.blatt_kern_io_pdf import find_chromium_executable
 
     if find_chromium_executable() is None:
         pytest.skip("kein Chromium-Browser fuer den PDF-Druck")

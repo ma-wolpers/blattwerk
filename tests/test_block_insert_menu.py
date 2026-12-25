@@ -10,11 +10,11 @@ und deshalb bewusst *nicht* Gegenstand dieser Tests.
 
 import pytest
 
-from app.core.block_insert_menu_families import BLOCK_INSERT_FAMILIES, BLOCK_INSERT_STANDALONE, iter_insert_entries, mnemonic_for
-from app.core.block_insert_snippets import BLOCK_INSERT_SNIPPETS
-from app.core.block_insert_snippets import IMAGE_INSERT_SNIPPET
-from app.ui.blatt_ui_block_insert_menu import BlattwerkAppBlockInsertMenuMixin
-from app.ui.blatt_ui_menu_items import BlattwerkAppMenuItemsMixin
+from blattwerk.core.block_insert_menu_families import BLOCK_INSERT_FAMILIES, BLOCK_INSERT_STANDALONE, iter_insert_entries, mnemonic_for
+from blattwerk.core.block_insert_snippets import BLOCK_INSERT_SNIPPETS
+from blattwerk.core.block_insert_snippets import IMAGE_INSERT_SNIPPET
+from blattwerk.ui.blatt_ui_block_insert_menu import BlattwerkAppBlockInsertMenuMixin
+from blattwerk.ui.blatt_ui_menu_items import BlattwerkAppMenuItemsMixin
 from bw_gui.menu._menu_mnemonics import collect_mnemonics
 
 

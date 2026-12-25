@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Generiert die Blattwerk-Autoren-Anleitungen aus `app.core.markdown_conventions`.
+"""Generiert die Blattwerk-Autoren-Anleitungen aus `blattwerk.core.markdown_conventions`.
 
 Trennt strikt zwei Verantwortlichkeiten:
 - **Katalog-Fakten** (`MarkdownConventionCatalog`, siehe `markdown_conventions.py`):
@@ -37,8 +37,8 @@ _THIS_DIR = Path(__file__).resolve().parent
 if str(_THIS_DIR) not in sys.path:
     sys.path.insert(0, str(_THIS_DIR))
 
-from app.core.blatt_validator_constants import MISSING  # noqa: E402
-from app.core.markdown_conventions import collect_markdown_conventions  # noqa: E402
+from blattwerk.core.blatt_validator_constants import MISSING  # noqa: E402
+from blattwerk.core.markdown_conventions import collect_markdown_conventions  # noqa: E402
 
 from authoring_guide_coverage import ProseCoverageError, assert_prose_coverage  # noqa: E402
 from authoring_guide_render_exam import render_exam_guide  # noqa: E402

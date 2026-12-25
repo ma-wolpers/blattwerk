@@ -1,4 +1,4 @@
-from app.ui.export_dialog import PresentationExportDialog, WorksheetExportDialog
+from blattwerk.ui.export_dialog import PresentationExportDialog, WorksheetExportDialog
 
 
 def test_export_shortcuts_help_text_with_mode_selection_mentions_alb():

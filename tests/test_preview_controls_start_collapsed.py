@@ -7,8 +7,8 @@ Start nicht aushebeln, und der Schluessel wird beim Speichern nicht mehr geschri
 
 from __future__ import annotations
 
-import app.ui.blatt_ui_persistence_settings as settings_module
-from app.ui.blatt_ui_persistence_settings import BlattwerkAppPersistenceSettingsMixin
+import blattwerk.ui.blatt_ui_persistence_settings as settings_module
+from blattwerk.ui.blatt_ui_persistence_settings import BlattwerkAppPersistenceSettingsMixin
 
 
 class _Var:

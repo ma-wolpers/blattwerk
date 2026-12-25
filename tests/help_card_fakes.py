@@ -12,8 +12,8 @@ import re
 
 import fitz
 
-from app.core.blatt_kern_help_render import help_card_marker
-from app.styles.blatt_styles import PAGE_LAYOUTS
+from blattwerk.core.blatt_kern_help_render import help_card_marker
+from blattwerk.styles.blatt_styles import PAGE_LAYOUTS
 
 _PAGE_SIZE_RE = re.compile(r"@page\s*\{[^}]*?\bsize:\s*([^;]+);")
 _SIZE_TO_FORMAT = {layout["page_size_css"]: name for name, layout in PAGE_LAYOUTS.items()}

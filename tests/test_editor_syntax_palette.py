@@ -1,13 +1,13 @@
-"""Konsistenz der Editor-Farbtabelle `app/ui/editor_syntax_palette.py`."""
+"""Konsistenz der Editor-Farbtabelle `blattwerk/ui/editor_syntax_palette.py`."""
 
 from __future__ import annotations
 
-from app.core.block_line_scan import scan_block_lines
-from app.core.highlight_document import document_highlight_spans
-from app.core.kurzentwurf_runtime.highlight import band_tag, column_tag, marker_tag
-from app.core.kurzentwurf_runtime.model import LINE_MARKER_SPECS, PHASE_SPECS
-from app.ui.editor_syntax_palette import SYNTAX_TAG_STYLES, THEME_TOKEN_PREFIX
-from app.ui.ui_theme import THEME_ORDER, get_theme
+from blattwerk.core.block_line_scan import scan_block_lines
+from blattwerk.core.highlight_document import document_highlight_spans
+from blattwerk.core.kurzentwurf_runtime.highlight import band_tag, column_tag, marker_tag
+from blattwerk.core.kurzentwurf_runtime.model import LINE_MARKER_SPECS, PHASE_SPECS
+from blattwerk.ui.editor_syntax_palette import SYNTAX_TAG_STYLES, THEME_TOKEN_PREFIX
+from blattwerk.ui.ui_theme import THEME_ORDER, get_theme
 
 
 def test_dark_and_light_set_the_same_option_keys():

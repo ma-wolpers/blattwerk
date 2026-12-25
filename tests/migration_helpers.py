@@ -2,9 +2,9 @@
 
 from pathlib import Path
 
-from app.core.migration.plan import scan
-from app.core.migration.runner import new_run_dir, write_plan
-from app.core.migration.side_state import InMemorySideStateStore
+from blattwerk.core.migration.plan import scan
+from blattwerk.core.migration.runner import new_run_dir, write_plan
+from blattwerk.core.migration.side_state import InMemorySideStateStore
 
 WORKSHEET = "---\nTitel: T\nFach: M\nThema: X\n---\n:::task\nA\n:::\n"
 PRESENTATION = "---\nTitel: T\nFach: M\nThema: X\nmode: presentation\n---\n:::task\nA\n:::\n"

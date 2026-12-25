@@ -8,8 +8,8 @@ from pathlib import Path
 
 import pytest
 
-from app.core.build_requests import WorksheetDesignOptions
-from app.ui.blatt_ui_export import BlattwerkAppExportMixin
+from blattwerk.core.build_requests import WorksheetDesignOptions
+from blattwerk.ui.blatt_ui_export import BlattwerkAppExportMixin
 
 
 class _StopAfterCall(Exception):
@@ -32,7 +32,7 @@ def test_export_pptx_forwards_editable_flag(monkeypatch, tmp_path, editable_flag
         raise _StopAfterCall()
 
     monkeypatch.setattr(
-        "app.ui.blatt_ui_export_images.build_presentation_pptx", _fake_build_presentation_pptx
+        "blattwerk.ui.blatt_ui_export_images.build_presentation_pptx", _fake_build_presentation_pptx
     )
     exporter = _make_exporter()
 
@@ -57,7 +57,7 @@ def test_export_pptx_defaults_editable_to_false_when_not_passed(monkeypatch, tmp
         raise _StopAfterCall()
 
     monkeypatch.setattr(
-        "app.ui.blatt_ui_export_images.build_presentation_pptx", _fake_build_presentation_pptx
+        "blattwerk.ui.blatt_ui_export_images.build_presentation_pptx", _fake_build_presentation_pptx
     )
     exporter = _make_exporter()
 

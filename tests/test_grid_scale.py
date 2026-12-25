@@ -1,7 +1,7 @@
 import re
 
-from app.core.blatt_kern_answer_dispatch import _render_answer_block
-from app.styles.blatt_styles import resolve_printable_width_cm
+from blattwerk.core.blatt_kern_answer_dispatch import _render_answer_block
+from blattwerk.styles.blatt_styles import resolve_printable_width_cm
 
 
 def test_grid_scale_option_sets_cell_size_variable():

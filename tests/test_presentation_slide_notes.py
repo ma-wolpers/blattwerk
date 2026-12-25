@@ -9,13 +9,13 @@ from pathlib import Path
 
 from pptx import Presentation
 
-from app.core.blatt_kern_layout_render import render_html
-from app.core.blatt_kern_pptx_export import build_presentation_pptx
-from app.core.blatt_kern_pptx_export_editable import RenderableElement, SlideExtractionResult, TextRun
-from app.core.blatt_validator import inspect_markdown_text
-from app.core.build_requests import WorksheetDesignOptions
-from app.core.inline_markup.spans import comment_texts
-from app.core.pptx_speaker_notes import PPTX004_SPEAKER_NOTES_SKIPPED, apply_speaker_notes
+from blattwerk.core.blatt_kern_layout_render import render_html
+from blattwerk.core.blatt_kern_pptx_export import build_presentation_pptx
+from blattwerk.core.blatt_kern_pptx_export_editable import RenderableElement, SlideExtractionResult, TextRun
+from blattwerk.core.blatt_validator import inspect_markdown_text
+from blattwerk.core.build_requests import WorksheetDesignOptions
+from blattwerk.core.inline_markup.spans import comment_texts
+from blattwerk.core.pptx_speaker_notes import PPTX004_SPEAKER_NOTES_SKIPPED, apply_speaker_notes
 
 _HEAD = "---\nTitel: Notizen\n---\n\n"
 
@@ -107,13 +107,13 @@ def _fill_notes(notes):
 
 
 def test_editable_pptx_export_carries_notes(tmp_path, monkeypatch):
-    monkeypatch.setattr("app.core.blatt_kern_pptx_export.build_worksheet_from_request", _fill_notes(["Hallo", ""]))
+    monkeypatch.setattr("blattwerk.core.blatt_kern_pptx_export.build_worksheet_from_request", _fill_notes(["Hallo", ""]))
     element = RenderableElement(
         kind="text", left_emu=0, top_emu=0, width_emu=100_000, height_emu=100_000, align="left",
         runs=[TextRun(text="T", font_size_pt=12.0, bold=False, italic=False, color_rgb=(0, 0, 0))],
     )
     monkeypatch.setattr(
-        "app.core.blatt_kern_pptx_export.extract_slide_elements",
+        "blattwerk.core.blatt_kern_pptx_export.extract_slide_elements",
         lambda *_a, **_k: [SlideExtractionResult(elements=[element]) for _ in range(2)],
     )
     out = tmp_path / "out.pptx"
@@ -130,9 +130,9 @@ def test_editable_pptx_export_carries_notes(tmp_path, monkeypatch):
 def test_raster_pptx_export_carries_notes(tmp_path, monkeypatch):
     from PIL import Image
 
-    monkeypatch.setattr("app.core.blatt_kern_pptx_export.build_worksheet_from_request", _fill_notes(["", "Raster"]))
+    monkeypatch.setattr("blattwerk.core.blatt_kern_pptx_export.build_worksheet_from_request", _fill_notes(["", "Raster"]))
     monkeypatch.setattr(
-        "app.core.blatt_kern_pptx_export.rasterize_pdf",
+        "blattwerk.core.blatt_kern_pptx_export.rasterize_pdf",
         lambda *_a, **_k: [Image.new("RGB", (16, 9), "white") for _ in range(2)],
     )
     out = tmp_path / "out.pptx"

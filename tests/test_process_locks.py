@@ -5,14 +5,14 @@ import sys
 import textwrap
 import time
 
-from app.bootstrap.process_locks import acquire_migration_lock, register_app_instance
+from blattwerk.bootstrap.process_locks import acquire_migration_lock, register_app_instance
 
 HOLDER = textwrap.dedent(
     """
     import sys, time
     sys.path.insert(0, {repo!r})
     from pathlib import Path
-    from app.bootstrap.process_locks import acquire_migration_lock, register_app_instance
+    from blattwerk.bootstrap.process_locks import acquire_migration_lock, register_app_instance
     lock_dir = Path({lock_dir!r})
     lock = register_app_instance(lock_dir) if {kind!r} == "app" else acquire_migration_lock(lock_dir)
     print("held" if lock else "refused", flush=True)

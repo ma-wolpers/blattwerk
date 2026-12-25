@@ -1,6 +1,6 @@
 from pathlib import Path
 
-from app.core.diagnostic_warnings import build_warning_payload
+from blattwerk.core.diagnostic_warnings import build_warning_payload
 
 
 class _NoAcknowledgmentsRepo:

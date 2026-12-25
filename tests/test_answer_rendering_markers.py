@@ -1,4 +1,4 @@
-from app.core.blatt_kern_answer_dispatch import _render_answer_block
+from blattwerk.core.blatt_kern_answer_dispatch import _render_answer_block
 
 
 def test_lines_answer_shows_worksheet_marker_text_only_in_worksheet_mode():

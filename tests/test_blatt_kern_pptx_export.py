@@ -2,8 +2,8 @@ from pathlib import Path
 
 import pytest
 
-from app.core.blatt_kern_pptx_export import build_presentation_pptx
-from app.core.build_requests import WorksheetDesignOptions
+from blattwerk.core.blatt_kern_pptx_export import build_presentation_pptx
+from blattwerk.core.build_requests import WorksheetDesignOptions
 
 
 class _StopAfterRequestBuilt(Exception):
@@ -21,7 +21,7 @@ def test_build_presentation_pptx_forwards_presentation_ignore_framebreaks(monkey
         raise _StopAfterRequestBuilt()
 
     monkeypatch.setattr(
-        "app.core.blatt_kern_pptx_export.build_worksheet_from_request",
+        "blattwerk.core.blatt_kern_pptx_export.build_worksheet_from_request",
         _fake_build_worksheet_from_request,
     )
 

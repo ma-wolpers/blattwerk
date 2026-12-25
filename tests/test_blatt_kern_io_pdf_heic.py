@@ -4,7 +4,7 @@ from urllib.request import url2pathname
 
 from PIL import Image
 
-from app.core.blatt_kern_io_pdf import _rewrite_heic_sources_for_browser_pdf
+from blattwerk.core.blatt_kern_io_pdf import _rewrite_heic_sources_for_browser_pdf
 
 
 def _uri_to_path(uri_text: str) -> Path:

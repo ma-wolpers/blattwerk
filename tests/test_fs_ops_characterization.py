@@ -1,4 +1,4 @@
-"""Charakterisierung der Dateisystem-Primitiven in `app/core/migration/fs_ops.py`.
+"""Charakterisierung der Dateisystem-Primitiven in `blattwerk/core/migration/fs_ops.py`.
 
 bw-gui-Plan Schritt 4.0, Commit 0c: Die Primitiven (No-Replace-Umbenennen, exklusives
 Anlegen, Zeiten, Schreibschutz, Windows-Attribute, Erstellzeit) wandern als Basis von
@@ -17,7 +17,7 @@ import sys
 
 import pytest
 
-from app.core.migration import fs_ops
+from blattwerk.core.migration import fs_ops
 
 windows_only = pytest.mark.skipif(sys.platform != "win32", reason="Windows-Attribute/NTFS")
 _NTFS_TICK_NS = 100

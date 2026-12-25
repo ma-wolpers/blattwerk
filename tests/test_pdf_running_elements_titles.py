@@ -12,11 +12,11 @@ import pytest
 
 fitz = pytest.importorskip("fitz")
 
-from app.core.pdf_running_elements import (  # noqa: E402
+from blattwerk.core.pdf_running_elements import (  # noqa: E402
     annotate_pdf_running_elements,
     running_font_file,
 )
-from app.core.pdf_text_stamp_adapter import (  # noqa: E402
+from blattwerk.core.pdf_text_stamp_adapter import (  # noqa: E402
     StampError,
     open_pdf_pages,
     renderable_text,

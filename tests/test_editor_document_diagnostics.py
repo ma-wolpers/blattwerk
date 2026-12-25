@@ -1,6 +1,6 @@
-from app.ui.blatt_ui_document_type import BlattwerkDocumentTypeMixin
-from app.ui.blatt_ui_editor import BlattwerkAppEditorMixin
-from app.ui.blatt_ui_editor_diagnostics import BlattwerkAppEditorDiagnosticsMixin
+from blattwerk.ui.blatt_ui_document_type import BlattwerkDocumentTypeMixin
+from blattwerk.ui.blatt_ui_editor import BlattwerkAppEditorMixin
+from blattwerk.ui.blatt_ui_editor_diagnostics import BlattwerkAppEditorDiagnosticsMixin
 
 
 class _FakeEditorWidget:

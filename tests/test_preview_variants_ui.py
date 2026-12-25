@@ -9,15 +9,15 @@ from __future__ import annotations
 
 import pytest
 
-from app.core.document_type_registry import (
+from blattwerk.core.document_type_registry import (
     DOCUMENT_TYPE_EXAM,
     DOCUMENT_TYPE_MATERIAL,
     DOCUMENT_TYPE_PRESENTATION,
     DOCUMENT_TYPE_WORKSHEET,
     preview_variants,
 )
-from app.ui.blatt_ui_document_tabs import BlattwerkDocumentTabsMixin
-from app.ui.blatt_ui_preview import BlattwerkAppPreviewMixin
+from blattwerk.ui.blatt_ui_document_tabs import BlattwerkDocumentTabsMixin
+from blattwerk.ui.blatt_ui_preview import BlattwerkAppPreviewMixin
 
 
 class _Var:
@@ -111,7 +111,7 @@ class _ToggleHost(BlattwerkDocumentTabsMixin):
         return str(text or "").strip()
 
     def _read_document_type(self, input_path):
-        from app.core.document_semantics import type_for_tab
+        from blattwerk.core.document_semantics import type_for_tab
 
         return type_for_tab(input_path, None)
 
@@ -163,7 +163,7 @@ def test_cache_key_separates_solution_and_expectation(tmp_path):
 
 
 def test_export_dialog_preselected_expectation_restricts_format():
-    from app.ui.export_dialog_worksheet import WorksheetExportDialog
+    from blattwerk.ui.export_dialog_worksheet import WorksheetExportDialog
 
     dialog = WorksheetExportDialog.__new__(WorksheetExportDialog)
     dialog.mode_var = _Var("expectation")
@@ -177,8 +177,8 @@ def test_export_dialog_preselected_expectation_restricts_format():
 
 def test_export_dialog_suggestion_follows_content_until_edited_by_hand(tmp_path):
     """Vorher blieb der erste Vorschlag stehen: Vorauswahl „Lösung“, dann „Aufgabe“ speicherte `…_loesung.pdf`."""
-    from app.ui.export_content_choices import export_content_choices
-    from app.ui.export_dialog_worksheet import WorksheetExportDialog
+    from blattwerk.ui.export_content_choices import export_content_choices
+    from blattwerk.ui.export_dialog_worksheet import WorksheetExportDialog
 
     dialog = WorksheetExportDialog.__new__(WorksheetExportDialog)
     dialog.input_path = tmp_path / "karten.mbw"

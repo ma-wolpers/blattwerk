@@ -2,15 +2,15 @@ from pathlib import Path
 
 from PIL import Image
 
-from app.core.blatt_validator import BuildDiagnostic
-from app.core.build_requests import WorksheetBuildRequest, WorksheetDesignOptions
-from app.core.document_export_build import (
+from blattwerk.core.blatt_validator import BuildDiagnostic
+from blattwerk.core.build_requests import WorksheetBuildRequest, WorksheetDesignOptions
+from blattwerk.core.document_export_build import (
     export_document_html,
     export_document_pdf,
     export_document_png,
     export_document_png_zip,
 )
-from app.core.document_type_registry import DOCUMENT_TYPE_KURZENTWURF, DOCUMENT_TYPE_WORKSHEET
+from blattwerk.core.document_type_registry import DOCUMENT_TYPE_KURZENTWURF, DOCUMENT_TYPE_WORKSHEET
 
 
 def _worksheet_request(tmp_path, diagnostics_out=None):
@@ -44,7 +44,7 @@ def test_export_document_pdf_uses_kurzentwurf_builder(monkeypatch, tmp_path):
         return True, _Inspection()
 
     monkeypatch.setattr(
-        "app.core.document_export_build.export_pdf_from_source",
+        "blattwerk.core.document_export_build.export_pdf_from_source",
         _fake_export_pdf_from_source,
     )
 
@@ -81,7 +81,7 @@ def test_export_document_html_writes_kurzentwurf_html(monkeypatch, tmp_path):
         return "<html>ok</html>", _Inspection()
 
     monkeypatch.setattr(
-        "app.core.document_export_build.render_html_from_source",
+        "blattwerk.core.document_export_build.render_html_from_source",
         _fake_render_html_from_source,
     )
 
@@ -104,7 +104,7 @@ def test_export_document_png_creates_numbered_pages(monkeypatch, tmp_path):
     image = Image.new("RGB", (10, 10), color="white")
 
     monkeypatch.setattr(
-        "app.core.document_export_build.build_preview_images_for_document",
+        "blattwerk.core.document_export_build.build_preview_images_for_document",
         lambda *args, **kwargs: ([image, image.copy()], [BuildDiagnostic(code="PT002", message="warn")]),
     )
 
@@ -135,7 +135,7 @@ def test_export_document_png_forwards_presentation_ignore_framebreaks(monkeypatc
         return [image], []
 
     monkeypatch.setattr(
-        "app.core.document_export_build.build_preview_images_for_document",
+        "blattwerk.core.document_export_build.build_preview_images_for_document",
         _fake_build_preview_images,
     )
 
@@ -159,7 +159,7 @@ def test_export_document_png_zip_creates_archive(monkeypatch, tmp_path):
     image = Image.new("RGB", (10, 10), color="white")
 
     monkeypatch.setattr(
-        "app.core.document_export_build.build_preview_images_for_document",
+        "blattwerk.core.document_export_build.build_preview_images_for_document",
         lambda *args, **kwargs: ([image], []),
     )
 

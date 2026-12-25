@@ -1,6 +1,6 @@
 import re
 
-from app.core.answer_special_writebox import estimate_writebox_weight, render_writebox_block
+from blattwerk.core.answer_special_writebox import estimate_writebox_weight, render_writebox_block
 
 
 def _line_count(html):

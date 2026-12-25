@@ -8,12 +8,12 @@ geprüft werden.
 
 import re
 
-from app.core.diagnostic_identity import compute_diagnostic_identity
-from app.core.kurzentwurf_runtime.build import render_html_from_source
-from app.core.kurzentwurf_runtime.activity_cell import Utterance, line_has_quotes, split_utterance
-from app.core.kurzentwurf_runtime.cell_text import label_entries
-from app.core.text_block_html import strip_hard_break
-from app.core.kurzentwurf_runtime.validator import inspect_kurzentwerfer_text
+from blattwerk.core.diagnostic_identity import compute_diagnostic_identity
+from blattwerk.core.kurzentwurf_runtime.build import render_html_from_source
+from blattwerk.core.kurzentwurf_runtime.activity_cell import Utterance, line_has_quotes, split_utterance
+from blattwerk.core.kurzentwurf_runtime.cell_text import label_entries
+from blattwerk.core.text_block_html import strip_hard_break
+from blattwerk.core.kurzentwurf_runtime.validator import inspect_kurzentwerfer_text
 
 
 def _document(body: str) -> str:

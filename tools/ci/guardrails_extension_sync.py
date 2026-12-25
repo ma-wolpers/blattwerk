@@ -15,7 +15,7 @@ from guardrails_common import (
 def _check_marker_token_consistency(errors: list[str]) -> None:
     """Ensure marker docs/highlighting stay aligned with core §/%/& token set."""
     target_files = (
-        "app/ui/blatt_ui_editor.py",
+        "blattwerk/ui/blatt_ui_editor.py",
         "vscode-extension/blattwerk-language/syntaxes/blattwerk-injection.tmLanguage.json",
         "docs/nutzer/NUTZERHANDBUCH.md",
     )
@@ -33,9 +33,9 @@ def _check_marker_token_consistency(errors: list[str]) -> None:
 def _load_core_block_and_option_catalogs(errors: list[str]) -> tuple[set[str], set[str]]:
     """Read canonical block/option catalogs from validator constants."""
     try:
-        from app.core import blatt_validator as validator
+        from blattwerk.core import blatt_validator as validator
     except Exception as exc:  # pragma: no cover - defensive guardrail fallback
-        errors.append(f"app/core/blatt_validator.py: import failed for guardrail sync check ({exc})")
+        errors.append(f"blattwerk/core/blatt_validator.py: import failed for guardrail sync check ({exc})")
         return set(), set()
 
     core_block_types = {
@@ -214,7 +214,7 @@ def _check_diagram_grammar_sync(errors: list[str]) -> None:
     Blocknamen und Schlüsselwörter stehen in `diagram_block_catalog.py`;
     `tools/docs/sync_diagram_grammar.py` überträgt sie (AGENTS.md Regel 5).
     """
-    from app.core.diagram_block_catalog import DIAGRAM_BLOCKS
+    from blattwerk.core.diagram_block_catalog import DIAGRAM_BLOCKS
 
     tm_path = "vscode-extension/blattwerk-language/syntaxes/blattwerk-injection.tmLanguage.json"
     grammar = json.loads(_read(tm_path))
@@ -241,10 +241,10 @@ def _check_inline_style_grammar_sync(errors: list[str]) -> None:
 
     Geprueft werden das Muster auf Dokumentebene und das innerhalb der Bloecke
     (`meta.block.blattwerk`): beide muessen `STYLE_MARKER_REGEX` aus
-    `app/core/inline_markup/style_spans.py` sein, sonst markiert VS Code etwas
+    `blattwerk/core/inline_markup/style_spans.py` sein, sonst markiert VS Code etwas
     anderes als der Blattwerk-Editor bzw. der Parser auswertet (AGENTS.md Regel 5).
     """
-    from app.core.inline_markup.style_spans import STYLE_MARKER_REGEX
+    from blattwerk.core.inline_markup.style_spans import STYLE_MARKER_REGEX
 
     tm_path = "vscode-extension/blattwerk-language/syntaxes/blattwerk-injection.tmLanguage.json"
     grammar = json.loads(_read(tm_path))
@@ -274,7 +274,7 @@ def _check_control_marker_grammar_sync(errors: list[str]) -> None:
     der Blattwerk-Editor). Ein neuer Marker in `CONTROL_MARKERS` ohne
     Grammatik-Update faellt damit sofort auf (AGENTS.md Regel 5).
     """
-    from app.core.control_markers import CONTROL_MARKER_LINE_REGEX
+    from blattwerk.core.control_markers import CONTROL_MARKER_LINE_REGEX
 
     tm_path = "vscode-extension/blattwerk-language/syntaxes/blattwerk-injection.tmLanguage.json"
     grammar = json.loads(_read(tm_path))

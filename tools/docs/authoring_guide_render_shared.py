@@ -10,13 +10,13 @@ Prosa-Abschnitte und das Fencen von Markdown-Beispielen.
 
 from __future__ import annotations
 
-from app.core import authoring_guide_prose
-from app.core.text_block_html import LETTER_LIST_PREFERENCE
-from app.storage.user_preferences_specs import PREFERENCE_SPECS, TAB_LABELS
+from blattwerk.core import authoring_guide_prose
+from blattwerk.core.text_block_html import LETTER_LIST_PREFERENCE
+from blattwerk.storage.user_preferences_specs import PREFERENCE_SPECS, TAB_LABELS
 
 _AUTOGEN_HEADER = (
     "<!--\n"
-    "Automatisch generiert aus app/core/markdown_conventions.py.\n"
+    "Automatisch generiert aus blattwerk/core/markdown_conventions.py.\n"
     "NICHT VON HAND BEARBEITEN.\n"
     "Neu erzeugen: python tools/docs/generate_authoring_guides.py\n"
     "-->\n\n"
@@ -54,7 +54,7 @@ def _render_inline_marks_section(catalog, document_type: str) -> str:
 
     Gemeinsam von beiden Anleitungs-Renderern genutzt (Arbeitsblatt/
     Präsentation UND Kurzentwurf) -- dieselbe `catalog.inline_marks`-Tabelle
-    (`app/core/inline_markup/syntax.py`), nirgends ein zweites Mal
+    (`blattwerk/core/inline_markup/syntax.py`), nirgends ein zweites Mal
     aufgelistet. `document_type` filtert über `MarkerSpec.applies_to`; ein
     künftiger, wirklich dokumenttyp-spezifischer Marker würde hier
     automatisch nur in der passenden Anleitung erscheinen.

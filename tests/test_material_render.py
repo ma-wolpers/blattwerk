@@ -5,17 +5,17 @@ from pathlib import Path
 import fitz
 import pytest
 
-from app.core.blatt_kern_io_pdf import find_chromium_executable
-from app.core.build_requests import WorksheetBuildRequest, WorksheetDesignOptions
-from app.core.document_diagnostics import inspect_document_text
-from app.core.document_export_build import export_document_html, export_document_pdf
-from app.core.document_preview_build import build_preview_images_for_document
-from app.core.document_type_registry import DOCUMENT_TYPE_MATERIAL
-from app.core.document_type_templates import build_new_document_content
-from app.core.material.kinds import KARTEN, KIND_IDS, SCHILDER, frontmatter_fields, kind_for
-from app.core.material.render import build_material, render_material_html
-from app.core.material.source import parse_material
-from app.core.material.validator import inspect_material_text
+from blattwerk.core.blatt_kern_io_pdf import find_chromium_executable
+from blattwerk.core.build_requests import WorksheetBuildRequest, WorksheetDesignOptions
+from blattwerk.core.document_diagnostics import inspect_document_text
+from blattwerk.core.document_export_build import export_document_html, export_document_pdf
+from blattwerk.core.document_preview_build import build_preview_images_for_document
+from blattwerk.core.document_type_registry import DOCUMENT_TYPE_MATERIAL
+from blattwerk.core.document_type_templates import build_new_document_content
+from blattwerk.core.material.kinds import KARTEN, KIND_IDS, SCHILDER, frontmatter_fields, kind_for
+from blattwerk.core.material.render import build_material, render_material_html
+from blattwerk.core.material.source import parse_material
+from blattwerk.core.material.validator import inspect_material_text
 
 HEAD = "---\ndocument_type: material\nart: schilder\n{extra}---\n"
 
@@ -250,7 +250,7 @@ def _request(tmp_path) -> WorksheetBuildRequest:
 
 def test_preview_and_exports_use_material_pipeline(monkeypatch, tmp_path):
     calls: list[str] = []
-    monkeypatch.setattr("app.core.material.render.write_pdf_from_html", _fake_pdf_writer(calls))
+    monkeypatch.setattr("blattwerk.core.material.render.write_pdf_from_html", _fake_pdf_writer(calls))
     source = tmp_path / "x.mbw"
     source.write_text(_doc("Zweckbindung\n"), encoding="utf-8")
 
@@ -275,7 +275,7 @@ def test_preview_and_exports_use_material_pipeline(monkeypatch, tmp_path):
 
 def test_overview_view_reaches_preview_and_every_export(monkeypatch, tmp_path):
     calls: list[str] = []
-    monkeypatch.setattr("app.core.material.render.write_pdf_from_html", _fake_pdf_writer(calls))
+    monkeypatch.setattr("blattwerk.core.material.render.write_pdf_from_html", _fake_pdf_writer(calls))
     source = tmp_path / "x.mbw"
     source.write_text(_doc("Zweckbindung\n"), encoding="utf-8")
     common = dict(document_type=DOCUMENT_TYPE_MATERIAL, include_solutions=False)

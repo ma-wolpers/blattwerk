@@ -2,7 +2,7 @@ from pathlib import Path
 
 import fitz
 
-from app.core import blatt_kern_io_build as io_build
+from blattwerk.core import blatt_kern_io_build as io_build
 
 
 def _presentation_doc() -> str:

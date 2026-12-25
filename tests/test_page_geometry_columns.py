@@ -14,8 +14,8 @@ ausnahmslosen `.column .task-margin-icons`.
 
 import re
 
-from app.core.blatt_kern_layout_render import render_columns_container
-from app.styles.page_geometry import build_gutter_css
+from blattwerk.core.blatt_kern_layout_render import render_columns_container
+from blattwerk.styles.page_geometry import build_gutter_css
 
 _TASK_OPTIONS = {"work": "partner", "action": "read", "hint": "tip", "_show_task_label": "1"}
 

@@ -1,10 +1,10 @@
 import re
 
-import app.core.answer_special_crossword as crossword_module
-from app.core.answer_special_crossword import estimate_crossword_weight, render_crossword_answer
-from app.core.block_computation_cache import BlockComputationCache
-from app.core.crossword_numbering import assign_crossword_numbers
-from app.core.crossword_placement import CrosswordLayout, CrosswordPlacement
+import blattwerk.core.answer_special_crossword as crossword_module
+from blattwerk.core.answer_special_crossword import estimate_crossword_weight, render_crossword_answer
+from blattwerk.core.block_computation_cache import BlockComputationCache
+from blattwerk.core.crossword_numbering import assign_crossword_numbers
+from blattwerk.core.crossword_placement import CrosswordLayout, CrosswordPlacement
 
 _CONTENT = """
 words:
@@ -251,7 +251,7 @@ def test_render_crossword_answer_code_numbering_letters_shows_position_labels():
 
 
 def test_render_crossword_answer_code_numbering_symbols_shows_position_labels():
-    from app.core.crossword_symbol_presets import symbol_theme_by_name
+    from blattwerk.core.crossword_symbol_presets import symbol_theme_by_name
 
     theme = symbol_theme_by_name("animals")
     options = {

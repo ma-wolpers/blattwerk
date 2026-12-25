@@ -1,4 +1,4 @@
-from app.ui.blatt_ui_editor_completion_popup import BlattwerkAppEditorCompletionPopupMixin
+from blattwerk.ui.blatt_ui_editor_completion_popup import BlattwerkAppEditorCompletionPopupMixin
 from bw_gui.contracts.events import EventResult
 
 

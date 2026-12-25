@@ -1,4 +1,4 @@
-"""Objekt-Ausrichtung: eine Tabelle (`app/core/object_alignment.py`) für Validator und Renderer.
+"""Objekt-Ausrichtung: eine Tabelle (`blattwerk/core/object_alignment.py`) für Validator und Renderer.
 
 Früher kannte nur der Validator die Kurzformen (`align=c`): die Prüfung war still, im Blatt
 wirkte nichts.
@@ -6,12 +6,12 @@ wirkte nichts.
 
 import pytest
 
-from app.core.blatt_kern_io_html import apply_image_size_options
-from app.core.blatt_kern_layout_columns import render_columns_container
-from app.core.blatt_kern_task_render import render_block
-from app.core.blatt_validator import inspect_markdown_text
-from app.core.blatt_validator_constants import KNOWN_ALIGN_VALUES
-from app.core.object_alignment import OBJECT_ALIGN_ALIASES, normalize_object_alignment
+from blattwerk.core.blatt_kern_io_html import apply_image_size_options
+from blattwerk.core.blatt_kern_layout_columns import render_columns_container
+from blattwerk.core.blatt_kern_task_render import render_block
+from blattwerk.core.blatt_validator import inspect_markdown_text
+from blattwerk.core.blatt_validator_constants import KNOWN_ALIGN_VALUES
+from blattwerk.core.object_alignment import OBJECT_ALIGN_ALIASES, normalize_object_alignment
 from validator_doc_support import build_document
 
 

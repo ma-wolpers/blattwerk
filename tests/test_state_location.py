@@ -1,4 +1,4 @@
-"""Datenordner und einmalige Uebernahme des alten Zustandsordners (``app/storage/state_location.py``).
+"""Datenordner und einmalige Uebernahme des alten Zustandsordners (``blattwerk/storage/state_location.py``).
 
 Alle Tests arbeiten mit Temp-Ordnern; der echte alte Ordner und der echte Datenordner
 werden nie beruehrt (die autouse-Fixture in ``conftest.py`` setzt den aufgeloesten Ordner).
@@ -8,9 +8,9 @@ from __future__ import annotations
 
 import pytest
 
-from app.bootstrap.process_locks import default_lock_dir
-from app.storage import local_config_store, state_location
-from app.storage.state_location import LegacyStateConflict, adopt_legacy_state, default_runs_dir
+from blattwerk.bootstrap.process_locks import default_lock_dir
+from blattwerk.storage import local_config_store, state_location
+from blattwerk.storage.state_location import LegacyStateConflict, adopt_legacy_state, default_runs_dir
 
 
 def _make(folder, *names):

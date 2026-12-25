@@ -2,12 +2,12 @@
 
 from decimal import Decimal
 
-from app.core.blatt_kern_layout_render import render_html
-from app.core.blatt_kern_shared import parse_blocks
-from app.core.blatt_validator import inspect_markdown_text
-from app.core.block_insert_menu_families import BLOCK_INSERT_FAMILIES
-from app.core.block_insert_snippets import BLOCK_INSERT_SNIPPETS
-from app.core.evaluation_table import build_evaluation_table, render_evaluation_html
+from blattwerk.core.blatt_kern_layout_render import render_html
+from blattwerk.core.blatt_kern_shared import parse_blocks
+from blattwerk.core.blatt_validator import inspect_markdown_text
+from blattwerk.core.block_insert_menu_families import BLOCK_INSERT_FAMILIES
+from blattwerk.core.block_insert_snippets import BLOCK_INSERT_SNIPPETS
+from blattwerk.core.evaluation_table import build_evaluation_table, render_evaluation_html
 
 HEAD = "---\ndocument_type: worksheet\nTitel: T\nFach: M\nThema: X\n---\n"
 BODY = ":::task points=2\nA\n:::\n:::task\nB\n:::\n:::subtask points=1\na\n:::\n:::subtask points=2\nb\n:::\n"

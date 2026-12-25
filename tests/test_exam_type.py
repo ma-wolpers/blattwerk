@@ -4,13 +4,13 @@ from decimal import Decimal
 
 import pytest
 
-from app.core.blatt_kern_layout_render import render_html
-from app.core.blatt_kern_shared import parse_blocks
-from app.core.frontmatter import parse_frontmatter
-from app.core.blatt_validator import inspect_markdown_text
-from app.core.exam_parts import resolve_exam_parts
-from app.core.document_type_templates import build_new_document_content
-from app.core.exam_analysis import analyze_exam, format_analysis_lines
+from blattwerk.core.blatt_kern_layout_render import render_html
+from blattwerk.core.blatt_kern_shared import parse_blocks
+from blattwerk.core.frontmatter import parse_frontmatter
+from blattwerk.core.blatt_validator import inspect_markdown_text
+from blattwerk.core.exam_parts import resolve_exam_parts
+from blattwerk.core.document_type_templates import build_new_document_content
+from blattwerk.core.exam_analysis import analyze_exam, format_analysis_lines
 
 HEAD = "---\ndocument_type: exam\nTitel: T\nFach: M\nThema: X\n---\n"
 SPLIT = ":::task points=4 afb=1\nA\n:::\n--hm\n:::task points=6 afb=2\nB\n:::\n"
@@ -123,7 +123,7 @@ def test_afb_value_is_validated():
 def test_hm_adds_a_page_in_exam_pdf_and_not_in_worksheet_pdf(tmp_path):
     import fitz
 
-    from app.core.blatt_kern_io_build import build_worksheet
+    from blattwerk.core.blatt_kern_io_build import build_worksheet
 
     source = tmp_path / "klausur.kbw"
     source.write_text(HEAD + SPLIT, encoding="utf-8")

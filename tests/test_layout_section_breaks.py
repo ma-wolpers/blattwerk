@@ -1,6 +1,6 @@
-from app.core.blatt_kern_layout_render import render_columns_container
-from app.core.blatt_kern_shared import parse_blocks, split_sections
-from app.core.blatt_kern_shared_data import AUTO_SECTION_BREAK_MARKER, SECTION_BREAK_MARKER
+from blattwerk.core.blatt_kern_layout_render import render_columns_container
+from blattwerk.core.blatt_kern_shared import parse_blocks, split_sections
+from blattwerk.core.blatt_kern_shared_data import AUTO_SECTION_BREAK_MARKER, SECTION_BREAK_MARKER
 
 
 def test_parse_blocks_maps_double_dash_to_soft_section_break_marker():

@@ -53,7 +53,7 @@ def _check_blattwerker_solution_rule(errors: list[str]) -> None:
 def _check_shared_ui_contract_hardening(errors: list[str]) -> None:
     """Require shared menu/shortcut contracts in Blattwerk UI modules.
 
-    Der Menu-Vertrag lebt tatsaechlich in `app/ui/blatt_ui_base.py`:
+    Der Menu-Vertrag lebt tatsaechlich in `blattwerk/ui/blatt_ui_base.py`:
     `BlattwerkAppBase` erbt von `bw_gui.runtime.BwBaseWindow` und
     ueberschreibt `build_menu()`, das `bw_gui.menu.section_spec(...)`-
     Eintraege liefert -- `BwBaseWindow` instanziiert die geteilte
@@ -62,22 +62,22 @@ def _check_shared_ui_contract_hardening(errors: list[str]) -> None:
     Schwester-Repo `bw-gui`), analog zu allen anderen Checks hier.
     """
 
-    base_module = _read("app/ui/blatt_ui_base.py")
+    base_module = _read("blattwerk/ui/blatt_ui_base.py")
     for snippet in (
         "from bw_gui.runtime import BwBaseWindow",
         "from bw_gui.menu import section_spec",
         "def build_menu(self) -> list:",
     ):
-        _require_substring(base_module, snippet, "app/ui/blatt_ui_base.py", errors)
+        _require_substring(base_module, snippet, "blattwerk/ui/blatt_ui_base.py", errors)
     # Seit dem UI-Split erbt `BlattwerkAppBase` zusaetzlich von Mixins; Vertrag ist
     # nur, dass `BwBaseWindow` (als letzte Basis) in der Klassendefinition steht.
     if not re.search(r"^class BlattwerkAppBase\([^)]*\bBwBaseWindow\s*,?\s*\):", base_module, re.MULTILINE):
         errors.append(
-            "app/ui/blatt_ui_base.py: missing required text -> class BlattwerkAppBase(... BwBaseWindow):"
+            "blattwerk/ui/blatt_ui_base.py: missing required text -> class BlattwerkAppBase(... BwBaseWindow):"
         )
 
     # Der Hover-Text-Vertrag lebt seit dem Split in `export_dialog_base.py`.
-    export_base_path = "app/ui/export_dialog_base.py"
+    export_base_path = "blattwerk/ui/export_dialog_base.py"
     export_module = _read(export_base_path)
     for snippet in (
         "from bw_gui.shortcuts import compose_hover_text as compose_shared_hover_text",
@@ -85,7 +85,7 @@ def _check_shared_ui_contract_hardening(errors: list[str]) -> None:
     ):
         _require_substring(export_module, snippet, export_base_path, errors)
 
-    for rel_path in ("app/ui/export_dialog.py", export_base_path):
+    for rel_path in ("blattwerk/ui/export_dialog.py", export_base_path):
         _forbid_substring(_read(rel_path), "except ModuleNotFoundError", rel_path, errors)
 
 

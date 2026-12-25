@@ -6,15 +6,15 @@ import os
 
 from PIL import Image
 
-from app.core.blatt_kern_answer_choice import _shuffle_word_bank
-from app.core.blatt_validator_types import BuildDiagnostic
-from app.core.diagnostic_warnings import build_warning_payload
-from app.core.document_diagnostics import HTML_EXPORT_ONLY_CODES, without_html_export_notices
-from app.core.document_preview_build import preview_environment_stamp
-from app.core.operator_legend import OPERATOR_DATA_DIR
-from app.core.render_job import note_file_dependency, run_observed
-from app.ui.blatt_ui_export import BlattwerkAppExportMixin
-from app.ui.preview_page_cache import CachedPreview, FileDependencyCollector, PreviewPageCache
+from blattwerk.core.blatt_kern_answer_choice import _shuffle_word_bank
+from blattwerk.core.blatt_validator_types import BuildDiagnostic
+from blattwerk.core.diagnostic_warnings import build_warning_payload
+from blattwerk.core.document_diagnostics import HTML_EXPORT_ONLY_CODES, without_html_export_notices
+from blattwerk.core.document_preview_build import preview_environment_stamp
+from blattwerk.core.operator_legend import OPERATOR_DATA_DIR
+from blattwerk.core.render_job import note_file_dependency, run_observed
+from blattwerk.ui.blatt_ui_export import BlattwerkAppExportMixin
+from blattwerk.ui.preview_page_cache import CachedPreview, FileDependencyCollector, PreviewPageCache
 
 
 def _entry(path="a.abw", pages=1, dependencies=None, size=10):
@@ -90,7 +90,7 @@ def test_image_that_appears_later_invalidates_the_entry(tmp_path):
 
 
 def test_printing_reports_local_images_but_not_remote_ones(tmp_path, monkeypatch):
-    from app.core import blatt_kern_io_pdf
+    from blattwerk.core import blatt_kern_io_pdf
 
     image = tmp_path / "bild.png"
     collector = FileDependencyCollector()
@@ -100,7 +100,7 @@ def test_printing_reports_local_images_but_not_remote_ones(tmp_path, monkeypatch
 
 
 def test_environment_stamp_notices_a_changed_operator_file(monkeypatch, tmp_path):
-    monkeypatch.setattr("app.core.document_preview_build.OPERATOR_DATA_DIR", tmp_path)
+    monkeypatch.setattr("blattwerk.core.document_preview_build.OPERATOR_DATA_DIR", tmp_path)
     before = preview_environment_stamp()
     (tmp_path / "mathe.json").write_text("{}", encoding="utf-8")
     assert preview_environment_stamp() != before
@@ -114,7 +114,7 @@ def _warning(code, message="m"):
 def _capture_warnings(monkeypatch):
     shown = []
     monkeypatch.setattr(
-        "app.ui.blatt_ui_export_support.messagebox.showwarning",
+        "blattwerk.ui.blatt_ui_export_support.messagebox.showwarning",
         lambda title, text, **_kwargs: shown.append((title, text)),
     )
     return shown

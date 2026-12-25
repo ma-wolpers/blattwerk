@@ -7,10 +7,10 @@ und den Pfad des aktiven Tabs (für den Dokumenttyp). Nur synthetische Inhalte.
 
 from __future__ import annotations
 
-from app.core.document_semantics import type_for_tab
-from app.core.expectation_kinds import EXPECTATION_KINDS
-from app.ui.blatt_ui_editor_completion_context import BlattwerkAppEditorCompletionContextMixin
-from app.ui.blatt_ui_editor_completion_points import BlattwerkAppEditorCompletionPointsMixin
+from blattwerk.core.document_semantics import type_for_tab
+from blattwerk.core.expectation_kinds import EXPECTATION_KINDS
+from blattwerk.ui.blatt_ui_editor_completion_context import BlattwerkAppEditorCompletionContextMixin
+from blattwerk.ui.blatt_ui_editor_completion_points import BlattwerkAppEditorCompletionPointsMixin
 from editor_text_fake import FakeEditorText
 
 

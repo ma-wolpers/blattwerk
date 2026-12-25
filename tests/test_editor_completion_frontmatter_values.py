@@ -2,8 +2,8 @@
 in `blatt_ui_editor_completion_context.py`.
 """
 
-from app.core.material.kinds import KIND_IDS
-from app.ui.blatt_ui_editor_completion_context import BlattwerkAppEditorCompletionContextMixin
+from blattwerk.core.material.kinds import KIND_IDS
+from blattwerk.ui.blatt_ui_editor_completion_context import BlattwerkAppEditorCompletionContextMixin
 from editor_text_fake import FakeEditorText
 
 

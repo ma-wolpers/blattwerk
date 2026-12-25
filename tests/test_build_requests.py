@@ -1,6 +1,6 @@
 from pathlib import Path
 
-from app.core.build_requests import (
+from blattwerk.core.build_requests import (
     HelpCardsBuildRequest,
     WorksheetBuildRequest,
     WorksheetDesignOptions,

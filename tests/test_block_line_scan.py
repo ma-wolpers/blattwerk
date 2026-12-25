@@ -2,8 +2,8 @@
 
 from __future__ import annotations
 
-from app.core.blatt_kern_shared import parse_blocks
-from app.core.block_line_scan import LineKind, scan_block_lines
+from blattwerk.core.blatt_kern_shared import parse_blocks
+from blattwerk.core.block_line_scan import LineKind, scan_block_lines
 
 
 def _kinds(text, **kwargs):

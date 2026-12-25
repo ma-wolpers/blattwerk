@@ -1,6 +1,6 @@
 """Tests für die reine Editor-Marker-Logik (kein Tkinter nötig)."""
 
-from app.ui.editor_marker_shortcuts import (
+from blattwerk.ui.editor_marker_shortcuts import (
     apply_backtick_marker,
     apply_caret_marker,
     apply_dollar_marker,
@@ -191,7 +191,7 @@ class TestEmptySelection:
         return text[: head + edit.select_start] + "|" + text[head + edit.select_start:]
 
     def test_every_marker_inserts_its_empty_pair(self):
-        from app.ui.editor_marker_shortcuts import MARKER_KEY_ACTION_BY_NAME
+        from blattwerk.ui.editor_marker_shortcuts import MARKER_KEY_ACTION_BY_NAME
 
         expected = {
             "star": "ab *|* cd", "underscore": "ab _|_ cd", "equal": "ab ==|== cd",
@@ -204,7 +204,7 @@ class TestEmptySelection:
     @staticmethod
     def _cycle(name, presses):
         """Ruft die Aktion *presses*-mal an derselben Stelle auf; liefert den Text nach jedem Aufruf."""
-        from app.ui.editor_marker_shortcuts import MARKER_KEY_ACTION_BY_NAME
+        from blattwerk.ui.editor_marker_shortcuts import MARKER_KEY_ACTION_BY_NAME
 
         action = MARKER_KEY_ACTION_BY_NAME[name]
         text, cursor, seen = "x  y", 2, []

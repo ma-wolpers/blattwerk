@@ -7,14 +7,14 @@ from pathlib import Path
 
 import pytest
 
-from app.core.blatt_kern_layout_render import render_html
-from app.core.blatt_validator import inspect_markdown_text
-from app.core.color_mentions import find_color_mentions
-from app.core.inline_markup import parse_inline_markup
-from app.core.inline_markup.html_renderer import render_inline_markup_html
-from app.core.inline_markup.style_spans import STYLE_MARKER_REGEX, parse_style_spec, protect_style_markers
-from app.core.pptx_font_hint import bundled_font_hint
-from app.core.blatt_kern_pptx_export_editable_convert import first_font_family
+from blattwerk.core.blatt_kern_layout_render import render_html
+from blattwerk.core.blatt_validator import inspect_markdown_text
+from blattwerk.core.color_mentions import find_color_mentions
+from blattwerk.core.inline_markup import parse_inline_markup
+from blattwerk.core.inline_markup.html_renderer import render_inline_markup_html
+from blattwerk.core.inline_markup.style_spans import STYLE_MARKER_REGEX, parse_style_spec, protect_style_markers
+from blattwerk.core.pptx_font_hint import bundled_font_hint
+from blattwerk.core.blatt_kern_pptx_export_editable_convert import first_font_family
 
 REPO_ROOT = Path(__file__).resolve().parents[1]
 

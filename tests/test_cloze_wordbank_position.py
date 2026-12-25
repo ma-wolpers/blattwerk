@@ -1,5 +1,5 @@
-from app.core.blatt_kern_answer_choice import _normalize_word_position, _render_cloze_answer
-from app.core.blatt_kern_shared import _new_markdown_converter
+from blattwerk.core.blatt_kern_answer_choice import _normalize_word_position, _render_cloze_answer
+from blattwerk.core.blatt_kern_shared import _new_markdown_converter
 
 _CONTENT = "Die {{Katze}} miaut, der {{Hund}} bellt."
 

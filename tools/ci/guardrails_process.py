@@ -26,7 +26,7 @@ def _check_development_log_updated(staged: set[str], errors: list[str]) -> None:
     log_touched = "docs/intern/DEVELOPMENT_LOG.md" in normalized
 
     requires_log = any(
-        path.startswith("app/")
+        path.startswith("blattwerk/")
         or path == ".gitmodules"
         or path == ".github/workflows/quality-guardrails.yml"
         or path == "docs/intern/ARCHITEKTUR.md"
@@ -43,10 +43,10 @@ def _check_development_log_updated(staged: set[str], errors: list[str]) -> None:
 def _check_changelog_updated(
     staged: set[str], errors: list[str], dev_log_added_lines: list[str] | None = None
 ) -> None:
-    """Require a CHANGELOG.md update for staged app/library changes, unless marked internal.
+    """Require a CHANGELOG.md update for staged blattwerk/library changes, unless marked internal.
 
     CHANGELOG.md is for changes users or co-developers notice while using the app.
-    Staged changes under ``CHANGELOG_RELEVANT_PREFIXES`` (``app/ui``, ``app/core``)
+    Staged changes under ``CHANGELOG_RELEVANT_PREFIXES`` (``blattwerk/ui``, ``blattwerk/core``)
     need a changelog update -- or, for purely internal changes (refactors,
     tests-only behaviour, tooling), a staged DEVELOPMENT_LOG line containing
     ``CHANGELOG_OPT_OUT_MARKER`` ("Kein CHANGELOG-Eintrag"). Tooling and governance

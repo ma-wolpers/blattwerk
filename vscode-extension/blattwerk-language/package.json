@@ -41,7 +41,7 @@
         },
         "blattwerk.diagnostics.cliModule": {
           "type": "string",
-          "default": "app.cli.blatt_diagnostics_cli",
+          "default": "blattwerk.cli.blatt_diagnostics_cli",
           "description": "Python module path used with -m for diagnostics."
         },
         "blattwerk.diagnostics.extraArgs": {

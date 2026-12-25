@@ -105,7 +105,7 @@ Das heißt:
 
 Praxisregel:
 - **Struktur und Feindesign** → in `worksheet.css`
-- **Profile/Formatlogik** → in `app/styles/blatt_styles.py`
+- **Profile/Formatlogik** → in `blattwerk/styles/blatt_styles.py`
 
 ---
 
@@ -274,7 +274,7 @@ Die beeinflussen Druckseiten und Layoutfluss stark.
 ## 12) Wo steht was im Code?
 
 - Basis-Design: `assets/worksheet.css`
-- Profil-/Format-Logik: `app/styles/blatt_styles.py`
+- Profil-/Format-Logik: `blattwerk/styles/blatt_styles.py`
 - Architekturüberblick: `docs/intern/ARCHITEKTUR.md`
 
 ---

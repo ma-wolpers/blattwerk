@@ -18,8 +18,8 @@ from pathlib import Path
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
 
-from app.core.blatt_validator_constants import REMOVED_BLOCK_NAMES  # noqa: E402
-from app.core.document_type_registry import BLATTWERK_EXTENSIONS  # noqa: E402
+from blattwerk.core.blatt_validator_constants import REMOVED_BLOCK_NAMES  # noqa: E402
+from blattwerk.core.document_type_registry import BLATTWERK_EXTENSIONS  # noqa: E402
 
 _HEADER_RE = re.compile(r"^(\s*:::)(" + "|".join(REMOVED_BLOCK_NAMES) + r")(?=\s|:::|$)", flags=re.MULTILINE)
 _FENCE_RE = re.compile(r"^\s*```")

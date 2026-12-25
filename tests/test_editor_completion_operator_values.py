@@ -2,8 +2,8 @@
 in `blatt_ui_editor_completion_context.py`.
 """
 
-from app.ui.blatt_ui_editor_completion_context import BlattwerkAppEditorCompletionContextMixin
-from app.ui.blatt_ui_editor_frontmatter import FRONTMATTER_SCAN_LINE_LIMIT
+from blattwerk.ui.blatt_ui_editor_completion_context import BlattwerkAppEditorCompletionContextMixin
+from blattwerk.ui.blatt_ui_editor_frontmatter import FRONTMATTER_SCAN_LINE_LIMIT
 from editor_text_fake import FakeEditorText
 
 

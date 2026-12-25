@@ -7,7 +7,7 @@ VS Code extension for Blattwerk documents (`.abw` Arbeitsblatt, `.pbw` Praesenta
 - syntax highlighting for Blattwerk block directives in Blattwerk documents (not in plain `.md`)
 - snippets for frontmatter and common block types
 - folding ranges for Frontmatter and `:::` blocks
-- diagnostics from Python validator bridge (`app.cli.blatt_diagnostics_cli`)
+- diagnostics from Python validator bridge (`blattwerk.cli.blatt_diagnostics_cli`)
 
 ## Development Setup (Dev Host)
 
@@ -25,7 +25,7 @@ VS Code extension for Blattwerk documents (`.abw` Arbeitsblatt, `.pbw` Praesenta
 ## Diagnostics Bridge Configuration
 
 - `blattwerk.diagnostics.pythonCommand`: Python executable path.
-- `blattwerk.diagnostics.cliModule`: defaults to `app.cli.blatt_diagnostics_cli`.
+- `blattwerk.diagnostics.cliModule`: defaults to `blattwerk.cli.blatt_diagnostics_cli`.
 - `blattwerk.diagnostics.extraArgs`: optional additional CLI args.
 
 For this repository, set python command to the project venv, e.g.:

@@ -2,9 +2,9 @@
 
 from __future__ import annotations
 
-from app.core.blatt_validator import inspect_markdown_text
-from app.core.diagram_block_dispatch import render_diagram_block
-from app.core.diagram_class import parse
+from blattwerk.core.blatt_validator import inspect_markdown_text
+from blattwerk.core.diagram_block_dispatch import render_diagram_block
+from blattwerk.core.diagram_class import parse
 from diagram_go_examples import GO_CLASS_DIAGRAM
 
 HEAD = "---\nTitel: T\nFach: I\nThema: X\n---\n"

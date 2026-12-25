@@ -1,4 +1,4 @@
-from app.core.answer_line_markers import (
+from blattwerk.core.answer_line_markers import (
     collect_answer_marker_conflict_lines,
     filter_answer_content_for_mode,
     is_effectively_empty_answer_content,

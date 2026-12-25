@@ -4,11 +4,11 @@ from __future__ import annotations
 
 import pytest
 
-from app.core.blatt_validator import inspect_markdown_text
-from app.core.derived_block_dispatch import render_derived_block
-from app.core.derived_tracetable import annotate_trace_sources, expand
-from app.core.struktogramm_interpreter import Interpreter, TraceError, parse_start, show_value, signature_parameters
-from app.core.struktogramm_parse import parse_struktogramm
+from blattwerk.core.blatt_validator import inspect_markdown_text
+from blattwerk.core.derived_block_dispatch import render_derived_block
+from blattwerk.core.derived_tracetable import annotate_trace_sources, expand
+from blattwerk.core.struktogramm_interpreter import Interpreter, TraceError, parse_start, show_value, signature_parameters
+from blattwerk.core.struktogramm_parse import parse_struktogramm
 
 HEAD = "---\nTitel: T\nFach: M\nThema: X\n---\n"
 SUM = "summe <- 0\nfür i von 1 bis n\n    summe <- summe + i\nrückgabe summe"
@@ -91,7 +91,7 @@ def test_annotation_and_render():
 
 def test_menu_keeps_catalog_order_of_table_children():
     """Summentabelle und Belegungstabelle folgen „Tabelle“ in Katalogreihenfolge."""
-    from app.core.block_insert_menu_families import BLOCK_INSERT_FAMILIES
+    from blattwerk.core.block_insert_menu_families import BLOCK_INSERT_FAMILIES
 
     keys = [key for _title, key, _letter in dict(BLOCK_INSERT_FAMILIES)["Grafische/räumliche Übungen"]]
     start = keys.index("table")

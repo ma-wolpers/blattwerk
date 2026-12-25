@@ -13,9 +13,9 @@ from types import SimpleNamespace
 
 import pytest
 
-from app.core import blatt_kern_io_build
-from app.core.build_requests import WorksheetBuildRequest, WorksheetDesignOptions, build_worksheet_from_request
-from app.ui.blatt_ui_export import BlattwerkAppExportMixin
+from blattwerk.core import blatt_kern_io_build
+from blattwerk.core.build_requests import WorksheetBuildRequest, WorksheetDesignOptions, build_worksheet_from_request
+from blattwerk.ui.blatt_ui_export import BlattwerkAppExportMixin
 
 
 class _StopAfterCall(Exception):
@@ -42,7 +42,7 @@ def test_export_pdf_puts_handout_into_build_request(monkeypatch, tmp_path, per_p
         captured.update(kwargs)
         raise _StopAfterCall()
 
-    monkeypatch.setattr("app.ui.blatt_ui_export_documents.export_document_pdf", _fake_export_document_pdf)
+    monkeypatch.setattr("blattwerk.ui.blatt_ui_export_documents.export_document_pdf", _fake_export_document_pdf)
 
     with pytest.raises(_StopAfterCall):
         _make_exporter()._export_pdf(
@@ -55,7 +55,7 @@ def test_export_pdf_puts_handout_into_build_request(monkeypatch, tmp_path, per_p
 
 def test_build_request_forwards_handout_to_build_worksheet(monkeypatch):
     captured = {}
-    monkeypatch.setattr("app.core.build_requests.build_worksheet", lambda *args, **kwargs: captured.update(kwargs))
+    monkeypatch.setattr("blattwerk.core.build_requests.build_worksheet", lambda *args, **kwargs: captured.update(kwargs))
 
     build_worksheet_from_request(
         WorksheetBuildRequest(input_path=Path("a.pbw"), output_path=Path("a.pdf"), presentation_handout=4)

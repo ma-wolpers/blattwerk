@@ -1,16 +1,16 @@
 """Abschnitt „Konstruktionen“ der Arbeitsblatt-Anleitung, erzeugt aus der Befehlstabelle.
 
 Die Befehle, ihre Formen, Beschreibungen und Beispiele stehen genau einmal in
-`app/core/construction_commands*.py`; hier werden sie nur als Tabellen ausgegeben. Jedes
+`blattwerk/core/construction_commands*.py`; hier werden sie nur als Tabellen ausgegeben. Jedes
 Beispiel ist durch `tests/test_construction_eval.py` geprüft (läuft nach
 `EXAMPLE_PRELUDE` ohne Meldung), die Anleitung kann also kein kaputtes Beispiel zeigen.
 """
 
 from __future__ import annotations
 
-from app.core.construction_command_types import EXAMPLE_PRELUDE, KEYWORD_ALIASES
-from app.core.construction_commands import COMMANDS, GROUPS, INDEX_KEYWORD
-from app.core.construction_syntax import STYLE_KEYS
+from blattwerk.core.construction_command_types import EXAMPLE_PRELUDE, KEYWORD_ALIASES
+from blattwerk.core.construction_commands import COMMANDS, GROUPS, INDEX_KEYWORD
+from blattwerk.core.construction_syntax import STYLE_KEYS
 
 from authoring_guide_render_shared import _prose
 

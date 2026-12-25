@@ -14,8 +14,8 @@ from bw_gui.runtime import ui, widgets
 from bw_gui.testing.tk_root import create_tk_root
 from bw_gui.theming import configure_ttk_theme
 
-from app.ui.blatt_ui_persistence import BlattwerkAppPersistenceMixin
-from app.ui.blatt_ui_tab_strip import BlattwerkAppTabStripMixin
+from blattwerk.ui.blatt_ui_persistence import BlattwerkAppPersistenceMixin
+from blattwerk.ui.blatt_ui_tab_strip import BlattwerkAppTabStripMixin
 
 ROOT_WIDTH_PX = 700
 

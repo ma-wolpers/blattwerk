@@ -1,8 +1,8 @@
-"""Inline-Ebene der Editor-Hervorhebung (`app/core/highlight_inline.py`), ohne Tk."""
+"""Inline-Ebene der Editor-Hervorhebung (`blattwerk/core/highlight_inline.py`), ohne Tk."""
 
 from __future__ import annotations
 
-from app.core.highlight_inline import inline_highlight_spans
+from blattwerk.core.highlight_inline import inline_highlight_spans
 
 
 def _tagged(text: str, pipeline: str = "worksheet") -> list[tuple[str, str]]:

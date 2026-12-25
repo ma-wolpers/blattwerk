@@ -5,8 +5,8 @@ from pathlib import Path
 
 import pytest
 
-from app.core.migration.side_state import InMemorySideStateStore
-from app.storage import migration_side_state_store
+from blattwerk.core.migration.side_state import InMemorySideStateStore
+from blattwerk.storage import migration_side_state_store
 
 from migration_helpers import WORKSHEET, make_tree
 
@@ -58,7 +58,7 @@ def test_write_then_undo_roundtrip(cli, tmp_path, capsys):
 
 
 def test_write_refused_while_app_runs(cli, tmp_path, capsys):
-    from app.bootstrap.process_locks import register_app_instance
+    from blattwerk.bootstrap.process_locks import register_app_instance
 
     root = make_tree(tmp_path, {"blatt.md": WORKSHEET})
     cli.main(_args(tmp_path, "--root", str(root)))

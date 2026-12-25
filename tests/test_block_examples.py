@@ -10,13 +10,13 @@ from pathlib import Path
 
 import pytest
 
-from app.core.blatt_kern_layout_render import render_html
-from app.core.blatt_kern_shared import parse_blocks
-from app.core.frontmatter import parse_frontmatter
-from app.core.blatt_validator import inspect_markdown_text
-from app.core.blatt_validator_constants import KNOWN_BLOCK_TYPES
-from app.core.block_insert_menu_families import BLOCK_INSERT_FAMILIES, BLOCK_INSERT_STANDALONE
-from app.core.blatt_kern_shared_data import CONTROL_MARKERS
+from blattwerk.core.blatt_kern_layout_render import render_html
+from blattwerk.core.blatt_kern_shared import parse_blocks
+from blattwerk.core.frontmatter import parse_frontmatter
+from blattwerk.core.blatt_validator import inspect_markdown_text
+from blattwerk.core.blatt_validator_constants import KNOWN_BLOCK_TYPES
+from blattwerk.core.block_insert_menu_families import BLOCK_INSERT_FAMILIES, BLOCK_INSERT_STANDALONE
+from blattwerk.core.blatt_kern_shared_data import CONTROL_MARKERS
 
 EXAMPLES = Path(__file__).resolve().parents[1] / "examples" / "markdown"
 EXAMPLE_FILES = {

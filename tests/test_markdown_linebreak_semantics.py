@@ -1,5 +1,5 @@
-from app.core.answer_line_markers import render_answer_content_html_for_mode
-from app.core.blatt_kern_task_render import render_block
+from blattwerk.core.answer_line_markers import render_answer_content_html_for_mode
+from blattwerk.core.blatt_kern_task_render import render_block
 
 
 def test_raw_single_newline_renders_as_shift_enter_break():

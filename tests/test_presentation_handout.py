@@ -1,4 +1,4 @@
-"""Tests fuer `app/core/presentation_handout.py` (Handout-PDF, synthetische Folien)."""
+"""Tests fuer `blattwerk/core/presentation_handout.py` (Handout-PDF, synthetische Folien)."""
 
 from __future__ import annotations
 
@@ -7,7 +7,7 @@ import math
 import fitz
 import pytest
 
-from app.core.presentation_handout import (
+from blattwerk.core.presentation_handout import (
     FRAME_INSET_PT,
     HANDOUT_LAYOUTS,
     HANDOUT_OFF,

@@ -4,8 +4,8 @@ from __future__ import annotations
 
 import pytest
 
-from app.core.block_insert_snippets import BLOCK_INSERT_SNIPPETS, IMAGE_INSERT_SNIPPET
-from app.core.insert_placeholders import CURSOR_PLACEHOLDER, resolve_insert_placeholders, strip_insert_placeholders
+from blattwerk.core.block_insert_snippets import BLOCK_INSERT_SNIPPETS, IMAGE_INSERT_SNIPPET
+from blattwerk.core.insert_placeholders import CURSOR_PLACEHOLDER, resolve_insert_placeholders, strip_insert_placeholders
 
 
 @pytest.mark.parametrize("raw, expected", [

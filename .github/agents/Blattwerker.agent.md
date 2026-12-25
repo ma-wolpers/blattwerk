@@ -42,7 +42,7 @@ Design-Präferenzen sind bindend, solange sie der Grammatik nicht widersprechen.
 
 Nach jeder Blattwerk-Markdown-Aenderung die Datei validieren:
 
-.venv/Scripts/python.exe -m app.cli.blatt_diagnostics_cli --file <DATEI>
+.venv/Scripts/python.exe -m blattwerk.cli.blatt_diagnostics_cli --file <DATEI>
 
 ## Umgang mit Diagnosen
 

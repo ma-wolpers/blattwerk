@@ -44,41 +44,41 @@ GUARDRAIL_RELEVANT_PATHS = {
     "tools/ci/guardrails_docs_sync.py",
     "tools/ci/guardrails_line_limits.py",
     "tools/docs/generate_authoring_guides.py",
-    "app/core/authoring_guide_prose.py",
+    "blattwerk/core/authoring_guide_prose.py",
     "tools/docs/authoring_guide_coverage.py",
     "tools/docs/authoring_guide_render_shared.py",
     "tools/docs/authoring_guide_render_worksheet.py",
     "tools/docs/authoring_guide_render_kurzentwurf.py",
     "tools/docs/authoring_guide_render_exam.py",
     "tools/docs/authoring_guide_render_material.py",
-    "app/core/markdown_conventions.py",
-    "app/core/block_insert_snippets.py",
-    "app/ui/blatt_ui_editor.py",
-    "app/core/blatt_validator_constants.py",
-    "app/core/blatt_validator_document.py",
-    "app/core/blatt_validator_block_options.py",
-    "app/core/blatt_validator_patterns.py",
-    "app/core/blatt_validator_yaml_entries.py",
-    "app/core/answer_grid_entries.py",
-    "app/core/answer_special_shared.py",
-    "app/core/document_type_registry.py",
-    "app/core/document_type_templates.py",
-    "app/core/document_semantics.py",
-    "app/core/blatt_kern_shared.py",
-    "app/core/blatt_kern_shared_data.py",
-    "app/core/blatt_kern_shared_parsing.py",
-    "app/core/blatt_kern_shared_blocks.py",
-    "app/core/blatt_kern_shared_meta.py",
-    "app/core/kurzentwurf_runtime/model.py",
-    "app/core/kurzentwurf_runtime/dsl.py",
-    "app/core/kurzentwurf_runtime/dsl_frontmatter.py",
-    "app/core/kurzentwurf_runtime/dsl_phases.py",
-    "app/core/kurzentwurf_runtime/dsl_segments.py",
-    "app/ui/blatt_ui_style.py",
-    "app/ui/export_dialog.py",
+    "blattwerk/core/markdown_conventions.py",
+    "blattwerk/core/block_insert_snippets.py",
+    "blattwerk/ui/blatt_ui_editor.py",
+    "blattwerk/core/blatt_validator_constants.py",
+    "blattwerk/core/blatt_validator_document.py",
+    "blattwerk/core/blatt_validator_block_options.py",
+    "blattwerk/core/blatt_validator_patterns.py",
+    "blattwerk/core/blatt_validator_yaml_entries.py",
+    "blattwerk/core/answer_grid_entries.py",
+    "blattwerk/core/answer_special_shared.py",
+    "blattwerk/core/document_type_registry.py",
+    "blattwerk/core/document_type_templates.py",
+    "blattwerk/core/document_semantics.py",
+    "blattwerk/core/blatt_kern_shared.py",
+    "blattwerk/core/blatt_kern_shared_data.py",
+    "blattwerk/core/blatt_kern_shared_parsing.py",
+    "blattwerk/core/blatt_kern_shared_blocks.py",
+    "blattwerk/core/blatt_kern_shared_meta.py",
+    "blattwerk/core/kurzentwurf_runtime/model.py",
+    "blattwerk/core/kurzentwurf_runtime/dsl.py",
+    "blattwerk/core/kurzentwurf_runtime/dsl_frontmatter.py",
+    "blattwerk/core/kurzentwurf_runtime/dsl_phases.py",
+    "blattwerk/core/kurzentwurf_runtime/dsl_segments.py",
+    "blattwerk/ui/blatt_ui_style.py",
+    "blattwerk/ui/export_dialog.py",
 }
 FUTURE_GUI_SEARCH_ROOTS = (
-    "app/ui",
+    "blattwerk/ui",
 )
 FUTURE_GUI_ENTRY_FILE_NAMES = {
     "main_window.py",
@@ -87,12 +87,12 @@ FUTURE_GUI_ENTRY_FILE_NAMES = {
     "screen_builder.py",
 }
 FUTURE_GUI_ENTRY_BASELINES: set[str] = {
-    # app/ui/blatt_ui.py ist eine reine Fassade (kombiniert nur Mixins zu
+    # blattwerk/ui/blatt_ui.py ist eine reine Fassade (kombiniert nur Mixins zu
     # `class BlattwerkApp(...)`) -- der eigentliche, bereits vertragskonforme
-    # Shared-Bootstrap lebt in app/ui/blatt_ui_base.py und wird dort separat
+    # Shared-Bootstrap lebt in blattwerk/ui/blatt_ui_base.py und wird dort separat
     # von _check_shared_ui_contract_hardening geprueft. Siehe
     # docs/intern/GUI_MIGRATION_BACKLOG.md fuer Begruendung/remove_by.
-    "app/ui/blatt_ui.py",
+    "blattwerk/ui/blatt_ui.py",
 }
 FUTURE_GUI_REQUIRED_SHARED_SNIPPETS = (
     "from bw_gui.runtime import",
@@ -118,70 +118,70 @@ PROCESS_GUIDANCE_RULES = {
 SHORTCUT_COVERAGE_SOFT_CHECKS = (
     {
         "label": "global-export",
-        "intent_paths": ("app/ui/ui_intents.py",),
+        "intent_paths": ("blattwerk/ui/ui_intents.py",),
         "intent_markers": ("GLOBAL_EXPORT", "global.export"),
-        "shortcut_paths": ("app/ui/blatt_shortcuts.py",),
+        "shortcut_paths": ("blattwerk/ui/blatt_shortcuts.py",),
         "shortcut_markers": ("UiIntent.GLOBAL_EXPORT",),
     },
     {
         "label": "global-help-preview",
-        "intent_paths": ("app/ui/ui_intents.py",),
+        "intent_paths": ("blattwerk/ui/ui_intents.py",),
         "intent_markers": ("GLOBAL_HELP_PREVIEW", "global.help_preview"),
-        "shortcut_paths": ("app/ui/blatt_shortcuts.py",),
+        "shortcut_paths": ("blattwerk/ui/blatt_shortcuts.py",),
         "shortcut_markers": ("UiIntent.GLOBAL_HELP_PREVIEW",),
     },
     {
         "label": "global-new-file",
-        "intent_paths": ("app/ui/ui_intents.py",),
+        "intent_paths": ("blattwerk/ui/ui_intents.py",),
         "intent_markers": ("GLOBAL_NEW_FILE", "global.new_file"),
-        "shortcut_paths": ("app/ui/blatt_shortcuts.py",),
+        "shortcut_paths": ("blattwerk/ui/blatt_shortcuts.py",),
         "shortcut_markers": ("UiIntent.GLOBAL_NEW_FILE",),
     },
     {
         "label": "global-save-as",
-        "intent_paths": ("app/ui/ui_intents.py",),
+        "intent_paths": ("blattwerk/ui/ui_intents.py",),
         "intent_markers": ("GLOBAL_SAVE_AS", "global.save_as"),
-        "shortcut_paths": ("app/ui/blatt_shortcuts.py",),
+        "shortcut_paths": ("blattwerk/ui/blatt_shortcuts.py",),
         "shortcut_markers": ("UiIntent.GLOBAL_SAVE_AS",),
     },
     {
         "label": "global-settings",
-        "intent_paths": ("app/ui/ui_intents.py",),
+        "intent_paths": ("blattwerk/ui/ui_intents.py",),
         "intent_markers": ("GLOBAL_SETTINGS", "global.settings"),
-        "shortcut_paths": ("app/ui/blatt_shortcuts.py",),
+        "shortcut_paths": ("blattwerk/ui/blatt_shortcuts.py",),
         "shortcut_markers": ("UiIntent.GLOBAL_SETTINGS", "<Control-comma>"),
     },
     {
         "label": "global-debug-overlay",
-        "intent_paths": ("app/ui/ui_intents.py",),
+        "intent_paths": ("blattwerk/ui/ui_intents.py",),
         "intent_markers": ("GLOBAL_DEBUG_OVERLAY", "global.debug_overlay"),
-        "shortcut_paths": ("app/ui/blatt_shortcuts.py",),
+        "shortcut_paths": ("blattwerk/ui/blatt_shortcuts.py",),
         "shortcut_markers": ("UiIntent.GLOBAL_DEBUG_OVERLAY",),
     },
     {
         "label": "global-escape",
-        "intent_paths": ("app/ui/ui_intents.py",),
+        "intent_paths": ("blattwerk/ui/ui_intents.py",),
         "intent_markers": ("GLOBAL_ESCAPE", "global.escape"),
-        "shortcut_paths": ("app/ui/blatt_shortcuts.py",),
+        "shortcut_paths": ("blattwerk/ui/blatt_shortcuts.py",),
         "shortcut_markers": ("UiIntent.GLOBAL_ESCAPE", "<Escape>"),
     },
 )
 CHANGELOG_RELEVANT_PREFIXES = (
-    "app/ui/",
-    "app/core/",
+    "blattwerk/ui/",
+    "blattwerk/core/",
 )
 # CHANGELOG.md ist nur fuer Aenderungen gedacht, die Nutzer:innen oder Mitentwickler:innen
 # beim Benutzen bemerken. Rein interne Aenderungen unter den Praefixen oben belegen das
 # mit diesem Satz in ihrem gestagten DEVELOPMENT_LOG-Eintrag.
 CHANGELOG_OPT_OUT_MARKER = "Kein CHANGELOG-Eintrag"
-LAUFKERN_FALLBACK_SCAN_ROOTS = ("app",)
+LAUFKERN_FALLBACK_SCAN_ROOTS = ("blattwerk",)
 # bw-gui ist installiert (-e ../bw-gui); hier darf weder bw_libs importiert noch der alte
 # Pfad-Bootstrap aufgerufen werden.
-SHARED_CONTRACT_SCAN_ROOTS = ("app", "tests", "tools")
+SHARED_CONTRACT_SCAN_ROOTS = ("blattwerk", "tests", "tools")
 SHARED_CONTRACT_SCAN_FILES = ("blattwerk.py",)
 # Diese Pruefung nennt die Marker selbst.
 SHARED_CONTRACT_SCAN_EXCLUDE_PREFIX = "tools/ci/"
 
-INTEGRATED_KURZENTWURF_RUNTIME_ROOT = "app/core/kurzentwurf_runtime"
+INTEGRATED_KURZENTWURF_RUNTIME_ROOT = "blattwerk/core/kurzentwurf_runtime"
 
 

@@ -1,5 +1,5 @@
-from app.core.crossword_entries import CrosswordEntry, parse_crossword_entries
-from app.core.crossword_placement import build_crossword_layout
+from blattwerk.core.crossword_entries import CrosswordEntry, parse_crossword_entries
+from blattwerk.core.crossword_placement import build_crossword_layout
 
 
 def _entries(*words):

@@ -11,12 +11,12 @@ import re
 
 import pytest
 
-from app.core.blatt_kern_io_build import build_worksheet
-from app.core.blatt_kern_layout_render import render_html
-from app.core.blatt_kern_shared import parse_blocks
-from app.core.emoji_markup import mark_emoji_glyphs
-from app.core.selfcheck_bw_warning import append_bw_ampel_warnings
-from app.styles.worksheet_design import EMOJI_GLYPH_CLASS, build_design_css
+from blattwerk.core.blatt_kern_io_build import build_worksheet
+from blattwerk.core.blatt_kern_layout_render import render_html
+from blattwerk.core.blatt_kern_shared import parse_blocks
+from blattwerk.core.emoji_markup import mark_emoji_glyphs
+from blattwerk.core.selfcheck_bw_warning import append_bw_ampel_warnings
+from blattwerk.styles.worksheet_design import EMOJI_GLYPH_CLASS, build_design_css
 
 _OPEN = f'<span class="{EMOJI_GLYPH_CLASS}">'
 

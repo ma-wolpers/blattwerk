@@ -9,10 +9,10 @@ from __future__ import annotations
 
 from datetime import date
 
-from app.core.blatt_kern_help_render import render_help_cards_html
-from app.core.blatt_kern_layout_render import render_html
-from app.core.blatt_kern_shared import parse_blocks
-from app.core.exam_expectation_horizon import build_expectation_horizon_html
+from blattwerk.core.blatt_kern_help_render import render_help_cards_html
+from blattwerk.core.blatt_kern_layout_render import render_html
+from blattwerk.core.blatt_kern_shared import parse_blocks
+from blattwerk.core.exam_expectation_horizon import build_expectation_horizon_html
 
 META = {"Titel": "T", "Fach": "M", "Thema": "X", "show_student_header": "ja", "Datum": date(2026, 9, 25)}
 PT = {**META, "Sprache": "pt-BR"}

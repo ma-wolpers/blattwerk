@@ -6,9 +6,9 @@ import threading
 
 import pytest
 
-from app.core import print_service
-from app.core.chromium_pipe import DevToolsError
-from app.core.print_service import PrintService
+from blattwerk.core import print_service
+from blattwerk.core.chromium_pipe import DevToolsError
+from blattwerk.core.print_service import PrintService
 
 
 class FakePrinter:

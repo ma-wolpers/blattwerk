@@ -11,13 +11,13 @@ import types
 
 import pytest
 
-from app.core import derived_block_dispatch as dispatch
-from app.core.answer_table_layout import TableLayout, resolve_table_layout
-from app.core.blatt_kern_answer_table import _render_table_answer, render_table_layout
-from app.core.blatt_validator_specs import BlockOptionSpec, DerivedBlockSpec
-from app.core.block_insert_menu_families import _insert_derived_blocks
-from app.core.derived_block_catalog import derive_option_specs, parent_options
-from app.core.diagram_text import ParseIssue
+from blattwerk.core import derived_block_dispatch as dispatch
+from blattwerk.core.answer_table_layout import TableLayout, resolve_table_layout
+from blattwerk.core.blatt_kern_answer_table import _render_table_answer, render_table_layout
+from blattwerk.core.blatt_validator_specs import BlockOptionSpec, DerivedBlockSpec
+from blattwerk.core.block_insert_menu_families import _insert_derived_blocks
+from blattwerk.core.derived_block_catalog import derive_option_specs, parent_options
+from blattwerk.core.diagram_text import ParseIssue
 
 _PARENT = (
     BlockOptionSpec("rows", "integer", None, False, 4),
@@ -75,7 +75,7 @@ def test_parent_options_passes_only_inherited_and_fills_own_defaults():
 def test_menu_places_derived_block_right_after_parent(monkeypatch):
     """Der abgeleitete Block steht direkt hinter seinem Elternblock, ohne Kennbuchstaben."""
     families = [("A", [("Linien", "lines", "L")]), ("B", [("Tabelle", "table", "B"), ("X", "matching", "Z")])]
-    monkeypatch.setattr("app.core.block_insert_menu_families.DERIVED_BLOCKS", (_PROBE,))
+    monkeypatch.setattr("blattwerk.core.block_insert_menu_families.DERIVED_BLOCKS", (_PROBE,))
     _insert_derived_blocks(families)
     assert [key for _t, key, _l in families[1][1]] == ["table", "probetable", "matching"]
     assert families[1][1][1] == ("Probetabelle", "probetable", None)
@@ -94,7 +94,7 @@ def test_table_render_split_is_identical_to_direct_render():
 @pytest.fixture
 def probe_registered(monkeypatch):
     """Registriert `_PROBE` samt Modul: Zeilen `a|b`, leere Zeile `!` ergibt einen Fehler."""
-    module = types.ModuleType("app.core.probe_module_for_tests")
+    module = types.ModuleType("blattwerk.core.probe_module_for_tests")
 
     def parse(content):
         rows, issues = [], []

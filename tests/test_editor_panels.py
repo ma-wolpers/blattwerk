@@ -12,8 +12,8 @@ import tkinter as tk
 import pytest
 from bw_gui.testing.tk_root import create_tk_root
 
-from app.ui.blatt_ui_editor_diagnostics import BlattwerkAppEditorDiagnosticsMixin
-from app.ui.blatt_ui_editor_panels import (
+from blattwerk.ui.blatt_ui_editor_diagnostics import BlattwerkAppEditorDiagnosticsMixin
+from blattwerk.ui.blatt_ui_editor_panels import (
     EDITOR_PANELS_SETTINGS_KEY,
     PANEL_DIAGNOSTICS,
     PANEL_EXAM_OVERVIEW,
@@ -21,7 +21,7 @@ from app.ui.blatt_ui_editor_panels import (
     BlattwerkEditorPanelsMixin,
     normalize_editor_panels_collapsed,
 )
-from app.ui.blatt_ui_exam_overview import BlattwerkExamOverviewMixin
+from blattwerk.ui.blatt_ui_exam_overview import BlattwerkExamOverviewMixin
 
 EXAM_TEXT = "---\ndocument_type: exam\nTitel: T\nFach: M\nThema: X\n---\n:::task points=2 afb=1\nA\n:::\n"
 

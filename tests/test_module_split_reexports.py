@@ -1,22 +1,22 @@
 """Regressionstest: Modul-Splits (300-Zeilen-Konvention) aendern keine oeffentlichen Importpfade.
 
 Deckt insbesondere die Namen ab, die `tools/ci/check_ai_guardrails.py` und
-diverse `app/core`-Module per `from app.core.blatt_validator import ...`
+diverse `blattwerk/core`-Module per `from blattwerk.core.blatt_validator import ...`
 bzw. `from .blatt_kern_shared import ...` nutzen.
 """
 
-from app.core.blatt_kern_shared import parse_blocks
-from app.core.blatt_validator import (
+from blattwerk.core.blatt_kern_shared import parse_blocks
+from blattwerk.core.blatt_validator import (
     BuildDiagnostic,
     InspectedDocument,
     inspect_markdown_text,
 )
-from app.core.blatt_validator_constants import (
+from blattwerk.core.blatt_validator_constants import (
     BLOCK_ALLOWED_OPTIONS,
     KNOWN_BLOCK_TYPES,
     REQUIRED_FRONTMATTER_FIELDS,
 )
-from app.core.kurzentwurf_runtime.dsl import parse_kurzentwerfer_text
+from blattwerk.core.kurzentwurf_runtime.dsl import parse_kurzentwerfer_text
 
 
 def test_blatt_kern_shared_reexports_are_callable():

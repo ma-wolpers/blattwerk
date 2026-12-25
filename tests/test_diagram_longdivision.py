@@ -11,9 +11,9 @@ from fractions import Fraction
 
 import pytest
 
-from app.core.diagram_block_dispatch import render_diagram_block
-from app.core.diagram_longdivision import build, parse
-from app.core.diagram_written_gaps import ambiguity, hidden_for
+from blattwerk.core.diagram_block_dispatch import render_diagram_block
+from blattwerk.core.diagram_longdivision import build, parse
+from blattwerk.core.diagram_written_gaps import ambiguity, hidden_for
 from written_calc_support import block_codes, grid_lines as _grid, visible_texts as _visible_texts
 
 

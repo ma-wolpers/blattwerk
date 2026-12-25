@@ -7,14 +7,14 @@ Inhaltsbox), die bei Domino-Hälften auffiel, aber alle Unterarten betraf.
 import fitz
 import pytest
 
-from app.core.blatt_kern_io_pdf import find_chromium_executable
-from app.core.material.kind_domino import MIN_PAIRS, chain_cards, chain_order, print_order
-from app.core.material.kinds import DOMINO, SCHILDER, frontmatter_fields
-from app.core.material.model import Section
-from app.core.material.options import resolve_options
-from app.core.material.pairs import parse_pairs
-from app.core.material.render import build_material, render_material_html
-from app.core.material.validator import inspect_material_text
+from blattwerk.core.blatt_kern_io_pdf import find_chromium_executable
+from blattwerk.core.material.kind_domino import MIN_PAIRS, chain_cards, chain_order, print_order
+from blattwerk.core.material.kinds import DOMINO, SCHILDER, frontmatter_fields
+from blattwerk.core.material.model import Section
+from blattwerk.core.material.options import resolve_options
+from blattwerk.core.material.pairs import parse_pairs
+from blattwerk.core.material.render import build_material, render_material_html
+from blattwerk.core.material.validator import inspect_material_text
 
 needs_chromium = pytest.mark.skipif(find_chromium_executable() is None, reason="kein Chromium-Browser installiert")
 MM = 72 / 25.4

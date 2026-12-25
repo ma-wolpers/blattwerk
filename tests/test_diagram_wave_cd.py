@@ -7,18 +7,18 @@ from fractions import Fraction
 
 import pytest
 
-from app.core.blatt_validator import inspect_markdown_text
-from app.core.diagram_block_dispatch import render_diagram_block
-from app.core.diagram_arrow import parse as parse_arrow
-from app.core.diagram_memory import parse as parse_memory
-from app.core.diagram_chart_dot import display_value, measures_of
-from app.core.diagram_numbers import five_numbers, format_number, mean, nice_ticks, parse_number, population_sd, split_numbers
-from app.core.diagram_probability import parse as parse_probability
-from app.core.diagram_term import evaluate, parse as parse_term
-from app.core.diagram_timeline import parse as parse_timeline
-from app.core.diagram_timeline import time_value
-from app.core.diagram_venn import set_names
-from app.core.diagram_venn import parse as parse_venn
+from blattwerk.core.blatt_validator import inspect_markdown_text
+from blattwerk.core.diagram_block_dispatch import render_diagram_block
+from blattwerk.core.diagram_arrow import parse as parse_arrow
+from blattwerk.core.diagram_memory import parse as parse_memory
+from blattwerk.core.diagram_chart_dot import display_value, measures_of
+from blattwerk.core.diagram_numbers import five_numbers, format_number, mean, nice_ticks, parse_number, population_sd, split_numbers
+from blattwerk.core.diagram_probability import parse as parse_probability
+from blattwerk.core.diagram_term import evaluate, parse as parse_term
+from blattwerk.core.diagram_timeline import parse as parse_timeline
+from blattwerk.core.diagram_timeline import time_value
+from blattwerk.core.diagram_venn import set_names
+from blattwerk.core.diagram_venn import parse as parse_venn
 
 HEAD = "---\nTitel: T\nFach: M\nThema: X\n---\n"
 
@@ -330,7 +330,7 @@ def test_venn_regions_stay_inside_their_circles():
     """Die Bereichsmitten liegen in genau den Kreisen, zu denen sie gehören."""
     from math import hypot
 
-    from app.core.diagram_venn import _centers, _region_spot
+    from blattwerk.core.diagram_venn import _centers, _region_spot
 
     radius, distance = 86.0, 56.0
     names = ["A", "B", "C"]
@@ -343,7 +343,7 @@ def test_venn_regions_stay_inside_their_circles():
 
 def test_venn_two_sets_center_text_in_the_crescent():
     """Der Text sitzt mittig in der Sichel und ragt nicht in die Schnittmenge."""
-    from app.core.diagram_venn import _SIZES, _centers, _field_width, _region_spot
+    from blattwerk.core.diagram_venn import _SIZES, _centers, _field_width, _region_spot
 
     for radius, distance in _SIZES.values():
         centers = _centers(2, distance, radius)

@@ -1,6 +1,6 @@
 import json
 
-from app.core.block_computation_cache import (
+from blattwerk.core.block_computation_cache import (
     BlockComputationCache,
     ComputationKey,
     get_or_compute,

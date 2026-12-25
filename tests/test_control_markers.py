@@ -7,8 +7,8 @@ from pathlib import Path
 
 import pytest
 
-from app.core.blatt_validator import inspect_markdown_text
-from app.core.control_markers import CONTROL_MARKER_LINE_REGEX, control_marker_line_match, is_control_marker_line
+from blattwerk.core.blatt_validator import inspect_markdown_text
+from blattwerk.core.control_markers import CONTROL_MARKER_LINE_REGEX, control_marker_line_match, is_control_marker_line
 
 REPO_ROOT = Path(__file__).resolve().parents[1]
 VALID_LINES = ["--", "--!", "-+", "--hf", "--hm", "--# Abschnitt", "-= 2cm"]

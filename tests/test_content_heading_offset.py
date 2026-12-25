@@ -7,20 +7,20 @@ Nur synthetische Inhalte.
 
 from __future__ import annotations
 
-from app.core.blatt_kern_help_render import (
+from blattwerk.core.blatt_kern_help_render import (
     HELP_CARD_LAYOUT_SHEET,
     HELP_CARD_TITLE_LEVEL,
     _render_help_card_section,
 )
-from app.core.blatt_kern_task_render import render_block
-from app.core.document_type_registry import (
+from blattwerk.core.blatt_kern_task_render import render_block
+from blattwerk.core.document_type_registry import (
     DOCUMENT_TYPE_EXAM,
     DOCUMENT_TYPE_PRESENTATION,
     DOCUMENT_TYPE_WORKSHEET,
     content_heading_offset,
 )
-from app.core.markdown_factory import new_markdown
-from app.core.plain_markdown_render import render_plain_markdown_html
+from blattwerk.core.markdown_factory import new_markdown
+from blattwerk.core.plain_markdown_render import render_plain_markdown_html
 
 
 def _convert(text: str, offset: int) -> str:

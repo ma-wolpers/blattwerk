@@ -1,4 +1,4 @@
-from app.ui.blatt_shortcuts import build_preview_keybinding_registry
+from blattwerk.ui.blatt_shortcuts import build_preview_keybinding_registry
 from bw_gui.contracts.key_spec import KeySpec
 from bw_gui.contracts.keybinding import UI_MODE_PREVIEW
 

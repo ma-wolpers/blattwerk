@@ -10,12 +10,12 @@ from __future__ import annotations
 
 import pytest
 
-from app.core.blatt_kern_help_render import (
+from blattwerk.core.blatt_kern_help_render import (
     HELP_CARD_LAYOUT_SINGLE,
     help_card_marker,
     render_help_cards_html,
 )
-from app.core.help_card_pages import HELP_CARD_SINGLE_PAGE_FORMATS, build_help_card_single_pages
+from blattwerk.core.help_card_pages import HELP_CARD_SINGLE_PAGE_FORMATS, build_help_card_single_pages
 from help_card_fakes import fake_help_card_render
 
 META = {"Titel": "T", "Fach": "M", "Thema": "X"}
@@ -103,7 +103,7 @@ def test_no_visible_cards_returns_none(tmp_path):
 
 def test_real_chromium_picks_a6_for_short_and_larger_for_long_card(tmp_path):
     """End-to-end mit echtem Druck: kurze Karte auf A6, sehr lange Karte größer."""
-    from app.core.blatt_kern_io_pdf import find_chromium_executable
+    from blattwerk.core.blatt_kern_io_pdf import find_chromium_executable
 
     if find_chromium_executable() is None:
         pytest.skip("kein Chromium-Browser fuer den PDF-Druck")

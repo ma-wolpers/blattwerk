@@ -71,15 +71,15 @@ Dann in VS Code: `Extensions: Install from VSIX...`.
 Die Extension ruft den Validator ueber Python auf:
 
 ```powershell
-python -m app.cli.blatt_diagnostics_cli --file <datei.md>
+python -m blattwerk.cli.blatt_diagnostics_cli --file <datei.md>
 ```
 
 ### Python-Bridge fuer den Korrektor
 
-Der Korrektor liest Aufgaben, Punkte und Erwartungen einer Klausur als JSON (Vertrag in `app/core/exam_manifest.py`):
+Der Korrektor liest Aufgaben, Punkte und Erwartungen einer Klausur als JSON (Vertrag in `blattwerk/core/exam_manifest.py`):
 
 ```powershell
-python -m app.cli.exam_manifest_cli --file <klausur.kbw> --pretty
+python -m blattwerk.cli.exam_manifest_cli --file <klausur.kbw> --pretty
 ```
 
 Empfohlene VS Code Setting in diesem Repo:
@@ -120,7 +120,7 @@ Kurzentwurf ist im Blattwerk-Alltag ein integrierter Dokumenttyp und kein separa
 Wichtige Regeln:
 
 1. Kurzentwurf-Funktionen werden direkt im Blattwerk-Repo gepflegt.
-2. Der eingebettete Runtime-Pfad liegt unter `app/core/kurzentwurf_runtime`.
+2. Der eingebettete Runtime-Pfad liegt unter `blattwerk/core/kurzentwurf_runtime`.
 3. Aenderungen daran laufen ueber denselben Guardrail-/Test-/PR-Fluss wie der restliche Blattwerk-Kern.
 
 Kurzroutine fuer Integrationsarbeit auf `main`:

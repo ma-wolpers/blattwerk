@@ -11,13 +11,13 @@ from pathlib import Path
 
 import pytest
 
-import app.ui.blatt_ui_export_dialogs as export_module
-import app.ui.blatt_ui_preview_render as render_module
-from app.core.blatt_kern_layout_render import render_html
-from app.storage.user_preferences_adapter import normalize_user_preferences
-from app.ui.blatt_ui_export import BlattwerkAppExportMixin
-from app.ui.blatt_ui_persistence_settings import BlattwerkAppPersistenceSettingsMixin
-from app.ui.blatt_ui_preview import BlattwerkAppPreviewMixin
+import blattwerk.ui.blatt_ui_export_dialogs as export_module
+import blattwerk.ui.blatt_ui_preview_render as render_module
+from blattwerk.core.blatt_kern_layout_render import render_html
+from blattwerk.storage.user_preferences_adapter import normalize_user_preferences
+from blattwerk.ui.blatt_ui_export import BlattwerkAppExportMixin
+from blattwerk.ui.blatt_ui_persistence_settings import BlattwerkAppPersistenceSettingsMixin
+from blattwerk.ui.blatt_ui_preview import BlattwerkAppPreviewMixin
 
 
 class _Var:

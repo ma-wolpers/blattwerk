@@ -1,4 +1,4 @@
-from app.core.wordsearch_strategy import resolve_wordsearch_generation_strategy
+from blattwerk.core.wordsearch_strategy import resolve_wordsearch_generation_strategy
 
 
 def test_wordsearch_strategy_uses_balanced_defaults_when_missing():

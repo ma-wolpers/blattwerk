@@ -1,4 +1,4 @@
-from app.core.blatt_kern_io_html import apply_image_size_options
+from blattwerk.core.blatt_kern_io_html import apply_image_size_options
 
 
 def test_markdown_image_title_align_center_is_mapped_to_auto_margins():

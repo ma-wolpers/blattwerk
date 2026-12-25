@@ -1,10 +1,10 @@
-"""Tests für den Frontmatter-Kern (`app/core/frontmatter.py`, Invariante I6)."""
+"""Tests für den Frontmatter-Kern (`blattwerk/core/frontmatter.py`, Invariante I6)."""
 
 import pytest
 import yaml
 
-from app.core.blatt_validator_value_helpers import _extract_validation_content_and_base_line
-from app.core.frontmatter import (
+from blattwerk.core.blatt_validator_value_helpers import _extract_validation_content_and_base_line
+from blattwerk.core.frontmatter import (
     BOM,
     DuplicateKeyError,
     content_after_frontmatter,

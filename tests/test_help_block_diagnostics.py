@@ -4,9 +4,9 @@ from __future__ import annotations
 
 import re
 
-from app.core.blatt_validator import inspect_markdown_text
-from app.core.exam_expectation_horizon import build_expectation_horizon_html
-from app.core.expectation_kinds import deduction_label_for, is_deduction_only_kind, resolve_expectation_kind
+from blattwerk.core.blatt_validator import inspect_markdown_text
+from blattwerk.core.exam_expectation_horizon import build_expectation_horizon_html
+from blattwerk.core.expectation_kinds import deduction_label_for, is_deduction_only_kind, resolve_expectation_kind
 
 HEAD = "---\nTitel: T\nFach: M\nThema: X\n---\n"
 HELP = ":::help title=\"Tipp\"\nDenk an die Formel.\n:::\n"

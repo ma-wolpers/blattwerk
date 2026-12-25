@@ -9,10 +9,10 @@ Brücke inklusive Sammelmechanismus.
 
 import markdown
 
-from app.core.inline_markup import parse_inline_markup, render_inline_markup
-from app.core.inline_markup.markdown_bridge import register_inline_markup_bridge
-from app.core.inline_markup.word_notes import collect_word_notes
-from app.core.math_span_protection import convert_markdown_with_math
+from blattwerk.core.inline_markup import parse_inline_markup, render_inline_markup
+from blattwerk.core.inline_markup.markdown_bridge import register_inline_markup_bridge
+from blattwerk.core.inline_markup.word_notes import collect_word_notes
+from blattwerk.core.math_span_protection import convert_markdown_with_math
 
 
 def _annotated(text):

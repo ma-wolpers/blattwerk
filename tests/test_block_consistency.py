@@ -4,11 +4,11 @@ from __future__ import annotations
 
 import pytest
 
-from app.core.blatt_validator import inspect_markdown_text
-from app.core.insert_placeholders import strip_insert_placeholders
-from app.core.diagram_block_dispatch import render_diagram_block
-from app.core.diagram_term import evaluate
-from app.core.diagram_term import parse as parse_term
+from blattwerk.core.blatt_validator import inspect_markdown_text
+from blattwerk.core.insert_placeholders import strip_insert_placeholders
+from blattwerk.core.diagram_block_dispatch import render_diagram_block
+from blattwerk.core.diagram_term import evaluate
+from blattwerk.core.diagram_term import parse as parse_term
 
 HEAD = "---\nTitel: T\nFach: Mathematik\nThema: X\nshow_student_header: false\n---\n"
 PAIR = 'left:\n  - "a"\n  - "b"\nright:\n  - "c"\n  - "d"\n'
@@ -146,7 +146,7 @@ def test_diagram_blocks_report_contradictions(code, content, block, options):
 
 def test_snippets_of_all_diagram_blocks_stay_free_of_warnings():
     """Die Einfüge-Vorlagen sind selbst sauber."""
-    from app.core.diagram_block_catalog import DIAGRAM_BLOCKS
+    from blattwerk.core.diagram_block_catalog import DIAGRAM_BLOCKS
 
     for spec in DIAGRAM_BLOCKS:
         codes = _codes(strip_insert_placeholders(spec.snippet))

@@ -9,11 +9,11 @@ import time
 import fitz
 import pytest
 
-from app.core import pdf_printers
-from app.core.blatt_kern_io_pdf import find_chromium_executable
-from app.core.chromium_pipe import pipe_supported
-from app.core.mathjax_support import PROFILE_DOCUMENT, mathjax_head, prepare_html_for_print
-from app.core.pdf_printers import CommandLinePrinter, DevToolsPrinter
+from blattwerk.core import pdf_printers
+from blattwerk.core.blatt_kern_io_pdf import find_chromium_executable
+from blattwerk.core.chromium_pipe import pipe_supported
+from blattwerk.core.mathjax_support import PROFILE_DOCUMENT, mathjax_head, prepare_html_for_print
+from blattwerk.core.pdf_printers import CommandLinePrinter, DevToolsPrinter
 
 BROWSER = find_chromium_executable()
 needs_pipe = pytest.mark.skipif(

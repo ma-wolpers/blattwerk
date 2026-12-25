@@ -4,7 +4,7 @@ from __future__ import annotations
 
 import re
 
-from app.core.diagram_block_dispatch import validate_diagram_blocks
+from blattwerk.core.diagram_block_dispatch import validate_diagram_blocks
 
 
 def grid_lines(scheme) -> list[str]:

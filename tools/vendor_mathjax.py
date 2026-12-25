@@ -28,7 +28,7 @@ ROOT = Path(__file__).resolve().parents[1]
 if str(ROOT) not in sys.path:
     sys.path.insert(0, str(ROOT))
 
-from app.core.mathjax_support import ASSET_DIR, MATHJAX_VERSION  # noqa: E402
+from blattwerk.core.mathjax_support import ASSET_DIR, MATHJAX_VERSION  # noqa: E402
 
 PACKAGES = {
     "mathjax": ("tex-svg.js", "input/", "LICENSE", "package.json"),

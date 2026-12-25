@@ -7,18 +7,18 @@ durchgereicht über `kurzentwurf_settings` und `material.settings`.
 import fitz
 import pytest
 
-from app.core.blatt_kern_io_pdf import find_chromium_executable
-from app.core.kurzentwurf_runtime.build import render_html_from_source
-from app.core.kurzentwurf_settings import kurzentwurf_runtime_options_from_preferences
-from app.core.material.render import build_material, render_material_html
-from app.core.material.settings import material_options_from_preferences
-from app.core.text_block_html import (
+from blattwerk.core.blatt_kern_io_pdf import find_chromium_executable
+from blattwerk.core.kurzentwurf_runtime.build import render_html_from_source
+from blattwerk.core.kurzentwurf_settings import kurzentwurf_runtime_options_from_preferences
+from blattwerk.core.material.render import build_material, render_material_html
+from blattwerk.core.material.settings import material_options_from_preferences
+from blattwerk.core.text_block_html import (
     DEFAULT_LETTER_LIST_STYLE,
     LETTER_LIST_PREFERENCE,
     coerce_letter_list_style,
     letter_list_css,
 )
-from app.storage.user_preferences_specs import PREFERENCE_SPECS
+from blattwerk.storage.user_preferences_specs import PREFERENCE_SPECS
 
 _PAREN = "blattwerk-alpha-paren"
 _MATERIAL = "---\ndocument_type: material\nart: karten\npro_seite: 1\n---\nAufgabe\na) erste\nb) zweite\n"

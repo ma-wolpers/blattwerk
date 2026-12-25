@@ -13,8 +13,8 @@ from __future__ import annotations
 
 import pytest
 
-from app.ui.blatt_ui_shortcut_runtime import BlattwerkShortcutRuntimeMixin
-from app.ui.ui_constants import EDITOR_VIEW_PREVIEW_ONLY
+from blattwerk.ui.blatt_ui_shortcut_runtime import BlattwerkShortcutRuntimeMixin
+from blattwerk.ui.ui_constants import EDITOR_VIEW_PREVIEW_ONLY
 from bw_gui.contracts.hsm import build_ui_hsm_contract
 from bw_gui.contracts.key_spec import KeySpec
 from bw_gui.contracts.keybinding import UI_MODE_DIALOG, UI_MODE_GLOBAL, KeyBindingDefinition, KeybindingRegistry

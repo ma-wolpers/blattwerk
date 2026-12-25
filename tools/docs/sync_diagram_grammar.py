@@ -19,9 +19,9 @@ from pathlib import Path
 ROOT = Path(__file__).resolve().parents[2]
 sys.path.insert(0, str(ROOT))
 
-from app.core.answer_line_markers import MARKER_TOKEN_PATTERN  # noqa: E402
-from app.core.blatt_validator_constants import BLOCK_ALLOWED_OPTIONS, KNOWN_BLOCK_TYPES  # noqa: E402
-from app.core.diagram_block_catalog import DIAGRAM_BLOCKS  # noqa: E402
+from blattwerk.core.answer_line_markers import MARKER_TOKEN_PATTERN  # noqa: E402
+from blattwerk.core.blatt_validator_constants import BLOCK_ALLOWED_OPTIONS, KNOWN_BLOCK_TYPES  # noqa: E402
+from blattwerk.core.diagram_block_catalog import DIAGRAM_BLOCKS  # noqa: E402
 
 GRAMMAR = ROOT / "vscode-extension/blattwerk-language/syntaxes/blattwerk-injection.tmLanguage.json"
 EXTENSION = ROOT / "vscode-extension/blattwerk-language/src/extension.ts"

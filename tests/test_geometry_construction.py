@@ -5,9 +5,9 @@ import re
 
 import yaml
 
-from app.core.answer_grid_construction_marks import clip_line
-from app.core.answer_grid_frame import resolve_geometry_frame
-from app.core.answer_grid_primitives import _render_grid_primitives_svg, layout_geometry_scene
+from blattwerk.core.answer_grid_construction_marks import clip_line
+from blattwerk.core.answer_grid_frame import resolve_geometry_frame
+from blattwerk.core.answer_grid_primitives import _render_grid_primitives_svg, layout_geometry_scene
 
 OPTIONS = {"width": "10", "height": "8"}
 
@@ -154,7 +154,7 @@ def test_existing_sections_and_construction_mix_in_document_order():
 
 def diagnostics(block):
     """`(code, message)` der Geometry-Meldungen eines Dokuments mit genau diesem Block."""
-    from app.core.blatt_validator import inspect_markdown_text
+    from blattwerk.core.blatt_validator import inspect_markdown_text
 
     text = f"---\ndocument_type: worksheet\nTitel: T\nFach: F\nThema: T\n---\n\n{block}\n"
     return [(d.code, d.message) for d in inspect_markdown_text(text, document_type="worksheet").diagnostics

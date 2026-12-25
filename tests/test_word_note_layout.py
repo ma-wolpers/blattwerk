@@ -14,12 +14,12 @@ Sichert die Invarianten aus dem Planungs-Review ab:
 import fitz
 import pytest
 
-from app.core.blatt_kern_io_build import build_worksheet
-from app.core.blatt_kern_layout_render import render_html
-from app.core.blatt_validator import has_blocking_diagnostics, inspect_markdown_text
-from app.core.inline_markup.word_notes import WordNoteOccurrence
-from app.core.word_note_pdf_check import append_word_note_placement_warnings
-from app.styles.blatt_styles import build_stylesheet
+from blattwerk.core.blatt_kern_io_build import build_worksheet
+from blattwerk.core.blatt_kern_layout_render import render_html
+from blattwerk.core.blatt_validator import has_blocking_diagnostics, inspect_markdown_text
+from blattwerk.core.inline_markup.word_notes import WordNoteOccurrence
+from blattwerk.core.word_note_pdf_check import append_word_note_placement_warnings
+from blattwerk.styles.blatt_styles import build_stylesheet
 
 META = {"Titel": "T", "Fach": "M", "Thema": "X", "mode": "worksheet"}
 FRONTMATTER = "---\nTitel: T\nFach: M\nThema: X\nStufe: 8\nmode: worksheet\n---\n\n"

@@ -1,4 +1,4 @@
-from app.ui.blatt_ui_editor import BlattwerkAppEditorMixin
+from blattwerk.ui.blatt_ui_editor import BlattwerkAppEditorMixin
 
 
 class _FakeRoot:

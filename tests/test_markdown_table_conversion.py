@@ -1,5 +1,5 @@
-from app.core.answer_table_content import parse_table_content_payload
-from app.core.markdown_table_conversion import convert_markdown_tables_to_blocks
+from blattwerk.core.answer_table_content import parse_table_content_payload
+from blattwerk.core.markdown_table_conversion import convert_markdown_tables_to_blocks
 
 
 def _cells_as_text(cells):

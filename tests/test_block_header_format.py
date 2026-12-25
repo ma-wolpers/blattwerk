@@ -4,7 +4,7 @@ from __future__ import annotations
 
 import pytest
 
-from app.core.blatt_kern_shared_parsing import (
+from blattwerk.core.blatt_kern_shared_parsing import (
     _BLOCK_START_PATTERN,
     _SELF_CLOSING_BLOCK_PATTERN,
     format_block_header,

@@ -12,11 +12,11 @@ if str(_TOOLS_DOCS_DIR) not in sys.path:
     sys.path.insert(0, str(_TOOLS_DOCS_DIR))
 
 import generate_authoring_guides as guide_generator  # noqa: E402
-from app.core import authoring_guide_prose  # noqa: E402
-from app.core.answer_grid_plot import render_geometry_answer  # noqa: E402
-from app.core.blatt_validator import inspect_markdown_text  # noqa: E402
-from app.core.blatt_validator_constants import BlockOptionSpec  # noqa: E402
-from app.core.markdown_conventions import collect_markdown_conventions  # noqa: E402
+from blattwerk.core import authoring_guide_prose  # noqa: E402
+from blattwerk.core.answer_grid_plot import render_geometry_answer  # noqa: E402
+from blattwerk.core.blatt_validator import inspect_markdown_text  # noqa: E402
+from blattwerk.core.blatt_validator_constants import BlockOptionSpec  # noqa: E402
+from blattwerk.core.markdown_conventions import collect_markdown_conventions  # noqa: E402
 
 
 def test_generate_guides_is_deterministic_across_calls():
@@ -34,7 +34,7 @@ def test_generated_guides_are_nonempty_and_carry_autogen_header():
 
 def test_grammar_block_list_is_generated_from_known_block_types():
     """Die Regel `block_name` in `GRAMMAR.md` nennt jeden schreibbaren Blocktyp."""
-    from app.core.blatt_validator_constants import KNOWN_BLOCK_TYPES
+    from blattwerk.core.blatt_validator_constants import KNOWN_BLOCK_TYPES
 
     (content,) = guide_generator.generate_regions().values()
     for name in KNOWN_BLOCK_TYPES - {"raw"}:
@@ -95,7 +95,7 @@ def test_kurzentwurf_guide_phase_table_shows_hashtag_not_display_name_only():
 
 def test_exam_guide_explains_every_expectation_kind_with_legend_text():
     """Die Anleitung nutzt für jeden Typ genau den Satz der Erwartungshorizont-Legende."""
-    from app.core.expectation_kinds import EXPECTATION_KINDS
+    from blattwerk.core.expectation_kinds import EXPECTATION_KINDS
 
     guide_text = guide_generator.render_exam_guide(collect_markdown_conventions())
     for kind in EXPECTATION_KINDS:

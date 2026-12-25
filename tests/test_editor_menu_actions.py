@@ -9,9 +9,9 @@ from __future__ import annotations
 
 from bw_gui.testing.keys import press_key
 
-from app.ui.blatt_ui_editor_completion_popup import BlattwerkAppEditorCompletionPopupMixin
-from app.ui.blatt_ui_editor_markers import MULTICURSOR_COMMENT_MESSAGE
-from app.ui.blatt_ui_editor_multicursor import MATH_CROSSING_MESSAGE, MULTICURSOR_OVERLAP_MESSAGE
+from blattwerk.ui.blatt_ui_editor_completion_popup import BlattwerkAppEditorCompletionPopupMixin
+from blattwerk.ui.blatt_ui_editor_markers import MULTICURSOR_COMMENT_MESSAGE
+from blattwerk.ui.blatt_ui_editor_multicursor import MATH_CROSSING_MESSAGE, MULTICURSOR_OVERLAP_MESSAGE
 from editor_state_support import _RealEditor, _write, no_real_dialogs, tk_root  # noqa: F401  (fixtures)
 
 CTRL = 0x4

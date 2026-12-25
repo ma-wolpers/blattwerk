@@ -1,6 +1,6 @@
 """Guardrail für Invariante I3: Im aktuellen System gibt es kein Frontmatter-`mode`.
 
-Nur der migrationsinterne Altbestands-Decoder (`app/core/migration/legacy_decode.py`)
+Nur der migrationsinterne Altbestands-Decoder (`blattwerk/core/migration/legacy_decode.py`)
 darf den historischen Key dekodieren. Die Block-Option `mode=` (z. B. auf `task`)
 ist etwas anderes und bleibt erlaubt -- deshalb prüft der Test nur Zugriffe auf
 Frontmatter-Variablen (`meta`, `metadata`, `front_matter`, `frontmatter`).
@@ -9,7 +9,7 @@ Frontmatter-Variablen (`meta`, `metadata`, `front_matter`, `frontmatter`).
 import ast
 from pathlib import Path
 
-APP_ROOT = Path(__file__).resolve().parents[1] / "app"
+APP_ROOT = Path(__file__).resolve().parents[1] / "blattwerk"
 ALLOWED_MODE_READERS = {Path("core/migration/legacy_decode.py")}
 FRONTMATTER_NAMES = {"meta", "metadata", "front_matter", "frontmatter", "merged_meta"}
 REMOVED_SYMBOLS = {"normalize_document_mode", "DOCUMENT_MODES", "DOCUMENT_MODE_ALIASES", "KNOWN_DOCUMENT_MODES"}

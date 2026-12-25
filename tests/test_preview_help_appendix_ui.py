@@ -8,11 +8,11 @@ from __future__ import annotations
 
 from PIL import Image
 
-from app.core.document_type_registry import DOCUMENT_TYPE_EXAM, DOCUMENT_TYPE_PRESENTATION, DOCUMENT_TYPE_WORKSHEET
-from app.core.help_cards_appendix import HELP_APPENDIX_NONE, HELP_APPENDIX_SHEET, HELP_APPENDIX_SINGLE
-from app.ui.blatt_ui_build_preview_help import BlattwerkPreviewHelpAppendixMixin
-from app.ui.blatt_ui_preview import BlattwerkAppPreviewMixin
-from app.ui.blatt_ui_style_view import BlattwerkAppStyleViewMixin
+from blattwerk.core.document_type_registry import DOCUMENT_TYPE_EXAM, DOCUMENT_TYPE_PRESENTATION, DOCUMENT_TYPE_WORKSHEET
+from blattwerk.core.help_cards_appendix import HELP_APPENDIX_NONE, HELP_APPENDIX_SHEET, HELP_APPENDIX_SINGLE
+from blattwerk.ui.blatt_ui_build_preview_help import BlattwerkPreviewHelpAppendixMixin
+from blattwerk.ui.blatt_ui_preview import BlattwerkAppPreviewMixin
+from blattwerk.ui.blatt_ui_style_view import BlattwerkAppStyleViewMixin
 from test_tab_font_size_state import _DummyBase
 
 

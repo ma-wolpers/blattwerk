@@ -16,10 +16,10 @@ from pathlib import Path
 import fitz
 import pytest
 
-from app.core.blatt_kern_io_pdf import find_chromium_executable
-from app.core.page_end_placement import SAFETY_PT, compute_fill_heights, page_end_style, usable_bottom
-from app.core.page_end_probes import PROBE_KIND_FILL, content_area, probe_uri
-from app.core.page_fill_blocks import PAGE_FILL_INDEX_KEY, annotate_page_fill_blocks, wrap_page_fill_html
+from blattwerk.core.blatt_kern_io_pdf import find_chromium_executable
+from blattwerk.core.page_end_placement import SAFETY_PT, compute_fill_heights, page_end_style, usable_bottom
+from blattwerk.core.page_end_probes import PROBE_KIND_FILL, content_area, probe_uri
+from blattwerk.core.page_fill_blocks import PAGE_FILL_INDEX_KEY, annotate_page_fill_blocks, wrap_page_fill_html
 
 A4 = (595.0, 842.0)
 
@@ -94,7 +94,7 @@ TASK = ":::task\nAufgabe eins.\n:::\n"
 
 
 def _build(tmp_path, body, document_type="worksheet"):
-    from app.core.blatt_kern_io_build import build_worksheet
+    from blattwerk.core.blatt_kern_io_build import build_worksheet
 
     suffix = ".kbw" if document_type == "exam" else ".abw"
     source = tmp_path / f"doc{suffix}"
@@ -152,7 +152,7 @@ def test_exam_closing_field_fills_page_next_to_operator_legend(tmp_path):
 
 @pytest.mark.parametrize("document_type, expected", [("presentation", ["AN056"]), ("worksheet", []), ("exam", [])])
 def test_fill_page_warns_only_where_slides_have_no_page_end(document_type, expected):
-    from app.core.blatt_validator import inspect_markdown_text
+    from blattwerk.core.blatt_validator import inspect_markdown_text
 
     text = f"---\ndocument_type: {document_type}\nTitel: T\n---\n:::dots height=4cm fill=page\n:::\n"
     inspected = inspect_markdown_text(text, document_type=document_type)
@@ -160,7 +160,7 @@ def test_fill_page_warns_only_where_slides_have_no_page_end(document_type, expec
 
 
 def test_unknown_fill_value_is_reported():
-    from app.core.blatt_validator import inspect_markdown_text
+    from blattwerk.core.blatt_validator import inspect_markdown_text
 
     text = "---\ndocument_type: worksheet\nTitel: T\n---\n:::lines rows=3 fill=seite\n:::\n"
     inspected = inspect_markdown_text(text, document_type="worksheet")

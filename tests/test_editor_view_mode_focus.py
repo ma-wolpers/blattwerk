@@ -1,5 +1,5 @@
-from app.ui.blatt_ui_editor import BlattwerkAppEditorMixin
-from app.ui.ui_constants import (
+from blattwerk.ui.blatt_ui_editor import BlattwerkAppEditorMixin
+from blattwerk.ui.ui_constants import (
     EDITOR_DOCUMENT_LOADED,
     EDITOR_DOCUMENT_NOT_LOADED,
     EDITOR_VIEW_BOTH,

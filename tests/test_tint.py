@@ -11,7 +11,7 @@ from pathlib import Path
 
 import pytest
 
-from app.styles.worksheet_design import COLOR_PROFILE_ORDER, build_design_css
+from blattwerk.styles.worksheet_design import COLOR_PROFILE_ORDER, build_design_css
 
 CSS = Path(__file__).resolve().parents[1].joinpath("assets", "worksheet.css").read_text(encoding="utf-8")
 NEUTRAL_VALUES = re.compile(
@@ -58,7 +58,7 @@ def test_untinted_mode_only_sets_the_factor():
     """Der Schalter selbst ist eine einzige Variable."""
     tinted = build_design_css("indigo", tint=True)
     untinted = build_design_css("indigo", tint=False)
-    from app.styles.worksheet_design import _UNTINTED_CSS
+    from blattwerk.styles.worksheet_design import _UNTINTED_CSS
 
     assert "--tint: 0" in untinted and "--tint: 0" not in tinted
     assert len(untinted) - len(tinted) == len(_UNTINTED_CSS)

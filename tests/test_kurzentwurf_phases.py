@@ -6,8 +6,8 @@ komplette DSL erkennt es korrekt" (das deckte den `ant>`-Irrtum der ersten
 Planfassung auf).
 """
 
-from app.core.kurzentwurf_runtime.model import LINE_MARKER_SPECS, PHASE_SPECS
-from app.core.kurzentwurf_runtime.validator import inspect_kurzentwerfer_text
+from blattwerk.core.kurzentwurf_runtime.model import LINE_MARKER_SPECS, PHASE_SPECS
+from blattwerk.core.kurzentwurf_runtime.validator import inspect_kurzentwerfer_text
 
 
 def _document_with_phase(phase_header: str, body: str = "S> x\nA>\ns< y\nant< z\nU> u") -> str:
@@ -180,8 +180,8 @@ def test_kzf152_matches_whole_words_only():
 
 
 def test_every_social_form_spelling_is_recognized_case_insensitively():
-    from app.core.kurzentwurf_runtime.dsl_segments import expects_anticipation
-    from app.core.kurzentwurf_runtime.model import SOCIAL_FORM_SPECS
+    from blattwerk.core.kurzentwurf_runtime.dsl_segments import expects_anticipation
+    from blattwerk.core.kurzentwurf_runtime.model import SOCIAL_FORM_SPECS
 
     for spec in SOCIAL_FORM_SPECS:
         for spelling in (spec.abbreviation, *spec.aliases):
@@ -190,7 +190,7 @@ def test_every_social_form_spelling_is_recognized_case_insensitively():
 
 
 def test_conversation_and_work_tokens_are_disjoint():
-    from app.core.kurzentwurf_runtime.model import CONVERSATION_SOCIAL_FORM_TOKENS, WORK_SOCIAL_FORM_TOKENS
+    from blattwerk.core.kurzentwurf_runtime.model import CONVERSATION_SOCIAL_FORM_TOKENS, WORK_SOCIAL_FORM_TOKENS
 
     assert CONVERSATION_SOCIAL_FORM_TOKENS
     assert WORK_SOCIAL_FORM_TOKENS
@@ -225,7 +225,7 @@ def test_reserve_inside_the_lesson_or_absent_is_not_flagged():
 
 
 def test_every_phase_placement_is_a_known_value():
-    from app.core.kurzentwurf_runtime.model import (
+    from blattwerk.core.kurzentwurf_runtime.model import (
         PHASE_PLACEMENT_AFTER_LESSON,
         PHASE_PLACEMENT_BUFFER,
         PHASE_PLACEMENT_REGULAR,

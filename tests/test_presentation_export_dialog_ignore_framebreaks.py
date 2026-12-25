@@ -1,6 +1,6 @@
 from pathlib import Path
 
-from app.ui.export_dialog import PresentationExportDialog
+from blattwerk.ui.export_dialog import PresentationExportDialog
 
 
 class _FakeVar:

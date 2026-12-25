@@ -4,9 +4,9 @@ from __future__ import annotations
 
 import pytest
 
-from app.core.blatt_validator import inspect_markdown_text
-from app.core.diagram_block_dispatch import render_diagram_block
-from app.core.diagram_causalloop import _loop_marks, find_loops, parse
+from blattwerk.core.blatt_validator import inspect_markdown_text
+from blattwerk.core.diagram_block_dispatch import render_diagram_block
+from blattwerk.core.diagram_causalloop import _loop_marks, find_loops, parse
 
 HEAD = "---\nTitel: T\nFach: M\nThema: X\n---\n"
 MARKET = "Preis -> Nachfrage: -\nNachfrage -> Preis: +\nPreis -> Angebot: +\nAngebot -> Preis: -"

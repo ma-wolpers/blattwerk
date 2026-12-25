@@ -1,6 +1,6 @@
-import app.core.answer_special_wordsearch as wordsearch_module
-from app.core.answer_special_wordsearch import render_wordsearch_answer
-from app.core.block_computation_cache import BlockComputationCache
+import blattwerk.core.answer_special_wordsearch as wordsearch_module
+from blattwerk.core.answer_special_wordsearch import render_wordsearch_answer
+from blattwerk.core.block_computation_cache import BlockComputationCache
 
 _CONTENT = "- HAUS\n- BAUM\n- ZUG\n"
 

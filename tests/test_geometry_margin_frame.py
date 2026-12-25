@@ -11,11 +11,11 @@ import re
 
 import pytest
 
-from app.core.answer_grid_frame import parse_geometry_margin, resolve_geometry_frame
-from app.core.answer_grid_plot import render_geometry_answer
-from app.core.blatt_kern_layout_estimate import estimate_block_weight
-from app.core.blatt_validator import inspect_markdown_text
-from app.core.blatt_validator_constants import GEOMETRY_MARGIN_DEFAULT
+from blattwerk.core.answer_grid_frame import parse_geometry_margin, resolve_geometry_frame
+from blattwerk.core.answer_grid_plot import render_geometry_answer
+from blattwerk.core.blatt_kern_layout_estimate import estimate_block_weight
+from blattwerk.core.blatt_validator import inspect_markdown_text
+from blattwerk.core.blatt_validator_constants import GEOMETRY_MARGIN_DEFAULT
 
 
 def _render(options, content=""):

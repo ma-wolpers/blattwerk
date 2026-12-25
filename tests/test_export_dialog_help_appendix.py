@@ -11,10 +11,10 @@ from pathlib import Path
 
 import pytest
 
-import app.ui.blatt_ui_export_dialogs as dialogs_module
-from app.core.help_cards_appendix import HELP_APPENDIX_NONE, HELP_APPENDIX_SHEET, HELP_APPENDIX_SINGLE
-from app.ui.blatt_ui_export import BlattwerkAppExportMixin
-from app.ui.export_dialog import WorksheetExportDialog
+import blattwerk.ui.blatt_ui_export_dialogs as dialogs_module
+from blattwerk.core.help_cards_appendix import HELP_APPENDIX_NONE, HELP_APPENDIX_SHEET, HELP_APPENDIX_SINGLE
+from blattwerk.ui.blatt_ui_export import BlattwerkAppExportMixin
+from blattwerk.ui.export_dialog import WorksheetExportDialog
 
 
 class _Var:

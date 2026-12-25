@@ -15,13 +15,13 @@ from pathlib import Path
 import pytest
 from bw_gui.testing.tk_root import create_tk_root
 
-from app.ui import dialog_services
-from app.ui.blatt_ui_editor import BlattwerkAppEditorMixin
-from app.ui.ui_constants import (
+from blattwerk.ui import dialog_services
+from blattwerk.ui.blatt_ui_editor import BlattwerkAppEditorMixin
+from blattwerk.ui.ui_constants import (
     EDITOR_DOCUMENT_LOADED,
     EDITOR_DOCUMENT_NOT_LOADED,
 )
-from app.ui.ui_theme import get_theme
+from blattwerk.ui.ui_theme import get_theme
 from bw_gui.runtime import bind_click
 
 

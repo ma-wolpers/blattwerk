@@ -4,11 +4,11 @@ import math
 
 import pytest
 
-from app.core.construction_command_types import EXAMPLE_PRELUDE
-from app.core.construction_commands import COMMANDS, find_command
-from app.core.construction_eval import evaluate_construction
-from app.core.construction_objects import GAngle, GCircle, GLine, GPoint, GPolygon
-from app.core.construction_syntax import LABEL_SHOW, LABEL_SOLVE, parse_style, split_style
+from blattwerk.core.construction_command_types import EXAMPLE_PRELUDE
+from blattwerk.core.construction_commands import COMMANDS, find_command
+from blattwerk.core.construction_eval import evaluate_construction
+from blattwerk.core.construction_objects import GAngle, GCircle, GLine, GPoint, GPolygon
+from blattwerk.core.construction_syntax import LABEL_SHOW, LABEL_SOLVE, parse_style, split_style
 
 PRELUDE = "\n".join(EXAMPLE_PRELUDE)
 EXAMPLES = [overload.example for spec in COMMANDS for overload in spec.overloads]

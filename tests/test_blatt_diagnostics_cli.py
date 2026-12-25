@@ -1,6 +1,6 @@
 from pathlib import Path
 
-from app.cli.blatt_diagnostics_cli import _diagnostics_json
+from blattwerk.cli.blatt_diagnostics_cli import _diagnostics_json
 
 
 def _write_markdown(path: Path, body: str) -> Path:

@@ -1,5 +1,5 @@
-from app.storage.system_settings_adapter import normalize_system_settings_payload
-from app.styles.ui_profile_adapter import (
+from blattwerk.storage.system_settings_adapter import normalize_system_settings_payload
+from blattwerk.styles.ui_profile_adapter import (
     normalize_design_profiles_for_persistence,
     resolve_persisted_design_profiles,
 )

@@ -12,8 +12,8 @@ import tkinter as tk
 import pytest
 from bw_gui.testing.tk_root import create_tk_root
 
-from app.ui.blatt_ui_document_font import APP_DEFAULT_FONT_CHOICE, BlattwerkAppDocumentFontMixin
-from app.ui.ui_constants import EDITOR_DOCUMENT_LOADED, EDITOR_DOCUMENT_NOT_LOADED
+from blattwerk.ui.blatt_ui_document_font import APP_DEFAULT_FONT_CHOICE, BlattwerkAppDocumentFontMixin
+from blattwerk.ui.ui_constants import EDITOR_DOCUMENT_LOADED, EDITOR_DOCUMENT_NOT_LOADED
 
 DOC = "---\nTitel: T\nFach: M\nThema: X\n---\n:::task\nA\n:::\n"
 

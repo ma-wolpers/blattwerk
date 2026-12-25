@@ -1,5 +1,5 @@
-from app.core.crossword_numbering import assign_crossword_numbers, grouped_clues
-from app.core.crossword_placement import CrosswordLayout, CrosswordPlacement
+from blattwerk.core.crossword_numbering import assign_crossword_numbers, grouped_clues
+from blattwerk.core.crossword_placement import CrosswordLayout, CrosswordPlacement
 
 
 def test_two_pass_numbering_orders_all_horizontal_starts_before_vertical_starts():

@@ -2,11 +2,11 @@
 
 from __future__ import annotations
 
-from app.core.blatt_validator import inspect_markdown_text
-from app.core.block_insert_menu_families import BLOCK_INSERT_FAMILIES
-from app.core.diagram_block_catalog import DIAGRAM_BLOCKS, DIAGRAM_FAMILIES, METHODS_FAMILY
-from app.core.diagram_block_dispatch import render_diagram_block
-from app.core.diagram_swot import parse
+from blattwerk.core.blatt_validator import inspect_markdown_text
+from blattwerk.core.block_insert_menu_families import BLOCK_INSERT_FAMILIES
+from blattwerk.core.diagram_block_catalog import DIAGRAM_BLOCKS, DIAGRAM_FAMILIES, METHODS_FAMILY
+from blattwerk.core.diagram_block_dispatch import render_diagram_block
+from blattwerk.core.diagram_swot import parse
 
 HEAD = "---\nTitel: T\nFach: M\nThema: X\n---\n"
 

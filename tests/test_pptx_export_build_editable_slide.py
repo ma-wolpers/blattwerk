@@ -8,8 +8,8 @@ from pptx import Presentation
 from pptx.enum.shapes import MSO_SHAPE_TYPE
 from pptx.enum.text import PP_ALIGN
 
-from app.core.blatt_kern_pptx_export import build_editable_slide
-from app.core.blatt_kern_pptx_export_editable import RenderableElement, TableCell, TableData, TextRun
+from blattwerk.core.blatt_kern_pptx_export import build_editable_slide
+from blattwerk.core.blatt_kern_pptx_export_editable import RenderableElement, TableCell, TableData, TextRun
 
 _ONE_PX_PNG = (
     b"\x89PNG\r\n\x1a\n\x00\x00\x00\rIHDR\x00\x00\x00\x01\x00\x00\x00\x01"

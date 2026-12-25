@@ -7,9 +7,9 @@ from pathlib import Path
 import pytest
 from PIL import Image
 
-from app.core.render_job import note_file_dependency
-from app.ui.blatt_ui_preview import BlattwerkAppPreviewMixin
-from app.ui.preview_page_cache import PreviewPageCache
+from blattwerk.core.render_job import note_file_dependency
+from blattwerk.ui.blatt_ui_preview import BlattwerkAppPreviewMixin
+from blattwerk.ui.preview_page_cache import PreviewPageCache
 
 
 class _Var:

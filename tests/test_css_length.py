@@ -1,4 +1,4 @@
-"""Eine Regel für CSS-Längen (`app/styles/css_length.py`): Validator und Renderer lesen gleich.
+"""Eine Regel für CSS-Längen (`blattwerk/styles/css_length.py`): Validator und Renderer lesen gleich.
 
 Einheit Pflicht, Dezimalkomma erlaubt (normalisiert zu Punkt), `auto` nur, wo die Option es
 im Katalog (`allowed_values`) führt.
@@ -6,13 +6,13 @@ im Katalog (`allowed_values`) führt.
 
 import pytest
 
-from app.core.blatt_kern_answer_dispatch import _render_answer_block
-from app.core.blatt_kern_io_html import apply_image_size_options
-from app.core.blatt_kern_shared_data import PRESENTATION_SPACER_MARK_PATTERN
-from app.core.blatt_kern_task_render import render_block
-from app.core.blatt_validator import inspect_markdown_text
-from app.core.qrcode_block import _build_image_title_options
-from app.styles.css_length import css_length_to_cm, normalize_css_length, parse_css_length
+from blattwerk.core.blatt_kern_answer_dispatch import _render_answer_block
+from blattwerk.core.blatt_kern_io_html import apply_image_size_options
+from blattwerk.core.blatt_kern_shared_data import PRESENTATION_SPACER_MARK_PATTERN
+from blattwerk.core.blatt_kern_task_render import render_block
+from blattwerk.core.blatt_validator import inspect_markdown_text
+from blattwerk.core.qrcode_block import _build_image_title_options
+from blattwerk.styles.css_length import css_length_to_cm, normalize_css_length, parse_css_length
 from validator_doc_support import build_document
 
 

@@ -1,6 +1,6 @@
 import re
 
-from app.core.answer_special_mindmap import estimate_mindmap_weight, render_mindmap_block
+from blattwerk.core.answer_special_mindmap import estimate_mindmap_weight, render_mindmap_block
 
 
 def _spoke_count(html):

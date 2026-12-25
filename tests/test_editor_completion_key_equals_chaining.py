@@ -1,5 +1,5 @@
-from app.ui.blatt_ui_editor_completion_context import BlattwerkAppEditorCompletionContextMixin
-from app.ui.blatt_ui_editor_completion_popup import BlattwerkAppEditorCompletionPopupMixin
+from blattwerk.ui.blatt_ui_editor_completion_context import BlattwerkAppEditorCompletionContextMixin
+from blattwerk.ui.blatt_ui_editor_completion_popup import BlattwerkAppEditorCompletionPopupMixin
 from editor_text_fake import FakeEditorText
 
 
@@ -169,7 +169,7 @@ def test_block_option_key_suggestions_exclude_already_used_keys_on_the_line():
 
 
 def _all_task_option_names():
-    from app.core.completion_catalogs import get_completion_options_for_block
+    from blattwerk.core.completion_catalogs import get_completion_options_for_block
 
     return set(get_completion_options_for_block("task"))
 

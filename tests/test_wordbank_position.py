@@ -1,6 +1,6 @@
 import pytest
 
-from app.core.wordbank_position import (
+from blattwerk.core.wordbank_position import (
     normalize_wordbank_position,
     resolve_wordbank_auto_position,
     wrap_with_wordbank_position,

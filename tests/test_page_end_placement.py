@@ -17,11 +17,11 @@ from pathlib import Path
 import fitz
 import pytest
 
-from app.core.blatt_kern_io_pdf import find_chromium_executable
+from blattwerk.core.blatt_kern_io_pdf import find_chromium_executable
 from dataclasses import replace
 
-from app.core.page_end_placement import SAFETY_PT, compute_shifts, usable_bottom, write_pdf_with_page_end_layout
-from app.core.page_end_probes import (
+from blattwerk.core.page_end_placement import SAFETY_PT, compute_shifts, usable_bottom, write_pdf_with_page_end_layout
+from blattwerk.core.page_end_probes import (
     PROBE_KIND_LEGEND,
     content_area,
     measure_probes,
@@ -185,7 +185,7 @@ LEGEND_WORD = "Angeben"  # nur im Schlüssel „Nennen/Angeben“, nicht im Aufg
 
 
 def _build(tmp_path, body, document_type="worksheet", name="doc", meta_lines=""):
-    from app.core.blatt_kern_io_build import build_worksheet
+    from blattwerk.core.blatt_kern_io_build import build_worksheet
 
     suffix = ".kbw" if document_type == "exam" else ".abw"
     md = tmp_path / f"{name}{suffix}"
@@ -299,7 +299,7 @@ def test_exam_legend_a_stays_at_bottom_of_part_a_with_part_headers(tmp_path):
 @pytest.mark.parametrize("size, page_format", [((595, 842), "a4_portrait"), ((842, 595), "a4_landscape")])
 def test_a4_page_number_sits_below_content_area(size, page_format):
     """A4: Die Seitenzahl steht ganz im Rand, Listen und Felder dürfen bis zum Satzspiegelende."""
-    from app.core.pdf_running_elements import page_number_top
+    from blattwerk.core.pdf_running_elements import page_number_top
 
     page = fitz.open().new_page(width=size[0], height=size[1])
     area = content_area(page.rect, page_format, False)
@@ -309,7 +309,7 @@ def test_a4_page_number_sits_below_content_area(size, page_format):
 
 def test_a5_keeps_growth_above_page_number():
     """GRENZE A5: Der Rand ist kleiner als die Seitenzahlzeile; Grenze ist deren Oberkante."""
-    from app.core.pdf_running_elements import page_number_top
+    from blattwerk.core.pdf_running_elements import page_number_top
 
     page = fitz.open().new_page(width=420, height=595)
     assert usable_bottom(page, "a5_portrait", False) == page_number_top(420, 595)

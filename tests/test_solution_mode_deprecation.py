@@ -2,9 +2,9 @@
 
 import pytest
 
-from app.core.blatt_kern_shared_blocks import should_render_block
-from app.core.blatt_validator import inspect_markdown_text
-from app.core.completion_catalogs import get_completion_options_for_block
+from blattwerk.core.blatt_kern_shared_blocks import should_render_block
+from blattwerk.core.blatt_validator import inspect_markdown_text
+from blattwerk.core.completion_catalogs import get_completion_options_for_block
 
 HEAD = "---\ndocument_type: worksheet\nTitel: T\nFach: M\nThema: X\n---\n"
 

@@ -3,9 +3,9 @@ introduced alongside `crossword_symbol_presets.py`: label formatting and the
 `CW005` symbol-overflow diagnostic.
 """
 
-from app.core.answer_special_crossword import _format_number_label
-from app.core.blatt_validator import inspect_markdown_text
-from app.core.crossword_symbol_presets import symbol_theme_by_name
+from blattwerk.core.answer_special_crossword import _format_number_label
+from blattwerk.core.blatt_validator import inspect_markdown_text
+from blattwerk.core.crossword_symbol_presets import symbol_theme_by_name
 
 
 def _build_document(answer_block):
@@ -39,8 +39,8 @@ def test_format_number_label_symbols_looks_up_theme_by_index():
 
 
 def test_crossword_numbering_symbols_overflow_emits_cw005(monkeypatch):
-    import app.core.crossword_validation as crossword_validation
-    from app.core.crossword_symbol_presets import SymbolTheme
+    import blattwerk.core.crossword_validation as crossword_validation
+    from blattwerk.core.crossword_symbol_presets import SymbolTheme
 
     monkeypatch.setattr(
         crossword_validation,
@@ -66,8 +66,8 @@ def test_crossword_numbering_symbols_no_overflow_stays_clean():
 
 
 def test_crossword_code_numbering_symbols_overflow_emits_cw005(monkeypatch):
-    import app.core.crossword_validation as crossword_validation
-    from app.core.crossword_symbol_presets import SymbolTheme
+    import blattwerk.core.crossword_validation as crossword_validation
+    from blattwerk.core.crossword_symbol_presets import SymbolTheme
 
     monkeypatch.setattr(
         crossword_validation,

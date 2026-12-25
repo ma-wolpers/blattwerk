@@ -1,6 +1,6 @@
 from pathlib import Path
 
-from app.storage.history_paths_adapter import (
+from blattwerk.storage.history_paths_adapter import (
     normalize_recent_path,
     normalize_recent_entries,
     resolve_recent_path,

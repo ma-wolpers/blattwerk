@@ -11,8 +11,8 @@ import json
 
 import pytest
 
-from app.core.blatt_validator_constants import OPTIONAL_FRONTMATTER_FIELDS
-from app.core.operator_legend import OPERATOR_DATA_DIR
+from blattwerk.core.blatt_validator_constants import OPTIONAL_FRONTMATTER_FIELDS
+from blattwerk.core.operator_legend import OPERATOR_DATA_DIR
 
 _STUFE_ALLOWED_VALUES = next(
     spec.allowed_values for spec in OPTIONAL_FRONTMATTER_FIELDS if spec.name == "Stufe"

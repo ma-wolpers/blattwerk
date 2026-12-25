@@ -12,10 +12,10 @@ import pytest
 from bw_gui.contracts.key_spec import KeySpec
 from bw_gui.shortcuts import humanize_key_group
 
-from app.ui.blatt_shortcuts import build_preview_keybinding_registry
-from app.ui.blatt_ui_menu_items import EDITOR_OVERVIEW_HEADING, BlattwerkAppMenuItemsMixin
-from app.ui.editor_commands import build_editor_commands, editor_overview_entries
-from app.ui.shortcut_overview import OVERVIEW_GROUP_KEY, OverviewEntry, iter_overview_lines, overview_line, registry_overview_entries
+from blattwerk.ui.blatt_shortcuts import build_preview_keybinding_registry
+from blattwerk.ui.blatt_ui_menu_items import EDITOR_OVERVIEW_HEADING, BlattwerkAppMenuItemsMixin
+from blattwerk.ui.editor_commands import build_editor_commands, editor_overview_entries
+from blattwerk.ui.shortcut_overview import OVERVIEW_GROUP_KEY, OverviewEntry, iter_overview_lines, overview_line, registry_overview_entries
 
 _k = KeySpec.parse
 

@@ -1,8 +1,8 @@
-"""Tests für den GO-Signaturparser (`app/core/struktogramm_signature.py`)."""
+"""Tests für den GO-Signaturparser (`blattwerk/core/struktogramm_signature.py`)."""
 
 import pytest
 
-from app.core.struktogramm_signature import (
+from blattwerk.core.struktogramm_signature import (
     SignatureError,
     format_signature_html,
     format_signature_text,

@@ -7,9 +7,9 @@ from pathlib import Path
 import fitz
 import pytest
 
-from app.core.pdf_raster import rasterize_pdf, temp_pdf_path
-from app.core.render_job import RenderObserver, note_file_dependency, run_observed, stage
-from app.core.render_stages import STAGE_PRINT, STAGE_RASTER, STAGE_STAMP
+from blattwerk.core.pdf_raster import rasterize_pdf, temp_pdf_path
+from blattwerk.core.render_job import RenderObserver, note_file_dependency, run_observed, stage
+from blattwerk.core.render_stages import STAGE_PRINT, STAGE_RASTER, STAGE_STAMP
 
 
 class _Recorder(RenderObserver):

@@ -1,6 +1,6 @@
 """Tests für den Laufzeit-Layoutkontext (`layout_runtime_context`)."""
 
-from app.core.layout_runtime_context import DEFAULT_PRINTABLE_WIDTH_CM, PRINTABLE_WIDTH_KEY, printable_width_cm
+from blattwerk.core.layout_runtime_context import DEFAULT_PRINTABLE_WIDTH_CM, PRINTABLE_WIDTH_KEY, printable_width_cm
 
 
 def test_reads_width_from_layout_context():

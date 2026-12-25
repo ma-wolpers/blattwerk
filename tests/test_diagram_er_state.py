@@ -4,15 +4,15 @@ from __future__ import annotations
 
 import re
 
-from app.core.blatt_validator import inspect_markdown_text
-from app.core.diagram_block_dispatch import render_diagram_block
-from app.core.diagram_er import parse as parse_er
-from app.core.diagram_er_layout import arrange, relation_groups
-from app.core.diagram_er_route import route_edges
-from app.core.diagram_er_shapes import shape_size, title_box
-from app.core.diagram_route import diamond_corner, rects_overlap, segment_hits_rect, segments_cross, segments_overlap
-from app.core.diagram_svg import balanced_lines
-from app.core.diagram_state import parse as parse_state
+from blattwerk.core.blatt_validator import inspect_markdown_text
+from blattwerk.core.diagram_block_dispatch import render_diagram_block
+from blattwerk.core.diagram_er import parse as parse_er
+from blattwerk.core.diagram_er_layout import arrange, relation_groups
+from blattwerk.core.diagram_er_route import route_edges
+from blattwerk.core.diagram_er_shapes import shape_size, title_box
+from blattwerk.core.diagram_route import diamond_corner, rects_overlap, segment_hits_rect, segments_cross, segments_overlap
+from blattwerk.core.diagram_svg import balanced_lines
+from blattwerk.core.diagram_state import parse as parse_state
 from diagram_go_examples import GO_DFA, GO_ER_DIAGRAM, GO_MEALY, GO_PUSHDOWN
 
 HEAD = "---\nTitel: T\nFach: I\nThema: X\n---\n"

@@ -3,8 +3,8 @@ from pathlib import Path
 
 import pytest
 
-from app.ui.blatt_ui_export import BlattwerkAppExportMixin
-from app.ui.blatt_ui_export_multi import BlattwerkAppExportMultiMixin
+from blattwerk.ui.blatt_ui_export import BlattwerkAppExportMixin
+from blattwerk.ui.blatt_ui_export_multi import BlattwerkAppExportMultiMixin
 
 
 class _Var:
@@ -63,7 +63,7 @@ def _fake_build_help_cards_from_request(request):
 @pytest.fixture(autouse=True)
 def _patch_build(monkeypatch):
     monkeypatch.setattr(
-        "app.ui.blatt_ui_export_multi.build_help_cards_from_request",
+        "blattwerk.ui.blatt_ui_export_multi.build_help_cards_from_request",
         _fake_build_help_cards_from_request,
     )
 
@@ -146,7 +146,7 @@ def test_unbuildable_document_aborts_entire_export_with_no_partial_zip(tmp_path,
             raise ValueError("Dokument enthaelt kritische Fehler und kann nicht gebaut werden")
         return _fake_build_help_cards_from_request(request)
 
-    monkeypatch.setattr("app.ui.blatt_ui_export_multi.build_help_cards_from_request", _failing_build)
+    monkeypatch.setattr("blattwerk.ui.blatt_ui_export_multi.build_help_cards_from_request", _failing_build)
 
     app = _DummyMultiExportApp({"tab1": {"path": str(doc_a)}, "tab2": {"path": str(doc_broken)}})
     output_zip = tmp_path / "out" / "bundle.zip"

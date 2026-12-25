@@ -1,12 +1,12 @@
-"""Formeln in Lückentext-Lücken: `{{$\\frac{6}{10}$}}` (Regel in `app/core/cloze_gaps.py`)."""
+"""Formeln in Lückentext-Lücken: `{{$\\frac{6}{10}$}}` (Regel in `blattwerk/core/cloze_gaps.py`)."""
 
 from __future__ import annotations
 
-from app.core.blatt_kern_answer_choice import _render_cloze_answer
-from app.core.blatt_kern_shared import _new_markdown_converter
-from app.core.blatt_validator_answers import check_cloze
-from app.core.cloze_gaps import find_cloze_gaps, visible_length
-from app.core.diagram_validation import DiagnosticCollector
+from blattwerk.core.blatt_kern_answer_choice import _render_cloze_answer
+from blattwerk.core.blatt_kern_shared import _new_markdown_converter
+from blattwerk.core.blatt_validator_answers import check_cloze
+from blattwerk.core.cloze_gaps import find_cloze_gaps, visible_length
+from blattwerk.core.diagram_validation import DiagnosticCollector
 
 FORMULA_TEXT = r"Ein Anteil von {{$\frac{6}{10}$}} ist {{60}} Prozent."
 

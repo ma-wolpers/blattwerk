@@ -11,7 +11,7 @@ import tkinter as tk
 import pytest
 from bw_gui.testing.tk_root import create_tk_root
 
-from app.ui.blatt_ui_editor import BlattwerkAppEditorMixin
+from blattwerk.ui.blatt_ui_editor import BlattwerkAppEditorMixin
 
 _TABLE = "| A | B |\n| --- | --- |\n| 1 | 2 |\n"
 
@@ -46,8 +46,8 @@ class _Editor(BlattwerkAppEditorMixin):
 @pytest.fixture
 def dialogs(monkeypatch):
     calls = {"info": [], "warning": []}
-    monkeypatch.setattr("app.ui.blatt_ui_editor_view.messagebox.showinfo", lambda title, message: calls["info"].append(message))
-    monkeypatch.setattr("app.ui.blatt_ui_editor_view.messagebox.showwarning", lambda title, message: calls["warning"].append(message))
+    monkeypatch.setattr("blattwerk.ui.blatt_ui_editor_view.messagebox.showinfo", lambda title, message: calls["info"].append(message))
+    monkeypatch.setattr("blattwerk.ui.blatt_ui_editor_view.messagebox.showwarning", lambda title, message: calls["warning"].append(message))
     return calls
 
 

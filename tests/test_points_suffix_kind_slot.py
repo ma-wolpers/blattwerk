@@ -9,7 +9,7 @@ from __future__ import annotations
 
 import pytest
 
-from app.core.points_suffix import find_kind_slot
+from blattwerk.core.points_suffix import find_kind_slot
 
 
 @pytest.mark.parametrize(

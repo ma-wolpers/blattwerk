@@ -10,8 +10,8 @@ from __future__ import annotations
 
 import pytest
 
-from app.core.blatt_kern_task_render import render_block
-from app.core.expectation_items import parse_expectation_items, solution_has_points
+from blattwerk.core.blatt_kern_task_render import render_block
+from blattwerk.core.expectation_items import parse_expectation_items, solution_has_points
 
 
 def _summary(content):

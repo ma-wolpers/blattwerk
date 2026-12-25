@@ -13,7 +13,7 @@ import tkinter as tk
 
 import pytest
 
-from app.ui.ui_constants import (
+from blattwerk.ui.ui_constants import (
     EDITOR_DOCUMENT_LOADED,
     EDITOR_DOCUMENT_NOT_LOADED,
 )

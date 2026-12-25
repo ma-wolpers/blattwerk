@@ -12,7 +12,7 @@ Tk integration test.
 
 from __future__ import annotations
 
-from app.ui.blatt_ui_editor_completion_popup import BlattwerkAppEditorCompletionPopupMixin
+from blattwerk.ui.blatt_ui_editor_completion_popup import BlattwerkAppEditorCompletionPopupMixin
 
 
 class _FakeListbox:
