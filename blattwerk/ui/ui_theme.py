@@ -10,10 +10,10 @@ existing callers across the codebase do not need import changes.
 from __future__ import annotations
 
 
-from bw_gui.runtime import ui, widgets
+from bw_gui.runtime import ui
 from bw_gui.runtime.platform import apply_window_chrome_theme
 from bw_gui.theming import THEME_ORDER, configure_ttk_theme as _configure_base, normalize_theme_key as _normalize
-from bw_gui.theming._theme_manager import get_theme as _get_theme, is_dark_color, mix_hex
+from bw_gui.theming._theme_manager import get_theme as _get_theme, is_dark_color
 
 DEFAULT_THEME = "slate_indigo"
 
@@ -59,93 +59,21 @@ def apply_window_theme(window: ui.Misc, theme_key: str | None = None) -> None:
 
 
 def configure_ttk_theme(root: ui.Misc, theme_key: str | None = None) -> None:
-    """Configure the bw_gui baseline and add Blattwerk-specific style overrides.
+    """Apply bw-gui's ttk theme; Blattwerk adds no styles of its own.
 
-    Calls ``bw_gui.theming.configure_ttk_theme()`` first to establish the
-    shared baseline (frames, labels, action buttons, segmented controls,
-    scrollbars, treeview …), then applies Blattwerk additions:
-
-    - ``TLabelframe`` / ``TLabelframe.Label`` — themed group-box border and
-      label, used in settings panels and the export dialog.
-    - ``TSeparator`` — thin divider using the border color.
-    - ``TRadiobutton`` — background fixed to ``bg_main`` so radio buttons do
-      not bleed into themed panels.
-    - ``TEntry`` readonly state map — marks read-only fields with the same
-      colors as editable ones (Blattwerk shows non-editable fields in read-only
-      entry widgets).
-    - ``TCombobox`` extended — adds an arrow-button background derived from the
-      border/surface mix, active/readonly maps, and ``option_add`` calls that
-      theme the native dropdown Listbox (background, foreground, selection
-      colors).  The bw_gui baseline does not include these dropdown options.
+    Every style comes from ``bw_gui.theming.configure_ttk_theme``, standalone too
+    (bw-gui ``THEME_CONTRACT.md``, "Style ownership"; guarded by
+    ``tests/test_style_ownership.py``). Until 2026-12-25 Blattwerk overrode
+    ``TLabelframe``, ``TSeparator``, ``TRadiobutton``, ``TEntry`` (read-only like
+    editable) and ``TCombobox`` (incl. its list colours); bw-gui themes all of them,
+    the combobox list through the option database of every ``Listbox``. Kept as a
+    function so the callers keep one theme entry point.
 
     Args:
-        root:      Any Tk widget; passed to bw_gui and used for ``option_add``.
+        root:      Any Tk widget; passed to bw_gui.
         theme_key: Active theme key, falls back to bw_gui's DEFAULT_THEME.
     """
     _configure_base(root, theme_key)
-
-    theme = get_theme(theme_key)
-    style = widgets.Style(root)
-    border = theme["border"]
-
-    style.configure(
-        "TLabelframe",
-        background=theme["bg_main"],
-        bordercolor=border,
-        lightcolor=border,
-        darkcolor=border,
-        borderwidth=1,
-        relief="solid",
-    )
-    style.configure(
-        "TLabelframe.Label",
-        background=theme["bg_main"],
-        foreground=theme["fg_muted"],
-        font=("Segoe UI Semibold", 9),
-    )
-    style.configure("TSeparator", background=border)
-    style.configure(
-        "TRadiobutton",
-        background=theme["bg_main"],
-        foreground=theme["fg_primary"],
-    )
-    style.map(
-        "TRadiobutton",
-        background=[("active", theme["bg_main"]), ("selected", theme["bg_main"])],
-    )
-    style.map(
-        "TEntry",
-        fieldbackground=[("readonly", theme["bg_surface"])],
-        foreground=[("readonly", theme["fg_primary"])],
-    )
-
-    combo_arrow_bg = mix_hex(border, theme["bg_surface"], 0.40)
-    combo_arrow_hover_bg = mix_hex(theme["accent_soft"], theme["bg_surface"], 0.48)
-    style.configure(
-        "TCombobox",
-        fieldbackground=theme["bg_surface"],
-        background=combo_arrow_bg,
-        foreground=theme["fg_primary"],
-        arrowcolor=theme["fg_primary"],
-        bordercolor=border,
-        lightcolor=border,
-        darkcolor=border,
-        selectbackground=theme["accent_soft"],
-        selectforeground=theme["fg_primary"],
-    )
-    style.map(
-        "TCombobox",
-        fieldbackground=[("readonly", theme["bg_surface"])],
-        background=[("readonly", combo_arrow_bg), ("active", combo_arrow_hover_bg)],
-        foreground=[("readonly", theme["fg_primary"])],
-        arrowcolor=[("active", theme["fg_primary"])],
-        selectbackground=[("readonly", theme["accent_soft"])],
-        selectforeground=[("readonly", theme["fg_primary"])],
-    )
-    root.option_add("*TCombobox*Listbox.background", theme["bg_surface"])
-    root.option_add("*TCombobox*Listbox.foreground", theme["fg_primary"])
-    root.option_add("*TCombobox*Listbox.selectBackground", theme["accent_soft"])
-    root.option_add("*TCombobox*Listbox.selectForeground", theme["fg_primary"])
 
 
 def style_canvas(canvas: ui.Canvas, theme_key: str | None = None) -> None:

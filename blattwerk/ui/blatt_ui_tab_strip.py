@@ -35,7 +35,7 @@ class BlattwerkAppTabStripMixin:
             parent,
             text="×",
             width=3,
-            style="SecondaryAction.TButton",
+            style="TButton",
             command=self.close_active_document_tab,
         ).pack(side="right", padx=(8, 0))
 

@@ -105,11 +105,11 @@ class _BlattwerkTabbedSettingsDialog(TabbedSettingsDialog):
         buttons.grid(row=1, column=0, columnspan=2, sticky="ew", pady=(10, 0))
         buttons.columnconfigure(0, weight=1)
 
-        widgets.Button(buttons, text="Tab-Standard", command=self._reset_active_section_defaults).grid(row=0, column=0, sticky="w")
-        widgets.Button(buttons, text="Alle Standard", command=self._reset_all_defaults).grid(row=0, column=1, sticky="w", padx=(8, 0))
-        widgets.Button(buttons, text="Abbrechen", command=self._on_cancel).grid(row=0, column=2, sticky="e")
-        widgets.Button(buttons, text="Anwenden", command=self._on_apply).grid(row=0, column=3, sticky="e", padx=(8, 0))
-        widgets.Button(buttons, text="Speichern", style="PrimaryAction.TButton", command=self._on_save).grid(
+        widgets.Button(buttons, text="Tab-Standard", style="Dialog.TButton", command=self._reset_active_section_defaults).grid(row=0, column=0, sticky="w")
+        widgets.Button(buttons, text="Alle Standard", style="Dialog.TButton", command=self._reset_all_defaults).grid(row=0, column=1, sticky="w", padx=(8, 0))
+        widgets.Button(buttons, text="Abbrechen", style="Dialog.TButton", command=self._on_cancel).grid(row=0, column=2, sticky="e")
+        widgets.Button(buttons, text="Anwenden", style="Dialog.TButton", command=self._on_apply).grid(row=0, column=3, sticky="e", padx=(8, 0))
+        widgets.Button(buttons, text="Speichern", style="Dialog.Action.Primary.TButton", command=self._on_save).grid(
             row=0,
             column=4,
             sticky="e",

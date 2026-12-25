@@ -1,4 +1,4 @@
-﻿# Blattwerk Architektur (einfach)
+# Blattwerk Architektur (einfach)
 
 Diese Datei erklärt die Architektur in einfacher Sprache.
 
@@ -34,7 +34,7 @@ So vermeiden wir Klebercode und Verwirrung.
   - Pop-ups (Dialoge) kommen aus bw-gui; eine eigene Pop-up-Regelung hat Blattwerk nicht.
   - HSM-Vertragslogik (Intent-Katalog, Escape-Prioritaet, Transition-Regeln) liegt zentral in bw-gui (`bw_gui.contracts.hsm`) und `blattwerk/ui/ui_intents.py`.
   - Geoeffnete Markdown-Dateien laufen als Tabs in einer Dokumentleiste; jedes Blatt bleibt als eigener UI-Zustand erhalten.
-  - Bereichsauswahl und Tabs sitzen in einer gemeinsamen modernen Steuerleiste; Segment- und Tab-Stile kommen zentral aus `blattwerk/ui/ui_theme.py`.
+  - Bereichsauswahl und Tabs sitzen in einer gemeinsamen modernen Steuerleiste; Segment- und Tab-Stile kommen aus bw-gui; `blattwerk/ui/ui_theme.py` definiert keine eigenen ttk-Stile (bw-gui THEME_CONTRACT „Style ownership“).
   - Beim Tab-Wechsel stellt die UI dokumentbezogene Vorschau-Einstellungen wieder her (z. B. Ansicht Aufgabe/Loesung/Erwartungshorizont, DIN A4/A5, Kontrast und Gestaltung).
   - Dazu gehoeren auch Praesentationsoptionen wie Folienformat und Black-Screen-Modus.
   - Beim Tab-Wechsel werden auch Zoom, aktive Seite und Scrollposition des jeweiligen Blatts wiederhergestellt.

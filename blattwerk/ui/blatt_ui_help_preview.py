@@ -83,7 +83,7 @@ class BlattwerkAppHelpPreviewMixin(BlattwerkAppHelpPreviewRenderMixin):
             text="◀",
             command=self._help_prev_page,
             width=5,
-            style="NavAction.TButton",
+            style="Action.Tinted.TButton",
         )
         self.help_prev_btn.pack(side="left")
         self.help_next_btn = widgets.Button(
@@ -91,7 +91,7 @@ class BlattwerkAppHelpPreviewMixin(BlattwerkAppHelpPreviewRenderMixin):
             text="▶",
             command=self._help_next_page,
             width=5,
-            style="NavAction.TButton",
+            style="Action.Tinted.TButton",
         )
         self.help_next_btn.pack(side="left", padx=(8, 0))
 
@@ -102,20 +102,20 @@ class BlattwerkAppHelpPreviewMixin(BlattwerkAppHelpPreviewRenderMixin):
             text="-",
             command=lambda: self._help_change_zoom(-10),
             width=3,
-            style="SecondaryAction.TButton",
+            style="TButton",
         ).pack(side="left")
         widgets.Button(
             actions,
             text="+",
             command=lambda: self._help_change_zoom(10),
             width=3,
-            style="SecondaryAction.TButton",
+            style="TButton",
         ).pack(side="left", padx=(8, 0))
         widgets.Button(
             actions,
             text="100%",
             command=self._help_reset_zoom,
-            style="SecondaryAction.TButton",
+            style="TButton",
         ).pack(side="left", padx=(8, 0))
 
         widgets.Separator(actions, orient="vertical").pack(side="left", fill="y", padx=12)
@@ -123,7 +123,7 @@ class BlattwerkAppHelpPreviewMixin(BlattwerkAppHelpPreviewRenderMixin):
             actions,
             text="Exportieren",
             command=self.open_lernhilfen_export_dialog,
-            style="PrimaryAction.TButton",
+            style="Action.Primary.TButton",
         )
         self.help_export_btn.pack(side="left")
 

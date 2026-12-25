@@ -40,7 +40,7 @@ class BlattwerkPreviewBuildMixin:
             preview_controls_header,
             text="▾",
             width=3,
-            style="SecondaryAction.TButton",
+            style="TButton",
             command=self._toggle_preview_controls_collapsed,
         )
         self.preview_controls_toggle_btn.pack(side="left")
@@ -261,20 +261,20 @@ class BlattwerkPreviewBuildMixin:
 
         actions_group_main = widgets.Frame(actions_section)
         widgets.Label(actions_group_main, text="Vorschau:", width=16).pack(side="left")
-        self.prev_btn = widgets.Button(actions_group_main, text="◀", command=self.prev_page, width=5, style="NavAction.TButton")
+        self.prev_btn = widgets.Button(actions_group_main, text="◀", command=self.prev_page, width=5, style="Action.Tinted.TButton")
         self.prev_btn.pack(side="left")
-        self.next_btn = widgets.Button(actions_group_main, text="▶", command=self.next_page, width=5, style="NavAction.TButton")
+        self.next_btn = widgets.Button(actions_group_main, text="▶", command=self.next_page, width=5, style="Action.Tinted.TButton")
         self.next_btn.pack(side="left", padx=(8, 0))
 
         actions_group_zoom = widgets.Frame(actions_section)
         widgets.Separator(actions_group_zoom, orient="vertical").pack(side="left", fill="y", padx=(0, 12))
-        widgets.Button(actions_group_zoom, text="-", command=lambda: self.change_zoom(-10), width=3, style="SecondaryAction.TButton").pack(side="left")
-        widgets.Button(actions_group_zoom, text="+", command=lambda: self.change_zoom(10), width=3, style="SecondaryAction.TButton").pack(side="left", padx=(8, 0))
-        widgets.Button(actions_group_zoom, text="100%", command=self.reset_zoom, style="SecondaryAction.TButton").pack(side="left", padx=(8, 0))
+        widgets.Button(actions_group_zoom, text="-", command=lambda: self.change_zoom(-10), width=3, style="TButton").pack(side="left")
+        widgets.Button(actions_group_zoom, text="+", command=lambda: self.change_zoom(10), width=3, style="TButton").pack(side="left", padx=(8, 0))
+        widgets.Button(actions_group_zoom, text="100%", command=self.reset_zoom, style="TButton").pack(side="left", padx=(8, 0))
 
         actions_group_refresh = widgets.Frame(actions_section)
         widgets.Separator(actions_group_refresh, orient="vertical").pack(side="left", fill="y", padx=(0, 12))
-        widgets.Button(actions_group_refresh, text="Aktualisieren", command=self._compile_now, style="UtilityAction.TButton").pack(side="left")
+        widgets.Button(actions_group_refresh, text="Aktualisieren", command=self._compile_now, style="TButton").pack(side="left")
 
         actions_group_lernhilfen = widgets.Frame(actions_section)
         widgets.Separator(actions_group_lernhilfen, orient="vertical").pack(side="left", fill="y", padx=(0, 12))
@@ -282,7 +282,7 @@ class BlattwerkPreviewBuildMixin:
             actions_group_lernhilfen,
             text="Lernhilfen",
             command=self.open_help_preview_window,
-            style="UtilityAction.TButton",
+            style="TButton",
             state="disabled",
         )
         self.lernhilfen_action_btn.pack(side="left")

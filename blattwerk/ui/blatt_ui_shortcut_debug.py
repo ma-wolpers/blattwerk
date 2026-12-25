@@ -177,13 +177,13 @@ class BlattwerkShortcutDebugMixin:
         widgets.Button(
             toolbar,
             text="Aktualisieren",
-            style="SecondaryAction.TButton",
+            style="TButton",
             command=self._refresh_shortcut_debug_overlay,
         ).pack(side="left", padx=(8, 0))
         widgets.Button(
             toolbar,
             text="Schliessen",
-            style="SecondaryAction.TButton",
+            style="TButton",
             command=lambda: self._set_shortcut_debug_overlay_visible(False),
         ).pack(side="right")
 

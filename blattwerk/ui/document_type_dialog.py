@@ -101,8 +101,8 @@ def prompt_new_document_type(app, *, initial_value: str = DOCUMENT_TYPE_WORKSHEE
         result["value"] = None
         window.destroy()
 
-    widgets.Button(button_row, text="Abbrechen", command=_cancel).grid(row=0, column=1, sticky="e")
-    widgets.Button(button_row, text="Weiter", style="PrimaryAction.TButton", command=_confirm).grid(
+    widgets.Button(button_row, text="Abbrechen", style="Dialog.TButton", command=_cancel).grid(row=0, column=1, sticky="e")
+    widgets.Button(button_row, text="Weiter", style="Dialog.Action.Primary.TButton", command=_confirm).grid(
         row=0,
         column=2,
         sticky="e",

@@ -220,6 +220,10 @@ class BlattwerkAppPersistenceSettingsMixin:
                 self.root.tk.call("tk", "scaling", max(0.7, base_scaling * (ui_scale_percent / 100.0)))
             except Exception:
                 pass
+            # BAUSTELLE(darstellung-einstellungen): Blattwerks eigene Dichte setzt bw-gui-Stile
+            # (TButton, TRadiobutton, TCheckbutton) und übersteuert im Alleinbetrieb bw-guis
+            # kompakte Knöpfe. Entfällt mit dem Plan "gleiche Darstellungs-Einstellungen in allen
+            # Programmen" (Dichte aus bw-gui); bis dahin bleibt die Einstellung (Feature nicht still streichen).
             try:
                 style = widgets.Style(self.root)
                 compact = self._ui_density == "compact"

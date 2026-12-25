@@ -54,7 +54,7 @@ class LernhilfenExportDialog(_BaseExportDialog):
         out_row.pack(fill="x", pady=(10, 4))
         widgets.Label(out_row, text="Ausgabe:", width=15).pack(side="left")
         widgets.Entry(out_row, textvariable=self.output_var).pack(side="left", fill="x", expand=True, padx=(0, 8))
-        widgets.Button(out_row, text="Durchsuchen…", style="SecondaryAction.TButton", command=self._pick_output).pack(side="left")
+        widgets.Button(out_row, text="Durchsuchen…", style="TButton", command=self._pick_output).pack(side="left")
 
         if self.allow_all_tabs_export:
             all_tabs_row = widgets.Frame(outer)
@@ -68,9 +68,9 @@ class LernhilfenExportDialog(_BaseExportDialog):
 
         actions = widgets.Frame(outer)
         actions.pack(fill="x", pady=(12, 0))
-        widgets.Button(actions, text="?", width=3, style="SecondaryAction.TButton", command=self._toggle_shortcuts_help).pack(side="right")
-        widgets.Button(actions, text="Exportieren", style="PrimaryAction.TButton", command=self._confirm).pack(side="left")
-        widgets.Button(actions, text="Abbrechen", style="SecondaryAction.TButton", command=self._cancel).pack(side="left", padx=(8, 0))
+        widgets.Button(actions, text="?", width=3, style="TButton", command=self._toggle_shortcuts_help).pack(side="right")
+        widgets.Button(actions, text="Exportieren", style="Dialog.Action.Primary.TButton", command=self._confirm).pack(side="left")
+        widgets.Button(actions, text="Abbrechen", style="Dialog.TButton", command=self._cancel).pack(side="left", padx=(8, 0))
 
         self.shortcuts_frame = widgets.LabelFrame(outer, text="Shortcuts")
         widgets.Label(

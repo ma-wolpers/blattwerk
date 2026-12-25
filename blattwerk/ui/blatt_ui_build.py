@@ -67,15 +67,15 @@ class BlattwerkAppBuildMixin(BlattwerkPreviewBuildMixin, BlattwerkPreviewHelpApp
         file_row.pack(fill="x", pady=(0, 8))
         widgets.Label(file_row, text="Markdown-Datei:", width=16).pack(side="left")
         widgets.Entry(file_row, textvariable=self.input_var).pack(side="left", fill="x", expand=True, padx=(0, 8))
-        widgets.Button(file_row, text="Durchsuchen…", command=self.pick_input, style="SecondaryAction.TButton").pack(side="left")
+        widgets.Button(file_row, text="Durchsuchen…", command=self.pick_input, style="Action.Tinted.TButton").pack(side="left")
 
         file_row_actions = widgets.Frame(file_row)
         file_row_actions.pack(side="right")
-        widgets.Button(file_row_actions, text="Beenden", command=self.close, style="UtilityAction.TButton").pack(side="right")
+        widgets.Button(file_row_actions, text="Beenden", command=self.close, style="TButton").pack(side="right")
         self.export_btn = widgets.Button(
             file_row_actions,
             text="Exportieren…",
-            style="PrimaryAction.TButton",
+            style="Action.Primary.TButton",
             command=self.open_export_dialog,
         )
         self.export_btn.pack(side="right", padx=(0, 8))
