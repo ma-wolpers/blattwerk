@@ -85,7 +85,7 @@ PREFERENCE_SPECS = {
     # Allgemein
     "max_recent_files": {
         "tab": "general",
-        "label": "Maximal zuletzt geoeffnete Dateien",
+        "label": "Maximal zuletzt geöffnete Dateien",
         "type": "int",
         "default": DEFAULT_MAX_RECENT_FILES,
         "min": MIN_MAX_RECENT_FILES,
@@ -113,7 +113,7 @@ PREFERENCE_SPECS = {
     # Editor Versvollstaendigung
     "completion_auto_enabled": {
         "tab": "editor_completion",
-        "label": "Auto-Completion Vorschlaege",
+        "label": "Auto-Completion Vorschläge",
         "type": "bool",
         "default": True,
     },
@@ -136,14 +136,14 @@ PREFERENCE_SPECS = {
     },
     "option_value_language_style": {
         "tab": "editor_completion",
-        "label": "Sprachstil fuer Options-Wert-Vorschlaege",
+        "label": "Sprachstil für Options-Wert-Vorschläge",
         "type": "enum",
         "default": "german",
         "values": ["german", "english"],
     },
     "option_value_show_abbreviations": {
         "tab": "editor_completion",
-        "label": "Abkuerzungen in Options-Wert-Vorschlaegen anzeigen",
+        "label": "Abkürzungen in Options-Wert-Vorschlägen anzeigen",
         "type": "bool",
         "default": False,
     },
@@ -216,7 +216,7 @@ PREFERENCE_SPECS = {
     },
     "startup_split_ratio": {
         "tab": "view_layout",
-        "label": "Start Split-Verhaeltnis",
+        "label": "Start Split-Verhältnis",
         "type": "float",
         "default": 0.5,
         "min": 0.2,
@@ -242,7 +242,7 @@ PREFERENCE_SPECS = {
     },
     "preview_auto_refresh_on_edit_idle_delay_ms": {
         "tab": "view_layout",
-        "label": "Vorschau Verzoegerung nach Tipp-Pause (ms)",
+        "label": "Vorschau Verzögerung nach Tipp-Pause (ms)",
         "type": "int",
         "default": 1200,
         "min": 200,
@@ -306,7 +306,7 @@ PREFERENCE_SPECS = {
     },
     "default_font_size_profile": {
         "tab": "design_theme",
-        "label": "Schriftgroessenprofil",
+        "label": "Schriftgrößenprofil",
         "type": "enum",
         "default": DEFAULT_FONT_SIZE_PROFILE,
         "values": list(FONT_SIZE_PROFILE_ORDER),
@@ -322,7 +322,7 @@ PREFERENCE_SPECS = {
     },
     "font_size_profile_per_tab": {
         "tab": "design_theme",
-        "label": "Schriftgroesse pro Tab merken",
+        "label": "Schriftgröße pro Tab merken",
         "type": "bool",
         "default": True,
     },
@@ -336,14 +336,14 @@ PREFERENCE_SPECS = {
     },
     "default_export_page_format_presentation": {
         "tab": "export",
-        "label": "Export Seitenformat (Praesentation)",
+        "label": "Export Seitenformat (Präsentation)",
         "type": "enum",
         "default": DEFAULT_PRESENTATION_PAGE_FORMAT,
         "values": list(PRESENTATION_PAGE_FORMATS),
     },
     "default_black_screen_presentation": {
         "tab": "export",
-        "label": "Black-Screen (Praesentation)",
+        "label": "Black-Screen (Präsentation)",
         "hint": "Schwarze Folien: none = aus, before = vorher, after = nachher, both = vorher und nachher",
         "type": "enum",
         "default": "both",
@@ -368,7 +368,7 @@ PREFERENCE_SPECS = {
     },
     "default_export_format_presentation": {
         "tab": "export",
-        "label": "Export Dateiformat (Praesentation)",
+        "label": "Export Dateiformat (Präsentation)",
         "type": "enum",
         "default": "pptx",
         "values": ["pdf", "pptx", "png", "pngzip", "html"],
@@ -382,7 +382,7 @@ PREFERENCE_SPECS = {
     },
     "solution_suffix": {
         "tab": "export",
-        "label": "Loesungs-Suffix",
+        "label": "Lösungs-Suffix",
         "type": "str",
         "default": "_loesung",
     },
@@ -414,7 +414,7 @@ PREFERENCE_SPECS = {
     },
     "shortcuts_menu_hints_visible": {
         "tab": "shortcuts",
-        "label": "Shortcut-Hinweise im Menue anzeigen",
+        "label": "Shortcut-Hinweise im Menü anzeigen",
         "type": "bool",
         "default": True,
     },
@@ -473,7 +473,7 @@ PREFERENCE_SPECS = {
     # Dokument Defaults
     "new_doc_title_prefix": {
         "tab": "document_defaults",
-        "label": "Titel-Praefix neue Dokumente",
+        "label": "Titel-Präfix neue Dokumente",
         "type": "str",
         "default": "",
     },
@@ -485,7 +485,7 @@ PREFERENCE_SPECS = {
     },
     "solution_label": {
         "tab": "document_defaults",
-        "label": "Loesungsblatt-Label",
+        "label": "Lösungsblatt-Label",
         "type": "str",
         "default": "Loesung",
     },
@@ -518,7 +518,7 @@ PREFERENCE_SPECS = {
     },
     "kurzentwurf_body_font_size_pt": {
         "tab": "document_types",
-        "label": "Kurzentwurf Schriftgroesse (pt)",
+        "label": "Kurzentwurf Schriftgröße (pt)",
         "type": "float",
         "default": DEFAULT_BODY_FONT_SIZE_PT,
         "min": 8.0,

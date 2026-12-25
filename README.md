@@ -102,7 +102,7 @@ Empfohlene VS Code Setting in diesem Repo:
 Einstellungen aendern:
 
 1. In der App `Datei > Einstellungen...` oeffnen.
-2. `Max. zuletzt geoeffnete Dateien` und weitere Nutzeroptionen anpassen.
+2. `Maximal zuletzt geöffnete Dateien` und weitere Nutzeroptionen anpassen.
 3. Speichern.
 
 ## Update auf neuem Rechner / nach frischem Clone
