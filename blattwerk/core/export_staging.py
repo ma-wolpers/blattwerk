@@ -16,7 +16,10 @@ the many writes of printing and post-processing never happen next to the target.
 
 from __future__ import annotations
 
+import io
 import os
+import zipfile
+from collections.abc import Sequence
 from contextlib import contextmanager
 from dataclasses import dataclass
 from pathlib import Path
@@ -122,3 +125,60 @@ def write_document_output(html: str, target, render_pdf=None) -> Path:
     with staged_export(target) as staged:
         render_pdf(html, staged.work_path)
     return staged.published_path
+
+
+def _png_bytes(image) -> bytes:
+    """Return the Pillow *image* encoded as PNG (same encoder as ``image.save("x.png")``)."""
+    buffer = io.BytesIO()
+    image.save(buffer, format="PNG")
+    return buffer.getvalue()
+
+
+def publish_png_pages(target, images: Sequence) -> list[Path]:
+    """Publish Pillow *images* as PNG files; returns the paths actually written.
+
+    One image: ``target``; several: ``<stem>_01.png``, ``<stem>_02.png`` ... next to it.
+    Every file goes through ``core_files().publish_export`` (setting „Gesperrte
+    Zieldatei“). Shared by the page export of documents and the help-card export.
+
+    Raises:
+        ValueError: *images* is empty (nothing to export is no success).
+        CoreFileLockedError: a target stays locked under „Fehler melden“.
+        CoreFileError: a file cannot be written for another reason.
+    """
+    if not images:
+        raise ValueError("Export erzeugte keine Seiten.")
+    target = Path(target)
+    if len(images) == 1:
+        return [core_files().publish_export(target, _png_bytes(images[0]), kind="png")]
+    return [
+        core_files().publish_export(
+            target.with_name(f"{target.stem}_{index:02d}{target.suffix}"), _png_bytes(image), kind="png"
+        )
+        for index, image in enumerate(images, start=1)
+    ]
+
+
+def publish_png_zip(target, images: Sequence, *, member_prefix: str) -> Path:
+    """Publish Pillow *images* as one ZIP of PNGs (``<prefix>_001.png`` ...); returns the path written.
+
+    The archive is built in memory and goes onto ``target`` in one step
+    (``core_files().publish_export``), so no half archive is ever visible.
+
+    Args:
+        target: The validated ``.zip`` target.
+        images: The pages or cards, in order.
+        member_prefix: Name stem of the entries (``"page"``, ``"lernhilfe"``).
+
+    Raises:
+        ValueError: *images* is empty.
+        CoreFileLockedError: the target stays locked under „Fehler melden“.
+        CoreFileError: it cannot be written for another reason.
+    """
+    if not images:
+        raise ValueError("Export erzeugte keine Seiten.")
+    buffer = io.BytesIO()
+    with zipfile.ZipFile(buffer, "w", compression=zipfile.ZIP_DEFLATED) as archive:
+        for index, image in enumerate(images, start=1):
+            archive.writestr(f"{member_prefix}_{index:03d}.png", _png_bytes(image))
+    return core_files().publish_export(Path(target), buffer.getvalue(), kind="png")

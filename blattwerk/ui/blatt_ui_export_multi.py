@@ -12,12 +12,12 @@ verschieben. Kein UI-Code -- die Dialog-Checkbox lebt in
 
 from __future__ import annotations
 
-import shutil
-import tempfile
+import io
 import zipfile
 from pathlib import Path
 
 from ..core.build_requests import build_help_cards_from_request
+from ..core.core_files import core_files
 from ..core.export_path_guardrails import validate_export_output_path
 
 
@@ -60,9 +60,10 @@ class BlattwerkAppExportMultiMixin:
         auch nur ein Build fehl (z. B. blockierende Validierungsfehler),
         bricht der gesamte Vorgang ohne sichtbares Teilartefakt ab. Ein
         Dokument ohne Lernhilfen-Blöcke ist dagegen kein Fehler und wird
-        übersprungen. Erst wenn alle Builds erfolgreich sind, wird das ZIP
-        vollständig in einem Temp-Verzeichnis geschrieben und danach in
-        einem Zug an den Zielpfad verschoben.
+        übersprungen. Erst wenn alle Builds erfolgreich sind, entsteht das ZIP
+        im Speicher und geht in einem Schritt aufs Ziel
+        (``core_files().publish_export``, Einstellung „Gesperrte Zieldatei“);
+        zurück kommt der tatsächlich geschriebene Pfad.
         """
         if getattr(self, "_editor_has_unsaved_changes", False):
             self._save_editor_content()
@@ -87,9 +88,7 @@ class BlattwerkAppExportMultiMixin:
             allowed_suffixes={".zip"},
         )
 
-        with tempfile.TemporaryDirectory() as tmp_dir:
-            tmp_dir_path = Path(tmp_dir)
-
+        with core_files().scratch_dir("blattwerk-lernhilfen-") as tmp_dir_path:
             built_files: list[tuple[Path, Path]] = []
             for input_path in buildable_paths:
                 target_pdf = tmp_dir_path / f"{input_path.stem}_lernhilfen.pdf"
@@ -110,16 +109,15 @@ class BlattwerkAppExportMultiMixin:
                     ) from error
                 built_files.append((input_path, Path(out_file)))
 
-            tmp_zip_path = tmp_dir_path / "bundle.zip"
+            buffer = io.BytesIO()
             used_arcnames: set[str] = set()
-            with zipfile.ZipFile(tmp_zip_path, "w", compression=zipfile.ZIP_DEFLATED) as archive:
+            with zipfile.ZipFile(buffer, "w", compression=zipfile.ZIP_DEFLATED) as archive:
                 for input_path, built_file in built_files:
                     arcname = self._resolve_unique_zip_arcname(input_path.stem, used_arcnames)
                     used_arcnames.add(arcname)
-                    archive.write(built_file, arcname=arcname)
+                    archive.writestr(arcname, core_files().read_bytes(built_file))
 
-            output_zip_path.parent.mkdir(parents=True, exist_ok=True)
-            shutil.move(str(tmp_zip_path), str(output_zip_path))
+        published = core_files().publish_export(output_zip_path, buffer.getvalue(), kind="pdf")
 
         if skipped_names:
             self.status_var.set(
@@ -129,7 +127,7 @@ class BlattwerkAppExportMultiMixin:
         else:
             self.status_var.set(f"{len(built_files)} Dokument(e) exportiert.")
 
-        return [output_zip_path]
+        return [published]
 
     @staticmethod
     def _resolve_unique_zip_arcname(stem: str, used_arcnames: set[str]) -> str:

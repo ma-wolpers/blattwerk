@@ -69,3 +69,13 @@ def test_locked_target_message_names_the_way_out():
 
     assert "blatt.pdf" in text and "Gesperrte Zieldatei" in text
     assert BlattwerkAppExportSupportMixin._export_error_text(ValueError("Endung")) == "Endung"
+
+
+def test_a_zip_of_pdfs_is_shown_in_the_file_manager(tmp_path, recorded_opener):
+    """Help cards of all open tabs: bw-gui's rule for a ZIP of PDFs is „reveal“, not „open“."""
+    bundle = tmp_path / "lernhilfen.zip"
+    bundle.write_bytes(b"x")
+
+    _Host()._open_exported_pdfs([bundle], zipped=True)
+
+    assert recorded_opener.calls == [("reveal", bundle)]

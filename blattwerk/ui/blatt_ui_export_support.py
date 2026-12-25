@@ -265,24 +265,29 @@ class BlattwerkAppExportSupportMixin:
         resolver = getattr(self, "_resolve_computation_cache", None)
         return resolver(input_path) if resolver is not None else None
 
-    def _open_exported_pdfs(self, paths) -> None:
-        """Open the PDFs a single export just wrote, if „PDFs nach dem Export automatisch öffnen“ is on.
+    def _open_exported_pdfs(self, paths, *, zipped: bool = False) -> None:
+        """Run the post action for the PDFs an export just wrote, if „PDFs nach dem Export automatisch öffnen“ is on.
 
-        The core publishes every export without a post action (a multi-export renders
-        into a temp folder and must not open anything); only the GUI's single exports
-        call this after success. The rules are bw-gui's (``post_action_for``: setting on,
-        PDF only). An opener that fails is a status hint, never an export failure.
+        The core publishes every export without a post action (it also renders into temp
+        folders that must never open); the GUI calls this once after a successful export.
+        The rules are bw-gui's (``post_action_for``: setting on, PDF only; a single PDF is
+        opened, a ZIP of PDFs is shown in the file manager). An action that fails is a
+        status hint, never an export failure.
 
         Args:
-            paths: The written files, as the exporters return them (non-PDFs are skipped).
+            paths: The written files, as the exporters return them. Without *zipped* only
+                ``.pdf`` files count (PNG, HTML, PPTX are skipped).
+            zipped: *paths* are ZIP archives of PDFs (help cards of all open tabs).
         """
         service = ExportService()
+        container = Container.ZIP if zipped else Container.FILE
         for path in paths:
-            if Path(path).suffix.lower() != ".pdf":
+            if not zipped and Path(path).suffix.lower() != ".pdf":
                 continue
-            outcome = service.post_action_for(ExportArtifact(Path(path), "pdf", Container.FILE))
+            outcome = service.post_action_for(ExportArtifact(Path(path), "pdf", container))
             if outcome.error is not None:
-                self.status_var.set(f"Export abgeschlossen – PDF ließ sich nicht öffnen: {outcome.error}")
+                what = "Ordner" if zipped else "PDF"
+                self.status_var.set(f"Export abgeschlossen – {what} ließ sich nicht öffnen: {outcome.error}")
 
     @staticmethod
     def _export_error_text(error: BaseException) -> str:

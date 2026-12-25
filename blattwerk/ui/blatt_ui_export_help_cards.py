@@ -4,13 +4,13 @@
 from __future__ import annotations
 
 from pathlib import Path
-import tempfile
-import zipfile
+
 from .dialog_services import messagebox
 from .export_dialog import LernhilfenExportDialog
 from .help_card_images import render_help_card_images
 from ..core.build_requests import build_help_cards_from_request
 from ..core.export_path_guardrails import validate_export_output_path
+from ..core.export_staging import publish_png_pages, publish_png_zip
 from ..core.pdf_raster import HELP_CARD_EXPORT_DPI
 from .export_defaults import (
     _ALLOWED_LERNHILFEN_EXPORT_FORMATS,
@@ -29,32 +29,20 @@ class BlattwerkAppExportHelpCardsMixin:
         page_format: str,
         contrast_profile: str,
     ):
-        """Export help cards png."""
+        """Export help cards as PNG files (one card: the target, several: ``_01``, ``_02`` ...).
+
+        Same publishing as the page export (`export_staging.publish_png_pages`); no
+        visible card is an error, not an empty success.
+        """
         output_path = validate_export_output_path(
             output_path.with_suffix(".png"),
             allowed_suffixes={".png"},
         )
-        output_path.parent.mkdir(parents=True, exist_ok=True)
-
         card_images = self._render_lernhilfe_card_images(
             input_path=input_path,
             contrast_profile=contrast_profile,
         )
-
-        created_files = []
-        card_count = len(card_images)
-        for index, image in enumerate(card_images, start=1):
-            if card_count == 1:
-                target_file = output_path
-            else:
-                target_file = output_path.with_name(
-                    f"{output_path.stem}_{index:02d}{output_path.suffix}"
-                )
-
-            image.save(target_file)
-            created_files.append(target_file)
-
-        return created_files
+        return publish_png_pages(output_path, card_images)
 
     def _export_help_cards_pdf(
         self,
@@ -69,7 +57,6 @@ class BlattwerkAppExportHelpCardsMixin:
             output_path.with_suffix(".pdf"),
             allowed_suffixes={".pdf"},
         )
-        output_path.parent.mkdir(parents=True, exist_ok=True)
         out_file = build_help_cards_from_request(
             self._help_cards_build_request(
                 input_path=input_path,
@@ -89,31 +76,19 @@ class BlattwerkAppExportHelpCardsMixin:
         page_format: str,
         contrast_profile: str,
     ):
-        """Export help cards as PNG files bundled in one ZIP archive."""
+        """Export help cards as PNG files (``lernhilfe_001.png`` ...) bundled in one ZIP archive.
 
+        Built in memory and published in one step (`export_staging.publish_png_zip`).
+        """
         output_zip_path = validate_export_output_path(
             output_zip_path.with_suffix(".zip"),
             allowed_suffixes={".zip"},
         )
-        output_zip_path.parent.mkdir(parents=True, exist_ok=True)
-
-        with tempfile.TemporaryDirectory() as tmp_dir:
-            tmp_dir_path = Path(tmp_dir)
-            card_images = self._render_lernhilfe_card_images(
-                input_path=input_path,
-                contrast_profile=contrast_profile,
-            )
-
-            with zipfile.ZipFile(
-                output_zip_path, "w", compression=zipfile.ZIP_DEFLATED
-            ) as archive:
-                for idx, image in enumerate(card_images, start=1):
-                    png_name = f"lernhilfe_{idx:03d}.png"
-                    png_path = tmp_dir_path / png_name
-                    image.save(png_path)
-                    archive.write(png_path, arcname=png_name)
-
-        return [output_zip_path]
+        card_images = self._render_lernhilfe_card_images(
+            input_path=input_path,
+            contrast_profile=contrast_profile,
+        )
+        return [publish_png_zip(output_zip_path, card_images, member_prefix="lernhilfe")]
 
     def _render_lernhilfe_card_images(self, *, input_path: Path, contrast_profile: str):
         """Rendert jede sichtbare Lernhilfe als eigenes, beschnittenes Bild (200 dpi).
@@ -207,7 +182,7 @@ class BlattwerkAppExportHelpCardsMixin:
                     raise ValueError("Lernhilfen unterstützen nur PDF, PNG oder PNG (ZIP).")
 
             self.status_var.set("Lernhilfen-Export abgeschlossen")
-            self._open_exported_pdfs(out_files)
+            self._open_exported_pdfs(out_files, zipped=bool(dialog.result.get("export_all_tabs")))
             messagebox.showinfo(
                 "Export erfolgreich",
                 "Erstellt:\n" + "\n".join(str(path) for path in out_files),
