@@ -7,7 +7,6 @@ from pathlib import Path
 
 from .blatt_kern_io_build import build_help_cards, build_worksheet
 from .block_computation_cache import BlockComputationCache
-from .export_path_guardrails import ExportTargetPolicy
 from .help_cards_appendix import HELP_APPENDIX_NONE
 from .presentation_handout import HANDOUT_OFF
 
@@ -54,7 +53,6 @@ class WorksheetBuildRequest:
     diagnostics_out: list | None = None
     computation_cache: BlockComputationCache | None = None
     document_type: str = "worksheet"
-    target_policy: ExportTargetPolicy | None = None
     """Umgang mit gesperrter Zieldatei; gilt fuer alle Pipelines in `document_export_build`."""
     help_appendix: str = HELP_APPENDIX_NONE
     """Lernhilfen-Anhang (`help_cards_appendix.HELP_APPENDIX_*`), nur bei PDF; siehe `build_worksheet`."""
@@ -83,7 +81,6 @@ class HelpCardsBuildRequest:
     metadata_defaults: dict[str, str] | None = None
     copyright_text_override: str | None = None
     computation_cache: BlockComputationCache | None = None
-    target_policy: ExportTargetPolicy | None = None
 
 
 def build_worksheet_from_request(request: WorksheetBuildRequest):
@@ -104,7 +101,6 @@ def build_worksheet_from_request(request: WorksheetBuildRequest):
         diagnostics_out=request.diagnostics_out,
         computation_cache=request.computation_cache,
         document_type=request.document_type,
-        target_policy=request.target_policy,
         help_appendix=request.help_appendix,
         presentation_handout=request.presentation_handout,
         slide_notes_out=request.slide_notes_out,
@@ -126,6 +122,5 @@ def build_help_cards_from_request(request: HelpCardsBuildRequest):
         metadata_defaults=request.metadata_defaults,
         copyright_text_override=request.copyright_text_override,
         computation_cache=request.computation_cache,
-        target_policy=request.target_policy,
         **request.design.as_kwargs(),
     )

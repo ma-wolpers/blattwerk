@@ -6,7 +6,8 @@ from __future__ import annotations
 
 from pathlib import Path
 
-from bw_gui.files import read_text
+from bw_gui.dialogs.export_feedback import export_error_text
+from bw_gui.files import Container, ExportArtifact, ExportService, read_text
 
 from .dialog_services import messagebox
 from ..core.help_cards_appendix import HELP_APPENDIX_NONE
@@ -14,10 +15,9 @@ from ..core.presentation_handout import HANDOUT_OFF
 from ..core.build_requests import HelpCardsBuildRequest, WorksheetBuildRequest
 from ..core.blatt_kern_help_render import collect_help_blocks
 from ..core.blatt_validator import inspect_markdown_text
+from ..core.core_files import CoreFileError
 from ..core.diagnostic_warnings import build_warning_payload
-from ..core.export_path_guardrails import LOCK_POLICIES, LOCK_POLICY_ERROR, ExportTargetPolicy
 from ..storage import acknowledged_warnings_store
-from ..storage.file_lock_probe_adapter import default_lock_probe
 from ..core.document_type_registry import PREVIEW_VARIANT_SOLUTION, PREVIEW_VARIANT_WORKSHEET, export_pair
 from .export_content_choices import EXPORT_BOTH, view_file_suffix
 from .export_defaults import _ALLOWED_SECTION_SEPARATOR_MODES, _normalize_choice
@@ -265,19 +265,36 @@ class BlattwerkAppExportSupportMixin:
         resolver = getattr(self, "_resolve_computation_cache", None)
         return resolver(input_path) if resolver is not None else None
 
-    def _export_target_policy(self) -> ExportTargetPolicy:
-        """Policy fuer gesperrte Zieldateien: Einstellung plus OS-Probe (UI injiziert Adapter).
+    def _open_exported_pdfs(self, paths) -> None:
+        """Open the PDFs a single export just wrote, if „PDFs nach dem Export automatisch öffnen“ is on.
 
-        `blattwerk/core` importiert `blattwerk/storage` nie; deshalb erzeugt die UI hier die Probe
-        und gibt sie ueber die Build-Requests (bzw. direkt) an jeden Exporteur weiter.
+        The core publishes every export without a post action (a multi-export renders
+        into a temp folder and must not open anything); only the GUI's single exports
+        call this after success. The rules are bw-gui's (``post_action_for``: setting on,
+        PDF only). An opener that fails is a status hint, never an export failure.
+
+        Args:
+            paths: The written files, as the exporters return them (non-PDFs are skipped).
         """
-        preferences = getattr(self, "user_preferences", {}) or {}
-        lock_policy = _normalize_choice(
-            str(preferences.get("export_locked_target_policy", LOCK_POLICY_ERROR)),
-            set(LOCK_POLICIES),
-            LOCK_POLICY_ERROR,
-        )
-        return ExportTargetPolicy(lock_policy=lock_policy, probe=default_lock_probe())
+        service = ExportService()
+        for path in paths:
+            if Path(path).suffix.lower() != ".pdf":
+                continue
+            outcome = service.post_action_for(ExportArtifact(Path(path), "pdf", Container.FILE))
+            if outcome.error is not None:
+                self.status_var.set(f"Export abgeschlossen – PDF ließ sich nicht öffnen: {outcome.error}")
+
+    @staticmethod
+    def _export_error_text(error: BaseException) -> str:
+        """Message for a failed export: a file error in bw-gui's words, anything else as is.
+
+        A locked target under „Fehler melden“ then names the way out (close the file or
+        choose „Als ‚Name (neu)‘ speichern“ under „Gesperrte Zieldatei“); bw-gui reads the
+        original ``FileServiceError`` from the core error's ``__cause__``.
+        """
+        if isinstance(error, CoreFileError):
+            return export_error_text(error)
+        return str(error)
 
     def _worksheet_build_request(
         self,
@@ -329,7 +346,6 @@ class BlattwerkAppExportSupportMixin:
             presentation_ignore_framebreaks=bool(presentation_ignore_framebreaks),
             diagnostics_out=diagnostics_out,
             computation_cache=self._computation_cache_for(input_path),
-            target_policy=self._export_target_policy(),
             help_appendix=help_appendix,
             presentation_handout=presentation_handout,
         )
@@ -355,5 +371,4 @@ class BlattwerkAppExportSupportMixin:
             metadata_defaults=self._metadata_defaults_from_preferences(),
             copyright_text_override=self._copyright_text_from_preferences() or None,
             computation_cache=self._computation_cache_for(input_path),
-            target_policy=self._export_target_policy(),
         )

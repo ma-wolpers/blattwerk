@@ -71,7 +71,6 @@ def build_material(
     output_path: str | Path,
     *,
     view: str = PREVIEW_VARIANT_WORKSHEET,
-    target_policy=None,
     material_options: Mapping[str, object] | None = None,
 ) -> Path:
     """Schreibt eine `.mbw`-Datei als HTML oder PDF (Endung von `output_path`).
@@ -80,7 +79,6 @@ def build_material(
         input_path: Quelldatei (UTF-8).
         output_path: Ziel mit Endung `.html` oder `.pdf`.
         view: `worksheet` (Druckbögen) oder `overview` (Übersicht).
-        target_policy: `ExportTargetPolicy`; das Ziel wird vor dem Rendern geprüft.
         material_options: Laufzeit-Optionen aus den Einstellungen (`material.settings`).
 
     Returns:
@@ -89,6 +87,6 @@ def build_material(
     Raises:
         ValueError: ohne gültige Unterart (siehe `render_material_html`).
     """
-    target = validate_export_output_path(output_path, allowed_suffixes={".pdf", ".html"}, target_policy=target_policy)
+    target = validate_export_output_path(output_path, allowed_suffixes={".pdf", ".html"})
     html = render_material_html(core_files().read_text(Path(input_path)), view, material_options)
-    return write_document_output(html, target, target_policy, render_pdf=write_pdf_from_html)
+    return write_document_output(html, target, render_pdf=write_pdf_from_html)

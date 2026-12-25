@@ -85,15 +85,15 @@ def render_plain_markdown_html(text: str) -> str:
     )
 
 
-def build_plain_markdown(input_path: str | Path, output_path: str | Path, *, target_policy=None) -> Path:
+def build_plain_markdown(input_path: str | Path, output_path: str | Path) -> Path:
     """Schreibt eine `.md`-Datei als HTML oder PDF (Endung von `output_path`).
 
-    `target_policy` (`ExportTargetPolicy`): Das Ziel wird vor dem Rendern geprüft.
+    Das Ziel wird vor dem Rendern geprüft (Einstellung „Gesperrte Zieldatei“, `core_files().prepare_export_target`).
     """
     target = validate_export_output_path(
-        output_path, allowed_suffixes={".pdf", ".html"}, target_policy=target_policy
+        output_path, allowed_suffixes={".pdf", ".html"}
     )
     source_path = Path(input_path)
     html = render_plain_markdown_html(core_files().read_text(source_path))
     html = absolutize_local_image_sources(html, source_path.parent)
-    return write_document_output(html, target, target_policy, render_pdf=write_pdf_from_html)
+    return write_document_output(html, target, render_pdf=write_pdf_from_html)

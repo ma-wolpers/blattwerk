@@ -257,18 +257,18 @@ def _part_sum(part) -> str:
 
 
 def build_expectation_horizon(
-    input_path, output_path, *, diagnostics_out: list | None = None, target_policy=None
+    input_path, output_path, *, diagnostics_out: list | None = None
 ) -> Path:
     """Exportiert den Erwartungshorizont als `.html` oder `.pdf` (Endung von `output_path`).
 
-    `target_policy` (`ExportTargetPolicy`): Das Ziel wird vor dem Rendern geprüft.
+    Das Ziel wird vor dem Rendern geprüft (Einstellung „Gesperrte Zieldatei“, `core_files().prepare_export_target`).
 
     Raises:
         ValueError: bei blockierenden Diagnosen (z. B. Punktfehlern).
-        LockedExportTargetError: Ziel gesperrt und Policy "Fehler".
+        CoreFileLockedError: Ziel gesperrt unter „Fehler melden“.
     """
     target = validate_export_output_path(
-        output_path, allowed_suffixes={".pdf", ".html"}, target_policy=target_policy
+        output_path, allowed_suffixes={".pdf", ".html"}
     )
     text = core_files().read_text(Path(input_path))
     inspected = inspect_markdown_text(text, document_type="exam")
@@ -277,4 +277,4 @@ def build_expectation_horizon(
     html, diagnostics = build_expectation_horizon_html(text)
     if diagnostics_out is not None:
         diagnostics_out.extend(diagnostics)
-    return write_document_output(html, target, target_policy, render_pdf=write_pdf_from_html)
+    return write_document_output(html, target, render_pdf=write_pdf_from_html)

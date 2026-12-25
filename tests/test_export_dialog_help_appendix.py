@@ -150,7 +150,6 @@ def test_request_builder_carries_the_appendix():
     host._metadata_defaults_from_preferences = lambda: {}
     host._copyright_text_from_preferences = lambda: ""
     host._computation_cache_for = lambda _path: None
-    host._export_target_policy = lambda: None
 
     request = host._worksheet_build_request(
         input_path=Path("a.abw"), output_path=Path("a.pdf"), include_solutions=False,

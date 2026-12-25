@@ -30,7 +30,6 @@ def _make_exporter():
     exporter._metadata_defaults_from_preferences = lambda: {}
     exporter._copyright_text_from_preferences = lambda: ""
     exporter._computation_cache_for = lambda _path: None
-    exporter._export_target_policy = lambda: None
     return exporter
 
 

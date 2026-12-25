@@ -49,7 +49,6 @@ class BlattwerkAppExportImagesMixin:
         metadata_defaults = self._metadata_defaults_from_preferences()
         copyright_override = self._copyright_text_from_preferences() or None
         section_separator, hide_future_sections = self._current_presentation_footer_export_options()
-        target_policy = self._export_target_policy()
         common = dict(
             page_format=page_format,
             contrast_profile=contrast_profile,
@@ -63,7 +62,6 @@ class BlattwerkAppExportImagesMixin:
             diagnostics_out=compile_diagnostics,
             kurzentwurf_options=kurzentwurf_options,
             material_options=material_options_from_preferences(preferences),
-            target_policy=target_policy,
             help_appendix=help_appendix,
         )
 
@@ -106,7 +104,6 @@ class BlattwerkAppExportImagesMixin:
         metadata_defaults = self._metadata_defaults_from_preferences()
         copyright_override = self._copyright_text_from_preferences() or None
         section_separator, hide_future_sections = self._current_presentation_footer_export_options()
-        target_policy = self._export_target_policy()
         common = dict(
             page_format=page_format,
             contrast_profile=contrast_profile,
@@ -120,7 +117,6 @@ class BlattwerkAppExportImagesMixin:
             diagnostics_out=compile_diagnostics,
             kurzentwurf_options=kurzentwurf_options,
             material_options=material_options_from_preferences(preferences),
-            target_policy=target_policy,
             help_appendix=help_appendix,
         )
         computation_cache = self._computation_cache_for(input_path)
@@ -165,13 +161,12 @@ class BlattwerkAppExportImagesMixin:
         if hasattr(self, "_copyright_text_from_preferences"):
             copyright_override = self._copyright_text_from_preferences() or None
 
-        target_policy = self._export_target_policy()
         written = []
         # PPTX gibt es nur für Präsentationen; die haben kein Ansichtenpaar, „Beides“ heißt dort
         # wie bisher Aufgabe + Lösung -- genau der Rückfall von `_export_targets` ohne Typ.
         for view, target in self._export_targets(None, mode, output_path):
             target = validate_export_output_path(
-                target.with_suffix(".pptx"), allowed_suffixes={".pptx"}, target_policy=target_policy
+                target.with_suffix(".pptx"), allowed_suffixes={".pptx"}
             )
             build_presentation_pptx(
                 input_path=input_path,

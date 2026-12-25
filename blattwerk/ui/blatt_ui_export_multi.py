@@ -85,7 +85,6 @@ class BlattwerkAppExportMultiMixin:
         output_zip_path = validate_export_output_path(
             Path(output_zip_path).with_suffix(".zip"),
             allowed_suffixes={".zip"},
-            target_policy=self._export_target_policy(),
         )
 
         with tempfile.TemporaryDirectory() as tmp_dir:

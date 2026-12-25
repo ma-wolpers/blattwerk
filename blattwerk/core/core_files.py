@@ -24,6 +24,7 @@ files this is no gap; a future API function with file access needs a Tk-free ada
 
 from __future__ import annotations
 
+from contextlib import AbstractContextManager
 from pathlib import Path
 from typing import Protocol
 
@@ -151,6 +152,48 @@ class CoreFiles(Protocol):
         Raises:
             ValueError: *name* leaves the program folder.
             CoreFileMissingError: the asset does not exist (incomplete checkout).
+        """
+        ...
+
+    def scratch_dir(self, prefix: str) -> AbstractContextManager[Path]:
+        """Context manager: a fresh private temp folder, removed with its content afterwards.
+
+        A removal error after success is only logged (Chromium's crash handler may hold a
+        file for a moment); after a failure the original error stays primary.
+
+        Raises:
+            CoreFileError: the folder cannot be created.
+        """
+        ...
+
+    def prepare_export_target(self, target: Path) -> Path:
+        """Apply the locked-target setting to *target* before anything is rendered.
+
+        Returns:
+            *target*, or under „Als ‚Name (neu)‘ speichern“ the first free alternate name
+            if *target* is open in another program.
+
+        Raises:
+            CoreFileLockedError: locked and the setting is „Fehler melden“ (or no
+                alternate name is free).
+            CoreFileError: the target cannot be examined.
+        """
+        ...
+
+    def publish_export(self, target: Path, data: bytes, *, kind: str) -> Path:
+        """Write the finished export *data* onto *target* in one step; returns the path written.
+
+        The locked-target setting applies again (a lock may appear during a long build);
+        nothing is opened afterwards, that is the caller's decision.
+
+        Args:
+            target: The (already validated) export target.
+            data: The complete file content.
+            kind: Content kind (``"pdf"``, ``"html"``, ``"png"``, ``"pptx"``).
+
+        Raises:
+            CoreFileLockedError: the target stays locked under „Fehler melden“.
+            CoreFileError: any other reason it cannot be written.
         """
         ...
 

@@ -33,7 +33,6 @@ class BlattwerkAppExportHelpCardsMixin:
         output_path = validate_export_output_path(
             output_path.with_suffix(".png"),
             allowed_suffixes={".png"},
-            target_policy=self._export_target_policy(),
         )
         output_path.parent.mkdir(parents=True, exist_ok=True)
 
@@ -69,7 +68,6 @@ class BlattwerkAppExportHelpCardsMixin:
         output_path = validate_export_output_path(
             output_path.with_suffix(".pdf"),
             allowed_suffixes={".pdf"},
-            target_policy=self._export_target_policy(),
         )
         output_path.parent.mkdir(parents=True, exist_ok=True)
         out_file = build_help_cards_from_request(
@@ -96,7 +94,6 @@ class BlattwerkAppExportHelpCardsMixin:
         output_zip_path = validate_export_output_path(
             output_zip_path.with_suffix(".zip"),
             allowed_suffixes={".zip"},
-            target_policy=self._export_target_policy(),
         )
         output_zip_path.parent.mkdir(parents=True, exist_ok=True)
 
@@ -210,10 +207,11 @@ class BlattwerkAppExportHelpCardsMixin:
                     raise ValueError("Lernhilfen unterstützen nur PDF, PNG oder PNG (ZIP).")
 
             self.status_var.set("Lernhilfen-Export abgeschlossen")
+            self._open_exported_pdfs(out_files)
             messagebox.showinfo(
                 "Export erfolgreich",
                 "Erstellt:\n" + "\n".join(str(path) for path in out_files),
             )
         except Exception as error:
             self.status_var.set("Lernhilfen-Export fehlgeschlagen")
-            messagebox.showerror("Fehler", f"Export fehlgeschlagen:\n{error}")
+            messagebox.showerror("Fehler", f"Export fehlgeschlagen:\n{self._export_error_text(error)}")

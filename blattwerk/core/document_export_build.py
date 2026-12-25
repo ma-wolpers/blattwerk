@@ -29,7 +29,7 @@ from .document_type_registry import (
 )
 from .plain_markdown_render import build_plain_markdown
 from .material.render import build_material
-from .export_path_guardrails import ExportTargetPolicy, validate_export_output_path
+from .export_path_guardrails import validate_export_output_path
 from .export_staging import staged_export
 
 
@@ -46,19 +46,18 @@ def export_document_pdf(
 ) -> Path:
     """Export one document variant as PDF (Pipeline nach Dokumenttyp).
 
-    `worksheet_request.target_policy` gilt fuer jede Pipeline (gesperrte Zieldatei).
+    Jede Pipeline prueft ihr Ziel vor dem Rendern (Einstellung „Gesperrte Zieldatei“, `core_files().prepare_export_target`).
     `view` (`document_type_registry.preview_variants`) waehlt bei Material
     Druckboegen oder Uebersicht; die Worksheet-Pipeline unterscheidet Aufgabe
     und Loesung weiter ueber `include_solutions`.
     """
 
     pipeline = spec_for_type(document_type).pipeline
-    policy = worksheet_request.target_policy
     if pipeline == PIPELINE_MARKDOWN:
-        return build_plain_markdown(input_path, output_path.with_suffix(".pdf"), target_policy=policy)
+        return build_plain_markdown(input_path, output_path.with_suffix(".pdf"))
     if pipeline == PIPELINE_MATERIAL:
         return build_material(
-            input_path, output_path.with_suffix(".pdf"), view=view, target_policy=policy, material_options=material_options
+            input_path, output_path.with_suffix(".pdf"), view=view, material_options=material_options
         )
     if pipeline == PIPELINE_KURZENTWURF:
         _ensure_supported_kurzentwurf_mode(include_solutions)
@@ -67,7 +66,6 @@ def export_document_pdf(
             output_path=output_path,
             diagnostics_out=worksheet_request.diagnostics_out,
             kurzentwurf_options=kurzentwurf_options,
-            target_policy=policy,
         )
 
     return Path(build_worksheet_from_request(replace(worksheet_request, document_type=document_type)))
@@ -87,12 +85,11 @@ def export_document_html(
     """Export one document variant as HTML (Pipeline nach Dokumenttyp); `view` wie bei `export_document_pdf`."""
 
     pipeline = spec_for_type(document_type).pipeline
-    policy = worksheet_request.target_policy
     if pipeline == PIPELINE_MARKDOWN:
-        return build_plain_markdown(input_path, output_path.with_suffix(".html"), target_policy=policy)
+        return build_plain_markdown(input_path, output_path.with_suffix(".html"))
     if pipeline == PIPELINE_MATERIAL:
         return build_material(
-            input_path, output_path.with_suffix(".html"), view=view, target_policy=policy, material_options=material_options
+            input_path, output_path.with_suffix(".html"), view=view, material_options=material_options
         )
     if pipeline == PIPELINE_KURZENTWURF:
         _ensure_supported_kurzentwurf_mode(include_solutions)
@@ -101,7 +98,6 @@ def export_document_html(
             output_path=output_path,
             diagnostics_out=worksheet_request.diagnostics_out,
             kurzentwurf_options=kurzentwurf_options,
-            target_policy=policy,
         )
 
     return Path(build_worksheet_from_request(replace(worksheet_request, document_type=document_type)))
@@ -125,21 +121,20 @@ def export_document_png(
     diagnostics_out: list[BuildDiagnostic] | None = None,
     kurzentwurf_options: Mapping[str, object] | None = None,
     computation_cache: BlockComputationCache | None = None,
-    target_policy: ExportTargetPolicy | None = None,
     help_appendix: str = HELP_APPENDIX_NONE,
     view: str = PREVIEW_VARIANT_WORKSHEET,
     material_options: Mapping[str, object] | None = None,
 ) -> list[Path]:
     """Export one document variant as one or more PNG files.
 
-    Das Ziel wird vor dem Rendern der Seitenbilder geprueft (`target_policy`).
+    Das Ziel wird vor dem Rendern der Seitenbilder geprueft (Einstellung „Gesperrte Zieldatei“, `core_files().prepare_export_target`).
     `help_appendix` haengt die Lernhilfen als weitere Seitenbilder an
     (gleicher Build wie Vorschau und PDF, siehe `help_cards_appendix`).
     `view` ist die Ansicht wie in der Vorschau (`preview_variant`).
     """
 
     target_path = validate_export_output_path(
-        output_path.with_suffix(".png"), allowed_suffixes={".png"}, target_policy=target_policy
+        output_path.with_suffix(".png"), allowed_suffixes={".png"}
     )
     if spec_for_type(document_type).pipeline == PIPELINE_KURZENTWURF:
         _ensure_supported_kurzentwurf_mode(include_solutions)
@@ -185,21 +180,20 @@ def export_document_png_zip(
     diagnostics_out: list[BuildDiagnostic] | None = None,
     kurzentwurf_options: Mapping[str, object] | None = None,
     computation_cache: BlockComputationCache | None = None,
-    target_policy: ExportTargetPolicy | None = None,
     help_appendix: str = HELP_APPENDIX_NONE,
     view: str = PREVIEW_VARIANT_WORKSHEET,
     material_options: Mapping[str, object] | None = None,
 ) -> Path:
     """Export one document variant as a ZIP archive with page PNGs.
 
-    Das Ziel wird vor dem Rendern der Seitenbilder geprueft (`target_policy`).
+    Das Ziel wird vor dem Rendern der Seitenbilder geprueft (Einstellung „Gesperrte Zieldatei“, `core_files().prepare_export_target`).
     `help_appendix` haengt die Lernhilfen als weitere Seitenbilder an
     (gleicher Build wie Vorschau und PDF, siehe `help_cards_appendix`).
     `view` ist die Ansicht wie in der Vorschau (`preview_variant`).
     """
 
     target_path = validate_export_output_path(
-        output_path.with_suffix(".zip"), allowed_suffixes={".zip"}, target_policy=target_policy
+        output_path.with_suffix(".zip"), allowed_suffixes={".zip"}
     )
     if spec_for_type(document_type).pipeline == PIPELINE_KURZENTWURF:
         _ensure_supported_kurzentwurf_mode(include_solutions)
@@ -233,16 +227,15 @@ def _export_kurzentwurf_pdf(
     output_path: Path,
     diagnostics_out: list[BuildDiagnostic] | None,
     kurzentwurf_options: Mapping[str, object] | None,
-    target_policy: ExportTargetPolicy | None = None,
 ) -> Path:
     """Kurzentwurf als PDF; Ziel wird vor dem Rendern geprueft."""
     target_path = validate_export_output_path(
-        output_path.with_suffix(".pdf"), allowed_suffixes={".pdf"}, target_policy=target_policy
+        output_path.with_suffix(".pdf"), allowed_suffixes={".pdf"}
     )
     source = core_files().read_text(input_path)
     runtime_options = resolve_kurzentwurf_runtime_options(kurzentwurf_options)
     # Ein Fehler (ValueError) im Block verhindert den Publish; das Ziel bleibt unberuehrt.
-    with staged_export(target_path, target_policy) as staged:
+    with staged_export(target_path) as staged:
         success, inspection = export_pdf_from_source(source, staged.work_path, **runtime_options)
         diagnostics = [to_build_diagnostic(diag) for diag in inspection.diagnostics]
         _extend_diagnostics(diagnostics_out, diagnostics)
@@ -257,11 +250,10 @@ def _export_kurzentwurf_html(
     output_path: Path,
     diagnostics_out: list[BuildDiagnostic] | None,
     kurzentwurf_options: Mapping[str, object] | None,
-    target_policy: ExportTargetPolicy | None = None,
 ) -> Path:
     """Kurzentwurf als HTML; Ziel wird vor dem Rendern geprueft."""
     target_path = validate_export_output_path(
-        output_path.with_suffix(".html"), allowed_suffixes={".html"}, target_policy=target_policy
+        output_path.with_suffix(".html"), allowed_suffixes={".html"}
     )
     target_path.parent.mkdir(parents=True, exist_ok=True)
     source = core_files().read_text(input_path)

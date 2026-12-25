@@ -14,12 +14,13 @@ a ``ModuleHost`` every module configures it while it is built (bw-gui
 
 from __future__ import annotations
 
-from collections.abc import Iterator
+from collections.abc import Callable, Iterator
 from contextlib import contextmanager
 from pathlib import Path
 
 from bw_gui.files import (
     AssetRoot,
+    ExportService,
     ExternalOpener,
     FileAlreadyExistsError,
     FileLockedError,
@@ -27,8 +28,11 @@ from bw_gui.files import (
     FileParseError,
     FileServiceError,
     read_bytes,
+    OnExisting,
+    bytes_writer,
     configure_app,
     read_text,
+    scratch_dir,
 )
 from bw_gui.files import query as file_query
 
@@ -81,12 +85,29 @@ def _translated() -> Iterator[None]:
         raise core_error_for(error) from error
 
 
+@contextmanager
+def _translated_scratch_dir(prefix: str) -> Iterator[Path]:
+    """``files.scratch_dir`` with creation and clean-up errors as core errors.
+
+    The block itself only calls port methods, which translate already; a
+    ``FileServiceError`` here therefore comes from creating or removing the folder.
+    """
+    with _translated(), scratch_dir(prefix) as folder:
+        yield folder
+
+
 class BwGuiCoreFiles:
     """The ``CoreFiles`` port implemented with ``bw_gui.files`` (see ``core/core_files.py``)."""
 
-    def __init__(self) -> None:
-        """Bind the bundled files to the program folder (``PROGRAM_ROOT``, two levels up)."""
+    def __init__(self, export_service: Callable[[], ExportService] = ExportService) -> None:
+        """Bind the bundled files to the program folder and choose the export service.
+
+        Args:
+            export_service: Builds the ``ExportService`` per export (it reads the configured
+                app context); tests pass one with a fake lock probe.
+        """
         self._assets = AssetRoot(__file__, "../..")
+        self._export_service = export_service
 
     def read_text(self, path: Path) -> str:
         """See ``CoreFiles.read_text``."""
@@ -134,6 +155,27 @@ class BwGuiCoreFiles:
         """See ``CoreFiles.asset_path``."""
         with _translated():
             return self._assets.path_for_library(name)
+
+    def scratch_dir(self, prefix: str):
+        """See ``CoreFiles.scratch_dir``."""
+        return _translated_scratch_dir(prefix)
+
+    def prepare_export_target(self, target: Path) -> Path:
+        """See ``CoreFiles.prepare_export_target``."""
+        with _translated():
+            return self._export_service().prepare_target(Path(target))
+
+    def publish_export(self, target: Path, data: bytes, *, kind: str) -> Path:
+        """See ``CoreFiles.publish_export`` (``ExportService.export_file`` without post action)."""
+        result = self._export_service().export_file(
+            kind, Path(target), bytes_writer(data), on_existing=OnExisting.REPLACE, post_action=False
+        )
+        if result.failures:
+            error = result.failures[0].error
+            if isinstance(error, FileServiceError):
+                raise core_error_for(error) from error
+            raise CoreFileError(f"Export fehlgeschlagen: {error}", path=target) from error
+        return result.artifacts[0].path
 
     def read_asset_bytes(self, name: str) -> bytes:
         """See ``CoreFiles.read_asset_bytes``."""

@@ -133,7 +133,6 @@ def build_worksheet(
     presentation_ignore_framebreaks=False,
     computation_cache=None,
     document_type="worksheet",
-    target_policy=None,
     help_appendix=HELP_APPENDIX_NONE,
     presentation_handout=HANDOUT_OFF,
     slide_notes_out=None,
@@ -159,8 +158,8 @@ def build_worksheet(
     Dokument. Nur PDF und nur Typen mit `help_appendix_supported`; sonst
     `ValueError` vor jedem Rendering.
 
-    `target_policy` (`ExportTargetPolicy`): Das Ziel wird *vor* Validierung und
-    Rendering geprüft - eine gesperrte Ziel-PDF scheitert sofort bzw. weicht auf
+    Das Ziel wird *vor* Validierung und Rendering geprüft (Einstellung „Gesperrte Zieldatei“, `core_files().prepare_export_target`) -
+    eine gesperrte Ziel-PDF scheitert sofort bzw. weicht auf
     ``(neu)`` aus, statt erst nach dem teuren Build.
 
     `document_type` ist der aus der Dateiendung bestimmte Typ (Invariante I1,
@@ -179,7 +178,6 @@ def build_worksheet(
     out_file = validate_export_output_path(
         out_path,
         allowed_suffixes={".pdf", ".html"},
-        target_policy=target_policy,
     )
     ensure_help_appendix_request(help_appendix, document_type=document_type, output_suffix=out_file.suffix)
     ensure_handout_request(presentation_handout, document_type=document_type, output_suffix=out_file.suffix)
@@ -230,7 +228,7 @@ def build_worksheet(
     if suffix == ".pdf":
         # Druck und Nachbearbeitung nur auf der privaten Arbeitsdatei; erst der Publish
         # beim Verlassen des Blocks beruehrt das Ziel (siehe `export_staging`).
-        with staged_export(out_file, target_policy) as staged:
+        with staged_export(out_file) as staged:
             pdf_file = staged.work_path
             if has_slide_layout(document_type):
                 write_pdf_from_html(html, pdf_file)
@@ -334,7 +332,6 @@ def build_help_cards(
     metadata_defaults=None,
     copyright_text_override=None,
     computation_cache=None,
-    target_policy=None,
 ):
     """Erstellt aus Hilfeblöcken einer Markdown-Datei eine HTML- oder PDF-Ausgabe.
 
@@ -343,14 +340,13 @@ def build_help_cards(
     da Hilfekarten bisher keine Blocktypen mit teurer, cachbarer Berechnung
     (z. B. `crossword`) einbetten (siehe `blattwerk/core/block_computation_cache.py`).
 
-    `target_policy` (`ExportTargetPolicy`): Das Ziel wird *vor* dem Rendern geprüft,
+    Das Ziel wird *vor* dem Rendern geprüft (Einstellung „Gesperrte Zieldatei“, `core_files().prepare_export_target`),
     damit eine gesperrte Ziel-PDF sofort scheitert bzw. auf ``(neu)`` ausweicht.
     """
 
     out_file = validate_export_output_path(
         out_path,
         allowed_suffixes={".pdf", ".html"},
-        target_policy=target_policy,
     )
     md_file, meta, blocks = load_help_card_source(
         md_path,
@@ -384,7 +380,7 @@ def build_help_cards(
         return out_file
 
     if suffix == ".pdf":
-        with staged_export(out_file, target_policy) as staged:
+        with staged_export(out_file) as staged:
             write_pdf_from_html(html, staged.work_path)
             if add_running_elements:
                 annotate_pdf_running_elements(

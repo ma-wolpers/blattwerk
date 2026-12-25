@@ -148,13 +148,14 @@ class BlattwerkAppExportDialogsMixin:
             self._show_compile_overflow_warnings(compile_diagnostics, "Export")
 
             self.status_var.set("Export abgeschlossen")
+            self._open_exported_pdfs(out_files)
             messagebox.showinfo(
                 "Export erfolgreich",
                 "Erstellt:\n" + "\n".join(str(path) for path in out_files),
             )
         except Exception as error:
             self.status_var.set("Export fehlgeschlagen")
-            messagebox.showerror("Fehler", f"Export fehlgeschlagen:\n{error}")
+            messagebox.showerror("Fehler", f"Export fehlgeschlagen:\n{self._export_error_text(error)}")
 
     def _export_expectation_horizon(self, input_path: Path, output_path: Path) -> None:
         """Exportiert den Erwartungshorizont einer Klausur (PDF/HTML); Punktfehler blockieren."""
@@ -167,14 +168,14 @@ class BlattwerkAppExportDialogsMixin:
                 input_path,
                 output_path,
                 diagnostics_out=compile_diagnostics,
-                target_policy=self._export_target_policy(),
             )
             self._show_compile_overflow_warnings(compile_diagnostics, "Erwartungshorizont")
             self.status_var.set("Export abgeschlossen")
+            self._open_exported_pdfs([out_file])
             messagebox.showinfo("Export erfolgreich", f"Erstellt:\n{out_file}")
         except Exception as error:
             self.status_var.set("Export fehlgeschlagen")
-            messagebox.showerror("Fehler", f"Erwartungshorizont konnte nicht erstellt werden:\n{error}")
+            messagebox.showerror("Fehler", f"Erwartungshorizont konnte nicht erstellt werden:\n{self._export_error_text(error)}")
 
     def open_presentation_export_dialog(self, input_path: Path | None = None):
         """Oeffnet den dedizierten Praesentations-Exportdialog."""
@@ -288,10 +289,11 @@ class BlattwerkAppExportDialogsMixin:
             self._show_compile_overflow_warnings(compile_diagnostics, "Export")
 
             self.status_var.set("Export abgeschlossen")
+            self._open_exported_pdfs(out_files)
             messagebox.showinfo(
                 "Export erfolgreich",
                 "Erstellt:\n" + "\n".join(str(path) for path in out_files),
             )
         except Exception as error:
             self.status_var.set("Export fehlgeschlagen")
-            messagebox.showerror("Fehler", f"Export fehlgeschlagen:\n{error}")
+            messagebox.showerror("Fehler", f"Export fehlgeschlagen:\n{self._export_error_text(error)}")
