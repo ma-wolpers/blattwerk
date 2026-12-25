@@ -4,15 +4,22 @@ Aus ``blatt_ui_editor.py`` ausgelagert (300-Zeilen-Regel), Methoden unverändert
 
 from __future__ import annotations
 
+import logging
 from contextlib import contextmanager
-from pathlib import Path
 from datetime import datetime
-import shutil
+from pathlib import Path
 
+from bw_gui.files import FileMissingError, FileServiceError, read_text
+from bw_gui.files import query as file_query
 from bw_gui.runtime import reset_text_modified, ui, widgets
 
+from ..storage.document_backup import backup_before_save
+from ..storage.document_files import write_document_text
 from .dialog_services import messagebox
 from .ui_constants import EDITOR_DOCUMENT_LOADED, EDITOR_DOCUMENT_LOADING, EDITOR_DOCUMENT_NOT_LOADED
+
+
+_LOG = logging.getLogger(__name__)
 
 
 class BlattwerkAppEditorSourceMixin:
@@ -169,7 +176,7 @@ class BlattwerkAppEditorSourceMixin:
         self._set_editor_document_state(EDITOR_DOCUMENT_LOADING)
 
         try:
-            content = input_path.read_text(encoding="utf-8")
+            content = read_text(input_path)
         except Exception as error:
             if same_document:
                 # Re-Sync/Reload desselben, bereits angezeigten Dokuments
@@ -180,7 +187,7 @@ class BlattwerkAppEditorSourceMixin:
                 self._reset_editor_widget_to_empty()
             status = (
                 "Datei im Tab existiert nicht mehr"
-                if isinstance(error, FileNotFoundError)
+                if isinstance(error, (FileMissingError, FileNotFoundError))
                 else "Datei konnte nicht gelesen werden"
             )
             messagebox.showerror(status, str(error))
@@ -471,6 +478,29 @@ class BlattwerkAppEditorSourceMixin:
         self._editor_save_after_id = self.root.after(self._editor_save_delay_ms, self._save_editor_content)
         self._queue_editor_auto_preview_refresh()
 
+    def _backup_before_save(self, input_path: Path) -> str | None:
+        """Legt bei „Backup beim Speichern“ eine Sicherung an; ein Fehler bricht das Speichern nie ab.
+
+        bw-gui-Entscheidung 45: Der Fehler wird geloggt und als Text zurückgegeben, den
+        der Aufrufer in der Statuszeile zeigt; gespeichert wird trotzdem.
+
+        Args:
+            input_path: Das gleich überschriebene Dokument.
+
+        Returns:
+            ``None`` bei Erfolg oder ausgeschalteter Sicherung, sonst die Fehlermeldung.
+        """
+        preferences = getattr(self, "user_preferences", {})
+        if not bool(preferences.get("backup_on_save", False)) or not file_query.is_file(input_path):
+            return None
+        keep_versions = max(1, min(50, int(str(preferences.get("backup_versions_keep", 3) or 3))))
+        try:
+            backup_before_save(input_path, keep_versions)
+        except FileServiceError as error:
+            _LOG.warning("Sicherung von %s fehlgeschlagen: %s", input_path, error)
+            return str(error)
+        return None
+
     def _save_editor_content(self):
         """Writes the current editor content back to the selected markdown file."""
 
@@ -493,33 +523,14 @@ class BlattwerkAppEditorSourceMixin:
         content = self.editor_widget.get("1.0", "end-1c")
         try:
             self.status_var.set("Speichert…")
-            preferences = getattr(self, "user_preferences", {})
-            if bool(preferences.get("backup_on_save", False)) and input_path.exists():
-                keep_versions = int(str(preferences.get("backup_versions_keep", 3) or 3))
-                keep_versions = max(1, min(50, keep_versions))
-                backup_dir = input_path.parent / "backup_pre_migration"
-                backup_dir.mkdir(parents=True, exist_ok=True)
-                timestamp = datetime.now().strftime("%Y%m%d_%H%M%S")
-                backup_name = f"{input_path.stem}_{timestamp}{input_path.suffix}"
-                backup_path = backup_dir / backup_name
-                shutil.copy2(input_path, backup_path)
-
-                backup_files = sorted(
-                    backup_dir.glob(f"{input_path.stem}_*{input_path.suffix}"),
-                    key=lambda path: path.stat().st_mtime,
-                    reverse=True,
-                )
-                for stale_file in backup_files[keep_versions:]:
-                    try:
-                        stale_file.unlink()
-                    except Exception:
-                        pass
-
-            input_path.write_text(content, encoding="utf-8")
+            backup_error = self._backup_before_save(input_path)
+            write_document_text(input_path, content)
             self._record_editor_manual_block_type_usage(content)
             self._editor_has_unsaved_changes = False
             self._update_editor_source_snapshot(input_path)
-            self.status_var.set("Gespeichert")
+            self.status_var.set(
+                "Gespeichert" if backup_error is None else f"Gespeichert – Sicherung fehlgeschlagen: {backup_error}"
+            )
             if hasattr(self, "_refresh_migration_bar"):
                 self._refresh_migration_bar()
             self._queue_editor_highlighting(immediate=True)

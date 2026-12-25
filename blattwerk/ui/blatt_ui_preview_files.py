@@ -5,6 +5,11 @@ Eingabe pruefen und Diagnose-/Overflow-Hinweise anzeigen.
 from __future__ import annotations
 
 from pathlib import Path
+
+from bw_gui.files import FileAlreadyExistsError, OnExisting, read_text
+from bw_gui.files import query as file_query
+
+from ..storage.document_files import write_document_text
 from .dialog_services import filedialog, messagebox
 from .document_type_dialog import prompt_new_document_type
 from ..core.document_semantics import type_for_path
@@ -73,7 +78,7 @@ class BlattwerkAppPreviewFilesMixin:
                 # Die Endung ist die Typidentität (I1): sie muss zum gewählten Typ passen.
                 target_path = target_path.with_suffix(spec.extension)
 
-            if target_path.exists():
+            if file_query.exists(target_path):
                 messagebox.showerror(
                     "Datei existiert bereits",
                     "Bitte wähle einen neuen Dateinamen, damit keine bestehende Datei überschrieben wird.",
@@ -81,8 +86,16 @@ class BlattwerkAppPreviewFilesMixin:
                 return
 
             try:
-                target_path.parent.mkdir(parents=True, exist_ok=True)
-                target_path.write_text(self._default_markdown_content(document_type), encoding="utf-8")
+                # REFUSE: entsteht die Datei zwischen Prüfung und Schreiben, wird nichts überschrieben.
+                write_document_text(
+                    target_path, self._default_markdown_content(document_type), on_existing=OnExisting.REFUSE
+                )
+            except FileAlreadyExistsError:
+                messagebox.showerror(
+                    "Datei existiert bereits",
+                    "Bitte wähle einen neuen Dateinamen, damit keine bestehende Datei überschrieben wird.",
+                )
+                return
             except Exception as error:
                 messagebox.showerror("Datei konnte nicht erstellt werden", str(error))
                 self.status_var.set("Neue Datei konnte nicht erstellt werden")
@@ -104,7 +117,7 @@ class BlattwerkAppPreviewFilesMixin:
                 content = self.editor_widget.get("1.0", "end-1c")
             else:
                 try:
-                    content = source_path.read_text(encoding="utf-8")
+                    content = read_text(source_path)
                 except Exception as error:
                     messagebox.showerror("Datei konnte nicht gelesen werden", str(error))
                     self.status_var.set("Speichern unter fehlgeschlagen")
@@ -138,15 +151,14 @@ class BlattwerkAppPreviewFilesMixin:
                 )
                 return
 
-            if target_path.exists() and not messagebox.askyesno(
+            if file_query.exists(target_path) and not messagebox.askyesno(
                 "Datei überschreiben?",
                 f"Die Datei existiert bereits und wird überschrieben:\n{target_path}\n\nMöchtest du fortfahren?",
             ):
                 return
 
             try:
-                target_path.parent.mkdir(parents=True, exist_ok=True)
-                target_path.write_text(content, encoding="utf-8")
+                write_document_text(target_path, content)
             except Exception as error:
                 messagebox.showerror("Datei konnte nicht gespeichert werden", str(error))
                 self.status_var.set("Speichern unter fehlgeschlagen")
