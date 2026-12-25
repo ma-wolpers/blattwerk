@@ -2,9 +2,9 @@
 
 Befund: Der Single-Instance-Port (`single_instance.py`) ist kein Lock -- ein
 App-Start wartet höchstens 30 s auf eine Bestätigung und startet danach
-trotzdem. Deshalb gibt es hier echte, absturzsichere OS-Byte-Locks
-(`msvcrt.locking` bzw. `fcntl.flock`; das Betriebssystem gibt sie beim
-Prozessende frei).
+trotzdem. Deshalb gibt es echte, absturzsichere OS-Byte-Locks; die Sperre selbst
+kommt aus ``bw_gui.files.locks`` (das Betriebssystem gibt sie beim Prozessende
+frei), hier steht nur das Protokoll.
 
 Protokoll ("erst anmelden, dann die andere Seite prüfen"):
 
@@ -22,18 +22,29 @@ laufen nie beide gleichzeitig (schlimmstenfalls brechen beide ab).
 from __future__ import annotations
 
 import os
-import sys
-from dataclasses import dataclass
 from pathlib import Path
+
+from bw_gui.files import FileServiceError, delete_file
+from bw_gui.files import query as file_query
+from bw_gui.files.locks import ProcessLock, held_elsewhere, try_acquire
 
 from blattwerk.storage.state_location import state_dir
 
+__all__ = [
+    "MIGRATION_LOCK_NAME",
+    "ProcessLock",
+    "acquire_migration_lock",
+    "current_app_lock",
+    "default_lock_dir",
+    "register_app_instance",
+]
+
 MIGRATION_LOCK_NAME = "migration.lock"
 
-_current_app_lock = None
+_current_app_lock: ProcessLock | None = None
 
 
-def current_app_lock() -> "ProcessLock | None":
+def current_app_lock() -> ProcessLock | None:
     """Die Sperre dieser App-Instanz (für die GUI-Migration), falls registriert."""
     return _current_app_lock
 
@@ -50,76 +61,24 @@ def default_lock_dir() -> Path:
     return state_dir() / "locks"
 
 
-@dataclass
-class ProcessLock:
-    """Gehaltene Sperre; `release()` gibt sie frei (idempotent)."""
-
-    path: Path
-    handle: object
-
-    def release(self) -> None:
-        if self.handle is None:
-            return
-        try:
-            _unlock(self.handle)
-        finally:
-            self.handle.close()
-            self.handle = None
-
-
-def _try_lock(path: Path):
-    path.parent.mkdir(parents=True, exist_ok=True)
-    handle = open(path, "a+b")
-    try:
-        if sys.platform == "win32":
-            import msvcrt
-
-            handle.seek(0)
-            msvcrt.locking(handle.fileno(), msvcrt.LK_NBLCK, 1)
-        else:
-            import fcntl
-
-            fcntl.flock(handle.fileno(), fcntl.LOCK_EX | fcntl.LOCK_NB)
-    except OSError:
-        handle.close()
-        return None
-    return handle
-
-
-def _unlock(handle) -> None:
-    if sys.platform == "win32":
-        import msvcrt
-
-        handle.seek(0)
-        msvcrt.locking(handle.fileno(), msvcrt.LK_UNLCK, 1)
-    else:
-        import fcntl
-
-        fcntl.flock(handle.fileno(), fcntl.LOCK_UN)
-
-
-def _is_locked_by_other(path: Path) -> bool:
-    handle = _try_lock(path)
-    if handle is None:
-        return True
-    _unlock(handle)
-    handle.close()
-    return False
-
-
 def register_app_instance(lock_dir: Path) -> ProcessLock | None:
     """App-Start: eigene Sperre halten, dann Migration prüfen.
+
+    Args:
+        lock_dir: Gemeinsamer Lock-Ordner (wird bei Bedarf angelegt).
 
     Returns:
         Die gehaltene Sperre oder ``None``, wenn gerade eine Migration läuft
         (dann darf die App nicht starten).
+
+    Raises:
+        FileServiceError: Die Sperrdatei lässt sich nicht anlegen oder öffnen.
     """
     path = Path(lock_dir) / f"app-{os.getpid()}.lock"
-    handle = _try_lock(path)
-    if handle is None:
+    lock = try_acquire(path)
+    if lock is None:
         return None
-    lock = ProcessLock(path, handle)
-    if _is_locked_by_other(Path(lock_dir) / MIGRATION_LOCK_NAME):
+    if held_elsewhere(Path(lock_dir) / MIGRATION_LOCK_NAME):
         lock.release()
         _remove_quietly(path)
         return None
@@ -131,23 +90,27 @@ def register_app_instance(lock_dir: Path) -> ProcessLock | None:
 def acquire_migration_lock(lock_dir: Path, *, own_app_lock: ProcessLock | None = None) -> ProcessLock | None:
     """Migration: `migration.lock` halten, dann laufende App-Instanzen prüfen.
 
+    Verwaiste App-Sperren (Prozess beendet) werden dabei entfernt.
+
     Args:
+        lock_dir: Gemeinsamer Lock-Ordner (wird bei Bedarf angelegt).
         own_app_lock: Bei der GUI-Migration die Sperre der eigenen App-Instanz,
             die nicht als „fremde laufende App“ zählt.
 
     Returns:
         Die gehaltene Sperre oder ``None`` (andere Migration oder fremde App läuft).
+
+    Raises:
+        FileServiceError: Die Sperrdatei lässt sich nicht anlegen oder öffnen.
     """
-    path = Path(lock_dir) / MIGRATION_LOCK_NAME
-    handle = _try_lock(path)
-    if handle is None:
+    lock = try_acquire(Path(lock_dir) / MIGRATION_LOCK_NAME)
+    if lock is None:
         return None
-    lock = ProcessLock(path, handle)
-    own = own_app_lock.path.resolve() if own_app_lock is not None else None
-    for app_lock in sorted(Path(lock_dir).glob("app-*.lock")):
-        if own is not None and app_lock.resolve() == own:
+    own = file_query.real_path(own_app_lock.path) if own_app_lock is not None else None
+    for app_lock in file_query.find_files(lock_dir, "app-*.lock"):
+        if own is not None and file_query.real_path(app_lock) == own:
             continue
-        if _is_locked_by_other(app_lock):
+        if held_elsewhere(app_lock):
             lock.release()
             return None
         _remove_quietly(app_lock)  # verwaist (Prozess beendet)
@@ -155,7 +118,8 @@ def acquire_migration_lock(lock_dir: Path, *, own_app_lock: ProcessLock | None =
 
 
 def _remove_quietly(path: Path) -> None:
+    """Entfernt eine nicht gehaltene Sperrdatei; scheitert das, bleibt sie liegen (harmlos)."""
     try:
-        path.unlink()
-    except OSError:
+        delete_file(path, missing_ok=True)
+    except FileServiceError:
         pass

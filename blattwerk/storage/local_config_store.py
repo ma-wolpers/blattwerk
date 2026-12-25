@@ -2,14 +2,13 @@
 
 from __future__ import annotations
 
-import json
 from copy import deepcopy
 from pathlib import Path
 
-from bw_gui.files import atomic_write_json
+from bw_gui.files import FileServiceError, atomic_write_json, delete_file, read_json_or_default
 
 from . import acknowledged_warnings_schema, completion_stats_schema
-from .state_location import state_dir
+from .state_location import PROGRAM_ROOT, state_dir
 
 DEFAULT_MAX_RECENT_FILES = 5
 MIN_MAX_RECENT_FILES = 1
@@ -20,8 +19,15 @@ MAX_MAX_RECENT_FILES = 20
 LOCAL_CONFIG_NAME = "blattwerk_local_config.json"
 LEGACY_RECENT_FILES_NAME = "blattwerk_recent.json"
 LEGACY_UI_SETTINGS_NAME = "blattwerk_ui_settings.json"
-ROOT_LEGACY_RECENT_FILES_PATH = Path(__file__).resolve().parents[2] / ".blattwerk_recent.json"
-ROOT_LEGACY_UI_SETTINGS_PATH = Path(__file__).resolve().parents[2] / ".blattwerk_ui_settings.json"
+ROOT_LEGACY_RECENT_FILES_PATH = PROGRAM_ROOT / ".blattwerk_recent.json"
+ROOT_LEGACY_UI_SETTINGS_PATH = PROGRAM_ROOT / ".blattwerk_ui_settings.json"
+
+_UNREADABLE_IS_DEFAULT = ("missing", "unreadable", "invalid")
+"""Lesefehler, bei denen eine Konfigurationsdatei als nicht vorhanden gilt.
+
+GRENZE: Auch eine gesperrte oder kaputte Datei liefert die Standardwerte, und das naechste
+Speichern ersetzt sie (Verhalten unveraendert uebernommen, gemeldet 2026-12-25).
+"""
 
 
 SYSTEM_KEY = "system"
@@ -116,15 +122,14 @@ def local_config_path() -> Path:
 
 
 def load_local_config() -> dict[str, object]:
-    config_path = local_config_path()
-    if not config_path.exists():
-        return deepcopy(DEFAULT_LOCAL_CONFIG)
+    """Liest die lokale Konfiguration normalisiert; fehlend oder unlesbar = Standardwerte.
 
-    try:
-        payload = json.loads(config_path.read_text(encoding="utf-8"))
-    except Exception:
+    Raises:
+        LegacyStateConflict: beim ersten Zugriff, siehe ``state_location.state_dir``.
+    """
+    payload = read_json_or_default(local_config_path(), None, tolerate=_UNREADABLE_IS_DEFAULT)
+    if payload is None:
         return deepcopy(DEFAULT_LOCAL_CONFIG)
-
     return normalize_local_config(payload)
 
 
@@ -206,12 +211,8 @@ def remove_recent_file(recent_files: list[str], path_text: str) -> list[str]:
 
 
 def _load_legacy_payload(path: Path) -> object:
-    if not path.exists():
-        return None
-    try:
-        return json.loads(path.read_text(encoding="utf-8"))
-    except Exception:
-        return None
+    """Liest eine Altdatei; fehlend oder unlesbar ergibt ``None``."""
+    return read_json_or_default(path, None, tolerate=_UNREADABLE_IS_DEFAULT)
 
 
 def migrate_legacy_config(delete_legacy_files: bool = True) -> dict[str, object]:
@@ -258,8 +259,8 @@ def migrate_legacy_config(delete_legacy_files: bool = True) -> dict[str, object]
             ROOT_LEGACY_UI_SETTINGS_PATH,
         ):
             try:
-                path.unlink(missing_ok=True)
-            except Exception:
-                pass
+                delete_file(path, missing_ok=True)
+            except FileServiceError:
+                pass  # Altdatei bleibt liegen; ihr Inhalt ist schon uebernommen.
 
     return normalize_local_config(normalized)

@@ -24,11 +24,12 @@ from __future__ import annotations
 import shutil
 from pathlib import Path
 
-from bw_gui.files import AppPaths
+from bw_gui.files import AppPaths, delete_empty_dir, ensure_dir
+from bw_gui.files import query as file_query
 
 from blattwerk.app_info import APP_INFO
 
-PROGRAM_ROOT = Path(__file__).resolve().parents[2]
+PROGRAM_ROOT = Path(__file__).resolve().parents[2]  # bw-files: module_file portable search anchor + legacy folder
 """Programmordner (Repo-Wurzel); Startpunkt der Suche nach der Portable-Markierung."""
 
 LEGACY_STATE_DIR = PROGRAM_ROOT / "app" / "storage" / ".state"
@@ -75,10 +76,10 @@ def adopt_legacy_state(legacy: Path, target: Path) -> list[str]:
         >>> (base / "neu" / "a.json").exists(), (base / "alt").exists()
         (True, False)
     """
-    if not legacy.is_dir():
+    if not file_query.is_dir(legacy):
         return []
-    entries = sorted(legacy.iterdir(), key=lambda entry: entry.name)
-    clashes = [entry.name for entry in entries if (target / entry.name).exists()]
+    entries = sorted((item.path for item in file_query.list_entries(legacy)), key=lambda entry: entry.name)
+    clashes = [entry.name for entry in entries if file_query.exists(target / entry.name)]
     if clashes:
         raise LegacyStateConflict(
             "Blattwerk hat seinen Datenordner verlegt, aber im alten und im neuen Ordner liegen "
@@ -86,11 +87,13 @@ def adopt_legacy_state(legacy: Path, target: Path) -> list[str]:
             f"Alter Ordner: {legacy}\nNeuer Ordner: {target}\nBetroffen: {', '.join(clashes)}\n\n"
             "Bitte prüfe beide Ordner und lösche oder verschiebe die doppelten Einträge von Hand."
         )
-    target.mkdir(parents=True, exist_ok=True)
+    ensure_dir(target)
     moved: list[str] = []
     for entry in entries:
         try:
-            shutil.move(str(entry), str(target / entry.name))
+            # files.move bleibt auf einem Laufwerk; der alte Ordner liegt beim Programm, der neue
+            # unter %APPDATA% (oft ein anderes Laufwerk). Entfaellt mit der BAUSTELLE oben.
+            shutil.move(str(entry), str(target / entry.name))  # bw-files: mutation one-time move across drives
         except OSError as error:
             raise LegacyStateConflict(
                 f"Blattwerk konnte „{entry.name}“ nicht aus {legacy} nach {target} verschieben ({error}). "
@@ -98,7 +101,7 @@ def adopt_legacy_state(legacy: Path, target: Path) -> list[str]:
                 "bereits verschobene Einträge bleiben am neuen Ort."
             ) from error
         moved.append(entry.name)
-    legacy.rmdir()
+    delete_empty_dir(legacy)  # neu Hinzugekommenes bleibt liegen und zieht beim naechsten Start nach
     return moved
 
 

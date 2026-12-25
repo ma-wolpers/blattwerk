@@ -4,8 +4,9 @@ from __future__ import annotations
 
 import argparse
 import json
-import sys
 from pathlib import Path
+
+from bw_gui.files import read_text
 
 from blattwerk.core.blatt_validator import has_blocking_diagnostics
 from blattwerk.core.document_diagnostics import inspect_document_path
@@ -31,7 +32,7 @@ def _is_blocking_mode(diagnostics, mode: str) -> bool:
 
 
 def _diagnostics_json(file_path: Path, mode: str) -> dict:
-    text = file_path.read_text(encoding="utf-8")
+    text = read_text(file_path)
     # Typ aus der Dateiendung (I1); unbekannte Endung -> ValueError -> JSON-Fehler.
     inspected = inspect_document_path(file_path)
     index_line_map = build_block_index_line_map(text)
