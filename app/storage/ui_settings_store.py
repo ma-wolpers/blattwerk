@@ -4,7 +4,7 @@ from __future__ import annotations
 
 import json
 
-from bw_libs.app_paths import atomic_write_json
+from bw_gui.files import atomic_write_json
 
 
 def load_ui_settings(store_path):

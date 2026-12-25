@@ -4,9 +4,6 @@
 from __future__ import annotations
 
 from pathlib import Path
-from bw_libs.shared_gui_core import ensure_bw_gui_on_path
-
-ensure_bw_gui_on_path()
 
 from bw_gui.runtime import widgets
 from .dialog_services import messagebox

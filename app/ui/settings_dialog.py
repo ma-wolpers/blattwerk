@@ -2,11 +2,8 @@
 
 from __future__ import annotations
 
-from bw_libs.shared_gui_core import ensure_bw_gui_on_path
-
 from ..storage.user_preferences_adapter import get_tab_specs, normalize_user_preferences
 
-ensure_bw_gui_on_path()
 from bw_gui.dialogs import SettingsDialogSpec, SettingsFieldSpec, SettingsSectionSpec, TabbedSettingsDialog
 from bw_gui.runtime import ui, widgets
 

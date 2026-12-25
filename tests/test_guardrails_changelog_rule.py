@@ -38,7 +38,7 @@ def test_internal_app_change_with_opt_out_marker_passes():
 
 def test_marker_must_be_in_added_lines():
     """An unrelated added dev-log line does not exempt the change."""
-    assert _errors({"bw_libs/a.py", "docs/intern/DEVELOPMENT_LOG.md"}, ["- Feature X."])
+    assert _errors({"app/core/a.py", "docs/intern/DEVELOPMENT_LOG.md"}, ["- Feature X."])
 
 
 def test_tooling_and_governance_need_no_changelog():

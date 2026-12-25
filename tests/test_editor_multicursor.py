@@ -6,9 +6,6 @@ Blattwerk dazugibt. Nur synthetische Dokumente.
 
 from __future__ import annotations
 
-from bw_libs.shared_gui_core import ensure_bw_gui_on_path
-
-ensure_bw_gui_on_path()
 from bw_gui.runtime import on_text_modified
 from bw_gui.testing.keys import press_key
 

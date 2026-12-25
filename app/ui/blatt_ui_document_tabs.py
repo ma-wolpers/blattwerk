@@ -4,9 +4,6 @@ Split out of blatt_ui_base.py (file-size rule); method bodies unchanged."""
 
 from __future__ import annotations
 
-from bw_libs.shared_gui_core import ensure_bw_gui_on_path
-
-ensure_bw_gui_on_path()
 from bw_gui.runtime import ui
 
 from pathlib import Path

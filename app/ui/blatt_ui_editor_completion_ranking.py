@@ -3,7 +3,7 @@
 Ausgelagert aus `blatt_ui_editor.py` (300-Zeilen-Konvention, reiner
 Struktur-Refactor ohne Verhaltensänderung), drittes von drei
 Completion-Modulen. Sortiert Vorschläge nach lokal gelernten
-Nutzungs-Scores (`local_config_store`) und protokolliert
+Nutzungs-Scores (`completion_stats_store`) und protokolliert
 Blocktyp-/Optionswert-Nutzung -- sowohl aus dem Completion-Popup heraus
 als auch aus manuell getipptem Text beim Speichern.
 """
@@ -13,7 +13,7 @@ from __future__ import annotations
 from ..core.blatt_kern_shared_parsing import _BLOCK_START_PATTERN
 from ..core.block_line_scan import scan_block_lines
 from ..core.completion_catalogs import get_completion_block_types
-from ..storage.local_config_store import (
+from ..storage.completion_stats_store import (
     get_block_type_decay_scores,
     get_option_value_decay_scores,
     record_block_type_usage,

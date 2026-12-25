@@ -7,9 +7,6 @@ richtig anwendet -- mit einem und mit mehreren Cursorn. Nur synthetische Dokumen
 
 from __future__ import annotations
 
-from bw_libs.shared_gui_core import ensure_bw_gui_on_path
-
-ensure_bw_gui_on_path()
 from bw_gui.testing.keys import press_key
 
 from app.ui.blatt_ui_editor_completion_popup import BlattwerkAppEditorCompletionPopupMixin

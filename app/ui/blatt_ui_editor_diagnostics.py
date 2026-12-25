@@ -10,9 +10,6 @@ split out to keep both files under the project's ~300-line convention.
 
 from __future__ import annotations
 
-from bw_libs.shared_gui_core import ensure_bw_gui_on_path
-
-ensure_bw_gui_on_path()
 from bw_gui.contracts.pointer import Button
 from bw_gui.runtime import bind_click, on_treeview_select, widgets
 

@@ -9,9 +9,6 @@ from pathlib import Path
 from datetime import datetime
 import shutil
 
-from bw_libs.shared_gui_core import ensure_bw_gui_on_path
-
-ensure_bw_gui_on_path()
 from bw_gui.runtime import reset_text_modified, ui, widgets
 
 from .dialog_services import messagebox

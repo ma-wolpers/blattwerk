@@ -76,10 +76,6 @@ GUARDRAIL_RELEVANT_PATHS = {
     "app/core/kurzentwurf_runtime/dsl_segments.py",
     "app/ui/blatt_ui_style.py",
     "app/ui/export_dialog.py",
-    "bw_libs/ui_contract/keybinding.py",
-    "bw_libs/ui_contract/hsm.py",
-    "bw_libs/ui_contract/laufkern.py",
-    "bw_libs/app_paths.py",
 }
 FUTURE_GUI_SEARCH_ROOTS = (
     "app/ui",
@@ -99,14 +95,13 @@ FUTURE_GUI_ENTRY_BASELINES: set[str] = {
     "app/ui/blatt_ui.py",
 }
 FUTURE_GUI_REQUIRED_SHARED_SNIPPETS = (
-    "ensure_bw_gui_on_path()",
     "from bw_gui.runtime import",
     "from bw_gui.menu import",
     "open_tabbed_settings_dialog",
     "compose_hover_text",
     "HoverTooltip",
 )
-GUI_CONTRACT_SCAN_ROOTS = (*FUTURE_GUI_SEARCH_ROOTS, "bw_libs")
+GUI_CONTRACT_SCAN_ROOTS = FUTURE_GUI_SEARCH_ROOTS
 UI_BASECLASS_MODULE_ALIASES = {"ui", "widgets", "tui"}
 LEGACY_UI_BASECLASS_ALLOWLIST: set[str] = set()
 SHARED_PRIMITIVE_CLASS_NAMES = {"TkRootHost", "ScrollablePopupWindow", "WrappedTextField"}
@@ -174,14 +169,18 @@ SHORTCUT_COVERAGE_SOFT_CHECKS = (
 CHANGELOG_RELEVANT_PREFIXES = (
     "app/ui/",
     "app/core/",
-    "bw_libs/",
 )
 # CHANGELOG.md ist nur fuer Aenderungen gedacht, die Nutzer:innen oder Mitentwickler:innen
 # beim Benutzen bemerken. Rein interne Aenderungen unter den Praefixen oben belegen das
 # mit diesem Satz in ihrem gestagten DEVELOPMENT_LOG-Eintrag.
 CHANGELOG_OPT_OUT_MARKER = "Kein CHANGELOG-Eintrag"
-LAUFKERN_BRIDGE_PATH = "bw_libs/ui_contract/laufkern.py"
-LAUFKERN_FALLBACK_SCAN_ROOTS = ("app", "bw_libs")
+LAUFKERN_FALLBACK_SCAN_ROOTS = ("app",)
+# bw-gui ist installiert (-e ../bw-gui); hier darf weder bw_libs importiert noch der alte
+# Pfad-Bootstrap aufgerufen werden.
+SHARED_CONTRACT_SCAN_ROOTS = ("app", "tests", "tools")
+SHARED_CONTRACT_SCAN_FILES = ("blattwerk.py",)
+# Diese Pruefung nennt die Marker selbst.
+SHARED_CONTRACT_SCAN_EXCLUDE_PREFIX = "tools/ci/"
 
 INTEGRATED_KURZENTWURF_RUNTIME_ROOT = "app/core/kurzentwurf_runtime"
 

@@ -26,7 +26,7 @@ from ..core.completion_catalogs import (
     get_completion_option_values,
     get_completion_options_for_block,
 )
-from ..storage.local_config_store import get_option_value_decay_scores
+from ..storage.completion_stats_store import get_option_value_decay_scores
 from .blatt_ui_editor_frontmatter import BlattwerkAppEditorFrontmatterMixin
 
 

@@ -6,8 +6,8 @@ on:
     branches:
       - main
 
-# bw-gui ist eine Laufzeitabhaengigkeit als Nachbar-Repo (<blattwerk>/../bw-gui/src,
-# siehe bw_libs/shared_gui_core.ensure_bw_gui_on_path und docs/intern/ARCHITEKTUR.md).
+# bw-gui ist eine Laufzeitabhaengigkeit als Nachbar-Repo (<blattwerk>/../bw-gui), das
+# requirements.txt bearbeitbar installiert (-e ../bw-gui, siehe docs/intern/ARCHITEKTUR.md).
 # Deshalb werden beide Repos nebeneinander in den Workspace ausgecheckt; bw-gui immer
 # in seinem aktuellen main. tests/test_bw_gui_dependency.py beweist die Invariante
 # auf diesem frischen Checkout.

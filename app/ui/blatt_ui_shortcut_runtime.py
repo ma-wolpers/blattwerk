@@ -10,9 +10,6 @@ direct child toplevel of the root unless it had been tracked as non-blocking
 
 from __future__ import annotations
 
-from bw_libs.shared_gui_core import ensure_bw_gui_on_path
-
-ensure_bw_gui_on_path()
 from bw_gui.contracts.events import EventResult
 from bw_gui.runtime import WindowShortcutBinder, accepts_text_input, topmost_window, ui
 from bw_gui.runtime.overlay_stack import OverlayCategory, blocking, register_overlay

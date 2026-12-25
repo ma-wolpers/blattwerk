@@ -19,9 +19,6 @@ ergäben überlappende Ganzzeilen-Änderungen.
 
 from __future__ import annotations
 
-from bw_libs.shared_gui_core import ensure_bw_gui_on_path
-
-ensure_bw_gui_on_path()
 from bw_gui.contracts.events import EventResult
 
 from .blatt_ui_editor_multicursor import MATH_CROSSING_MESSAGE, BlattwerkAppEditorMultiCursorMixin

@@ -4,9 +4,6 @@ from __future__ import annotations
 
 from pathlib import Path
 
-from bw_libs.shared_gui_core import ensure_bw_gui_on_path
-
-ensure_bw_gui_on_path()
 from bw_gui.runtime import listbox_selection, on_listbox_select, ui, widgets
 from bw_gui.widgets import configure_doc_text_theme, html_to_events, render_events_into_text
 

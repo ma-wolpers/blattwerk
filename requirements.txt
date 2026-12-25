@@ -6,3 +6,6 @@ pillow-heif>=0.21.0
 PyMuPDF>=1.24.0
 python-pptx>=1.0.0
 pyphen>=0.15
+
+# bw-gui (gemeinsames GUI-Toolkit) als bearbeitbares Paket aus dem Nachbar-Checkout.
+-e ../bw-gui

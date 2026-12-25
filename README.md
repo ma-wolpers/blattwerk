@@ -14,7 +14,7 @@ Blattwerk erzeugt aus strukturierten Markdown-Dateien druckfreundliche Arbeitsbl
 - Windows (die Startpfade hier sind Windows-orientiert)
 - Python 3.10+ (empfohlen 3.11+)
 - Internetzugang für die Erstinstallation der Pakete
-- **bw-gui als Nachbarordner**: `bw-gui` (https://github.com/ma-wolpers/bw-gui) muss direkt neben `blattwerk` liegen, z. B. `<Code>\blattwerk` und `<Code>\bw-gui`. Blattwerk lädt die GUI-Bibliothek immer aus `..\bw-gui\src` (kein Submodul, keine Versionsbindung – es gilt der aktuelle Stand von bw-gui).
+- **bw-gui als Nachbarordner**: `bw-gui` (https://github.com/ma-wolpers/bw-gui) muss direkt neben `blattwerk` liegen, z. B. `<Code>\blattwerk` und `<Code>\bw-gui`. `pip install -r requirements.txt` installiert sie von dort bearbeitbar (`-e ../bw-gui`; kein Submodul, keine Versionsbindung – es gilt der aktuelle Stand von bw-gui). Nach einem Update, das bw-gui neu einbindet, diesen Befehl einmal erneut ausführen.
 
 ## Installation (Ersteinrichtung)
 

@@ -25,15 +25,12 @@ from .blatt_ui_persistence import BlattwerkAppPersistenceMixin
 from .blatt_ui_preview import BlattwerkAppPreviewMixin
 from .blatt_ui_style import BlattwerkAppStyleMixin
 from .blatt_ui_tab_strip import BlattwerkAppTabStripMixin
-from bw_libs.shared_gui_core import ensure_bw_gui_on_path
 from app.bootstrap.single_instance import InstanceServer
 from app.bootstrap.wiring import AppDependencies, build_gui_dependencies
 from app.core.blatt_kern_io_pdf import prewarm_pdf_printing
 from app.core.print_service import set_fallback_listener, shutdown_default_print_service
 from .dialog_services import messagebox
 from .window_identity import configure_windows_process_identity
-
-ensure_bw_gui_on_path()
 
 
 class BlattwerkApp(

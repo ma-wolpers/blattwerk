@@ -23,16 +23,13 @@ from types import SimpleNamespace
 
 import pytest
 
-from bw_libs.shared_gui_core import ensure_bw_gui_on_path
+from bw_gui.menu.custom_menu_bar import CustomMenuBar
+from bw_gui.menu.menu_types import MenuItem
+from bw_gui.runtime import create_root, topmost_window, ui
+from bw_gui.runtime.overlay_stack import OverlayCategory, register_overlay, unregistered_visible_toplevels
+from bw_gui.testing.tk_root import create_tk_root
 
-ensure_bw_gui_on_path()
-from bw_gui.menu.custom_menu_bar import CustomMenuBar  # noqa: E402
-from bw_gui.menu.menu_types import MenuItem  # noqa: E402
-from bw_gui.runtime import create_root, topmost_window, ui  # noqa: E402
-from bw_gui.runtime.overlay_stack import OverlayCategory, register_overlay, unregistered_visible_toplevels  # noqa: E402
-from bw_gui.testing.tk_root import create_tk_root  # noqa: E402
-
-from app.ui.blatt_ui_shortcut_runtime import BlattwerkShortcutRuntimeMixin  # noqa: E402
+from app.ui.blatt_ui_shortcut_runtime import BlattwerkShortcutRuntimeMixin
 
 
 class _FormerRegistry:

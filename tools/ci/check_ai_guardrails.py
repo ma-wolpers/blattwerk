@@ -39,7 +39,7 @@ from guardrails_gui_contracts import (
     _check_laufkern_fallback_sunset,
     _check_repo_wide_gui_contracts,
     _check_shared_ui_contract_hardening,
-    _check_ui_contract_bridge_decommission,
+    _check_shared_contracts_come_from_bw_gui,
 )
 from guardrails_docs_sync import (
     _check_authoring_guides_sync,
@@ -81,10 +81,6 @@ def main() -> int:
     _read(".github/copilot-instructions.md")
     _read("CHANGELOG.md")
     _read("docs/intern/DEVELOPMENT_LOG.md")
-    _read("bw_libs/ui_contract/keybinding.py")
-    _read("bw_libs/ui_contract/hsm.py")
-    _read("bw_libs/ui_contract/laufkern.py")
-    _read("bw_libs/app_paths.py")
 
     arch_doc = _read("docs/intern/ARCHITEKTUR.md")
     _require_substring(
@@ -122,7 +118,7 @@ def main() -> int:
     _check_blattwerker_solution_rule(errors)
     _check_shared_ui_contract_hardening(errors)
     _check_laufkern_fallback_sunset(errors)
-    _check_ui_contract_bridge_decommission(errors)
+    _check_shared_contracts_come_from_bw_gui(errors)
     _check_integrated_kurzentwurf_runtime(errors)
     _check_future_gui_entry_contracts(errors)
     _check_repo_wide_gui_contracts(errors)

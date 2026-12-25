@@ -20,13 +20,10 @@ LINE_LIMIT_ARCH_DOC = "docs/intern/ARCHITEKTUR.md"
 def _check_line_limits(errors: list[str]) -> None:
     """Meldet beruehrte Dateien ueber dem Limit und Ausnahmen ohne Begruendung.
 
-    bw-gui wird wie zur Laufzeit ueber den Geschwister-Checkout gefunden
-    (``bw_libs.shared_gui_core.ensure_bw_gui_on_path``); fehlt er, ist das selbst
-    ein Fehler, weil der Check sonst still entfiele.
+    bw-gui kommt wie zur Laufzeit aus der bearbeitbaren Installation des
+    Geschwister-Checkouts (``-e ../bw-gui``); fehlt sie, ist das selbst ein Fehler,
+    weil der Check sonst still entfiele.
     """
-    from bw_libs.shared_gui_core import ensure_bw_gui_on_path
-
-    ensure_bw_gui_on_path()
     try:
         from bw_gui.testing.line_limits import check_repo
     except ImportError as exc:

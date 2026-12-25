@@ -5,9 +5,6 @@ und Seitennavigation auf der Vorschau-Leinwand.
 from __future__ import annotations
 
 from PIL import Image, ImageTk
-from bw_libs.shared_gui_core import ensure_bw_gui_on_path
-
-ensure_bw_gui_on_path()
 
 from bw_gui.contracts.events import EventResult
 from .local_keys import scroll_or_zoom

@@ -5,9 +5,6 @@ from __future__ import annotations
 import atexit
 import sys
 
-from bw_libs.shared_gui_core import ensure_bw_gui_on_path
-
-ensure_bw_gui_on_path()
 
 
 def _show_start_error(message: str) -> None:

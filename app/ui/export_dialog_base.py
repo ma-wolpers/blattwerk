@@ -3,9 +3,6 @@
 Split out of export_dialog.py (file-size rule); bodies unchanged."""
 
 from pathlib import Path
-from bw_libs.shared_gui_core import ensure_bw_gui_on_path
-
-ensure_bw_gui_on_path()
 from bw_gui.contracts.key_spec import KeySpec
 from bw_gui.runtime import WindowShortcutBinder, ui
 from bw_gui.runtime.overlay_stack import OverlayCategory, register_overlay

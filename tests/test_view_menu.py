@@ -10,9 +10,6 @@ from __future__ import annotations
 
 import pytest
 
-from bw_libs.shared_gui_core import ensure_bw_gui_on_path
-
-ensure_bw_gui_on_path()
 from bw_gui.menu._menu_mnemonics import collect_mnemonics
 
 from app.core.document_type_registry import DOCUMENT_TYPE_EXAM, DOCUMENT_TYPE_KURZENTWURF, DOCUMENT_TYPE_PRESENTATION, DOCUMENT_TYPE_WORKSHEET

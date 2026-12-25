@@ -22,9 +22,6 @@ from ..styles.worksheet_design import (
     normalize_color_profile,
 )
 from .ui_theme import get_theme
-from bw_libs.shared_gui_core import ensure_bw_gui_on_path
-
-ensure_bw_gui_on_path()
 
 from bw_gui.contracts.screen_geometry import Rect, Side
 from bw_gui.runtime.screen_placement import new_overlay_window, place_overlay_now

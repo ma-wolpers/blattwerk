@@ -2,9 +2,6 @@
 
 from __future__ import annotations
 
-from bw_libs.shared_gui_core import ensure_bw_gui_on_path
-
-ensure_bw_gui_on_path()
 from bw_gui.runtime import bind_click, on_focus_change, on_key, on_text_modified, ui, widgets
 
 from .ui_constants import EDITOR_DOCUMENT_NOT_LOADED

@@ -11,9 +11,6 @@ from __future__ import annotations
 
 import pytest
 
-from bw_libs.shared_gui_core import ensure_bw_gui_on_path
-
-ensure_bw_gui_on_path()
 from bw_gui.contracts.key_spec import KeySpec
 from bw_gui.runtime import ui, widgets
 from bw_gui.testing.tk_root import create_tk_root

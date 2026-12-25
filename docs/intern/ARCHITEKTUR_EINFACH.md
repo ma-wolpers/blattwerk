@@ -32,7 +32,7 @@ So vermeiden wir Klebercode und Verwirrung.
   - Tasten stehen nur dort, wo sie gebunden werden: Fenster-Tasten in `app/ui/blatt_shortcuts.py`, Tasten des Schreibbereichs in `app/ui/editor_commands.py`, Rückgängig und Zwischenablage in bw-gui. Menütexte mit Taste in Klammern und die Liste im Menü „Shortcuts“ werden daraus erzeugt.
   - Die Menüs „Bearbeiten“ und „Einfügen“ sind grau, solange der Schreibbereich nicht benutzbar ist (nur Vorschau oder kein Dokument).
   - Pop-ups (Dialoge) kommen aus bw-gui; eine eigene Pop-up-Regelung hat Blattwerk nicht.
-  - HSM-Vertragslogik (Intent-Katalog, Escape-Prioritaet, Transition-Regeln) liegt zentral in `bw_libs/ui_contract/hsm.py` und `app/ui/ui_intents.py`.
+  - HSM-Vertragslogik (Intent-Katalog, Escape-Prioritaet, Transition-Regeln) liegt zentral in bw-gui (`bw_gui.contracts.hsm`) und `app/ui/ui_intents.py`.
   - Geoeffnete Markdown-Dateien laufen als Tabs in einer Dokumentleiste; jedes Blatt bleibt als eigener UI-Zustand erhalten.
   - Bereichsauswahl und Tabs sitzen in einer gemeinsamen modernen Steuerleiste; Segment- und Tab-Stile kommen zentral aus `app/ui/ui_theme.py`.
   - Beim Tab-Wechsel stellt die UI dokumentbezogene Vorschau-Einstellungen wieder her (z. B. Ansicht Aufgabe/Loesung/Erwartungshorizont, DIN A4/A5, Kontrast und Gestaltung).

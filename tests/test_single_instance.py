@@ -15,9 +15,6 @@ from types import SimpleNamespace
 
 import pytest
 
-from bw_libs.shared_gui_core import ensure_bw_gui_on_path
-
-ensure_bw_gui_on_path()
 
 import app.bootstrap.single_instance as single_instance
 from app.bootstrap.single_instance import (

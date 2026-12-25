@@ -2,9 +2,6 @@
 
 from __future__ import annotations
 
-from bw_libs.shared_gui_core import ensure_bw_gui_on_path
-
-ensure_bw_gui_on_path()
 from bw_gui.contracts.key_spec import KeySpec
 from bw_gui.runtime import WindowShortcutBinder, ui, widgets
 from bw_gui.runtime.overlay_stack import OverlayCategory, register_overlay

@@ -5,9 +5,6 @@ from __future__ import annotations
 import queue
 from pathlib import Path
 
-from bw_libs.shared_gui_core import ensure_bw_gui_on_path
-
-ensure_bw_gui_on_path()
 
 from .dialog_services import messagebox
 

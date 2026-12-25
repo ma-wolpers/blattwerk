@@ -9,9 +9,6 @@ Vorschau-Toolbar-Mixin (neben `_preview_capability_active`).
 
 from __future__ import annotations
 
-from bw_libs.shared_gui_core import ensure_bw_gui_on_path
-
-ensure_bw_gui_on_path()
 from bw_gui.runtime import widgets
 
 from ..core.help_cards_appendix import HELP_APPENDIX_MODES, help_appendix_label

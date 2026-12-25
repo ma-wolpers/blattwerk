@@ -7,9 +7,6 @@ Priorität kommen aus `editor_syntax_palette.py`."""
 
 from __future__ import annotations
 
-from bw_libs.shared_gui_core import ensure_bw_gui_on_path
-
-ensure_bw_gui_on_path()
 from bw_gui.runtime import ui
 
 from ..core.block_line_scan import scan_block_lines

@@ -5,9 +5,6 @@ baut sich aus `export_content_choices` (Ansichten der Registry plus „Beides“
 Beschriftung, Taste und Dateinamen-Suffix stehen dort, nicht hier."""
 
 from pathlib import Path
-from bw_libs.shared_gui_core import ensure_bw_gui_on_path
-
-ensure_bw_gui_on_path()
 from bw_gui.contracts.key_spec import KeySpec
 from bw_gui.runtime import ui, widgets
 from bw_gui.widgets import Checkbox

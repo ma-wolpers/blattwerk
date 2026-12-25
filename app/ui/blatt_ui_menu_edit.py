@@ -14,9 +14,6 @@ gibt es nur hier.
 
 from __future__ import annotations
 
-from bw_libs.shared_gui_core import ensure_bw_gui_on_path
-
-ensure_bw_gui_on_path()
 from bw_gui.shortcuts import compose_menu_label
 
 from .editor_commands import EDITOR_MENU_BLOCKS

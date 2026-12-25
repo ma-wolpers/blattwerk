@@ -6,9 +6,6 @@ Formatieren und Kommentieren liegen in ``blatt_ui_editor_markers.py``."""
 
 from __future__ import annotations
 
-from bw_libs.shared_gui_core import ensure_bw_gui_on_path
-
-ensure_bw_gui_on_path()
 from bw_gui.contracts import Key
 from bw_gui.contracts.events import EventResult
 from bw_gui.runtime import WidgetShortcutBinder

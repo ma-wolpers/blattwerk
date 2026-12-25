@@ -27,10 +27,6 @@ from pathlib import Path
 REPO_ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(REPO_ROOT))
 
-from bw_libs.shared_gui_core import ensure_bw_gui_on_path  # noqa: E402
-
-ensure_bw_gui_on_path()
-
 from app.bootstrap.process_locks import acquire_migration_lock, default_lock_dir  # noqa: E402
 from app.core.migration.plan import DEFAULT_MAX_SIZE_BYTES, plan_forced_files, scan  # noqa: E402
 from app.core.migration.runner import (  # noqa: E402

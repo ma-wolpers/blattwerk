@@ -11,8 +11,6 @@ HOLDER = textwrap.dedent(
     """
     import sys, time
     sys.path.insert(0, {repo!r})
-    from bw_libs.shared_gui_core import ensure_bw_gui_on_path
-    ensure_bw_gui_on_path()
     from pathlib import Path
     from app.bootstrap.process_locks import acquire_migration_lock, register_app_instance
     lock_dir = Path({lock_dir!r})
