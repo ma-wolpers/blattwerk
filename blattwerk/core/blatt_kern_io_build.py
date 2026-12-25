@@ -5,14 +5,13 @@ from __future__ import annotations
 from pathlib import Path
 import re
 
-import fitz
-
 from .core_files import core_files
 from .export_path_guardrails import validate_export_output_path
 from .blatt_kern_io_html import absolutize_local_image_sources, apply_image_size_options
 from .blatt_kern_io_pdf import write_pdf_from_html
-from .export_staging import staged_export
+from .export_staging import html_export_bytes, staged_export
 from .page_end_placement import write_pdf_with_page_end_layout
+from .pdf_documents import open_pdf
 from .pdf_running_elements import annotate_pdf_running_elements
 from .render_job import stage
 from .render_stages import (
@@ -68,7 +67,7 @@ def _append_presentation_overflow_warning(
         return
 
     try:
-        with fitz.open(pdf_path) as doc:
+        with open_pdf(pdf_path) as doc:
             rendered_pages = len(doc)
     except Exception:
         return
@@ -221,9 +220,7 @@ def build_worksheet(
     suffix = out_file.suffix.lower()
 
     if suffix == ".html":
-        out_file.parent.mkdir(parents=True, exist_ok=True)
-        out_file.write_text(html, encoding="utf-8")
-        return out_file
+        return core_files().publish_export(out_file, html_export_bytes(html), kind="html")
 
     if suffix == ".pdf":
         # Druck und Nachbearbeitung nur auf der privaten Arbeitsdatei; erst der Publish
@@ -375,9 +372,7 @@ def build_help_cards(
     suffix = out_file.suffix.lower()
 
     if suffix == ".html":
-        out_file.parent.mkdir(parents=True, exist_ok=True)
-        out_file.write_text(html, encoding="utf-8")
-        return out_file
+        return core_files().publish_export(out_file, html_export_bytes(html), kind="html")
 
     if suffix == ".pdf":
         with staged_export(out_file) as staged:

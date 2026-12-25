@@ -17,14 +17,13 @@ dann virtuelle Zeit bis das Budget verbraucht ist (Netzabrufe halten sie an), da
 from __future__ import annotations
 
 import base64
-import shutil
-import subprocess
-import tempfile
 import time
+from contextlib import ExitStack
 from pathlib import Path
 from typing import Protocol
 
 from .chromium_pipe import DevToolsError, PipeConnection, browser_environment
+from .core_files import core_files
 
 VIRTUAL_TIME_BUDGET_MS = 5000
 """Virtuelle Wartezeit nach dem Load-Ereignis; läuft ohne offene Abrufe sofort ab."""
@@ -98,32 +97,35 @@ class CommandLinePrinter:
     def print_pdf(self, html_uri: str, out_pdf_path: str) -> None:
         """Druckt über ``--print-to-pdf``.
 
-        Das Wegwerf-Profil wird danach gelöscht; ein Fehler dabei bricht den Druck nicht
-        ab. Unter Windows hält der Absturzmelder des Browsers (``Crashpad``) Dateien im
-        Profil noch kurz fest, nachdem der Browser beendet ist; ohne
-        ``ignore_cleanup_errors`` scheiterte so jeder Druck über diesen Ersatzweg,
-        obwohl das PDF fertig war. GRENZE: Der Profilordner kann dann im Temp-Ordner
-        liegen bleiben (wie bei ``DevToolsPrinter.close``).
+        Der Browser läuft über ``core_files().run_program`` (ohne Konsolenfenster, mit
+        Zeitlimit). Das Wegwerf-Profil liegt in ``core_files().scratch_dir``; ein Fehler
+        beim Löschen nach dem Druck wird nur geloggt. Unter Windows hält der Absturzmelder
+        des Browsers (``Crashpad``) Dateien im Profil noch kurz fest, nachdem der Browser
+        beendet ist; bräche das ab, scheiterte jeder Druck über diesen Ersatzweg, obwohl
+        das PDF fertig war. GRENZE: Der Profilordner kann dann im Temp-Ordner liegen
+        bleiben (wie bei ``DevToolsPrinter.close``).
 
         Raises:
             RuntimeError: Der Browser meldet einen Fehler.
+            CoreFileError: Der Browser antwortet nicht im Zeitlimit oder startet nicht.
         """
-        with tempfile.TemporaryDirectory(prefix="blattwerk-cli-print-", ignore_cleanup_errors=True) as profile_dir:
-            result = subprocess.run(
-                self.command(html_uri, out_pdf_path, Path(profile_dir)),
-                env=browser_environment(),
-                capture_output=True,
-                text=True,
+        with core_files().scratch_dir("blattwerk-cli-print-") as profile_dir:
+            result = core_files().run_program(
+                self.command(html_uri, out_pdf_path, profile_dir),
                 timeout=PRINT_TIMEOUT_SECONDS,
-                encoding="utf-8",
-                errors="replace",
+                env=browser_environment(),
             )
         if result.returncode != 0:
-            details = (result.stderr or result.stdout or "Unbekannter Fehler").strip()
+            details = (_output_text(result.stderr) or _output_text(result.stdout) or "Unbekannter Fehler").strip()
             raise RuntimeError(f"PDF-Erstellung fehlgeschlagen: {details}")
 
     def close(self) -> None:
         """Nichts zu tun; jeder Druck räumt selbst auf."""
+
+
+def _output_text(raw: bytes) -> str:
+    """Browser output as text (UTF-8, undecodable bytes replaced)."""
+    return raw.decode("utf-8", errors="replace")
 
 
 class DevToolsPrinter:
@@ -136,7 +138,9 @@ class DevToolsPrinter:
     """
 
     def __init__(self, browser: str, *, launch=PipeConnection.launch) -> None:
-        self._profile_dir = Path(tempfile.mkdtemp(prefix="blattwerk-print-"))
+        # Das Profil lebt so lange wie der Browser; `close` gibt den Temp-Ordner frei.
+        self._profile = ExitStack()
+        self._profile_dir = self._profile.enter_context(core_files().scratch_dir("blattwerk-print-"))
         try:
             self._connection = launch(browser, browser_flags(self._profile_dir))
             self._connection.call("Browser.getVersion", deadline=time.monotonic() + STARTUP_TIMEOUT_SECONDS)
@@ -173,7 +177,7 @@ class DevToolsPrinter:
             self._close_target_quietly(target)
             raise
         connection.call("Target.closeTarget", {"targetId": target}, deadline=deadline)
-        Path(out_pdf_path).write_bytes(base64.b64decode(data))
+        core_files().write_bytes(Path(out_pdf_path), base64.b64decode(data))
 
     def _close_target_quietly(self, target: str) -> None:
         """Schließt den Tab nach einem Fehler; ein zweiter Fehler verdeckt den ersten nicht."""
@@ -191,4 +195,4 @@ class DevToolsPrinter:
         connection = getattr(self, "_connection", None)
         if connection is not None:
             connection.close()
-        shutil.rmtree(self._profile_dir, ignore_errors=True)
+        self._profile.close()  # Löschfehler nur geloggt (`scratch_dir`); ein zweiter Aufruf tut nichts

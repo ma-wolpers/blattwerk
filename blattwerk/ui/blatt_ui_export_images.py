@@ -168,7 +168,7 @@ class BlattwerkAppExportImagesMixin:
             target = validate_export_output_path(
                 target.with_suffix(".pptx"), allowed_suffixes={".pptx"}
             )
-            build_presentation_pptx(
+            published = build_presentation_pptx(
                 input_path=input_path,
                 output_path=target,
                 page_format=page_format,
@@ -184,5 +184,5 @@ class BlattwerkAppExportImagesMixin:
                 diagnostics_out=compile_diagnostics,
                 editable=editable_pptx,
             )
-            written.append(target)
+            written.append(published)
         return written

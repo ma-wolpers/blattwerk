@@ -23,10 +23,6 @@ passt die Randspalten-Grenze automatisch mit.
 
 from __future__ import annotations
 
-from pathlib import Path
-
-import fitz
-
 from ..styles.blatt_styles import (
     PAGE_LAYOUTS,
     _css_length_to_cm,
@@ -36,6 +32,7 @@ from ..styles.blatt_styles import (
 from ..styles.page_geometry import WORD_NOTE_GUTTER_CM
 from .blatt_validator_types import BuildDiagnostic
 from .inline_markup.runs import IM003_WORD_NOTE_PLACEMENT
+from .pdf_documents import open_pdf
 
 _POINTS_PER_CM = 72.0 / 2.54
 _TOKEN_STRIP_CHARS = ".,;:!?()[]\"'„“”‚‘’»«"
@@ -101,7 +98,7 @@ def append_word_note_placement_warnings(
     bottom_pt = _css_length_to_cm(layout["page_margin_bottom_css"], 1.5) * _POINTS_PER_CM
 
     try:
-        with fitz.open(Path(pdf_path)) as doc:
+        with open_pdf(pdf_path) as doc:
             gutter_words = _gutter_words_per_page(doc, gutter_x0_pt, top_pt, bottom_pt)
     except Exception:
         return

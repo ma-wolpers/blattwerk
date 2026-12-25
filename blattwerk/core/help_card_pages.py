@@ -17,7 +17,6 @@ gut lesbar bleibt).
 from __future__ import annotations
 
 import re
-import tempfile
 from dataclasses import dataclass
 from pathlib import Path
 
@@ -32,6 +31,8 @@ from .blatt_kern_help_render import (
 )
 from .blatt_kern_io_html import absolutize_local_image_sources, apply_image_size_options
 from .blatt_kern_io_pdf import write_pdf_from_html
+from .core_files import core_files
+from .pdf_documents import open_pdf
 
 HELP_CARD_SINGLE_PAGE_FORMATS = ("a6_portrait", "a5_portrait", "a4_portrait")
 """Kandidatenformate für „Jede Lernhilfe auf eigener Seite“, kleinstes zuerst.
@@ -172,10 +173,10 @@ def print_html_to_document(html, render=write_pdf_from_html):
         html: vollständiges HTML-Dokument.
         render: HTML→PDF-Funktion ``(html, out_path) -> Path`` (Standard: Chromium).
     """
-    with tempfile.TemporaryDirectory(prefix="blattwerk-help-") as tmp_dir:
-        pdf_path = Path(tmp_dir) / "help-cards.pdf"
+    with core_files().scratch_dir("blattwerk-help-") as tmp_dir:
+        pdf_path = tmp_dir / "help-cards.pdf"
         render(html, pdf_path)
-        return fitz.open(stream=pdf_path.read_bytes(), filetype="pdf")
+        return open_pdf(pdf_path)
 
 
 def _card_page_spans(document, indices):

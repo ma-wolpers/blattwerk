@@ -6,9 +6,9 @@ here, so existing imports keep working.
 
 from __future__ import annotations
 
+import io
 import re
 import shutil
-import tempfile
 from pathlib import Path
 from urllib.parse import unquote, urlparse
 from urllib.request import url2pathname
@@ -16,6 +16,7 @@ from urllib.request import url2pathname
 from .pdf_running_elements import (  # noqa: F401 -- re-exportiert (wiring.py)
     annotate_pdf_running_elements,
 )
+from .core_files import core_files
 from .mathjax_support import prepare_html_for_print
 from .print_hyphenation import hyphenate_html
 from .print_service import default_print_service
@@ -65,7 +66,7 @@ def _open_image_with_heic_support(image_path):
         return None
 
     def _open_copy():
-        with Image.open(image_path) as opened:
+        with Image.open(io.BytesIO(core_files().read_bytes(image_path))) as opened:
             opened.load()
             image = opened.copy()
         if image.mode not in {"1", "L", "LA", "P", "RGB", "RGBA"}:
@@ -100,7 +101,7 @@ def _rewrite_heic_sources_for_browser_pdf(html, temp_dir):
         local_path = _file_uri_to_local_path(source_uri)
         if local_path is None or local_path.suffix.lower() not in _HEIC_EXTENSIONS:
             return match.group(0)
-        if not local_path.exists():
+        if not core_files().exists(local_path):
             return match.group(0)
 
         converted_uri = source_map.get(source_uri)
@@ -111,8 +112,10 @@ def _rewrite_heic_sources_for_browser_pdf(html, temp_dir):
 
             converted_path = Path(temp_dir) / f"heic_fallback_{next_index:03d}.png"
             next_index += 1
-            image.save(converted_path, format="PNG")
-            converted_uri = converted_path.resolve().as_uri()
+            buffer = io.BytesIO()
+            image.save(buffer, format="PNG")
+            core_files().write_bytes(converted_path, buffer.getvalue())
+            converted_uri = core_files().real_path(converted_path).as_uri()
             source_map[source_uri] = converted_uri
 
         return f"{match.group(1)}{match.group(2)}{converted_uri}{match.group(4)}"
@@ -168,22 +171,23 @@ def write_pdf_from_html(html, out_pdf_path):
         )
 
     out_pdf_path = Path(out_pdf_path)
-    out_pdf_path.parent.mkdir(parents=True, exist_ok=True)
+    core_files().ensure_dir(out_pdf_path.parent)
 
     _note_local_image_dependencies(html)
 
-    with stage(STAGE_PRINT), tempfile.TemporaryDirectory() as temp_dir_name:
-        temp_dir = Path(temp_dir_name)
+    with stage(STAGE_PRINT), core_files().scratch_dir("blattwerk-print-html-") as temp_dir:
         html_with_fallbacks = _rewrite_heic_sources_for_browser_pdf(prepare_html_for_print(hyphenate_html(html)), temp_dir)
         temp_html_path = temp_dir / "blattwerk-render.html"
-        temp_html_path.write_text(html_with_fallbacks, encoding="utf-8")
+        core_files().write_bytes(temp_html_path, html_with_fallbacks.encode("utf-8"))
 
-        default_print_service(browser).print_pdf(temp_html_path.resolve().as_uri(), str(out_pdf_path.resolve()))
+        default_print_service(browser).print_pdf(
+            core_files().real_path(temp_html_path).as_uri(), str(core_files().real_path(out_pdf_path))
+        )
 
         # Der Druck ist abgeschlossen; die Datei ist vollstaendig. Ein vorhandenes Ziel kann aber
         # eine *alte* Datei sein, falls Chromium nicht schreiben durfte - deshalb drucken
         # Exporte immer auf eine frische Arbeitsdatei (`export_staging`).
-        if not out_pdf_path.exists():
+        if not core_files().exists(out_pdf_path):
             raise RuntimeError("PDF-Datei wurde nicht erstellt.")
 
         return out_pdf_path

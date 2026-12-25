@@ -3,8 +3,8 @@
 from __future__ import annotations
 
 from dataclasses import replace
+import io
 from pathlib import Path
-import tempfile
 from typing import Mapping
 import zipfile
 
@@ -30,7 +30,7 @@ from .document_type_registry import (
 from .plain_markdown_render import build_plain_markdown
 from .material.render import build_material
 from .export_path_guardrails import validate_export_output_path
-from .export_staging import staged_export
+from .export_staging import html_export_bytes, staged_export
 
 
 def export_document_pdf(
@@ -255,7 +255,6 @@ def _export_kurzentwurf_html(
     target_path = validate_export_output_path(
         output_path.with_suffix(".html"), allowed_suffixes={".html"}
     )
-    target_path.parent.mkdir(parents=True, exist_ok=True)
     source = core_files().read_text(input_path)
     runtime_options = resolve_kurzentwurf_runtime_options(kurzentwurf_options)
     html, inspection = render_html_from_source(source, **runtime_options)
@@ -263,13 +262,23 @@ def _export_kurzentwurf_html(
     _extend_diagnostics(diagnostics_out, diagnostics)
     if html is None:
         raise ValueError(kurzentwurf_error_summary(diagnostics, "Kurzentwurf konnte nicht als HTML exportiert werden"))
-    target_path.write_text(html, encoding="utf-8")
-    return target_path
+    return core_files().publish_export(target_path, html_export_bytes(html), kind="html")
+
+
+def _png_bytes(image: Image.Image) -> bytes:
+    """Return *image* encoded as PNG (same encoder as ``image.save(\"x.png\")``)."""
+    buffer = io.BytesIO()
+    image.save(buffer, format="PNG")
+    return buffer.getvalue()
 
 
 def _save_png_pages(*, target_path: Path, pages: list[Image.Image]) -> list[Path]:
-    """Speichert die Seitenbilder unter dem bereits validierten ``target_path``."""
-    target_path.parent.mkdir(parents=True, exist_ok=True)
+    """Veröffentlicht die Seitenbilder unter dem bereits validierten ``target_path``.
+
+    Eine Seite: ``target_path``; mehrere: ``<stem>_01.png``, ``<stem>_02.png`` ... Jede
+    Datei geht über ``core_files().publish_export`` (Einstellung „Gesperrte Zieldatei“);
+    zurück kommen die tatsächlich geschriebenen Pfade.
+    """
     if not pages:
         raise ValueError("Export erzeugte keine Seiten.")
 
@@ -277,26 +286,24 @@ def _save_png_pages(*, target_path: Path, pages: list[Image.Image]) -> list[Path
     page_count = len(pages)
     for index, image in enumerate(pages, start=1):
         page_path = target_path if page_count == 1 else target_path.with_name(f"{target_path.stem}_{index:02d}{target_path.suffix}")
-        image.save(page_path)
-        created_files.append(page_path)
+        created_files.append(core_files().publish_export(page_path, _png_bytes(image), kind="png"))
     return created_files
 
 
 def _save_png_zip(*, target_path: Path, pages: list[Image.Image]) -> Path:
-    """Schreibt das ZIP der Seitenbilder unter dem bereits validierten ``target_path``."""
-    target_path.parent.mkdir(parents=True, exist_ok=True)
+    """Veröffentlicht das ZIP der Seitenbilder (``page_001.png`` ...) unter ``target_path``.
+
+    Das Archiv entsteht im Speicher und geht in einem Schritt über
+    ``core_files().publish_export``; zurück kommt der tatsächlich geschriebene Pfad.
+    """
     if not pages:
         raise ValueError("Export erzeugte keine Seiten.")
 
-    with tempfile.TemporaryDirectory() as tmp_dir:
-        tmp_dir_path = Path(tmp_dir)
-        with zipfile.ZipFile(target_path, "w", compression=zipfile.ZIP_DEFLATED) as archive:
-            for index, image in enumerate(pages, start=1):
-                png_name = f"page_{index:03d}.png"
-                png_path = tmp_dir_path / png_name
-                image.save(png_path)
-                archive.write(png_path, arcname=png_name)
-    return target_path
+    buffer = io.BytesIO()
+    with zipfile.ZipFile(buffer, "w", compression=zipfile.ZIP_DEFLATED) as archive:
+        for index, image in enumerate(pages, start=1):
+            archive.writestr(f"page_{index:03d}.png", _png_bytes(image))
+    return core_files().publish_export(target_path, buffer.getvalue(), kind="png")
 
 
 def _ensure_supported_kurzentwurf_mode(include_solutions: bool):

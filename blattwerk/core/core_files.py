@@ -10,8 +10,10 @@ sets the port exactly once before the core touches a file:
 
 Without that call the first file access raises :class:`CoreFilesNotConfigured`, never a
 silent fallback (user decision 2026-12-25: "beim Start gesetzt", like bw-gui's own
-process-wide ``configure_app``). Threads share the port; the core starts no
-sub-processes that would need their own.
+process-wide ``configure_app``). Threads share the port. The core starts programs
+(the PDF browser) only through :meth:`CoreFiles.run_program`; the one exception is the
+long-running DevTools browser in ``chromium_pipe``, which needs ``subprocess.Popen``
+with an inherited pipe pair (counted opt-out there).
 
 The port raises only the errors defined here. They deliberately do not inherit from
 ``OSError``: a forgotten ``except OSError`` in the core then shows up in review instead
@@ -24,6 +26,7 @@ files this is no gap; a future API function with file access needs a Tk-free ada
 
 from __future__ import annotations
 
+from collections.abc import Mapping, Sequence
 from contextlib import AbstractContextManager
 from pathlib import Path
 from typing import Protocol
@@ -36,6 +39,7 @@ __all__ = [
     "CoreFileMissingError",
     "CoreFiles",
     "CoreFilesNotConfigured",
+    "ProgramOutput",
     "core_files",
     "use_core_files",
 ]
@@ -77,6 +81,14 @@ class CoreFileDecodeError(CoreFileError):
 
 class CoreFilesNotConfigured(RuntimeError):
     """A start point forgot ``install_core_files()``; a programming error, not a user error."""
+
+
+class ProgramOutput(Protocol):
+    """Result of :meth:`CoreFiles.run_program`: exit code and raw output of the program."""
+
+    returncode: int
+    stdout: bytes
+    stderr: bytes
 
 
 class CoreFiles(Protocol):
@@ -194,6 +206,64 @@ class CoreFiles(Protocol):
         Raises:
             CoreFileLockedError: the target stays locked under „Fehler melden“.
             CoreFileError: any other reason it cannot be written.
+        """
+        ...
+
+    def write_bytes(self, path: Path, data: bytes) -> None:
+        """Write *data* to *path* atomically (hidden sibling, then replace); creates the folder.
+
+        For the core's own files (work files in a scratch folder, the computation cache);
+        an export target goes through :meth:`publish_export`, which applies the
+        locked-target setting.
+
+        Raises:
+            CoreFileLockedError: *path* is open in another program.
+            CoreFileError: any other reason it cannot be written.
+        """
+        ...
+
+    def replace_file(self, source: Path, target: Path) -> None:
+        """Move *source* onto *target*, replacing it in one step (same folder or drive).
+
+        Raises:
+            CoreFileMissingError: *source* does not exist.
+            CoreFileLockedError: *target* stays locked.
+            CoreFileError: any other reason it cannot be moved.
+        """
+        ...
+
+    def delete_file(self, path: Path, *, missing_ok: bool = False) -> None:
+        """Delete the file *path*.
+
+        Raises:
+            CoreFileMissingError: *path* does not exist and *missing_ok* is false.
+            CoreFileError: any other reason it cannot be deleted.
+        """
+        ...
+
+    def ensure_dir(self, path: Path) -> Path:
+        """Create the folder *path* with its parents if needed and return it.
+
+        Raises:
+            CoreFileError: it cannot be created (a file of that name, no permission).
+        """
+        ...
+
+    def run_program(
+        self, args: Sequence[str | Path], *, timeout: float, env: Mapping[str, str] | None = None
+    ) -> ProgramOutput:
+        """Run *args* without a console window, wait at most *timeout* seconds.
+
+        Args:
+            args: Program and arguments; no shell is involved.
+            timeout: Seconds until the program is stopped.
+            env: The program's complete environment (``None`` = inherit).
+
+        Returns:
+            Exit code and raw output; a non-zero exit code is returned, not raised.
+
+        Raises:
+            CoreFileError: the program did not finish in time or could not be started.
         """
         ...
 

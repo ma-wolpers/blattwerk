@@ -100,7 +100,7 @@ class PipeConnection:
         startupinfo.lpAttributeList = {"handle_list": [browser_in, browser_out]}
         command = [browser, *flags, PIPE_SWITCH, f"--remote-debugging-io-pipes={browser_in},{browser_out}", "about:blank"]
         try:
-            process = subprocess.Popen(
+            process = subprocess.Popen(  # bw-files: process Dauerbrowser braucht Popen mit vererbtem Pipe-Paar
                 command,
                 env=browser_environment(),
                 startupinfo=startupinfo,
@@ -117,7 +117,9 @@ class PipeConnection:
         # Lese-Thread nie, dass der Browser beendet ist.
         os.close(to_browser_read)
         os.close(from_browser_write)
-        return cls(process, os.fdopen(to_browser_write, "wb", buffering=0), os.fdopen(from_browser_read, "rb", buffering=0))
+        reader = os.fdopen(from_browser_read, "rb", buffering=0)  # bw-files: handles Pipe zum Browser, keine Datei
+        writer = os.fdopen(to_browser_write, "wb", buffering=0)  # bw-files: handles Pipe zum Browser, keine Datei
+        return cls(process, writer, reader)
 
     @property
     def alive(self) -> bool:

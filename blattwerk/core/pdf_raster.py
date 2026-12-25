@@ -6,13 +6,14 @@ Funktionen. Neue PyMuPDF-Aufrufe zum Rastern gehören hierher.
 
 from __future__ import annotations
 
-import tempfile
 from collections.abc import Iterator
 from contextlib import contextmanager
 from pathlib import Path
 
 from PIL import Image
 
+from .core_files import core_files
+from .pdf_documents import open_pdf
 from .render_job import stage
 from .render_stages import STAGE_RASTER
 
@@ -41,29 +42,23 @@ def rasterize_pdf(pdf_path, dpi: int = PREVIEW_DPI) -> list[Image.Image]:
         pdf_path: Pfad der PDF.
         dpi: Auflösung, Standard ist die der Vorschau.
     """
-    import fitz  # erst hier: der Kurzentwurf behandelt fehlendes PyMuPDF selbst (KZF200)
-
-    with stage(STAGE_RASTER), fitz.open(Path(pdf_path)) as document:
+    # `open_pdf` importiert PyMuPDF erst beim Aufruf: der Kurzentwurf behandelt fehlendes PyMuPDF selbst (KZF200).
+    with stage(STAGE_RASTER), open_pdf(pdf_path) as document:
         return [page_to_image(page, dpi) for page in document]
 
 
 @contextmanager
 def temp_pdf_path() -> Iterator[Path]:
-    """Liefert den Pfad einer leeren temporären PDF-Datei und löscht sie danach.
+    """Liefert einen PDF-Pfad in einem privaten Temp-Ordner und löscht den Ordner danach.
 
-    Das Löschen ist best-effort: Eine kurz gesperrte Datei darf das Ergebnis nicht überdecken.
+    Die Datei existiert anfangs nicht; erst der Druck legt sie an (`write_pdf_from_html`
+    prüft das). Ein Löschfehler nach Erfolg wird nur geloggt (``core_files().scratch_dir``),
+    eine kurz gesperrte Datei überdeckt das Ergebnis also nicht.
 
     Example:
         >>> with temp_pdf_path() as path:
         ...     path.suffix
         '.pdf'
     """
-    with tempfile.NamedTemporaryFile(suffix=".pdf", delete=False) as handle:
-        path = Path(handle.name)
-    try:
-        yield path
-    finally:
-        try:
-            path.unlink(missing_ok=True)
-        except OSError:
-            pass
+    with core_files().scratch_dir("blattwerk-raster-") as folder:
+        yield folder / "vorschau.pdf"

@@ -19,8 +19,6 @@ from __future__ import annotations
 
 from pathlib import Path
 
-import fitz
-
 from .blatt_kern_help_render import HELP_CARD_LAYOUT_SHEET, collect_labeled_help_blocks
 from .blatt_kern_io_pdf import write_pdf_from_html
 from .document_type_registry import spec_for_type
@@ -29,7 +27,7 @@ from .help_card_pages import (
     print_html_to_document,
     render_help_cards_print_html,
 )
-from .pdf_text_stamp_adapter import replacing_pdf
+from .pdf_documents import open_pdf, replacing_pdf
 
 HELP_APPENDIX_NONE = "none"
 HELP_APPENDIX_SHEET = "sheet"
@@ -155,12 +153,11 @@ def append_help_cards_appendix(
 def _append_document(pdf_path: Path, appendix) -> int:
     """Hängt `appendix` an `pdf_path` an und ersetzt die Datei atomar.
 
-    Speichern über `pdf_text_stamp_adapter.replacing_pdf` (Geschwisterdatei +
-    `os.replace`; die Arbeitsdatei liegt im privaten Staging-Ordner, siehe
-    `export_staging`).
+    Speichern über `pdf_documents.replacing_pdf` (aus dem Speicher, atomar; die
+    Arbeitsdatei liegt im privaten Staging-Ordner, siehe `export_staging`).
     """
     with replacing_pdf(pdf_path) as save:
-        with fitz.open(pdf_path) as document:
+        with open_pdf(pdf_path) as document:
             document.insert_pdf(appendix)
             save(document)
     return appendix.page_count

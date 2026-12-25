@@ -20,13 +20,13 @@ die Prüfungen „Inhalt darüber/darunter“. Was mit den Messwerten geschieht,
 
 from __future__ import annotations
 
-import os
 from dataclasses import dataclass
 from pathlib import Path
 
 import fitz
 
 from ..styles.blatt_styles import PAGE_LAYOUTS, _css_length_to_cm, resolve_page_side_margins_cm
+from .pdf_documents import open_pdf, replacing_pdf
 
 PROBE_URI_PREFIX = "https://blattwerk.invalid/"
 PROBE_KIND_LEGEND = "legend"
@@ -200,15 +200,12 @@ def page_words(doc) -> list[list[str]]:
 
 def strip_probe_links(pdf_path: Path) -> None:
     """Entfernt nur die eigenen Messlinks aller Arten aus dem PDF (andere Links bleiben)."""
-    temp_path = pdf_path.with_name(pdf_path.stem + ".probe-strip.pdf")
-    with fitz.open(pdf_path) as doc:
+    with replacing_pdf(pdf_path, garbage=3) as save, open_pdf(pdf_path) as doc:
         removed = False
         for page in doc:
             for link in page.get_links():
                 if str(link.get("uri") or "").startswith(PROBE_URI_PREFIX):
                     page.delete_link(link)
                     removed = True
-        if not removed:
-            return
-        doc.save(temp_path, garbage=3, deflate=True)
-    os.replace(temp_path, pdf_path)
+        if removed:
+            save(doc)

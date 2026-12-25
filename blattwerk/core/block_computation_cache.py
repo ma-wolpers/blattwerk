@@ -10,13 +10,12 @@ single build, or across multiple builds within one editing session. See
 from __future__ import annotations
 
 import json
-import os
-import tempfile
 from dataclasses import dataclass
 from pathlib import Path
 from typing import Callable, TypeVar
 
 from .content_hash import sha256_hex
+from .core_files import core_files
 
 T = TypeVar("T")
 
@@ -92,7 +91,7 @@ class BlockComputationCache:
         if self._persistent_path is None:
             return {}
         try:
-            raw = self._persistent_path.read_text(encoding="utf-8")
+            raw = core_files().read_text(self._persistent_path)
             envelope = json.loads(raw)
             if envelope.get("cache_format_version") != _CACHE_FORMAT_VERSION:
                 return {}
@@ -104,8 +103,9 @@ class BlockComputationCache:
     def _save_persistent(self) -> None:
         """Writes the persistent envelope atomically; any failure is ignored.
 
-        Uses a temp file in the same directory plus `os.replace()` so a
-        crash or concurrent read never observes a half-written cache file.
+        ``core_files().write_bytes`` writes a hidden sibling and replaces the file in one
+        step, so a crash or concurrent read never observes a half-written cache file.
+        The bytes are the same as before (compact JSON, ASCII, no line break).
         """
         if self._persistent_path is None:
             return
@@ -115,18 +115,7 @@ class BlockComputationCache:
                 "entries": self._persistent_entries,
             }
             serialized = json.dumps(envelope, sort_keys=True, ensure_ascii=True)
-            directory = self._persistent_path.parent
-            directory.mkdir(parents=True, exist_ok=True)
-            fd, tmp_name = tempfile.mkstemp(dir=str(directory), prefix=".blattwerk-cache-tmp-")
-            try:
-                with os.fdopen(fd, "w", encoding="utf-8") as tmp_file:
-                    tmp_file.write(serialized)
-                os.replace(tmp_name, self._persistent_path)
-            except Exception:
-                try:
-                    os.unlink(tmp_name)
-                except Exception:
-                    pass
+            core_files().write_bytes(self._persistent_path, serialized.encode("utf-8"))
         except Exception:
             pass
 
@@ -177,7 +166,7 @@ def cleanup_session_caches() -> None:
     """
     for path in _SESSION_CACHE_PATHS:
         try:
-            path.unlink(missing_ok=True)
+            core_files().delete_file(path, missing_ok=True)
         except Exception:
             pass
     _SESSION_CACHE_PATHS.clear()

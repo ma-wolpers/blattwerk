@@ -2,9 +2,9 @@
 
 from __future__ import annotations
 
-import subprocess
 import sys
 import time
+from types import SimpleNamespace
 
 import fitz
 import pytest
@@ -12,6 +12,7 @@ import pytest
 from blattwerk.core import pdf_printers
 from blattwerk.core.blatt_kern_io_pdf import find_chromium_executable
 from blattwerk.core.chromium_pipe import pipe_supported
+from blattwerk.core.core_files import core_files
 from blattwerk.core.mathjax_support import PROFILE_DOCUMENT, mathjax_head, prepare_html_for_print
 from blattwerk.core.pdf_printers import CommandLinePrinter, DevToolsPrinter
 
@@ -99,12 +100,23 @@ def test_browser_environment_drops_the_compat_layer(monkeypatch):
     assert environment["BLATTWERK_PROBE"] == "1"
 
 
+def _finished(returncode=0, stderr=b""):
+    """What ``core_files().run_program`` returns for a finished browser run."""
+    return SimpleNamespace(returncode=returncode, stdout=b"", stderr=stderr)
+
+
+def test_command_line_print_reports_the_browser_error(tmp_path, monkeypatch):
+    monkeypatch.setattr(core_files(), "run_program", lambda command, **kwargs: _finished(1, "Fehlerü".encode()))
+    with pytest.raises(RuntimeError, match="PDF-Erstellung fehlgeschlagen: Fehlerü"):
+        CommandLinePrinter("browser.exe").print_pdf("file:///probe.html", str(tmp_path / "out.pdf"))
+
+
 def test_command_line_print_starts_the_browser_without_compat_layer(tmp_path, monkeypatch):
     monkeypatch.setenv("__COMPAT_LAYER", "DetectorsAppHealth")
     seen: list[dict] = []
     monkeypatch.setattr(
-        pdf_printers.subprocess, "run",
-        lambda command, **kwargs: seen.append(kwargs["env"]) or subprocess.CompletedProcess(command, 0, "", ""),
+        core_files(), "run_program",
+        lambda command, **kwargs: seen.append(kwargs["env"]) or _finished(),
     )
     CommandLinePrinter("browser.exe").print_pdf("file:///probe.html", str(tmp_path / "out.pdf"))
     assert seen and "__COMPAT_LAYER" not in {key.upper() for key in seen[0]}
@@ -119,9 +131,9 @@ def test_command_line_print_survives_a_locked_profile(tmp_path, monkeypatch):
         profile = next(arg.split("=", 1)[1] for arg in command if arg.startswith("--user-data-dir="))
         locked = open(f"{profile}/Crashpad.lock", "w", encoding="utf-8")  # noqa: SIM115 -- bleibt bewusst offen
         held.append(locked)
-        return subprocess.CompletedProcess(command, 0, stdout="", stderr="")
+        return _finished()
 
-    monkeypatch.setattr(pdf_printers.subprocess, "run", fake_run)
+    monkeypatch.setattr(core_files(), "run_program", fake_run)
     try:
         CommandLinePrinter("browser.exe").print_pdf("file:///probe.html", str(tmp_path / "out.pdf"))
     finally:

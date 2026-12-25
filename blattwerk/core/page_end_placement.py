@@ -34,12 +34,10 @@ internes Log). Danach werden nur die eigenen Messlinks entfernt.
 from __future__ import annotations
 
 import logging
-import os
 from pathlib import Path
 
-import fitz
-
 from .blatt_kern_io_pdf import write_pdf_from_html
+from .core_files import core_files
 from .operator_legend_blocks import LEGEND_ELEMENT_ID_PREFIX
 from .page_end_probes import (
     PROBE_KIND_FILL,
@@ -54,6 +52,7 @@ from .page_end_probes import (
     strip_probe_links,
 )
 from .page_fill_blocks import PAGE_FILL_ELEMENT_ID_PREFIX
+from .pdf_documents import open_pdf
 from .pdf_running_elements import page_number_top
 
 _LOG = logging.getLogger(__name__)
@@ -179,21 +178,21 @@ def write_pdf_with_page_end_layout(html: str, out_pdf_path, *, page_format: str,
         return pdf_path
     pass2_path = pdf_path.with_name(pdf_path.stem + ".page-end-pass2.pdf")
     try:
-        with fitz.open(pdf_path) as first:
+        with open_pdf(pdf_path) as first:
             shifts = compute_shifts(first, page_format, hole_punch_enabled)
             fill_heights = compute_fill_heights(first, page_format, hole_punch_enabled)
         if shifts or fill_heights:
             render(_inject_style(html, page_end_style(shifts, fill_heights)), pass2_path)
-            with fitz.open(pdf_path) as first, fitz.open(pass2_path) as second:
+            with open_pdf(pdf_path) as first, open_pdf(pass2_path) as second:
                 safe = _pass2_is_safe(first, second, shifts, fill_heights, page_format, hole_punch_enabled)
             if safe:
-                os.replace(pass2_path, pdf_path)
+                core_files().replace_file(pass2_path, pdf_path)
             else:
                 _LOG.info("Seitenende: Pass 2 weicht ab (Seiten/Lage) -- Pass 1 bleibt")
     except Exception:  # Platzierung ist Komfort; Pass 1 bleibt in jedem Fehlerfall gültig
         _LOG.warning("Seitenende: Platzierung fehlgeschlagen -- Pass 1 bleibt", exc_info=True)
     finally:
-        pass2_path.unlink(missing_ok=True)
+        core_files().delete_file(pass2_path, missing_ok=True)
     try:
         strip_probe_links(pdf_path)
     except Exception:

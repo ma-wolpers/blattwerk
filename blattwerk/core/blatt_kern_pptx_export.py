@@ -31,7 +31,6 @@ was extended to include them -- see that function).
 from __future__ import annotations
 
 import io
-import tempfile
 from pathlib import Path
 
 from ..styles.blatt_styles import page_size_cm
@@ -40,6 +39,7 @@ from .blatt_validator_types import BuildDiagnostic
 from .pptx_font_hint import bundled_font_hint
 from .pptx_speaker_notes import apply_speaker_notes
 from .build_requests import WorksheetBuildRequest, build_worksheet_from_request
+from .core_files import core_files
 from .document_type_registry import DOCUMENT_TYPE_PRESENTATION
 from .pdf_raster import rasterize_pdf, temp_pdf_path
 
@@ -79,8 +79,11 @@ def build_presentation_pptx(
     copyright_text_override: str | None = None,
     render_dpi: int = 200,
     editable: bool = False,
-) -> None:
-    """Writes a .pptx file for the given presentation document.
+) -> Path:
+    """Writes a .pptx file for the given presentation document; returns the path written.
+
+    The file is built in memory and published through ``core_files().publish_export``
+    (setting „Gesperrte Zieldatei“), so the returned path can be the alternate name.
 
     `editable=True` attempts the experimental editable export first and
     falls back to the raster path on any Stage-C condition (see module
@@ -104,10 +107,9 @@ def build_presentation_pptx(
 
     if editable:
         try:
-            _build_presentation_pptx_editable(
+            return _build_presentation_pptx_editable(
                 output_path=output_path, diagnostics_out=diagnostics_out, **build_kwargs
             )
-            return
         except EditableExportUnavailable as exc:
             if diagnostics_out is not None:
                 diagnostics_out.append(
@@ -122,7 +124,7 @@ def build_presentation_pptx(
                 )
             # Falls through to the raster path below -- Stage C.
 
-    _build_presentation_pptx_raster(
+    return _build_presentation_pptx_raster(
         output_path=output_path, diagnostics_out=diagnostics_out, render_dpi=render_dpi, **build_kwargs
     )
 
@@ -158,7 +160,7 @@ def _render_presentation_source(output_path: Path, diagnostics_out, build_kwargs
     return slide_notes
 
 
-def _build_presentation_pptx_editable(*, output_path: Path, diagnostics_out, **build_kwargs) -> None:
+def _build_presentation_pptx_editable(*, output_path: Path, diagnostics_out, **build_kwargs) -> Path:
     """Stage A/B: real text-box/image-shape export via
     `blatt_kern_pptx_export_editable.py`. Raises
     `EditableExportUnavailable` (Stage C trigger) if the pipeline can't
@@ -181,17 +183,10 @@ def _build_presentation_pptx_editable(*, output_path: Path, diagnostics_out, **b
 
     slide_width_emu, slide_height_emu = _slide_size_emu(build_kwargs["page_format"])
 
-    with tempfile.NamedTemporaryFile(suffix=".html", delete=False) as tmp:
-        temp_html_path = Path(tmp.name)
-
-    try:
+    with core_files().scratch_dir("blattwerk-pptx-") as temp_dir:
+        temp_html_path = temp_dir / "praesentation.html"
         slide_notes = _render_presentation_source(temp_html_path, diagnostics_out, build_kwargs)
         results = extract_slide_elements(temp_html_path, slide_width_emu, slide_height_emu)
-    finally:
-        try:
-            temp_html_path.unlink(missing_ok=True)
-        except Exception:
-            pass
 
     if not results:
         raise ValueError("Das Dokument hat keine Folien – PPTX kann nicht erstellt werden.")
@@ -230,8 +225,19 @@ def _build_presentation_pptx_editable(*, output_path: Path, diagnostics_out, **b
     font_hint = bundled_font_hint(results)
     if font_hint is not None and diagnostics_out is not None:
         diagnostics_out.append(font_hint)
-    output_path.parent.mkdir(parents=True, exist_ok=True)
-    prs.save(str(output_path))
+    return _publish_presentation(prs, output_path)
+
+
+def _publish_presentation(prs, output_path: Path) -> Path:
+    """Save *prs* into memory and publish it on *output_path*; returns the path written.
+
+    Raises:
+        CoreFileLockedError: the target stays locked under „Fehler melden“.
+        CoreFileError: it cannot be written for another reason.
+    """
+    buffer = io.BytesIO()
+    prs.save(buffer)
+    return core_files().publish_export(output_path, buffer.getvalue(), kind="pptx")
 
 
 def build_editable_slide(slide, elements) -> None:
@@ -344,7 +350,7 @@ def build_editable_slide(slide, elements) -> None:
                 run.font.name = text_run.font_name
 
 
-def _build_presentation_pptx_raster(*, output_path: Path, diagnostics_out, render_dpi: int, **build_kwargs) -> None:
+def _build_presentation_pptx_raster(*, output_path: Path, diagnostics_out, render_dpi: int, **build_kwargs) -> Path:
     """Stage C / default path: render every page of the document to an
     image and write a .pptx file. Each rendered page becomes one slide --
     the slide dimensions match the chosen page_format so the images fill
@@ -402,5 +408,4 @@ def _build_presentation_pptx_raster(*, output_path: Path, diagnostics_out, rende
         )
 
     apply_speaker_notes(prs.slides, slide_notes, diagnostics_out)
-    output_path.parent.mkdir(parents=True, exist_ok=True)
-    prs.save(str(output_path))
+    return _publish_presentation(prs, output_path)

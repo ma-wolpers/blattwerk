@@ -86,8 +86,10 @@ def test_rasterize_pdf_returns_all_pages_inside_its_stage(tmp_path):
 
 
 def test_temp_pdf_path_is_removed_after_an_exception():
+    """The path lies in a private folder (the print creates the file); the folder goes afterwards."""
     with pytest.raises(ValueError):
         with temp_pdf_path() as path:
-            assert path.exists()
+            assert path.parent.is_dir() and not path.exists()
+            path.write_bytes(b"%PDF")
             raise ValueError
-    assert not path.exists()
+    assert not path.parent.exists()

@@ -14,7 +14,7 @@ a ``ModuleHost`` every module configures it while it is built (bw-gui
 
 from __future__ import annotations
 
-from collections.abc import Callable, Iterator
+from collections.abc import Callable, Iterator, Mapping, Sequence
 from contextlib import contextmanager
 from pathlib import Path
 
@@ -27,11 +27,17 @@ from bw_gui.files import (
     FileMissingError,
     FileParseError,
     FileServiceError,
-    read_bytes,
     OnExisting,
+    ProgramResult,
+    atomic_write_bytes,
     bytes_writer,
     configure_app,
+    delete_file,
+    ensure_dir,
+    move,
+    read_bytes,
     read_text,
+    run_program,
     scratch_dir,
 )
 from bw_gui.files import query as file_query
@@ -176,6 +182,33 @@ class BwGuiCoreFiles:
                 raise core_error_for(error) from error
             raise CoreFileError(f"Export fehlgeschlagen: {error}", path=target) from error
         return result.artifacts[0].path
+
+    def write_bytes(self, path: Path, data: bytes) -> None:
+        """See ``CoreFiles.write_bytes`` (``files.atomic_write_bytes``, replacing)."""
+        with _translated():
+            atomic_write_bytes(Path(path), data, on_existing=OnExisting.REPLACE)
+
+    def replace_file(self, source: Path, target: Path) -> None:
+        """See ``CoreFiles.replace_file`` (``files.move``, replacing)."""
+        with _translated():
+            move(Path(source), Path(target), on_existing=OnExisting.REPLACE)
+
+    def delete_file(self, path: Path, *, missing_ok: bool = False) -> None:
+        """See ``CoreFiles.delete_file``."""
+        with _translated():
+            delete_file(Path(path), missing_ok=missing_ok)
+
+    def ensure_dir(self, path: Path) -> Path:
+        """See ``CoreFiles.ensure_dir``."""
+        with _translated():
+            return ensure_dir(Path(path))
+
+    def run_program(
+        self, args: Sequence[str | Path], *, timeout: float, env: Mapping[str, str] | None = None
+    ) -> ProgramResult:
+        """See ``CoreFiles.run_program`` (``files.run_program``; timeout and start errors translated)."""
+        with _translated():
+            return run_program(args, timeout=timeout, env=env)
 
     def read_asset_bytes(self, name: str) -> bytes:
         """See ``CoreFiles.read_asset_bytes``."""

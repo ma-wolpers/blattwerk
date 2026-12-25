@@ -32,7 +32,8 @@ import fitz
 
 from .document_type_registry import has_slide_layout
 from .pdf_running_elements import running_font_file
-from .pdf_text_stamp_adapter import ALIGN_CENTER, draw_box, replacing_pdf, stamp_line
+from .pdf_documents import open_pdf, replacing_pdf
+from .pdf_text_stamp_adapter import ALIGN_CENTER, draw_box, stamp_line
 
 
 class HandoutLayout(NamedTuple):
@@ -217,7 +218,7 @@ def impose_handout(pdf_path, per_page: int) -> int:
     font_file = running_font_file()
     paper = fitz.paper_rect(HANDOUT_LAYOUTS[per_page].paper)
     with replacing_pdf(pdf_path) as save:
-        with fitz.open(pdf_path) as slides, fitz.open() as handout:
+        with open_pdf(pdf_path) as slides, fitz.open() as handout:
             for sheet_index in range(math.ceil(slides.page_count / per_page)):
                 page = handout.new_page(width=paper.width, height=paper.height)
                 first = sheet_index * per_page
