@@ -75,7 +75,7 @@ TAB_LABELS = {
     "design_theme": "Design und Theme",
     "export": "Export",
     "shortcuts": "Shortcuts",
-    "identity": "Identitaet und Copyright",
+    "identity": "Identität und Copyright",
     "document_defaults": "Dokument Defaults",
     "document_types": "Dokumenttypen",
     "accessibility": "Bedienung und Accessibility",

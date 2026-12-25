@@ -119,6 +119,7 @@ The format is based on Keep a Changelog.
 - **Überschriften im Text sehen nicht mehr aus wie der Dokumenttitel.** Auf Arbeitsblättern und in Klausuren rückt jede Markdown-Überschrift eine Ebene tiefer: `#` erscheint so groß wie bisher `##`, `##` wie `###` usw. (`#####` und `######` sind beide die kleinste Stufe). Der `Titel` aus dem Kopf ist damit die einzige oberste Überschrift. Präsentationen bleiben unverändert, weil der Titel dort nur in der Kopfzeile steht. Schlichte `.md`-Dateien rücken nur, wenn sie einen `Titel` haben.
 
 ### Fixed
+- **Einstellungen: Reiter „Identität und Copyright“** wird mit Umlaut geschrieben (vorher „Identitaet“).
 - **Tippfehler in Geometry-Sektionen fallen auf.** Eine Sektion, die es nicht gibt (etwa `constructoin:`), wurde bisher still nicht gezeichnet; jetzt warnt `AN059` und nennt die bekannten Sektionen.
 - **Diagrammachsen ohne Exponentschreibweise.** Sehr kleine oder große Achsenwerte in Diagrammen erscheinen als Dezimalzahl (`0,00001` statt `1e-05`).
 - **Ja/Nein-Optionen verstehen überall dieselben Schreibweisen.** Was die Prüfung als gültig annimmt (`ja`, `j`, `true`, `yes`, `on`, `1` bzw. `nein`, `n`, `false`, `no`, `off`, `0`, `none`), wirkt jetzt auch im Blatt. Vorher war zum Beispiel `:::selfcheck dual=ja` gültig, blieb aber einspaltig, und `bonus=on` an einer Aufgabe zählte nicht als Bonus. Dasselbe gilt für `:::mc tf=ja` und für gespeicherte Einstellungen.
