@@ -51,7 +51,7 @@ Thumbs.db
 # Local history
 .history/
 
-# Local app user state (never commit)
+# Former local app state; Blattwerk moves it to its data folder on first start (never commit)
 app/storage/.state/
 
 # bw-gui ist ein Nachbar-Repo (../bw-gui), kein Submodul; ein alter lokaler Checkout hier wird ignoriert

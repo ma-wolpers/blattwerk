@@ -95,8 +95,8 @@ Empfohlene VS Code Setting in diesem Repo:
 
 ## Lokale Konfiguration
 
-- Blattwerk speichert lokale, systemnahe Einstellungen in `app/storage/.state/blattwerk_local_config.json`.
-- Diese Datei ist fuer den lokalen Rechner gedacht und wird von Git ignoriert.
+- Blattwerk speichert lokale, systemnahe Einstellungen im Datenordner: unter Windows `%APPDATA%\Blattwerk\blattwerk_local_config.json`. Liegt über dem Programmordner eine Datei `.portable`, nimmt Blattwerk stattdessen `.appdata\Blattwerk\` daneben (z. B. für Testkopien).
+- Der Datenordner gehört zum Rechner und Benutzer, nicht zum Repo. Den früheren Ordner `app/storage/.state/` übernimmt Blattwerk beim ersten Start einmalig.
 - Bestehende Altdateien (`blattwerk_recent.json`, `blattwerk_ui_settings.json`) werden beim Start automatisch migriert und danach entfernt.
 
 Einstellungen aendern:

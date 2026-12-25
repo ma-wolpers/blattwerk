@@ -32,7 +32,6 @@ from app.core.migration.plan import DEFAULT_MAX_SIZE_BYTES, plan_forced_files, s
 from app.core.migration.runner import (  # noqa: E402
     PlanConsumed,
     PlanInvalid,
-    default_runs_dir,
     execute_plan,
     new_run_dir,
     resume_run,
@@ -40,6 +39,7 @@ from app.core.migration.runner import (  # noqa: E402
     write_plan,
 )
 from app.storage.migration_side_state_store import LocalConfigSideStateStore  # noqa: E402
+from app.storage.state_location import default_runs_dir  # noqa: E402
 
 PROMPTS = {"ueberspringen": "[ü]berspringen", "abbrechen": "[a]bbrechen", "behalten": "[b]ehalten", "parallel": "[p]arallel wiederherstellen"}
 

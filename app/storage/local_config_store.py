@@ -9,15 +9,17 @@ from pathlib import Path
 from bw_gui.files import atomic_write_json
 
 from . import acknowledged_warnings_schema, completion_stats_schema
+from .state_location import state_dir
 
 DEFAULT_MAX_RECENT_FILES = 5
 MIN_MAX_RECENT_FILES = 1
 MAX_MAX_RECENT_FILES = 20
 
-STORAGE_STATE_DIR = Path(__file__).resolve().parent / ".state"
-LOCAL_CONFIG_PATH = STORAGE_STATE_DIR / "blattwerk_local_config.json"
-LEGACY_RECENT_FILES_PATH = STORAGE_STATE_DIR / "blattwerk_recent.json"
-LEGACY_UI_SETTINGS_PATH = STORAGE_STATE_DIR / "blattwerk_ui_settings.json"
+# Dateinamen im Datenordner (state_location.state_dir()); der Ordner selbst wird erst beim
+# Zugriff aufgeloest, damit die einmalige Uebernahme des alten Ordners vorher laufen kann.
+LOCAL_CONFIG_NAME = "blattwerk_local_config.json"
+LEGACY_RECENT_FILES_NAME = "blattwerk_recent.json"
+LEGACY_UI_SETTINGS_NAME = "blattwerk_ui_settings.json"
 ROOT_LEGACY_RECENT_FILES_PATH = Path(__file__).resolve().parents[2] / ".blattwerk_recent.json"
 ROOT_LEGACY_UI_SETTINGS_PATH = Path(__file__).resolve().parents[2] / ".blattwerk_ui_settings.json"
 
@@ -108,12 +110,18 @@ def normalize_local_config(raw: object) -> dict[str, object]:
     return base
 
 
+def local_config_path() -> Path:
+    """Pfad der lokalen Konfiguration im Datenordner (siehe ``state_location``)."""
+    return state_dir() / LOCAL_CONFIG_NAME
+
+
 def load_local_config() -> dict[str, object]:
-    if not LOCAL_CONFIG_PATH.exists():
+    config_path = local_config_path()
+    if not config_path.exists():
         return deepcopy(DEFAULT_LOCAL_CONFIG)
 
     try:
-        payload = json.loads(LOCAL_CONFIG_PATH.read_text(encoding="utf-8"))
+        payload = json.loads(config_path.read_text(encoding="utf-8"))
     except Exception:
         return deepcopy(DEFAULT_LOCAL_CONFIG)
 
@@ -122,7 +130,7 @@ def load_local_config() -> dict[str, object]:
 
 def save_local_config(config: dict[str, object]) -> dict[str, object]:
     normalized = normalize_local_config(config)
-    atomic_write_json(LOCAL_CONFIG_PATH, normalized)
+    atomic_write_json(local_config_path(), normalized)
     return normalized
 
 
@@ -209,8 +217,10 @@ def _load_legacy_payload(path: Path) -> object:
 def migrate_legacy_config(delete_legacy_files: bool = True) -> dict[str, object]:
     config = load_local_config()
     changed = False
+    legacy_recent_path = state_dir() / LEGACY_RECENT_FILES_NAME
+    legacy_ui_path = state_dir() / LEGACY_UI_SETTINGS_NAME
 
-    ui_payload = _load_legacy_payload(LEGACY_UI_SETTINGS_PATH)
+    ui_payload = _load_legacy_payload(legacy_ui_path)
     if ui_payload is None:
         ui_payload = _load_legacy_payload(ROOT_LEGACY_UI_SETTINGS_PATH)
     if isinstance(ui_payload, dict):
@@ -221,7 +231,7 @@ def migrate_legacy_config(delete_legacy_files: bool = True) -> dict[str, object]
         config[UI_SETTINGS_KEY] = merged_ui
         changed = True
 
-    recent_payload = _load_legacy_payload(LEGACY_RECENT_FILES_PATH)
+    recent_payload = _load_legacy_payload(legacy_recent_path)
     if recent_payload is None:
         recent_payload = _load_legacy_payload(ROOT_LEGACY_RECENT_FILES_PATH)
     if isinstance(recent_payload, dict):
@@ -242,8 +252,8 @@ def migrate_legacy_config(delete_legacy_files: bool = True) -> dict[str, object]
 
     if delete_legacy_files:
         for path in (
-            LEGACY_RECENT_FILES_PATH,
-            LEGACY_UI_SETTINGS_PATH,
+            legacy_recent_path,
+            legacy_ui_path,
             ROOT_LEGACY_RECENT_FILES_PATH,
             ROOT_LEGACY_UI_SETTINGS_PATH,
         ):

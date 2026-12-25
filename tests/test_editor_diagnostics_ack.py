@@ -72,7 +72,9 @@ class _DummyDiagnosticsApp(BlattwerkAppEditorDiagnosticsAckMixin, BlattwerkAppEd
 
 @pytest.fixture
 def temp_config(tmp_path, monkeypatch):
-    monkeypatch.setattr(lcs, "LOCAL_CONFIG_PATH", tmp_path / "config.json")
+    from app.storage import state_location
+
+    monkeypatch.setattr(state_location, "_state_dir", tmp_path / "state")
     from app.storage import acknowledged_warnings_store as store
 
     doc_path = tmp_path / "doc.md"

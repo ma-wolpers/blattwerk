@@ -26,6 +26,8 @@ import sys
 from dataclasses import dataclass
 from pathlib import Path
 
+from app.storage.state_location import state_dir
+
 MIGRATION_LOCK_NAME = "migration.lock"
 
 _current_app_lock = None
@@ -37,8 +39,15 @@ def current_app_lock() -> "ProcessLock | None":
 
 
 def default_lock_dir() -> Path:
-    """Gemeinsamer Lock-Ordner von App und CLI (gleicher Code-Stand, gleicher Ordner)."""
-    return Path(__file__).resolve().parents[1] / "storage" / ".state" / "locks"
+    """Gemeinsamer Lock-Ordner von App und CLI im Datenordner (``state_location``).
+
+    Je Benutzer statt je Checkout: Die Migration schuetzt die Dokumente, und die sind fuer
+    jeden Checkout dieselben.
+
+    Raises:
+        LegacyStateConflict: Der alte Zustandsordner liess sich nicht uebernehmen.
+    """
+    return state_dir() / "locks"
 
 
 @dataclass

@@ -57,10 +57,21 @@ def main() -> int:
         server = None
 
     from app.bootstrap.process_locks import default_lock_dir, register_app_instance
+    from app.storage.state_location import LegacyStateConflict
+
+    # Erster Zugriff auf den Datenordner: uebernimmt einmalig den alten Ordner im Paket.
+    # Ein Konflikt blockiert den Start mit Meldung, statt still eine Seite zu waehlen.
+    try:
+        lock_dir = default_lock_dir()
+    except LegacyStateConflict as conflict:
+        if server is not None:
+            server.stop()
+        _show_start_error(str(conflict))
+        return 1
 
     # Gegenseitiger Ausschluss mit der Dateiendungs-Migration: erst anmelden, dann pruefen.
     # Die Sperre lebt bis zum Prozessende (das OS gibt sie auch nach einem Absturz frei).
-    if register_app_instance(default_lock_dir()) is None:
+    if register_app_instance(lock_dir) is None:
         if server is not None:
             server.stop()
         _show_start_error(

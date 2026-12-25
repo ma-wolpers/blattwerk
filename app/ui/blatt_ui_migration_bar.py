@@ -31,8 +31,9 @@ from ..core.migration.classify import (
     is_migration_source,
 )
 from ..core.migration.plan import plan_single_file
-from ..core.migration.runner import default_runs_dir, execute_plan, new_run_dir, undo_run, write_plan
+from ..core.migration.runner import execute_plan, new_run_dir, undo_run, write_plan
 from ..storage.migration_side_state_store import LocalConfigSideStateStore
+from ..storage.state_location import default_runs_dir
 from .dialog_services import messagebox
 
 _HINTS = {
