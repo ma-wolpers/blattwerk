@@ -261,9 +261,9 @@ class BlattwerkPreviewBuildMixin:
 
         actions_group_main = widgets.Frame(actions_section)
         widgets.Label(actions_group_main, text="Vorschau:", width=16).pack(side="left")
-        self.prev_btn = widgets.Button(actions_group_main, text="◀", command=self.prev_page, width=5, style="Action.Tinted.TButton")
+        self.prev_btn = widgets.Button(actions_group_main, text="◀", command=self.prev_page, width=5, style="TButton")
         self.prev_btn.pack(side="left")
-        self.next_btn = widgets.Button(actions_group_main, text="▶", command=self.next_page, width=5, style="Action.Tinted.TButton")
+        self.next_btn = widgets.Button(actions_group_main, text="▶", command=self.next_page, width=5, style="TButton")
         self.next_btn.pack(side="left", padx=(8, 0))
 
         actions_group_zoom = widgets.Frame(actions_section)

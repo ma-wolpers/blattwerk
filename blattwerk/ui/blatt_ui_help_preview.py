@@ -83,7 +83,7 @@ class BlattwerkAppHelpPreviewMixin(BlattwerkAppHelpPreviewRenderMixin):
             text="◀",
             command=self._help_prev_page,
             width=5,
-            style="Action.Tinted.TButton",
+            style="TButton",
         )
         self.help_prev_btn.pack(side="left")
         self.help_next_btn = widgets.Button(
@@ -91,7 +91,7 @@ class BlattwerkAppHelpPreviewMixin(BlattwerkAppHelpPreviewRenderMixin):
             text="▶",
             command=self._help_next_page,
             width=5,
-            style="Action.Tinted.TButton",
+            style="TButton",
         )
         self.help_next_btn.pack(side="left", padx=(8, 0))
 
