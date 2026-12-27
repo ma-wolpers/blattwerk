@@ -133,6 +133,7 @@ The format is based on Keep a Changelog.
 - **„Tooltips anzeigen“ entfällt.** Tooltips sind immer an. Damit gibt es auch den Tab „Bedienung und Accessibility“ nicht mehr.
 
 ### Fixed
+- **Zahlenfelder im Einstellungsfenster nennen Art und Bereich nur noch einmal**, auf Deutsch: „Ganzzahl, 1 bis 20“ statt „integer | min=1 max=20 | Ganzzahl | min=1 max=20“.
 - **„Schließen“ statt „Schliessen“** im Fenster der Tastenkürzel-Fehlersuche.
 - **Kaputte Einstellungsdatei geht nicht mehr verloren.** War `blattwerk_local_config.json` beschädigt, startete Blattwerk bisher still mit Standardwerten und überschrieb die Datei beim nächsten Speichern. Jetzt wird sie zuerst als `blattwerk_local_config.defekt-<Datum-Uhrzeit>.json` daneben gesichert, und beim Start nennt ein Hinweis den Ort. Lässt sich die Datei nur nicht lesen (z. B. gesperrt), bleibt sie unverändert, und Blattwerk speichert Einstellungen erst wieder, wenn sie lesbar ist. Eine unlesbare alte Einstellungsdatei aus früheren Versionen wird nicht mehr gelöscht.
 - **Vervollständigung vergisst gelernte Optionswerte nicht mehr.** Wurde ein Blocktyp eingefügt, gingen bisher die gezählten Optionswerte (z. B. häufig gewählte `style=`) verloren, sodass die Vorschläge wieder bei null begannen. Jetzt bleiben beide Zählungen erhalten.

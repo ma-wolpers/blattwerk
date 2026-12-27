@@ -44,16 +44,6 @@ def _build_dialog_spec(hidden_keys: frozenset[str] = frozenset()) -> SettingsDia
                 continue
             field_type = _resolve_field_type(spec.get("type"))
             enum_values = tuple(str(value) for value in list(spec.get("values", []))) if field_type == "enum" else tuple()
-            hint_parts: list[str] = []
-            if field_type == "int":
-                hint_parts.append("Ganzzahl")
-            if field_type == "float":
-                hint_parts.append("Dezimalzahl")
-            if spec.get("min") is not None or spec.get("max") is not None:
-                hint_parts.append(f"min={spec.get('min')} max={spec.get('max')}")
-            if spec.get("hint"):
-                hint_parts.append(str(spec["hint"]))
-
             fields.append(
                 SettingsFieldSpec(
                     key=pref_key,
@@ -65,7 +55,8 @@ def _build_dialog_spec(hidden_keys: frozenset[str] = frozenset()) -> SettingsDia
                     enum_hints=tuple(str(hint) for hint in spec.get("enum_hints", ())) if field_type == "enum" else (),
                     min_value=spec.get("min"),
                     max_value=spec.get("max"),
-                    hint=" | ".join(hint_parts),
+                    # Type and range are added by bw-gui (field_hint_text); only the own hint here.
+                    hint=str(spec.get("hint") or ""),
                     live_apply=bool(spec.get("live_apply", False)),
                 )
             )
