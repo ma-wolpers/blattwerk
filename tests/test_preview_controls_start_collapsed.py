@@ -26,6 +26,7 @@ class _Host(BlattwerkAppPersistenceSettingsMixin):
     """Just enough state for `_load_ui_settings`/`_save_ui_settings`."""
 
     is_embedded = False  # standalone, like a real window outside a ModuleHost
+    theme_key = "light"  # the theme the window shows (BwBaseWindow property)
 
     def __init__(self):
         self.preview_controls_collapsed_var = _Var(False)
@@ -37,7 +38,10 @@ class _Host(BlattwerkAppPersistenceSettingsMixin):
         self.design_font_size_profile_var = _Var("normal")
         self.user_preferences = {}
 
-    def _restore_window_geometry_if_enabled(self, _preferences):
+    def _restore_window_geometry(self):
+        pass
+
+    def _flush_window_geometry(self):
         pass
 
     def _apply_user_preferences_live(self, _preferences):
@@ -73,3 +77,4 @@ def test_save_drops_the_obsolete_key(monkeypatch):
     assert written, "save_ui_settings was not called"
     assert "preview_controls_collapsed" not in written
     assert "preview_controls_collapsed" not in host.ui_settings
+    assert "theme" not in written  # since 2026-12-27 only the preference "theme" holds it

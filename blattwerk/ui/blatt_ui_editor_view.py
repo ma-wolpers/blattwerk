@@ -5,6 +5,7 @@ Aus ``blatt_ui_editor.py`` ausgelagert (300-Zeilen-Regel), Methoden unverändert
 from __future__ import annotations
 
 from bw_gui.runtime import ui
+from bw_gui.theming import reduce_motion
 
 from .blatt_ui_editor_edits import replace_editor_text
 from .dialog_services import messagebox
@@ -231,7 +232,7 @@ class BlattwerkAppEditorViewMixin:
         """Starts a guarded retry cycle to place the splitter in the middle."""
 
         self._equal_split_attempts = 0
-        if bool(getattr(self, "_reduce_motion", False)):
+        if reduce_motion():  # bw-gui „Bewegung reduzieren“
             self._set_equal_split()
             return
         self.root.after_idle(self._set_equal_split)
@@ -248,7 +249,7 @@ class BlattwerkAppEditorViewMixin:
 
         total_width = self.editor_preview_paned.winfo_width()
         if total_width <= 80:
-            if bool(getattr(self, "_reduce_motion", False)):
+            if reduce_motion():
                 return
             if self._equal_split_attempts < 10:
                 self._equal_split_attempts += 1
@@ -266,7 +267,7 @@ class BlattwerkAppEditorViewMixin:
                 self.editor_preview_paned.sash_place(0, split_x, 1)
             self._equal_split_attempts = 0
         except ui.TclError:
-            if bool(getattr(self, "_reduce_motion", False)):
+            if reduce_motion():
                 return
             if self._equal_split_attempts < 10:
                 self._equal_split_attempts += 1

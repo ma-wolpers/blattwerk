@@ -124,10 +124,6 @@ class BlattwerkAppStyleDesignMixin:
             """Show swatch tooltip."""
             self._hide_swatch_tooltip()
 
-            preferences = getattr(self, "user_preferences", {})
-            if not bool(preferences.get("tooltips_enabled", True)):
-                return
-
             # Bleibt versteckt, bis place_overlay_now es an der Zielposition zeigt
             # (sonst blitzt es kurz oben links auf dem Bildschirm auf).
             tooltip = new_overlay_window(self.root)

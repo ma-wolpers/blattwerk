@@ -7,14 +7,16 @@ Normalisierung leben in `user_preferences_adapter.py`, das diese Namen re-export
 # line-limit: data-only
 from __future__ import annotations
 
-from .shared_preference_fields import export_preference_entries, text_font_preference_entries
+from bw_gui.dialogs import APPEARANCE_SECTION_KEY, APPEARANCE_SECTION_LABEL
+
+from .shared_preference_fields import appearance_preference_entries, export_preference_entries
 from ..core.text_block_html import DEFAULT_LETTER_LIST_STYLE, LETTER_LIST_PREFERENCE, LETTER_LIST_STYLES
 from ..ui.ui_constants import (
     EDITOR_VIEW_BOTH,
     VIEW_FIT_WIDTH,
     VIEW_LAYOUT_SINGLE,
 )
-from ..ui.ui_theme import DEFAULT_THEME, THEME_ORDER
+from ..ui.ui_theme import DEFAULT_THEME
 from ..styles.blatt_styles import (
     DEFAULT_FONT_PROFILE,
     DEFAULT_FONT_SIZE_PROFILE,
@@ -53,6 +55,7 @@ from .local_config_store import (
 
 TAB_ORDER = [
     "general",
+    APPEARANCE_SECTION_KEY,
     "editor_completion",
     "editor_diagnostics",
     "view_layout",
@@ -62,22 +65,21 @@ TAB_ORDER = [
     "identity",
     "document_defaults",
     "document_types",
-    "accessibility",
     "backup",
 ]
 
 TAB_LABELS = {
     "general": "Allgemein",
+    APPEARANCE_SECTION_KEY: APPEARANCE_SECTION_LABEL,
     "editor_completion": "Editor Vervollständigung",
     "editor_diagnostics": "Editor Diagnostik",
     "view_layout": "Ansicht und Layout",
-    "design_theme": "Design und Theme",
+    "design_theme": "Design",
     "export": "Export",
     "shortcuts": "Shortcuts",
     "identity": "Identität und Copyright",
     "document_defaults": "Dokument Defaults",
     "document_types": "Dokumenttypen",
-    "accessibility": "Bedienung und Accessibility",
     "backup": "Sicherheit und Backup",
 }
 
@@ -248,23 +250,9 @@ PREFERENCE_SPECS = {
         "min": 200,
         "max": 10000,
     },
-    # Schrift des Schreibbereichs (und aller Textfelder ohne eigene Schrift): Felder aus bw-gui
-    **text_font_preference_entries(tab="view_layout"),
-    "remember_window_geometry": {
-        "tab": "view_layout",
-        "label": "Fenstergeometrie merken",
-        "type": "bool",
-        "default": False,
-    },
-    # Design und Theme
-    "default_theme_key": {
-        "tab": "design_theme",
-        "label": "Theme",
-        "type": "enum",
-        "default": DEFAULT_THEME,
-        "values": list(THEME_ORDER),
-        "live_apply": True,
-    },
+    # Darstellung (Theme, Farbstärke, Skalierung, Textschrift, Bewegung, Fenstergröße): ganz aus bw-gui
+    **appearance_preference_entries(tab=APPEARANCE_SECTION_KEY, default_theme=DEFAULT_THEME),
+    # Design (der Dokumente)
     "default_color_profile": {
         "tab": "design_theme",
         "label": "Farbprofil",
@@ -572,34 +560,6 @@ PREFERENCE_SPECS = {
         "type": "enum",
         "default": DEFAULT_LETTER_LIST_STYLE,
         "values": list(LETTER_LIST_STYLES),
-    },
-    # Accessibility
-    "tooltips_enabled": {
-        "tab": "accessibility",
-        "label": "Tooltips anzeigen",
-        "type": "bool",
-        "default": True,
-    },
-    "ui_scale_percent": {
-        "tab": "accessibility",
-        "label": "UI-Skalierung (Prozent)",
-        "type": "int",
-        "default": 100,
-        "min": 90,
-        "max": 130,
-    },
-    "reduce_motion": {
-        "tab": "accessibility",
-        "label": "Bewegungsreduktion",
-        "type": "bool",
-        "default": False,
-    },
-    "ui_density": {
-        "tab": "accessibility",
-        "label": "UI-Dichte",
-        "type": "enum",
-        "default": "comfort",
-        "values": ["comfort", "compact"],
     },
     # Backup
     "backup_on_save": {

@@ -8,8 +8,14 @@ from __future__ import annotations
 
 from copy import deepcopy
 
+from bw_gui.dialogs import THEME_KEY, normalize_appearance_settings
+
 from ..core.flag_values import flag_or
+from ..ui.ui_theme import DEFAULT_THEME
 from .user_preferences_specs import PREFERENCE_SPECS, TAB_LABELS, TAB_ORDER
+
+_LEGACY_THEME_KEY = "default_theme_key"
+"""Bis 2026-12-27 hiess die Theme-Einstellung so; wird einmal nach ``theme`` uebernommen."""
 
 __all__ = [
     "PREFERENCE_SPECS",
@@ -79,6 +85,9 @@ def normalize_user_preferences(raw: object) -> dict[str, object]:
     if "default_export_page_format_presentation" not in raw_payload and "default_export_page_format" in raw_payload:
         raw_payload["default_export_page_format_presentation"] = raw_payload["default_export_page_format"]
 
+    if THEME_KEY not in raw_payload and _LEGACY_THEME_KEY in raw_payload:
+        raw_payload[THEME_KEY] = raw_payload[_LEGACY_THEME_KEY]
+
     normalized = defaults
     for key, spec in PREFERENCE_SPECS.items():
         default_value = defaults[key]
@@ -113,6 +122,9 @@ def normalize_user_preferences(raw: object) -> dict[str, object]:
 
         normalized[key] = _coerce_str(raw_value, str(default_value))
 
+    # Abschnitt "Darstellung": eine Normalisierung, die von bw-gui (z. B. Skalierung auf die naechste
+    # Stufe statt zurueck auf 100, Schriftnamen ohne Ruecksicht auf Gross-/Kleinschreibung).
+    normalized.update(normalize_appearance_settings(raw_payload, default_theme=DEFAULT_THEME))
     return normalized
 
 

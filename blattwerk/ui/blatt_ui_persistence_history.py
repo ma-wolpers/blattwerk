@@ -4,6 +4,7 @@ Fenstergeometrie.
 
 from __future__ import annotations
 
+from bw_gui.dialogs import REMEMBER_WINDOW_GEOMETRY_KEY, normalize_appearance_settings
 from bw_gui.files import query as file_query
 
 from pathlib import Path
@@ -19,6 +20,9 @@ from ..storage.history_paths_adapter import (
     normalize_recent_entries,
     normalize_recent_path,
 )
+
+WINDOW_GEOMETRY_KEY = "window_geometry"
+"""Gemerkte Fenstergröße in den UI-Einstellungen (Inhalt bestimmt bw-gui ``WindowGeometryMemory``)."""
 
 
 class BlattwerkAppPersistenceHistoryMixin:
@@ -125,61 +129,48 @@ class BlattwerkAppPersistenceHistoryMixin:
             self._save_ui_settings()
 
 
-    def _restore_window_geometry_if_enabled(self, preferences: dict[str, object]):
-            """Restore previously saved window geometry when enabled."""
+    def _restore_window_geometry(self) -> None:
+            """„Fenstergröße merken“: bw-guis Erinnerung anlegen und die gemerkte Größe anwenden.
 
-            if not bool(preferences.get("remember_window_geometry", False)):
-                return
-
-            geometry_text = self.ui_settings.get("window_geometry")
-            if not isinstance(geometry_text, str) or not geometry_text.strip():
-                return
-
-            try:
-                # Leaves the maximized state first; embedded does nothing (the host owns the window).
-                self.restore_window_geometry(geometry_text.strip())
-            except Exception:
-                return
-
-
-    def _bind_window_geometry_tracking(self):
-            """Track root geometry updates for optional persistence."""
-
-            if getattr(self, "root", None) is None or self.is_embedded:  # embedded: the host's window
-                return
-            from bw_gui.runtime import on_resize
-
-            # Geometrie des Hauptfensters selbst (Groesse/Position); frueher sah das Root-Binding
-            # auch jedes Konfigurieren eines Nachfahren und stiess nur ueberfluessige Speicherungen an.
-            on_resize(self.root, self._on_root_configure_for_geometry)
+            Die Mechanik gehört bw-gui (``BwBaseWindow.geometry_memory``,
+            ``WindowGeometryMemory``): nur eine auf einem Bildschirm sichtbare Größe wird
+            angewendet, sonst startet das Fenster maximiert wie ohne die Einstellung.
+            Blattwerk liefert nur den Ort (``ui_settings["window_geometry"]``, wie bisher)
+            und die Einstellung ``remember_window_geometry`` (bw-gui-Schlüssel).
+            Eingebettet ist ``geometry_memory`` ``None``: Das Fenster gehört dem Host.
+            Aufgerufen in ``_load_ui_settings``, nachdem ``user_preferences`` geladen sind.
+            """
+            self._window_geometry_memory = self.geometry_memory(
+                load=lambda: self.ui_settings.get(WINDOW_GEOMETRY_KEY),
+                save=self._store_window_geometry,
+                enabled=lambda: bool(
+                    normalize_appearance_settings(self.user_preferences)[REMEMBER_WINDOW_GEOMETRY_KEY]
+                ),
+            )
+            if self._window_geometry_memory is not None:
+                self._window_geometry_memory.restore()
 
 
-    def _on_root_configure_for_geometry(self, _event=None):
-            """Debounce geometry persistence writes while the window is resized/moved."""
-
-            preferences = normalize_user_preferences(getattr(self, "user_preferences", {}))
-            if not bool(preferences.get("remember_window_geometry", False)):
-                return
-
-            pending_id = getattr(self, "_window_geometry_after_id", None)
-            if pending_id is not None:
-                try:
-                    self.root.after_cancel(pending_id)
-                except Exception:
-                    pass
-
-            self._window_geometry_after_id = self.root.after(450, self._persist_window_geometry_now)
+    def _start_window_geometry_tracking(self) -> None:
+            """Größenänderungen verfolgen (bw-gui speichert entprellt), sobald das Fenster steht."""
+            if self._window_geometry_memory is not None:
+                self._window_geometry_memory.start_tracking()
 
 
-    def _persist_window_geometry_now(self):
-            """Persist current root geometry if feature is enabled."""
+    def _flush_window_geometry(self) -> None:
+            """Aktuelle Größe jetzt merken bzw. vergessen, wenn die Einstellung aus ist (``_save_ui_settings``)."""
+            if self._window_geometry_memory is not None:
+                self._window_geometry_memory.flush()
 
-            self._window_geometry_after_id = None
-            preferences = normalize_user_preferences(getattr(self, "user_preferences", {}))
-            if not bool(preferences.get("remember_window_geometry", False)):
-                return
 
-            geometry_text = self.window_geometry()
-            if geometry_text and self.ui_settings.get("window_geometry") != geometry_text:
-                self.ui_settings["window_geometry"] = geometry_text
-                save_ui_settings(self.ui_settings)
+    def _store_window_geometry(self, geometry: str | None) -> None:
+            """``save`` der Erinnerung: Größe in ``ui_settings`` setzen oder (``None``) entfernen und speichern.
+
+            Args:
+                geometry: Tk-Geometrie wie ``"900x600+10+20"`` oder ``None`` (vergessen).
+            """
+            if geometry is None:
+                self.ui_settings.pop(WINDOW_GEOMETRY_KEY, None)
+            else:
+                self.ui_settings[WINDOW_GEOMETRY_KEY] = geometry
+            save_ui_settings(self.ui_settings)

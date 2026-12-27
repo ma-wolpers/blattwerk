@@ -15,6 +15,9 @@ from .blatt_shortcuts import build_preview_keybinding_registry
 from .ui_constants import EDITOR_DOCUMENT_NOT_LOADED, EDITOR_VIEW_PREVIEW_ONLY, VIEW_FIT_WIDTH, VIEW_LAYOUT_SINGLE
 from bw_gui.contracts.hsm import build_ui_hsm_contract
 from .ui_theme import DEFAULT_THEME
+from bw_gui.dialogs import THEME_KEY
+from ..storage.local_config_store import load_user_preferences
+from ..storage.user_preferences_adapter import normalize_user_preferences
 from ..styles.blatt_styles import DEFAULT_FONT_PROFILE, DEFAULT_FONT_SIZE_PROFILE
 from ..styles.worksheet_design import DEFAULT_COLOR_PROFILE
 from .blatt_ui_shortcut_runtime import BlattwerkShortcutRuntimeMixin
@@ -45,14 +48,19 @@ class BlattwerkAppBase(
                 min_height=640,
             )
         )
+        # Abschnitt "Darstellung" schon beim Aufbau: die Skalierung wirkt nur vor dem ersten Stil,
+        # und mit dem gespeicherten Theme startet das Fenster gleich richtig (bw-gui
+        # APPEARANCE_SETTINGS_CONTRACT.md). Eingebettet entscheidet der Host beides.
+        stored_preferences = normalize_user_preferences(load_user_preferences())
         super().__init__(
             title=shell_config.title,
             geometry=shell_config.geometry,
             min_width=shell_config.min_width,
             min_height=shell_config.min_height,
-            theme_key=DEFAULT_THEME,
+            theme_key=str(stored_preferences[THEME_KEY]),
             on_close=self._on_shell_close,
             start_maximized=shell_config.start_maximized,
+            appearance=stored_preferences,
         )
 
     def build_menu(self) -> list:
@@ -70,11 +78,6 @@ class BlattwerkAppBase(
         if not self.is_embedded:  # the icon belongs to the host window (bw-gui MODULE_HOST_CONTRACT.md)
             from .window_identity import apply_window_icon
             apply_window_icon(self)
-
-        try:
-            self._default_tk_scaling = float(self.tk.call("tk", "scaling"))
-        except Exception:
-            self._default_tk_scaling = 1.0
 
         self.input_var = ui.StringVar()
         self.preview_mode_var = ui.StringVar(value="worksheet")
@@ -189,9 +192,7 @@ class BlattwerkAppBase(
         self._hovered_color_profile = None
         self._swatch_tooltip = None
         self._responsive_controls_wrap_enabled = True
-        self._reduce_motion = False
-        self._ui_density = "comfort"
-        self._window_geometry_after_id = None
+        self._window_geometry_memory = None  # bw-gui WindowGeometryMemory, see _restore_window_geometry
 
         self.document_notebook = None
         self.document_tabs = {}
@@ -249,8 +250,8 @@ class BlattwerkAppBase(
         self._apply_theme(redraw_preview=False)
         self._refresh_zoom_label()
         self._bind_shortcuts()
-        if hasattr(self, "_bind_window_geometry_tracking"):
-            self._bind_window_geometry_tracking()
+        if hasattr(self, "_start_window_geometry_tracking"):
+            self._start_window_geometry_tracking()
         if hasattr(self, "_maybe_apply_startup_file_preference"):
             self._maybe_apply_startup_file_preference()
         # Hinweise zur Einstellungsdatei erst, wenn das Fenster steht (local_config_file).

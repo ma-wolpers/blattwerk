@@ -1,8 +1,8 @@
 """Nutzereinstellungen, deren Felder aus bw-gui kommen, im Blattwerk-Katalogformat.
 
 Blattwerk beschreibt seine Einstellungen als Dicts (`PREFERENCE_SPECS`), bw-gui
-liefert gemeinsame Felder als `SettingsFieldSpec` (z. B. die Textfeld-Schrift,
-`bw_gui.dialogs.text_font_settings`, die Export-Felder aus
+liefert gemeinsame Felder als `SettingsFieldSpec` (z. B. den Abschnitt
+„Darstellung“, `bw_gui.dialogs.appearance_settings`, die Export-Felder aus
 `bw_gui.dialogs.export_settings`). Dieses Modul wandelt solche Felder in
 Katalogeinträge um, damit Schlüssel, Auswahl, Standard und Grenzen nur in bw-gui
 stehen (SSOT) und Blattwerk höchstens das Label wählt.
@@ -10,9 +10,9 @@ stehen (SSOT) und Blattwerk höchstens das Label wählt.
 
 from __future__ import annotations
 
-from bw_gui.dialogs import SettingsFieldSpec, export_settings_fields, text_font_settings_fields
+from bw_gui.dialogs import SettingsFieldSpec, appearance_settings_fields, export_settings_fields
 
-__all__ = ["export_preference_entries", "preference_entries_from_fields", "text_font_preference_entries"]
+__all__ = ["appearance_preference_entries", "export_preference_entries", "preference_entries_from_fields"]
 
 
 def preference_entries_from_fields(fields: tuple[SettingsFieldSpec, ...], *, tab: str) -> dict[str, dict[str, object]]:
@@ -53,17 +53,20 @@ def preference_entries_from_fields(fields: tuple[SettingsFieldSpec, ...], *, tab
     return entries
 
 
-def text_font_preference_entries(*, tab: str) -> dict[str, dict[str, object]]:
-    """Schrift und Größe des Schreibbereichs (alle Textfelder ohne eigene Schrift).
+def appearance_preference_entries(*, tab: str, default_theme: str) -> dict[str, dict[str, object]]:
+    """Der Abschnitt „Darstellung“ aus bw-gui: Theme, Farbstärke, Skalierung, Textschrift, Bewegung, Fenstergröße.
 
-    Die Felder kommen aus bw-gui; Blattwerk benennt sie nach seinem wichtigsten
-    Textfeld, dem Schreibbereich.
+    Felder, Beschriftungen, Auswahl und Standards stehen nur in bw-gui und sind in allen
+    Programmen gleich (bw-gui ``APPEARANCE_SETTINGS_CONTRACT.md``); Blattwerk wählt nur
+    sein Start-Theme. Normalisiert werden die Werte mit bw-guis
+    ``normalize_appearance_settings`` (``user_preferences_adapter``), nicht mit den
+    allgemeinen Katalogregeln.
 
     Args:
         tab: Tab des Einstellungsdialogs.
+        default_theme: Blattwerks Start-Theme (Standard des Theme-Felds, Ziel von „Alle Standard“).
     """
-    fields = text_font_settings_fields(family_label="Editor-Schrift", size_label="Editor-Schriftgröße (pt)")
-    return preference_entries_from_fields(fields, tab=tab)
+    return preference_entries_from_fields(appearance_settings_fields(default_theme=default_theme), tab=tab)
 
 
 def export_preference_entries(*, tab: str) -> dict[str, dict[str, object]]:

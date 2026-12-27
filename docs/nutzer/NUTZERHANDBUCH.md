@@ -11,7 +11,7 @@ Installation/Setup steht bewusst in `README.md`.
 - **Unten**: Vorschau-Canvas mit Scrollbars und Seitenstatus
 - **Schreibbereich** (wenn aktiv): Markdown-Editor mit Live-Speichern und Live-Diagnostik
 - **Dokument-Tabs**: Jede geöffnete Datei ist ein Tab. Bei vielen Tabs scrollt die Leiste horizontal (Scrollleiste darunter oder Mausrad über der Leiste); der Schließen-Button (×) rechts davon schließt den aktiven Tab und bleibt immer sichtbar.
-- **Fenster**: Blattwerk startet maximiert. Ist „Fenstergeometrie merken" aktiv und eine Größe gespeichert, öffnet es stattdessen in dieser Größe.
+- **Fenster**: Blattwerk startet maximiert. Ist „Fenstergröße merken“ (Einstellungen → Darstellung) aktiv und eine Größe gespeichert, öffnet es stattdessen in dieser Größe, sofern sie auf einem Bildschirm liegt.
 
 ## 1b) Dokumenttypen und Dateiendungen
 
@@ -60,13 +60,14 @@ Nach einer einmaligen Einrichtung (`register-blattwerk-file-association.ps1`) la
 - Es gibt `Anwenden` (speichert sofort und bleibt offen), `Speichern` (speichert und schließt), `Abbrechen` (verwirft nicht gespeicherte Änderungen).
 - Wichtige Bereiche:
 	- Allgemein (z. B. maximale Zahl zuletzt geöffneter Dateien, Startverhalten)
+	- Darstellung (gleich in allen Programmen): Theme, Farbstärke, Skalierung (wirkt beim nächsten Start), Schrift der Textfelder, Bewegung reduzieren, Fenstergröße merken
 	- Editor (Snippets, Diagnostik, Outline)
-	- Ansicht/Layout, Design/Theme, Export
+	- Ansicht/Layout, Design (Gestaltung der Dokumente), Export
 	- Export-Defaults sind nach Dokumentfamilie getrennt: Arbeitsblatt und Praesentation haben jeweils eigene Standardwerte fuer Dateiformat und Seitenformat.
 	- „Folien pro Seite (Präsentations-PDF)“ legt fest, welche Stufe (`1` / `2` / `4` / `6`) der Präsentations-Export vorauswählt; Standard ist `1`.
 	- Identität/Copyright und Dokument-Defaults
 	- Dokumenttypen: u. a. „Buchstabenliste (Kurzentwurf, Material)“ – ob eine Liste `a) … b) …` als `a)` (Standard) oder als `a.` gedruckt wird.
-	- Accessibility, Backup, Shortcut-Gruppen
+	- Backup, Shortcut-Gruppen
 - Der frühere `Root-Anker (Verlauf)` existiert nicht mehr. Zuletzt geöffnete Dateien werden direkt als normale Dateipfade verwaltet.
 
 ## 3) Vorschau – was passiert bei welcher Einstellung?

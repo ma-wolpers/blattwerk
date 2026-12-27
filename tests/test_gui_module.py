@@ -4,13 +4,15 @@ Synthetic settings only: the autouse fixture ``_isolate_local_config`` points Bl
 data folder at ``tmp_path``. The print browser is not started (``prewarm_pdf_printing``
 is replaced), and the process's app lock is restored afterwards. Checks the embedding
 rules of bw-gui's contract: the host owns title, icon, geometry and the window-wide
-appearance (theme, Tk scaling, text font); Blattwerk's stored values neither switch the
-window nor get overwritten, and its settings dialog leaves those fields out.
+appearance (bw-gui section „Darstellung“: theme, intensity, Tk scaling, text font, motion,
+window geometry); Blattwerk's stored values neither switch the window nor get overwritten,
+and its settings dialog leaves those fields out.
 """
 
 from __future__ import annotations
 
 import pytest
+from bw_gui.dialogs import APPEARANCE_KEYS
 from bw_gui.hosting import ModuleHost
 from bw_gui.runtime._module_slot import SLOT_BUILT
 from bw_gui.testing.tk_root import create_tk_root, default_root
@@ -26,7 +28,7 @@ from blattwerk.storage.local_config_store import (
     save_user_preferences,
 )
 from blattwerk.ui import settings_dialog
-from blattwerk.ui.settings_dialog import WINDOW_WIDE_PREFERENCE_KEYS, SettingsDialog, _build_dialog_spec
+from blattwerk.ui.settings_dialog import SettingsDialog, _build_dialog_spec
 
 OWN_THEME = "sand_terracotta"
 HOST_THEME = "mono_night"  # neither Blattwerk's own nor bw-gui's default
@@ -44,9 +46,9 @@ def no_print_browser(monkeypatch):
 
 
 def test_blattwerk_builds_into_a_module_host_and_keeps_the_window_wide_appearance(no_print_browser):
-    save_ui_settings({"theme": OWN_THEME})
-    save_user_preferences({"default_theme_key": OWN_THEME, "ui_scale_percent": 120, "text_font_size": 15,
-                           "remember_window_geometry": True})
+    save_ui_settings({})
+    save_user_preferences({"theme": OWN_THEME, "ui_scale_percent": 120, "text_font_size": 15,
+                           "theme_intensity": "dezent", "remember_window_geometry": True})
     host = create_tk_root(lambda: ModuleHost(start_maximized=False, theme_key=HOST_THEME))
     before = window_wide_state(host.tk_root)
     closed = False
@@ -73,18 +75,18 @@ def test_blattwerk_builds_into_a_module_host_and_keeps_the_window_wide_appearanc
             if not closed:
                 host.tk_root.destroy()
     # ... but Blattwerk started alone still finds its own values.
-    assert load_ui_settings().get("theme") == OWN_THEME
     assert "window_geometry" not in load_ui_settings()  # the host's window is not Blattwerk's
     preferences = load_user_preferences()
-    assert (preferences["default_theme_key"], preferences["ui_scale_percent"], preferences["text_font_size"]) == (
+    assert (preferences["theme"], preferences["ui_scale_percent"], preferences["text_font_size"]) == (
         OWN_THEME, 120, 15)
+    assert preferences["theme_intensity"] == "dezent"
 
 
 def test_embedded_the_settings_dialog_leaves_the_window_wide_fields_out():
-    keys = {field.key for section in _build_dialog_spec(WINDOW_WIDE_PREFERENCE_KEYS).sections for field in section.fields}
-    assert keys and not keys & WINDOW_WIDE_PREFERENCE_KEYS
+    keys = {field.key for section in _build_dialog_spec(APPEARANCE_KEYS).sections for field in section.fields}
+    assert keys and not keys & APPEARANCE_KEYS
     all_keys = {field.key for section in _build_dialog_spec().sections for field in section.fields}
-    assert WINDOW_WIDE_PREFERENCE_KEYS <= all_keys  # standalone they are all there
+    assert APPEARANCE_KEYS <= all_keys  # standalone they are all there
 
 
 def test_hidden_fields_keep_their_values_in_every_callback(monkeypatch):
@@ -95,12 +97,12 @@ def test_hidden_fields_keep_their_values_in_every_callback(monkeypatch):
             captured.update(kwargs)
             self.result = None
 
-    monkeypatch.setattr(settings_dialog, "_BlattwerkTabbedSettingsDialog", _Dialog)
+    monkeypatch.setattr(settings_dialog, "TabbedSettingsDialog", _Dialog)
     live, commits = [], []
-    SettingsDialog(None, theme_key=HOST_THEME, preferences={"default_theme_key": OWN_THEME, "ui_scale_percent": 120},
-                   on_live_apply=live.append, on_commit=commits.append, hidden_keys=WINDOW_WIDE_PREFERENCE_KEYS)
+    SettingsDialog(None, theme_key=HOST_THEME, preferences={"theme": OWN_THEME, "ui_scale_percent": 120},
+                   on_live_apply=live.append, on_commit=commits.append, embedded=True)
     captured["on_live_apply"]({"max_recent_files": 3})  # the dialog only knows its visible fields
     captured["on_commit"]({"max_recent_files": 3})
     for values in (live[0], commits[0]):
-        assert values["default_theme_key"] == OWN_THEME and values["ui_scale_percent"] == 120
+        assert values["theme"] == OWN_THEME and values["ui_scale_percent"] == 120
         assert values["max_recent_files"] == 3

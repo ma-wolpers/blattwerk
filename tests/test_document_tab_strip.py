@@ -6,15 +6,12 @@ Scrollposition -- die sich gegen ein Test-Double nicht sinnvoll nachbilden läss
 
 from __future__ import annotations
 
-from types import SimpleNamespace
-
 import pytest
 
 from bw_gui.runtime import ui, widgets
 from bw_gui.testing.tk_root import create_tk_root
 from bw_gui.theming import configure_ttk_theme
 
-from blattwerk.ui.blatt_ui_persistence import BlattwerkAppPersistenceMixin
 from blattwerk.ui.blatt_ui_tab_strip import BlattwerkAppTabStripMixin
 
 ROOT_WIDTH_PX = 700
@@ -129,30 +126,3 @@ def test_selecting_a_tab_outside_the_view_scrolls_it_into_view(harness):
     assert view_left + strip.canvas.winfo_width() >= notebook.winfo_x() + span[1]
     assert view_left <= notebook.winfo_x() + span[0]
 
-
-def test_restore_window_geometry_goes_through_the_window():
-    """Via ``BwBaseWindow.restore_window_geometry``: it leaves the maximized state first and
-    does nothing embedded in a ``ModuleHost`` (both tested in bw-gui)."""
-    calls: list[str] = []
-    fake_app = SimpleNamespace(restore_window_geometry=calls.append, ui_settings={"window_geometry": " 900x600+10+20 "})
-
-    BlattwerkAppPersistenceMixin._restore_window_geometry_if_enabled(fake_app, {"remember_window_geometry": True})
-
-    assert calls == ["900x600+10+20"]
-
-
-@pytest.mark.parametrize(
-    ("preferences", "ui_settings"),
-    [
-        ({"remember_window_geometry": False}, {"window_geometry": "900x600+10+20"}),
-        ({"remember_window_geometry": True}, {}),
-    ],
-)
-def test_restore_window_geometry_keeps_maximized_default_when_nothing_to_restore(preferences, ui_settings):
-    calls: list[str] = []
-    fake_root = SimpleNamespace(state=lambda value: calls.append(value), geometry=lambda value: calls.append(value))
-    fake_app = SimpleNamespace(root=fake_root, ui_settings=ui_settings)
-
-    BlattwerkAppPersistenceMixin._restore_window_geometry_if_enabled(fake_app, preferences)
-
-    assert calls == []

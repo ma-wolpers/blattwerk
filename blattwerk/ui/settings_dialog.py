@@ -1,30 +1,21 @@
-﻿"""Tabbed settings dialog wired to the shared bw_gui settings renderer."""
+﻿"""Tabbed settings dialog wired to the shared bw_gui settings renderer.
+
+The buttons (Abbrechen/Anwenden/Speichern, Tab-Standard/Alle Standard) are bw-gui's own
+``TabbedSettingsDialog``; the defaults they reset to are the catalog defaults, the same
+values ``normalize_user_preferences({})`` gives.
+"""
 
 from __future__ import annotations
 
 from ..storage.user_preferences_adapter import get_tab_specs, normalize_user_preferences
 
 from bw_gui.dialogs import (
-    TEXT_FONT_FAMILY_KEY,
-    TEXT_FONT_SIZE_KEY,
+    APPEARANCE_KEYS,
     SettingsDialogSpec,
     SettingsFieldSpec,
     SettingsSectionSpec,
     TabbedSettingsDialog,
 )
-from bw_gui.runtime import ui, widgets
-
-WINDOW_WIDE_PREFERENCE_KEYS = frozenset({
-    "default_theme_key",
-    "ui_scale_percent",
-    "ui_density",
-    TEXT_FONT_FAMILY_KEY,
-    TEXT_FONT_SIZE_KEY,
-    "remember_window_geometry",
-})
-"""Preferences that act on the whole window: theme, Tk scaling, base ttk paddings, the shared
-text font, the window geometry. Embedded in a bw-gui ``ModuleHost`` the hub decides them
-(bw-gui ``MODULE_HOST_CONTRACT.md``, invariant 5), so the dialog leaves them out."""
 
 
 def _resolve_field_type(raw_type: object) -> str:
@@ -92,56 +83,6 @@ def _build_dialog_spec(hidden_keys: frozenset[str] = frozenset()) -> SettingsDia
     return SettingsDialogSpec(sections=tuple(sections))
 
 
-class _BlattwerkTabbedSettingsDialog(TabbedSettingsDialog):
-    """Shared dialog wrapper with Blattwerk-specific reset buttons.
-
-    Apply, Save and Cancel are bw-gui's own: Cancel discards staged fields and
-    keeps live-applied ones, reporting them through ``on_commit``
-    (bw-gui ``docs/TOGGLE_CONTRACT.md``).
-    """
-
-    def _build_buttons(self, root) -> None:
-        buttons = widgets.Frame(root)
-        buttons.grid(row=1, column=0, columnspan=2, sticky="ew", pady=(10, 0))
-        buttons.columnconfigure(0, weight=1)
-
-        widgets.Button(buttons, text="Tab-Standard", style="Dialog.TButton", command=self._reset_active_section_defaults).grid(row=0, column=0, sticky="w")
-        widgets.Button(buttons, text="Alle Standard", style="Dialog.TButton", command=self._reset_all_defaults).grid(row=0, column=1, sticky="w", padx=(8, 0))
-        widgets.Button(buttons, text="Abbrechen", style="Dialog.TButton", command=self._on_cancel).grid(row=0, column=2, sticky="e")
-        widgets.Button(buttons, text="Anwenden", style="Dialog.TButton", command=self._on_apply).grid(row=0, column=3, sticky="e", padx=(8, 0))
-        widgets.Button(buttons, text="Speichern", style="Dialog.Action.Primary.TButton", command=self._on_save).grid(
-            row=0,
-            column=4,
-            sticky="e",
-            padx=(8, 0),
-        )
-
-    def _reset_active_section_defaults(self) -> None:
-        defaults = normalize_user_preferences({})
-        active_section = next((item for item in self.spec.sections if item.key == self._active_section_key), None)
-        if active_section is None:
-            return
-
-        for field in active_section.fields:
-            var = self._field_vars.get(field.key)
-            if var is None:
-                continue
-            value = defaults.get(field.key, field.default)
-            if isinstance(var, ui.BooleanVar):
-                var.set(bool(value))
-            else:
-                var.set(str(value))
-
-    def _reset_all_defaults(self) -> None:
-        defaults = normalize_user_preferences({})
-        for key, var in self._field_vars.items():
-            value = defaults.get(key, "")
-            if isinstance(var, ui.BooleanVar):
-                var.set(bool(value))
-            else:
-                var.set(str(value))
-
-
 class SettingsDialog:
     """Compatibility wrapper preserving existing Blattwerk settings callsite API."""
 
@@ -154,7 +95,7 @@ class SettingsDialog:
         initial_tab: str | None = None,
         on_live_apply=None,
         on_commit=None,
-        hidden_keys: frozenset[str] = frozenset(),
+        embedded: bool = False,
     ):
         """Open the dialog (modal) and keep its result.
 
@@ -165,17 +106,21 @@ class SettingsDialog:
             initial_tab: Tab shown first.
             on_live_apply: Called with the values while the user changes a live field.
             on_commit: Called with the values on Apply/Save (and Cancel after a live change).
-            hidden_keys: Preferences without a field (``WINDOW_WIDE_PREFERENCE_KEYS`` when
-                embedded). The callbacks still get them, with their current values, so a
-                hidden preference is never reset to its default.
+            embedded: ``BwBaseWindow.is_embedded``. Embedded in a bw-gui ``ModuleHost`` the
+                section „Darstellung“ (bw-gui ``APPEARANCE_KEYS``) belongs to the whole window
+                and the hub decides it (bw-gui ``MODULE_HOST_CONTRACT.md``, invariant 5), so the
+                dialog leaves it out. The callbacks still get those preferences, with their
+                current values, so a hidden preference is never reset to its default
+                (Blattwerk stores the whole payload).
         """
+        hidden_keys = APPEARANCE_KEYS if embedded else frozenset()
         normalized_preferences = normalize_user_preferences(preferences)
         kept = {key: normalized_preferences[key] for key in hidden_keys if key in normalized_preferences}
 
         def with_kept(callback):
             return None if callback is None else (lambda values: callback({**kept, **values}))
 
-        dialog = _BlattwerkTabbedSettingsDialog(
+        dialog = TabbedSettingsDialog(
             parent,
             title="Einstellungen",
             theme_key=theme_key,

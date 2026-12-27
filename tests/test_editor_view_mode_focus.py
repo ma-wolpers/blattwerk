@@ -1,3 +1,6 @@
+import pytest
+from bw_gui.theming import set_reduce_motion
+
 from blattwerk.ui.blatt_ui_editor import BlattwerkAppEditorMixin
 from blattwerk.ui.ui_constants import (
     EDITOR_DOCUMENT_LOADED,
@@ -57,6 +60,14 @@ class _FakeRoot:
         self.focus_calls += 1
 
 
+@pytest.fixture(autouse=True)
+def _reduced_motion():
+    """bw-gui „Bewegung reduzieren“ (process-wide): the split is set at once, no after_idle retry."""
+    set_reduce_motion(True)
+    yield
+    set_reduce_motion(False)
+
+
 class _DummyViewModeEditor(BlattwerkAppEditorMixin):
     def __init__(self, mode):
         self.editor_preview_paned = _FakePanedWindow()
@@ -69,7 +80,6 @@ class _DummyViewModeEditor(BlattwerkAppEditorMixin):
         self._editor_document_state = EDITOR_DOCUMENT_LOADED
         self._editor_search_visible = False
         self._equal_split_attempts = 0
-        self._reduce_motion = True
         self.close_completion_calls = 0
         self.close_search_calls = 0
 

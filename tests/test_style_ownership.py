@@ -2,9 +2,8 @@
 
 bw-gui besitzt seine Stile in jedem Programm (bw-gui ``THEME_CONTRACT.md``, „Style
 ownership“). Bis 2026-12-25 überschrieb ``ui_theme.configure_ttk_theme`` fünf
-Grundstile. GRENZE: Blattwerks eigene Dichte-Einstellung
-(``blatt_ui_persistence_settings``, BAUSTELLE(darstellung-einstellungen)) läuft nicht
-über den Theme-Aufruf und ist hier nicht abgedeckt.
+Grundstile; bis 2026-12-27 setzte Blattwerks eigene Dichte-Einstellung Grundstil-Abstände
+(entfallen, der Abschnitt „Darstellung“ kommt ganz aus bw-gui).
 """
 
 from __future__ import annotations
