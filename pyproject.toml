@@ -19,7 +19,7 @@ dependencies = [
     "Pillow>=10.0.0",
     "qrcode>=8.0",
     "pillow-heif>=0.21.0",
-    "PyMuPDF>=1.24.0",
+    "PyMuPDF>=1.27,<1.28",  # fest auf 1.27 (Schulpilot-Teilplan B): 2.x zieht pymupdf_layout/onnxruntime nach
     "python-pptx>=1.0.0",
     "pyphen>=0.15",
 ]
