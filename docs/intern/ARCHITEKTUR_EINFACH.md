@@ -65,6 +65,7 @@ So vermeiden wir Klebercode und Verwirrung.
 
 - `blattwerk/cli`
   - Das ist ein Adapter für Werkzeuge wie die Diagnostik-CLI.
+  - Der Korrektor holt hier die Bewertungsdaten einer Klausur und lässt Erwartungen ändern. Blattwerk rechnet dabei nur den neuen Text aus; die Datei schreibt der Korrektor.
 
 ## Feste Regeln fuer Dokumente
 

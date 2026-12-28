@@ -42,7 +42,7 @@ from dataclasses import dataclass
 from decimal import Decimal
 
 from .expectation_kinds import resolve_expectation_kind
-from .points_model import parse_points
+from .points_model import format_points, format_signed_points, parse_points
 
 SUFFIX_NONE = "none"
 SUFFIX_VALID = "valid"
@@ -114,6 +114,31 @@ def parse_points_suffix(head: str) -> PointsSuffix:
         SUFFIX_VALID, span, -value if valid.group("sign") else value, valid.group("path"),
         valid.group("kind"), kind.key if kind else None, cap,
     )
+
+
+def format_points_suffix(value: Decimal, *, path: str | None = None, cap: Decimal | None = None, kind_token: str | None = None) -> str:
+    """Schreibt eine Punktklammer; Umkehrung von `parse_points_suffix`.
+
+    Args:
+        value: Punktzahl, negativ für einen Abzug je Fehler.
+        path: Weg-Buchstabe (`a`) oder ``None``.
+        cap: Höchstwert k einer summativen Option oder ``None``.
+        kind_token: Typ-Token, wie es in der Klammer stehen soll (Kürzel), oder ``None``.
+
+    Raises:
+        ValueError: Die Grammatik kennt die Kombination nicht (Weg und Höchstwert
+            zugleich, Abzug mit Höchstwert).
+
+    Example:
+        >>> format_points_suffix(Decimal("0.5"), path="a", kind_token="An"), format_points_suffix(Decimal("-0.5"))
+        ('(0,5aP An)', '(−0,5P)')
+        >>> format_points_suffix(Decimal("1"), cap=Decimal("2"))
+        '(1/2P)'
+    """
+    if cap is not None and (path or value < 0):
+        raise ValueError("Ein Höchstwert verträgt sich weder mit einem Weg noch mit einem Abzug.")
+    middle = f"/{format_points(cap)}" if cap is not None else (path or "")
+    return f"({format_signed_points(value)}{middle}P{f' {kind_token}' if kind_token else ''})"
 
 
 def find_kind_slot(left_text: str) -> tuple[int, str] | None:

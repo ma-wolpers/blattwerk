@@ -1,8 +1,8 @@
 """Klausur-Manifest: die Bewertungsdaten einer `.kbw` als versionierter JSON-Vertrag für andere Programme.
 
 Erster Abnehmer ist der Korrektor (Nachbar-Repo): Er liest daraus Aufgaben,
-Punkte und Erwartungen, statt sie neu einzugeben. Beide Programme haben das
-Top-Level-Paket `app`, ein Import über Repo-Grenzen ist daher unmöglich -
+Punkte und Erwartungen, statt sie neu einzugeben. Blattwerk ist dort nicht
+installiert (eigene Python-Umgebung), ein Import ist daher nicht möglich -
 der Korrektor ruft `blattwerk/cli/exam_manifest_cli.py` mit Blattwerks eigener
 Python-Umgebung auf und liest das JSON von stdout.
 
@@ -107,6 +107,11 @@ def build_exam_manifest_from_text(text: str) -> dict:
     return manifest
 
 
+def unit_code(number: str, letter: str | None) -> str:
+    """Code einer bewertbaren Einheit, die eine Stelle dafür (``("2", "a")`` -> ``"2A"``, ``("3", None)`` -> ``"3"``)."""
+    return f"{number}{(letter or '').upper()}"
+
+
 def _empty(meta: dict, errors: list[dict]) -> dict:
     """Manifest-Gerüst ohne Aufgaben."""
     return {
@@ -124,16 +129,16 @@ def _task_entry(number, letter, title, points, bonus, afb, part, target) -> dict
     """Ein bewertbarer Code (Teilaufgabe oder Aufgabe ohne Teilaufgaben)."""
     items = target.items if target is not None else []
     return {
-        "code": f"{number}{(letter or '').upper()}",
+        "code": unit_code(number, letter),
         "task": number,
         "subtask": letter,
         "task_title": title,
-        "points": _decimal(points),
+        "points": decimal_text(points),
         "bonus": bool(bonus),
         "afb": afb,
         "part": part,
         "expectations": _expectations(items),
-        "expectations_max": _decimal(expectation_points_total(items).total) if items else None,
+        "expectations_max": decimal_text(expectation_points_total(items).total) if items else None,
     }
 
 
@@ -148,9 +153,9 @@ def _expectations(items) -> list[dict]:
             "label": item.label,
             "runs": runs,
             "plain": "".join(run["text"] for run in runs),
-            "points": _decimal(item.points),
+            "points": decimal_text(item.points),
             "path": item.path,
-            "cap": _decimal(item.cap),
+            "cap": decimal_text(item.cap),
             "deduction": item.is_deduction,
             "kind": item.kind,
             "kind_symbol": kind.symbol if kind else None,
@@ -169,7 +174,7 @@ def _runs(text: str) -> list[dict]:
     ]
 
 
-def _decimal(value) -> str | None:
+def decimal_text(value) -> str | None:
     """Exakter Dezimal-String mit ``.`` (``Decimal("1.50")`` -> ``"1.5"``, ``10`` -> ``"10"``)."""
     if not isinstance(value, Decimal):
         return None

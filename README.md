@@ -82,6 +82,13 @@ Der Korrektor liest Aufgaben, Punkte und Erwartungen einer Klausur als JSON (Ver
 python -m blattwerk.cli.exam_manifest_cli --file <klausur.kbw> --pretty
 ```
 
+Zum Bearbeiten der Erwartungen gibt es eine zweite Brücke (Vertrag in `blattwerk/cli/exam_expectations_cli.py`). Sie liefert den neuen Dateitext und ändert die Klausur nie selbst:
+
+```powershell
+python -m blattwerk.cli.exam_expectations_cli --file <klausur.kbw> --pretty
+python -m blattwerk.cli.exam_expectations_cli --file <klausur.kbw> --request <aenderung.json>
+```
+
 Empfohlene VS Code Setting in diesem Repo:
 
 - `blattwerk.diagnostics.pythonCommand = ${workspaceFolder}/.venv/Scripts/python.exe` (bzw. der Pfad zur eigenen venv)

@@ -13,7 +13,7 @@ from bw_gui.files import FileMissingError, FileServiceError, read_text
 from bw_gui.files import query as file_query
 from bw_gui.runtime import reset_text_modified, ui, widgets
 
-from ..storage.document_backup import backup_before_save
+from ..storage.document_backup import backup_if_enabled
 from ..storage.document_files import write_document_text
 from .dialog_services import messagebox
 from .ui_constants import EDITOR_DOCUMENT_LOADED, EDITOR_DOCUMENT_LOADING, EDITOR_DOCUMENT_NOT_LOADED
@@ -495,12 +495,8 @@ class BlattwerkAppEditorSourceMixin:
         Returns:
             ``None`` bei Erfolg oder ausgeschalteter Sicherung, sonst die Fehlermeldung.
         """
-        preferences = getattr(self, "user_preferences", {})
-        if not bool(preferences.get("backup_on_save", False)) or not file_query.is_file(input_path):
-            return None
-        keep_versions = max(1, min(50, int(str(preferences.get("backup_versions_keep", 3) or 3))))
         try:
-            backup_before_save(input_path, keep_versions)
+            backup_if_enabled(input_path, getattr(self, "user_preferences", {}))
         except FileServiceError as error:
             _LOG.warning("Sicherung von %s fehlgeschlagen: %s", input_path, error)
             return str(error)

@@ -10,6 +10,10 @@ Stamm beginnt (``blatt`` und ``blatt_2``).
 Altbestand aus dem früheren Ordner ``backup_pre_migration`` zieht beim nächsten
 Speichern des Dokuments mit um; ein danach leerer Altordner wird entfernt.
 
+Ob und wie viele Versionen, entscheidet `backup_versions` aus den Einstellungen;
+`backup_if_enabled` ist der Einstieg für den Editor und für andere Programme, die
+ein Dokument ändern (`cli/exam_expectations_cli`).
+
 Alle Dateizugriffe über ``bw_gui.files``; Fehler sind ``FileServiceError``. Der
 Aufrufer meldet sie sichtbar und speichert trotzdem (bw-gui-Entscheidung 45).
 """
@@ -17,6 +21,7 @@ Aufrufer meldet sie sichtbar und speichert trotzdem (bw-gui-Entscheidung 45).
 from __future__ import annotations
 
 import re
+from collections.abc import Mapping
 from datetime import datetime
 from pathlib import Path
 
@@ -35,6 +40,30 @@ from bw_gui.files import query as file_query
 BACKUP_DIR_NAME = "Sicherungen"
 LEGACY_BACKUP_DIR_NAME = "backup_pre_migration"
 _TIMESTAMP_FORMAT = "%Y%m%d_%H%M%S"
+
+
+def backup_versions(preferences: Mapping[str, object]) -> int:
+    """Wie viele Versionen zu behalten sind (1-50, Standard 3); ``0`` = „Backup beim Speichern“ ist aus."""
+    if not bool(preferences.get("backup_on_save", False)):
+        return 0
+    return max(1, min(50, int(str(preferences.get("backup_versions_keep", 3) or 3))))
+
+
+def backup_if_enabled(document: Path, preferences: Mapping[str, object]) -> Path | None:
+    """Sichert ein vorhandenes Dokument vor dem Überschreiben, wenn die Einstellung an ist.
+
+    Args:
+        document: Das gleich überschriebene Dokument; fehlt es, gibt es nichts zu sichern.
+        preferences: Einstellungen (``backup_on_save``, ``backup_versions_keep``).
+
+    Returns:
+        Die neue Sicherung, sonst ``None`` (ausgeschaltet, kein Dokument oder schon eine aus dieser Sekunde).
+
+    Raises:
+        FileServiceError: Wie `backup_before_save`.
+    """
+    keep = backup_versions(preferences)
+    return backup_before_save(document, keep) if keep and file_query.is_file(document) else None
 
 
 def _backup_name_pattern(document: Path) -> re.Pattern[str]:

@@ -68,12 +68,12 @@ def test_failing_backup_is_shown_and_the_document_is_still_saved(tmp_path, monke
     target = tmp_path / "blatt.abw"
     target.write_text("alt", encoding="utf-8")
 
-    def broken_backup(_document, _keep):
+    def broken_backup(_document, _preferences):
         from bw_gui.files import FileAccessError
 
         raise FileAccessError("Sicherungsordner ist schreibgeschützt.", path=tmp_path)
 
-    monkeypatch.setattr(source_module, "backup_before_save", broken_backup)
+    monkeypatch.setattr(source_module, "backup_if_enabled", broken_backup)
     host = _Host(target, "neu", {"backup_on_save": True})
 
     host._save_editor_content()
