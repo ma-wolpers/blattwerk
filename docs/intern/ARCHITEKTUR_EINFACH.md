@@ -31,7 +31,7 @@ So vermeiden wir Klebercode und Verwirrung.
   - Sie soll keine Fachregeln erfinden.
   - Tasten stehen nur dort, wo sie gebunden werden: Fenster-Tasten in `blattwerk/ui/blatt_shortcuts.py`, Tasten des Schreibbereichs in `blattwerk/ui/editor_commands.py`, Rückgängig und Zwischenablage in bw-gui. Menütexte mit Taste in Klammern und die Liste im Menü „Shortcuts“ werden daraus erzeugt.
   - Die Menüs „Bearbeiten“ und „Einfügen“ sind grau, solange der Schreibbereich nicht benutzbar ist (nur Vorschau oder kein Dokument).
-  - Pop-ups (Dialoge) kommen aus bw-gui; eine eigene Pop-up-Regelung hat Blattwerk nicht.
+  - Pop-ups (Dialoge) kommen aus bw-gui; eine eigene Pop-up-Regelung hat Blattwerk nicht. Escape schließt zuerst, was gerade offen ist (auch die Vorschlagsliste), und führt erst danach zur reinen Vorschau zurück.
   - HSM-Vertragslogik (Intent-Katalog, Escape-Prioritaet, Transition-Regeln) liegt zentral in bw-gui (`bw_gui.contracts.hsm`) und `blattwerk/ui/ui_intents.py`.
   - Geoeffnete Markdown-Dateien laufen als Tabs in einer Dokumentleiste; jedes Blatt bleibt als eigener UI-Zustand erhalten.
   - Bereichsauswahl und Tabs sitzen in einer gemeinsamen modernen Steuerleiste; Segment- und Tab-Stile kommen aus bw-gui; `blattwerk/ui/ui_theme.py` definiert keine eigenen ttk-Stile (bw-gui THEME_CONTRACT „Style ownership“).

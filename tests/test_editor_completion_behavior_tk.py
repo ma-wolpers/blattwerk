@@ -233,6 +233,26 @@ def test_escape_closes_the_list_and_leaves_the_editor(editor):
     assert editor.root.focus_get() is not editor.text
 
 
+def test_escape_outside_the_editor_still_leads_to_the_preview_after_the_list_was_open(editor):
+    """Bis 2026-12-29 schloss dieses Escape nur noch einmal die längst versteckte Liste."""
+    editor.type(":::mater")
+    editor.press("Escape")
+    assert editor.popup is None
+    press_key(editor.root, "Escape")
+    assert editor.app.editor_view_mode_var.get() == EDITOR_VIEW_PREVIEW_ONLY
+
+
+def test_escape_outside_the_editor_closes_the_open_list_without_a_rest(editor):
+    editor.type(":::mater")
+    window = editor.popup
+    press_key(editor.root, "Escape")
+    assert editor.popup is None and editor.app.editor_view_mode_var.get() == EDITOR_VIEW_BOTH
+    assert editor.press("Tab") is False and editor.press("Return") is False
+    assert editor.content == ":::mater\n"
+    editor.press("space", state=CONTROL)
+    assert editor.popup is window  # dasselbe Fenster, nicht zerstört
+
+
 def test_the_list_opens_again_after_each_way_of_closing(editor):
     for close in (("Escape", 0), ("Return", CONTROL), ("Tab", 0)):
         editor.text.delete("1.0", "end")

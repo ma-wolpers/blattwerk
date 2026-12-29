@@ -3,7 +3,8 @@
 Split out of blatt_ui_base.py (file-size rule). Popup gating and the Escape target read
 the bw-gui overlay stack (``OVERLAY_STACK_CONTRACT.md``): modal dialogs and menu popups
 (the completion list registers as a menu while visible) block the window shortcuts
-(``blocking(include_menus=True)``); the help and shortcut-debug windows register as
+(``blocking(include_menus=True)``); Escape closes the topmost one the way its owner
+closes it (``close_topmost``); the help and shortcut-debug windows register as
 non-modal and do not. This reproduces the former scan, which counted every visible
 direct child toplevel of the root unless it had been tracked as non-blocking
 (``tests/test_overlay_gating_tk.py``)."""
@@ -11,7 +12,7 @@ direct child toplevel of the root unless it had been tracked as non-blocking
 from __future__ import annotations
 
 from bw_gui.contracts.events import EventResult
-from bw_gui.runtime import WindowShortcutBinder, accepts_text_input, topmost_window, ui
+from bw_gui.runtime import WindowShortcutBinder, accepts_text_input, close_topmost, topmost_window, ui
 from bw_gui.runtime.overlay_stack import OverlayCategory, blocking, register_overlay
 
 
@@ -24,7 +25,7 @@ from bw_gui.contracts.keybinding import (
     KeybindingRuntimeContext,
     derive_active_mode,
 )
-from bw_gui.contracts.hsm import ESCAPE_CLOSE_POPUP, ESCAPE_EXIT_INLINE_EDITOR, ESCAPE_POP_PARENT
+from bw_gui.contracts.hsm import ESCAPE_CLOSE_POPUP, ESCAPE_POP_PARENT
 from bw_gui.laufkern import aggregate_completion, emit_tracking_artifact, verify_manifest, verify_reachability
 from .laufkern_manifest_provider import build_runtime_shortcut_manifest
 
@@ -135,36 +136,22 @@ class BlattwerkShortcutRuntimeMixin:
             "active_popup": str(topmost_window(self.root) or "none"),
         }
 
-    def _close_active_popup_on_escape(self) -> bool:
-        """Close the most recently opened escape-closable popup (``topmost_window``) and return success."""
-
-        popup = topmost_window(self.root)
-        if popup is None:
-            return False
-        try:
-            popup.destroy()  # also ends its overlay registration
-        except Exception:
-            pass
-        return True
-
     def _handle_global_escape(self, _event=None):
-        """Resolve escape action via centralized HSM priority rules."""
+        """Resolve escape action via centralized HSM priority rules.
 
-        has_popup = topmost_window(self.root) is not None
-        has_inline_editor = bool(getattr(self, "_editor_completion_popup", None))
-        has_parent_state = self.editor_view_mode_var.get() != EDITOR_VIEW_PREVIEW_ONLY
+        Everything Escape may close is an entry of the overlay stack, the completion list
+        included (registered exactly while it is visible). The main window therefore has
+        no "inline editor" beside it (``has_inline_editor=False``).
+        """
 
         action = self.hsm_contract.resolve_escape_action(
-            has_popup=has_popup,
-            has_inline_editor=has_inline_editor,
-            has_parent_state=has_parent_state,
+            has_popup=topmost_window(self.root) is not None,
+            has_inline_editor=False,
+            has_parent_state=self.editor_view_mode_var.get() != EDITOR_VIEW_PREVIEW_ONLY,
         )
-        if action == ESCAPE_CLOSE_POPUP and self._close_active_popup_on_escape():
-            return
-        if action == ESCAPE_EXIT_INLINE_EDITOR:
-            self._close_editor_completion()
-            return
-        if action == ESCAPE_POP_PARENT:
+        if action == ESCAPE_CLOSE_POPUP:
+            close_topmost(self.root)
+        elif action == ESCAPE_POP_PARENT:
             self._set_editor_view_mode(EDITOR_VIEW_PREVIEW_ONLY)
 
     def _evaluate_keybinding_runtime(

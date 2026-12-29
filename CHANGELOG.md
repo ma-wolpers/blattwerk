@@ -133,6 +133,7 @@ The format is based on Keep a Changelog.
 - **„Tooltips anzeigen“ entfällt.** Tooltips sind immer an. Damit gibt es auch den Tab „Bedienung und Accessibility“ nicht mehr.
 
 ### Fixed
+- **Escape führt wieder zuverlässig zur reinen Vorschau.** War im Schreibbereich einmal die Vorschlagsliste offen gewesen, tat Escape außerhalb des Textes danach nichts mehr. Außerdem bleibt die Liste benutzbar, wenn Escape sie von außerhalb des Textes schließt.
 - **Zahlenfelder im Einstellungsfenster nennen Art und Bereich nur noch einmal**, auf Deutsch: „Ganzzahl, 1 bis 20“ statt „integer | min=1 max=20 | Ganzzahl | min=1 max=20“.
 - **„Schließen“ statt „Schliessen“** im Fenster der Tastenkürzel-Fehlersuche.
 - **Kaputte Einstellungsdatei geht nicht mehr verloren.** War `blattwerk_local_config.json` beschädigt, startete Blattwerk bisher still mit Standardwerten und überschrieb die Datei beim nächsten Speichern. Jetzt wird sie zuerst als `blattwerk_local_config.defekt-<Datum-Uhrzeit>.json` daneben gesichert, und beim Start nennt ein Hinweis den Ort. Lässt sich die Datei nur nicht lesen (z. B. gesperrt), bleibt sie unverändert, und Blattwerk speichert Einstellungen erst wieder, wenn sie lesbar ist. Eine unlesbare alte Einstellungsdatei aus früheren Versionen wird nicht mehr gelöscht.

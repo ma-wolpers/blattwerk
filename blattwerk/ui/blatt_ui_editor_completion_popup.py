@@ -64,7 +64,7 @@ class BlattwerkAppEditorCompletionPopupMixin:
     def _on_editor_completion_enter(self, _event=None):
         """Accepts completion on enter when popup is visible."""
 
-        if self._editor_completion_items:
+        if self._is_editor_completion_visible():
             return self._on_editor_completion_accept()
         return None
 
@@ -221,7 +221,10 @@ class BlattwerkAppEditorCompletionPopupMixin:
         overlay = getattr(self, "_editor_completion_overlay", None)
         if overlay is None or not overlay.active:
             self._editor_completion_overlay = register_overlay(
-                self._editor_completion_popup, OverlayCategory.MENU, toplevel=self._editor_completion_popup
+                self._editor_completion_popup,
+                OverlayCategory.MENU,
+                toplevel=self._editor_completion_popup,
+                close=self._close_editor_completion,
             )
 
     def _on_editor_completion_accept(self, _event=None):

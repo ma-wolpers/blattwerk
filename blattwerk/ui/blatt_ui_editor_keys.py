@@ -142,7 +142,7 @@ class BlattwerkAppEditorKeysMixin(BlattwerkAppEditorMarkersMixin):
     def _on_editor_tab(self, _event=None):
         """Applies selected completion on tab when popup is visible."""
 
-        if self._editor_completion_items:
+        if self._is_editor_completion_visible():
             return self._on_editor_completion_accept()
         return None
 
