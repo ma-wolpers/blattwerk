@@ -38,6 +38,7 @@ def render_exam_guide(catalog: MarkdownConventionCatalog) -> str:
         "- `scope`: " + _prose("block:operators.scope"),
         "## 9. Klausur-Übersicht\n\n" + _prose("exam:overview"),
         "## 10. Erwartungshorizont\n\n" + _prose("exam:expectation_horizon"),
+        "## 11. Lage der Aufgaben im PDF\n\n" + _prose("exam:print_map"),
     ]
     return _AUTOGEN_HEADER + "\n\n" + "\n\n".join(sections) + "\n"
 

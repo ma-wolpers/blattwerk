@@ -59,6 +59,7 @@ from .document_type_registry import has_slide_layout
 from .mathjax_support import PROFILE_DOCUMENT, mathjax_head
 from .derived_tracetable import annotate_trace_sources
 from .selfcheck_items import annotate_selfcheck_task_references
+from .task_region_probes import annotate_layout_probes
 
 
 def render_html(
@@ -138,6 +139,8 @@ def render_html(
 
     # Einmal aufgelöst, danach sichtbar weitergegeben (Labels, `<html lang>`, Datumsformat).
     language, _ = resolve_document_language(meta)
+    # Zuerst: Die Druckkarten-Marken tragen die Quellindizes (Klausuren; spätere Annotationen verschieben sie).
+    blocks = annotate_layout_probes(blocks, document_type)
     blocks = annotate_evaluation_blocks(blocks, document_type, language=language)
     # Vor annotate_exam_parts: dort verschiebt der synthetische Teil-A-Block die Indizes.
     blocks = annotate_operator_blocks(blocks, meta, document_type)

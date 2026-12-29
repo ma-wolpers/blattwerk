@@ -273,6 +273,14 @@ def iter_units(blocks):
     return units
 
 
+def unit_code(number: str, letter: str | None) -> str:
+    """Code einer bewertbaren Einheit, die eine Stelle dafür (``("2", "a")`` -> ``"2A"``, ``("3", None)`` -> ``"3"``).
+
+    Gilt für Manifest, Erwartungs-Bearbeitung und Druckkarte gleich.
+    """
+    return f"{number}{(letter or '').upper()}"
+
+
 def build_points_model(blocks) -> list[TaskUnit]:
     """Berechnet effektive Punkte und Status aller Aufgabeneinheiten."""
     units = iter_units(blocks)

@@ -13,6 +13,7 @@ from .export_staging import html_export_bytes, staged_export
 from .page_end_placement import write_pdf_with_page_end_layout
 from .pdf_documents import open_pdf
 from .pdf_running_elements import annotate_pdf_running_elements
+from .print_map import PrintMapRecorder
 from .render_job import stage
 from .render_stages import (
     STAGE_APPENDIX,
@@ -237,9 +238,15 @@ def build_worksheet(
                 with stage(STAGE_HANDOUT):
                     impose_handout(pdf_file, presentation_handout)
             else:
+                # Druckkarte nur bei Klausuren: gemessen am fertigen Druck, eingebettet nach dem Anhang.
+                recorder = PrintMapRecorder.for_export(
+                    document_type, text=text, blocks=blocks, include_solutions=include_solutions,
+                    page_format=page_format, hole_punch_enabled=is_hole_punch_layout_enabled(meta),
+                )
                 # Seitenende (Operatorenliste, fill=page; best-effort, vor Kopf-/Fußzeile; ohne Messmarken ein Druck).
                 write_pdf_with_page_end_layout(
-                    html, pdf_file, page_format=page_format, hole_punch_enabled=is_hole_punch_layout_enabled(meta)
+                    html, pdf_file, page_format=page_format, hole_punch_enabled=is_hole_punch_layout_enabled(meta),
+                    measure=recorder.measure if recorder else None,
                 )
                 with stage(STAGE_STAMP):
                     annotate_pdf_running_elements(
@@ -273,6 +280,8 @@ def build_worksheet(
                         font_size_profile=font_size_profile,
             tint=tint,
                     )
+                if recorder is not None:
+                    recorder.embed(pdf_file)
         return staged.published_path
 
     raise ValueError("Ausgabedatei muss auf .pdf oder .html enden.")

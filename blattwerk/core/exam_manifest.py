@@ -1,10 +1,10 @@
 """Klausur-Manifest: die Bewertungsdaten einer `.kbw` als versionierter JSON-Vertrag für andere Programme.
 
 Erster Abnehmer ist der Korrektor (Nachbar-Repo): Er liest daraus Aufgaben,
-Punkte und Erwartungen, statt sie neu einzugeben. Blattwerk ist dort nicht
-installiert (eigene Python-Umgebung), ein Import ist daher nicht möglich -
-der Korrektor ruft `blattwerk/cli/exam_manifest_cli.py` mit Blattwerks eigener
-Python-Umgebung auf und liest das JSON von stdout.
+Punkte und Erwartungen, statt sie neu einzugeben. Er bekommt es über die
+Schulpilot-Brücke (`blattwerk.api.exam_manifest`); bis zu deren Umstellung ruft er
+noch die Kommandozeile `blattwerk/cli/exam_manifest_cli.py` (Adapter auf dieselbe
+Funktion).
 
 Das Manifest **berechnet nichts neu**, es setzt nur die vorhandenen
 Einzelquellen zusammen:
@@ -36,6 +36,11 @@ Vertrag (Version 1, `SCHEMA`/`VERSION`):
   ``deduction``, ``kind`` (Schlüssel aus `expectation_kinds` oder ``null``),
   ``kind_symbol``, ``kind_label``.
 * ``errors``: blockierende Diagnosen (wie beim Export); dann ist ``tasks`` leer.
+* ``layout`` (nur `build_exam_manifest`, aus einer Datei): Lage der Aufgaben aus
+  der Druckkarte von ``<stem>.pdf`` neben der .kbw, ``{"status": ok|missing|outdated,
+  "message", "pages", "regions", "template_pdf"}`` (`print_map.exam_layout_status`).
+  Fehlt das PDF oder ist es veraltet, bleiben Punkte und Erwartungen trotzdem
+  nutzbar; nur die Lage fehlt, und ``message`` sagt, was zu tun ist.
 
 Versionsregel: Neue Felder dürfen ohne Versionssprung hinzukommen;
 Umbenennen, Entfernen oder eine geänderte Bedeutung erhöhen ``VERSION``.
@@ -51,17 +56,19 @@ from .core_files import core_files
 from .blatt_kern_shared import parse_blocks
 from .blatt_validator import blocking_diagnostics, inspect_markdown_text
 from .document_semantics import type_for_path
+from .document_type_registry import DOCUMENT_TYPE_EXAM
 from .exam_analysis import parse_afb
 from .exam_parts import resolve_exam_parts
 from .expectation_items import collect_expectation_targets, expectation_points_total
 from .expectation_kinds import kind_by_key
 from .frontmatter import content_after_frontmatter, parse_frontmatter
 from .inline_markup import parse_inline_markup
-from .points_model import build_points_model, subtask_effective
+from .points_model import build_points_model, subtask_effective, unit_code
+from .print_map import exam_layout_status
 
 SCHEMA = "blattwerk.exam-manifest"
 VERSION = 1
-EXAM_TYPE = "exam"
+EXAM_TYPE = DOCUMENT_TYPE_EXAM
 
 
 def build_exam_manifest(path: str | Path) -> dict:
@@ -69,7 +76,10 @@ def build_exam_manifest(path: str | Path) -> dict:
     path = Path(path)
     if type_for_path(path) != EXAM_TYPE:
         return _empty({}, [{"code": "MF001", "message": f"Keine Blattwerk-Klausur (.kbw): {path.name}", "line": None}])
-    return build_exam_manifest_from_text(core_files().read_text(path))
+    text = core_files().read_text(path)
+    manifest = build_exam_manifest_from_text(text)
+    manifest["layout"] = exam_layout_status(path, text)
+    return manifest
 
 
 def build_exam_manifest_from_text(text: str) -> dict:
@@ -105,11 +115,6 @@ def build_exam_manifest_from_text(text: str) -> dict:
                 by_key.get((unit_index, position)),
             ))
     return manifest
-
-
-def unit_code(number: str, letter: str | None) -> str:
-    """Code einer bewertbaren Einheit, die eine Stelle dafür (``("2", "a")`` -> ``"2A"``, ``("3", None)`` -> ``"3"``)."""
-    return f"{number}{(letter or '').upper()}"
 
 
 def _empty(meta: dict, errors: list[dict]) -> dict:

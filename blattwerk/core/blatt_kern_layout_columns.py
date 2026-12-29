@@ -20,6 +20,7 @@ from .document_language import DEFAULT_LANGUAGE, LANGUAGE_OPTION_KEY
 from .layout_runtime_context import PRINTABLE_HEIGHT_KEY, PRINTABLE_WIDTH_KEY
 from .object_alignment import normalize_object_alignment
 from .operator_legend_blocks import OPERATORS_BLOCK_TYPE, as_own_section
+from .task_region_probes import column_probe_pair
 
 
 def _with_runtime_layout_options(
@@ -129,8 +130,9 @@ def render_columns_container(
     container_alignment = normalize_object_alignment((options or {}).get("align"))
 
     column_html = []
-    for column_blocks in columns_blocks:
-        rendered_parts = []
+    for column_number, column_blocks in enumerate(columns_blocks):
+        # Druckkarte (nur Klausuren): Markenpaar vorn in der Spalte, sonst leer.
+        rendered_parts = [column_probe_pair(options, column_number)]
         for block_type, block_options, content in column_blocks:
             runtime_options = _with_runtime_layout_options(
                 block_options,

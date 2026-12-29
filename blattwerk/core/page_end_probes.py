@@ -1,21 +1,27 @@
-"""Messmarken fürs Seitenende: Elemente im fertigen PDF wiederfinden und ihre Umgebung prüfen.
+"""Messmarken: Elemente im fertigen PDF wiederfinden und ihre Umgebung prüfen.
 
-Chromium kennt kein CSS „bis zum Seitenende“ oder „unten auf der Seite“. Blattwerk
-misst deshalb nach dem ersten Druck (`page_end_placement`). Dazu trägt jedes
-platzierbare Element zwei unsichtbare Messmarken: 1 px hohe Block-Links mit einer
-eigenen URI ``https://blattwerk.invalid/<art>/<index>/top|bottom``. Im PDF liefert
-`page.get_links()` deren Rechtecke, also Seite, Ober- und Unterkante.
+Chromium kennt kein CSS „bis zum Seitenende“ oder „unten auf der Seite“, und das PDF
+sagt nicht, wo eine Aufgabe steht. Blattwerk misst deshalb im gedruckten PDF. Eine
+Messmarke ist ein unsichtbarer 1-px-Link mit eigener URI
+``https://blattwerk.invalid/<art>/<teil>/…`` (`probe_uri`); im PDF liefert
+`page.get_links()` sein Rechteck. Nach dem letzten Druck entfernt `strip_probe_links`
+alle Marken aller Arten.
 
 Arten:
 
 * ``legend``: Operatorenliste (`operator_legend_blocks.wrap_legend_html`), rutscht
-  ans Seitenende.
+  ans Seitenende (`page_end_placement`).
 * ``fill``: Schreibfeld mit `fill=page` (`page_fill_blocks.wrap_page_fill_html`),
   wächst bis zum Seitenende.
+* ``task``, ``end``, ``column``: Druckkarte einer Klausur (`task_region_probes`):
+  Anfang einer Aufgabe oder Teilaufgabe, Ende eines Aufgabenbereichs, Spalten.
 
-Dieses Modul ist die einzige Stelle für Messmarken-Format, Messung, Satzspiegel und
-die Prüfungen „Inhalt darüber/darunter“. Was mit den Messwerten geschieht, steht in
-`page_end_placement`.
+Zwei Formen: ``legend``/``fill`` sind Block-Links im Fluss (`probe_link_html`, je
+1 px hoch, ein Paar ``top``/``bottom`` um das Element). Die Marken der Druckkarte
+sind absolut positioniert (`layout_probe_html`) und verschieben nichts.
+
+Dieses Modul ist die einzige Stelle für Messmarken-Format, die Suche im PDF
+(`find_probe_links`), Satzspiegel und die Prüfungen „Inhalt darüber/darunter“.
 """
 
 from __future__ import annotations
@@ -31,6 +37,9 @@ from .pdf_documents import open_pdf, replacing_pdf
 PROBE_URI_PREFIX = "https://blattwerk.invalid/"
 PROBE_KIND_LEGEND = "legend"
 PROBE_KIND_FILL = "fill"
+PROBE_KIND_TASK = "task"
+PROBE_KIND_END = "end"
+PROBE_KIND_COLUMN = "column"
 PROBE_EDGES = ("top", "bottom")
 _POINTS_PER_CM = 72.0 / 2.54
 TOLERANCE_PT = 0.5
@@ -71,14 +80,16 @@ class ContentArea:
     bottom: float
 
 
-def probe_uri(kind: str, index: int, edge: str) -> str:
-    """URI der Messmarke ``edge`` (``"top"``/``"bottom"``) des Elements ``index`` der Art ``kind``.
+def probe_uri(kind: str, *parts) -> str:
+    """URI einer Messmarke der Art ``kind``; ``parts`` sind ihre Pfadteile (meist Index und Kante).
 
     Example:
         >>> probe_uri(PROBE_KIND_LEGEND, 0, "top")
         'https://blattwerk.invalid/legend/0/top'
+        >>> probe_uri(PROBE_KIND_COLUMN, 7, 2, "bottom")
+        'https://blattwerk.invalid/column/7/2/bottom'
     """
-    return f"{PROBE_URI_PREFIX}{kind}/{index}/{edge}"
+    return PROBE_URI_PREFIX + "/".join([kind, *(str(part) for part in parts)])
 
 
 def probe_link_html(kind: str, index: int, edge: str) -> str:
@@ -88,6 +99,37 @@ def probe_link_html(kind: str, index: int, edge: str) -> str:
     1 px hohen Block. Chromium schreibt dafür ein Link-Rechteck ins PDF.
     """
     return f"<a class='page-end-probe' href='{probe_uri(kind, index, edge)}' aria-hidden='true' tabindex='-1'></a>"
+
+
+def layout_probe_html(kind: str, *parts, extra_class: str = "") -> str:
+    """Absolut positionierte 1-px-Messmarke (Klasse `layout-probe`, ``assets/worksheet.css``).
+
+    Sie nimmt keinen Platz ein und verschiebt nichts, solange sie nicht als letztes
+    Kind oder als erstes Kind unter einer ``> *:first-child``-Regel steht
+    (`task_region_probes` kennt die Regeln). ``extra_class`` setzt Kanten, z. B. die
+    Spaltenmarken auf volle Spaltenbreite.
+    """
+    classes = f"layout-probe {extra_class}".strip()
+    return f"<a class='{classes}' href='{probe_uri(kind, *parts)}' aria-hidden='true' tabindex='-1'></a>"
+
+
+def find_probe_links(doc, kind: str) -> dict[tuple[str, ...], list[tuple[int, fitz.Rect]]]:
+    """Alle Messlinks der Art ``kind`` im PDF: Pfadteile → Fundstellen (Seite 0-basiert, Rechteck in pt).
+
+    Die einzige Suche nach Messmarken; ein Pfad kann mehrfach vorkommen (dann
+    entscheidet der Aufrufer, dass er nicht eindeutig ist).
+
+    Example:
+        Die Marke ``…/legend/0/top`` erscheint als Schlüssel ``("0", "top")``.
+    """
+    prefix = f"{PROBE_URI_PREFIX}{kind}/"
+    found: dict[tuple[str, ...], list[tuple[int, fitz.Rect]]] = {}
+    for page_number, page in enumerate(doc):
+        for link in page.get_links():
+            uri = str(link.get("uri") or "")
+            if uri.startswith(prefix):
+                found.setdefault(tuple(uri[len(prefix):].split("/")), []).append((page_number, link["from"]))
+    return found
 
 
 def has_probes(html: str, kind: str | None = None) -> bool:
@@ -108,16 +150,10 @@ def measure_probes(doc, kind: str) -> dict[int, ProbePosition | None]:
     Returns:
         Lage je Index, in aufsteigender Reihenfolge.
     """
-    prefix = f"{PROBE_URI_PREFIX}{kind}/"
     found: dict[tuple[int, str], list[tuple[int, fitz.Rect]]] = {}
-    for page_number, page in enumerate(doc):
-        for link in page.get_links():
-            uri = str(link.get("uri") or "")
-            if not uri.startswith(prefix):
-                continue
-            index_text, _sep, edge = uri[len(prefix):].partition("/")
-            if index_text.isdigit() and edge in PROBE_EDGES:
-                found.setdefault((int(index_text), edge), []).append((page_number, link["from"]))
+    for parts, hits in find_probe_links(doc, kind).items():
+        if len(parts) == 2 and parts[0].isdigit() and parts[1] in PROBE_EDGES:
+            found[(int(parts[0]), parts[1])] = hits
     result: dict[int, ProbePosition | None] = {}
     for index in sorted({key[0] for key in found}):
         tops, bottoms = found.get((index, "top"), []), found.get((index, "bottom"), [])

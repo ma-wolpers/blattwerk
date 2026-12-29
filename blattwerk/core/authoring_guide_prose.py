@@ -169,6 +169,15 @@ PROSE_SECTIONS: dict[str, str] = {
         "Erwartungshorizont beschriftet ihn als „Abzug bei Nutzung der Lernhilfe“; ohne Minuszeichen ist "
         "der Typ die Warnung `SL023`."
     ),
+    "exam:print_map": (
+        "Beim PDF-Export einer Klausur merkt sich Blattwerk unsichtbar im PDF, wo jede Aufgabe und "
+        "Teilaufgabe steht: nur Seiten, Rechtecke und Aufgabennummern, keine Namen. Der Korrektor (im "
+        "Schulpilot) nutzt das, um die Scans der Abgaben aufzuteilen; er liest es aus `<Name>.pdf` neben "
+        "der `.kbw`, also aus dem Export unter dem vorgeschlagenen Namen. Ändert sich danach etwas, das "
+        "auf dem Aufgabenblatt steht, gilt dieses PDF als veraltet, und der Korrektor bittet darum, neu "
+        "zu exportieren. Geänderte Erwartungen (`:::expectation`) und Musterlösungen (`:::solution`) "
+        "machen das Aufgaben-PDF nicht veraltet."
+    ),
     "exam:expectation_horizon": (
         "Im Exportdialog einer Klausur gibt es unter „Inhalt“ den Punkt „Erwartungshorizont“ (PDF oder "
         "HTML); in der Vorschau ist er die dritte Ansicht neben Aufgabe und Lösung (`Tab` schaltet reihum). Er listet je (Teil-)Aufgabe nur die Erwartungen aus `:::expectation` mit ihren Teilpunkten, "

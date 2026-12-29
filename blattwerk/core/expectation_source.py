@@ -23,13 +23,12 @@ from collections.abc import Sequence
 from dataclasses import dataclass
 
 from .block_line_scan import LineKind, scan_block_lines
-from .exam_manifest import unit_code
 from .expectation_items import EXPECTATION_BLOCK, ExpectationItem, collect_expectation_targets, parse_expectation_items
 from .expectation_structure import ExpectationEntry, classify_expectations
 from .frontmatter import content_after_frontmatter
 from .inline_markup.spans import COMMENT_PATTERN
 from .blatt_kern_shared import parse_blocks
-from .points_model import iter_units
+from .points_model import iter_units, unit_code
 from .points_suffix import SUFFIX_VALID, parse_points_suffix
 
 _NOT_LINE_BREAK = re.compile(r"[^\n]")

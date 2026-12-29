@@ -38,6 +38,7 @@ from .exam_parts_position import PART_SPLIT_BLOCKS
 from .operator_legend_blocks import OPERATOR_LEGEND_HTML_KEY, OPERATORS_BLOCK_TYPE
 from .page_fill_blocks import wrap_page_fill_html
 from .qrcode_block import render_qrcode_block
+from .task_region_probes import with_layout_probe
 
 
 def _normalize_object_alignment(block_type, options):
@@ -104,13 +105,15 @@ def render_block(
     `data-block-type` -- kept as a wrapper rather than threading the
     tagging into every one of `_render_block_body`'s ~15 branches/`return`
     statements, so the existing dispatch logic stays untouched and this
-    stays a two-line, easily-reviewed addition.
+    stays a two-line, easily-reviewed addition. The same holds for the
+    print-map mark of an exam block (`task_region_probes.with_layout_probe`;
+    unchanged HTML for blocks without a mark).
     """
 
     html = _render_block_body(
         block_type, options, content, include_solutions=include_solutions, document_type=document_type
     )
-    return _tag_root_element_with_block_type(html, block_type)
+    return with_layout_probe(_tag_root_element_with_block_type(html, block_type), options)
 
 
 def _render_block_body(

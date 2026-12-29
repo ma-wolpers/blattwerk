@@ -2738,6 +2738,22 @@ pre,
     overflow: hidden;
 }
 
+/* Messmarken der Druckkarte (`task_region_probes`, nur Klausuren): absolut positioniert,
+   also ohne Platz und ohne Verschiebung; nach dem Druck entfernt. Die Spaltenmarken
+   stehen vorn in `.column` und spannen deren Breite; die Ersatzregel gibt dem ersten
+   echten Block den Abstand von `.column > *:first-child` (Lage-Regeln dort im Docstring). */
+.layout-probe {
+    position: absolute;
+    display: block;
+    width: 1px;
+    height: 1px;
+    overflow: hidden;
+}
+.layout-probe-column-top { top: 0; left: 0; right: 0; width: auto; }
+.layout-probe-column-bottom { bottom: 0; left: 0; right: 0; width: auto; }
+.column:has(> .layout-probe) { position: relative; }
+.column > .layout-probe:first-child + .layout-probe + * { margin-top: 0; }
+
 /* `fill=page` (`page_fill_blocks`): Der Abstand nach dem Feld sitzt am Wrapper, damit die
    untere Messmarke direkt an der Feldunterkante liegt. Pass 2 (`page_end_placement`) setzt
    die Mindesthöhe des Felds und rundet sie auf ganze Schritte ab: Linien auf den

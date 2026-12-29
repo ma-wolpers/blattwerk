@@ -166,15 +166,33 @@ def _pass2_is_safe(before, after, shifts, fill_heights, page_format, hole_punch_
     )
 
 
-def write_pdf_with_page_end_layout(html: str, out_pdf_path, *, page_format: str, hole_punch_enabled: bool, render=write_pdf_from_html) -> Path:
+def _measure_final(pdf_path: Path, measure) -> None:
+    """Gibt ``measure`` den fertigen Druck, solange die Marken noch drin sind; ein Fehler steht nur im Log."""
+    if measure is None:
+        return
+    try:
+        with open_pdf(pdf_path) as final:
+            measure(final)
+    except Exception:  # Messen ist Zusatz (Druckkarte); das PDF bleibt gültig
+        _LOG.warning("Seitenende: Messen des fertigen Drucks fehlgeschlagen", exc_info=True)
+
+
+def write_pdf_with_page_end_layout(
+    html: str, out_pdf_path, *, page_format: str, hole_punch_enabled: bool, render=write_pdf_from_html, measure=None
+) -> Path:
     """Druckt ``html`` als PDF, schiebt Operatorenlisten ans Seitenende und lässt `fill=page`-Felder wachsen.
 
     Best-effort (siehe Modul-Docstring). Ohne Messmarken: identisch zu ``render``
     (kein zweiter Druck). Mit Messmarken, aber ohne nötige Änderung: ein Druck plus
     Entfernen der Messlinks.
+
+    ``measure(doc)`` (optional, Druckkarte einer Klausur: `print_map.PrintMapRecorder`)
+    bekommt den endgültigen Druck (Pass 1 oder übernommener Pass 2) als offenes
+    Dokument, bevor die Messlinks entfernt werden; einmal, auch ohne Messmarken.
     """
     pdf_path = Path(render(html, out_pdf_path))
     if not has_probes(html):
+        _measure_final(pdf_path, measure)
         return pdf_path
     pass2_path = pdf_path.with_name(pdf_path.stem + ".page-end-pass2.pdf")
     try:
@@ -193,6 +211,7 @@ def write_pdf_with_page_end_layout(html: str, out_pdf_path, *, page_format: str,
         _LOG.warning("Seitenende: Platzierung fehlgeschlagen -- Pass 1 bleibt", exc_info=True)
     finally:
         core_files().delete_file(pass2_path, missing_ok=True)
+    _measure_final(pdf_path, measure)
     try:
         strip_probe_links(pdf_path)
     except Exception:
