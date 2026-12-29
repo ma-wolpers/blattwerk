@@ -174,6 +174,40 @@ def test_previously_acknowledged_warning_renders_checked_after_refresh(temp_conf
     assert tree.item("row-0", "tags") == ("ack_done",)
 
 
+def _menu_labels(app, row_id):
+    return [item.label for item in app._editor_diagnostics_menu_items(row_id) if item.type == "command"]
+
+
+def test_menu_offers_toggling_only_for_a_warning_that_can_be_acknowledged(temp_config):
+    app = _DummyDiagnosticsApp(str(temp_config))
+    app._set_editor_diagnostics([_warning_item("ident-1"), _error_item(), _warning_item(None)])
+    clear = "Alle in diesem Dokument wieder anzeigen"
+
+    assert _menu_labels(app, "row-0") == ["Als gelesen markieren", clear]
+    app._editor_diagnostics_menu_items("row-0")[0].command()
+    assert _menu_labels(app, "row-0") == ["Wieder anzeigen", clear]
+    for row_id in ("row-1", "row-2", ""):  # Fehler, Warnung ohne Kennung, neben den Zeilen
+        assert _menu_labels(app, row_id) == [clear]
+
+
+def test_menu_command_finds_its_warning_after_the_rows_were_rebuilt(temp_config):
+    from blattwerk.storage import acknowledged_warnings_store as store
+
+    app = _DummyDiagnosticsApp(str(temp_config))
+    app._set_editor_diagnostics([_warning_item("ident-1")])
+    toggle = app._editor_diagnostics_menu_items("row-0")[0].command
+
+    app._set_editor_diagnostics([_warning_item("ident-0"), _warning_item("ident-1")])
+    toggle()
+    tree = app.editor_diagnostics_listbox
+    assert [tree.item(row_id, "values")[0] for row_id in tree.get_children()] == ["☐", "☑"]
+    assert store.get_acknowledged(str(temp_config)) == {"ident-1"}
+
+    app._set_editor_diagnostics([_warning_item("ident-0")])
+    toggle()  # die Warnung gibt es nicht mehr
+    assert store.get_acknowledged(str(temp_config)) == {"ident-1"}
+
+
 def test_clear_acknowledged_resets_only_current_document(temp_config, tmp_path):
     from blattwerk.storage import acknowledged_warnings_store as store
 

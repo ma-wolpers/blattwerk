@@ -11,7 +11,9 @@ part of the same Treeview built in `_build_editor_diagnostics_panel`
 from __future__ import annotations
 
 from bw_gui.contracts.events import EventResult
-from bw_gui.runtime import treeview_selection, ui
+from bw_gui.contracts.screen_geometry import Point
+from bw_gui.menu import MenuItem, show_context_menu
+from bw_gui.runtime import treeview_selection
 
 from ..storage import acknowledged_warnings_store
 
@@ -90,6 +92,43 @@ class BlattwerkAppEditorDiagnosticsAckMixin:
             return
         self._set_editor_diagnostics(self._editor_diagnostics_items)
 
+    def _toggle_editor_diagnostic_from_menu(self, item):
+        """Context-menu action: toggles *item* in whatever row it is now.
+
+        The menu does not stop the live diagnostics, so the rows may have been rebuilt
+        since it opened. A warning that is no longer reported is left alone.
+        """
+
+        rows = self._editor_diagnostics_by_row_id
+        same = [row_id for row_id, current in rows.items() if current is item]
+        equal = [row_id for row_id, current in rows.items() if current.get("identity") == item["identity"]]
+        for row_id in (same or equal)[:1]:
+            self._toggle_editor_diagnostic_acknowledged(row_id, rows[row_id])
+
+    def _editor_diagnostics_menu_items(self, row_id) -> list[MenuItem]:
+        """The right-click menu for *row_id*: toggling is offered only for a warning that can be acknowledged."""
+
+        items = []
+        item = self._editor_diagnostics_by_row_id.get(row_id)
+        if item is not None and item["severity"] == "warning" and item.get("identity") is not None:
+            is_acked = "ack_done" in self.editor_diagnostics_listbox.item(row_id, "tags")
+            items = [
+                MenuItem(
+                    "command",
+                    "Wieder anzeigen" if is_acked else "Als gelesen markieren",
+                    command=lambda: self._toggle_editor_diagnostic_from_menu(item),
+                ),
+                MenuItem("separator"),
+            ]
+        items.append(
+            MenuItem(
+                "command",
+                "Alle in diesem Dokument wieder anzeigen",
+                command=self._clear_editor_diagnostics_acknowledged,
+            )
+        )
+        return items
+
     def _on_editor_diagnostics_context_menu(self, event):
         """Right-click menu: toggle the row under the cursor, or reset the whole document."""
 
@@ -98,27 +137,8 @@ class BlattwerkAppEditorDiagnosticsAckMixin:
             return None
 
         row_id = tree.identify_row(event.y)
-        menu = ui.Menu(tree, tearoff=0)
-
-        if row_id:
-            item = self._editor_diagnostics_by_row_id.get(row_id)
-            if item is not None and item["severity"] == "warning" and item.get("identity") is not None:
-                treeview_selection.set(tree, [row_id], notify=True)
-                is_acked = "ack_done" in tree.item(row_id, "tags")
-                label = "Wieder anzeigen" if is_acked else "Als gelesen markieren"
-                menu.add_command(
-                    label=label,
-                    command=lambda: self._toggle_editor_diagnostic_acknowledged(row_id, item),
-                )
-                menu.add_separator()
-
-        menu.add_command(
-            label="Alle in diesem Dokument wieder anzeigen",
-            command=self._clear_editor_diagnostics_acknowledged,
-        )
-
-        try:
-            menu.tk_popup(event.x_root, event.y_root)
-        finally:
-            menu.grab_release()
+        items = self._editor_diagnostics_menu_items(row_id)
+        if len(items) > 1:  # the row has an action of its own: show which one is meant
+            treeview_selection.set(tree, [row_id], notify=True)
+        show_context_menu(tree, items, Point(event.x_root, event.y_root))
         return EventResult.HANDLED
