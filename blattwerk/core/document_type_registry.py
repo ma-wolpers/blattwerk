@@ -66,7 +66,26 @@ VIEW_FILE_SUFFIXES = {
     PREVIEW_VARIANT_OVERVIEW: "_uebersicht",
 }
 """Feste Dateinamen-Suffixe der Ansichten im Export. Die Lösung fehlt hier mit Absicht: ihr Suffix
-ist eine Einstellung (`solution_suffix`, Standard `_loesung`)."""
+ist eine Einstellung (`solution_suffix`, Standard `DEFAULT_SOLUTION_SUFFIX`, gelesen über
+`solution_file_suffix`)."""
+
+SOLUTION_SUFFIX_PREFERENCE = "solution_suffix"
+DEFAULT_SOLUTION_SUFFIX = "_loesung"
+
+
+def solution_file_suffix(preferences) -> str:
+    """Dateinamen-Suffix der Lösungs-PDF aus den Einstellungen; leer oder fehlend ergibt den Standard.
+
+    Die eine Regel für Exportdialog und Klausur-Manifest (``solution_layout``), damit
+    beide dieselbe Datei meinen.
+
+    Example:
+        >>> solution_file_suffix({})
+        '_loesung'
+        >>> solution_file_suffix({"solution_suffix": "_L"})
+        '_L'
+    """
+    return str((preferences or {}).get(SOLUTION_SUFFIX_PREFERENCE) or DEFAULT_SOLUTION_SUFFIX)
 
 VIEW_EXPORT_FORMATS = {
     PREVIEW_VARIANT_EXPECTATION: ("pdf", "html"),

@@ -146,8 +146,16 @@ def read_print_map(pdf_path: Path) -> dict | None:
     return payload
 
 
-def exam_layout_status(kbw_path: Path, text: str) -> dict:
-    """Feld ``layout`` des Klausur-Manifests: Lage der Aufgaben aus ``<stem>.pdf`` neben der .kbw.
+def exam_layout_status(kbw_path: Path, text: str, *, variant: str = VARIANT_TASK, solution_suffix: str = "") -> dict:
+    """Felder ``layout``/``solution_layout`` des Klausur-Manifests: Lage der Aufgaben aus dem PDF neben der .kbw.
+
+    Args:
+        kbw_path: Die Klausur.
+        text: Ihr Text (für `print_digest`).
+        variant: `VARIANT_TASK` liest ``<stem>.pdf``, `VARIANT_SOLUTION`
+            ``<stem><solution_suffix>.pdf`` (der Name, unter dem der Exportdialog die
+            Lösung vorschlägt, `document_type_registry.solution_file_suffix`).
+        solution_suffix: Suffix der Lösungs-PDF; nur für `VARIANT_SOLUTION`.
 
     Returns:
         ``{"status", "message", "pages", "regions", "template_pdf"}``. ``ok``: Karte
@@ -156,17 +164,19 @@ def exam_layout_status(kbw_path: Path, text: str) -> dict:
         nicht lesbar. ``outdated``: Das PDF druckt nicht mehr, was die .kbw enthält.
         Außer bei ``ok`` sind ``pages``/``regions`` leer; die Meldung sagt, was zu tun ist.
     """
-    pdf_path = kbw_path.with_suffix(".pdf")
+    is_solution = variant == VARIANT_SOLUTION
+    pdf_path = kbw_path.with_name(f"{kbw_path.stem}{solution_suffix if is_solution else ''}.pdf")
     if not core_files().is_file(pdf_path):
-        return _layout(STATUS_MISSING, f"Kein PDF der Klausur gefunden ({pdf_path.name}). Bitte in Blattwerk als PDF exportieren.")
+        what = "der Lösung" if is_solution else "der Klausur"
+        return _layout(STATUS_MISSING, f"Kein PDF {what} gefunden ({pdf_path.name}). Bitte in Blattwerk als PDF exportieren.")
     try:
         payload = read_print_map(pdf_path)
     except Exception:  # noqa: BLE001 - ein kaputtes PDF ist eine Meldung, kein Absturz
         _LOG.info("Druckkarte: %s nicht lesbar", pdf_path.name, exc_info=True)
         return _layout(STATUS_MISSING, f"{pdf_path.name} ist nicht lesbar. Bitte in Blattwerk neu exportieren.")
-    if payload is None or payload.get("variant") != VARIANT_TASK:
+    if payload is None or payload.get("variant") != variant:
         return _layout(STATUS_MISSING, f"{pdf_path.name} enthält keine Lage der Aufgaben (älterer Export). Bitte in Blattwerk neu exportieren.")
-    if payload.get("print_digest") != print_digest(text, VARIANT_TASK):
+    if payload.get("print_digest") != print_digest(text, variant):
         return _layout(STATUS_OUTDATED, f"{pdf_path.name} ist älter als die Klausur. Bitte in Blattwerk neu exportieren.")
     layout = _layout(STATUS_OK, "")
     layout.update(pages=payload.get("pages", []), regions=payload.get("task_regions", []), template_pdf=str(pdf_path))

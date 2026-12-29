@@ -25,6 +25,7 @@ from ..core.document_type_registry import (
     PREVIEW_VARIANT_WORKSHEET,
     VIEW_FILE_SUFFIXES,
     export_pair,
+    solution_file_suffix,
     preview_variant_label,
     preview_variants,
 )
@@ -63,7 +64,7 @@ class ExportContentChoice:
 def view_file_suffix(view: str, preferences: Mapping[str, object]) -> str:
     """Dateinamen-Suffix einer Ansicht: Lösung aus der Einstellung, sonst aus der Registry (Hauptansicht: keins)."""
     if view == PREVIEW_VARIANT_SOLUTION:
-        return str(preferences.get("solution_suffix", "_loesung") or "_loesung")
+        return solution_file_suffix(preferences)
     return VIEW_FILE_SUFFIXES.get(view, "")
 
 

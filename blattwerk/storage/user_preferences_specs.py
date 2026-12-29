@@ -10,6 +10,7 @@ from __future__ import annotations
 from bw_gui.dialogs import APPEARANCE_SECTION_KEY, APPEARANCE_SECTION_LABEL
 
 from .shared_preference_fields import appearance_preference_entries, export_preference_entries
+from ..core.document_type_registry import DEFAULT_SOLUTION_SUFFIX, SOLUTION_SUFFIX_PREFERENCE
 from ..core.text_block_html import DEFAULT_LETTER_LIST_STYLE, LETTER_LIST_PREFERENCE, LETTER_LIST_STYLES
 from ..ui.ui_constants import (
     EDITOR_VIEW_BOTH,
@@ -368,11 +369,11 @@ PREFERENCE_SPECS = {
         "default": "worksheet",
         "values": ["worksheet", "solution", "both"],
     },
-    "solution_suffix": {
+    SOLUTION_SUFFIX_PREFERENCE: {
         "tab": "export",
         "label": "Lösungs-Suffix",
         "type": "str",
-        "default": "_loesung",
+        "default": DEFAULT_SOLUTION_SUFFIX,
     },
     "pre_export_diagnostics_enabled": {
         "tab": "export",

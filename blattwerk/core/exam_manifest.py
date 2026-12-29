@@ -41,6 +41,8 @@ Vertrag (Version 1, `SCHEMA`/`VERSION`):
   "message", "pages", "regions", "template_pdf"}`` (`print_map.exam_layout_status`).
   Fehlt das PDF oder ist es veraltet, bleiben Punkte und Erwartungen trotzdem
   nutzbar; nur die Lage fehlt, und ``message`` sagt, was zu tun ist.
+* ``solution_layout``: dasselbe für die Lösungs-PDF ``<stem><solution_suffix>.pdf``
+  (Bereiche der Lösungsfassung, für die Lösung neben der Abgabe).
 
 Versionsregel: Neue Felder dürfen ohne Versionssprung hinzukommen;
 Umbenennen, Entfernen oder eine geänderte Bedeutung erhöhen ``VERSION``.
@@ -56,7 +58,7 @@ from .core_files import core_files
 from .blatt_kern_shared import parse_blocks
 from .blatt_validator import blocking_diagnostics, inspect_markdown_text
 from .document_semantics import type_for_path
-from .document_type_registry import DOCUMENT_TYPE_EXAM
+from .document_type_registry import DEFAULT_SOLUTION_SUFFIX, DOCUMENT_TYPE_EXAM
 from .exam_analysis import parse_afb
 from .exam_parts import resolve_exam_parts
 from .expectation_items import collect_expectation_targets, expectation_points_total
@@ -64,21 +66,27 @@ from .expectation_kinds import kind_by_key
 from .frontmatter import content_after_frontmatter, parse_frontmatter
 from .inline_markup import parse_inline_markup
 from .points_model import build_points_model, subtask_effective, unit_code
-from .print_map import exam_layout_status
+from .print_map import VARIANT_SOLUTION, exam_layout_status
 
 SCHEMA = "blattwerk.exam-manifest"
 VERSION = 1
 EXAM_TYPE = DOCUMENT_TYPE_EXAM
 
 
-def build_exam_manifest(path: str | Path) -> dict:
-    """Manifest einer `.kbw`-Datei; eine andere Endung ergibt nur einen Fehler im Manifest."""
+def build_exam_manifest(path: str | Path, *, solution_suffix: str = DEFAULT_SOLUTION_SUFFIX) -> dict:
+    """Manifest einer `.kbw`-Datei; eine andere Endung ergibt nur einen Fehler im Manifest.
+
+    ``solution_suffix`` nennt die Lösungs-PDF für ``solution_layout`` (die Einstellung
+    der Nutzerin, `document_type_registry.solution_file_suffix`; `blattwerk.api` reicht
+    sie durch).
+    """
     path = Path(path)
     if type_for_path(path) != EXAM_TYPE:
         return _empty({}, [{"code": "MF001", "message": f"Keine Blattwerk-Klausur (.kbw): {path.name}", "line": None}])
     text = core_files().read_text(path)
     manifest = build_exam_manifest_from_text(text)
     manifest["layout"] = exam_layout_status(path, text)
+    manifest["solution_layout"] = exam_layout_status(path, text, variant=VARIANT_SOLUTION, solution_suffix=solution_suffix)
     return manifest
 
 

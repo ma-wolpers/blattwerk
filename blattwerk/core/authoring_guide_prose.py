@@ -176,7 +176,9 @@ PROSE_SECTIONS: dict[str, str] = {
         "der `.kbw`, also aus dem Export unter dem vorgeschlagenen Namen. Ändert sich danach etwas, das "
         "auf dem Aufgabenblatt steht, gilt dieses PDF als veraltet, und der Korrektor bittet darum, neu "
         "zu exportieren. Geänderte Erwartungen (`:::expectation`) und Musterlösungen (`:::solution`) "
-        "machen das Aufgaben-PDF nicht veraltet."
+        "machen das Aufgaben-PDF nicht veraltet. Die Lösungs-PDF trägt dieselbe Angabe für die "
+        "Lösungsfassung; der Korrektor sucht sie unter dem Namen, den der Exportdialog vorschlägt "
+        "(Einstellung „Lösungs-Suffix“, Standard `_loesung`)."
     ),
     "exam:expectation_horizon": (
         "Im Exportdialog einer Klausur gibt es unter „Inhalt“ den Punkt „Erwartungshorizont“ (PDF oder "

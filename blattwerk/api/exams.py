@@ -56,6 +56,7 @@ from pathlib import Path
 from typing import Any
 
 from blattwerk.core.document_semantics import type_for_path
+from blattwerk.core.document_type_registry import solution_file_suffix
 from blattwerk.core.exam_manifest import EXAM_TYPE, SCHEMA as MANIFEST_SCHEMA, VERSION as MANIFEST_VERSION
 from blattwerk.core.exam_manifest import build_exam_manifest, build_exam_manifest_from_text, decimal_text
 from blattwerk.core.expectation_editing import ExpectationEditError, ItemEdit, TargetEdit, edit_expectations
@@ -90,9 +91,19 @@ def ensure_core_files() -> None:
 
 
 def exam_manifest(path: str | Path) -> dict[str, Any]:
-    """The manifest of the exam at ``path`` (see module docstring); problems are ``errors``, never raised."""
+    """The manifest of the exam at ``path`` (see module docstring); problems are ``errors``, never raised.
+
+    ``solution_layout`` reads the solution PDF under the user's Blattwerk setting for its
+    suffix (`solution_file_suffix`), the same name the export dialog proposes.
+    """
     path = Path(path)
-    return _guarded(path, _manifest_failure, _MANIFEST_CODES, lambda: build_exam_manifest(path), check_type=False)
+
+    def run() -> dict[str, Any]:
+        from blattwerk.storage.local_config_store import load_user_preferences
+
+        return build_exam_manifest(path, solution_suffix=solution_file_suffix(load_user_preferences()))
+
+    return _guarded(path, _manifest_failure, _MANIFEST_CODES, run, check_type=False)
 
 
 def expectation_view(path: str | Path) -> dict[str, Any]:

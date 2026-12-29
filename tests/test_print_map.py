@@ -11,6 +11,7 @@ from pathlib import Path
 import fitz
 import pytest
 
+import blattwerk.api as api
 from blattwerk.core import blatt_kern_layout_render
 from blattwerk.core.blatt_kern_io_build import build_worksheet
 from blattwerk.core.blatt_kern_io_pdf import find_chromium_executable
@@ -253,8 +254,14 @@ def test_layout_status_follows_the_printed_text(tmp_path):
 
 
 @needs_chromium
-def test_solution_export_is_marked_as_solution(tmp_path):
-    assert read_print_map(_export(tmp_path, solutions=True))["variant"] == VARIANT_SOLUTION
+def test_solution_export_is_marked_as_solution_and_read_under_the_suffix(tmp_path):
+    pdf = _export(tmp_path, solutions=True)
+    assert read_print_map(pdf)["variant"] == VARIANT_SOLUTION
+    source = tmp_path / "probe.kbw"
+    manifest = api.exam_manifest(source)  # Suffix aus der (leeren Test-)Einstellung: Standard `_loesung`
+    assert manifest["solution_layout"]["status"] == "ok" and manifest["solution_layout"]["template_pdf"] == str(pdf)
+    assert manifest["layout"]["status"] == "missing", "die Lösung ist kein Aufgaben-PDF"
+    assert build_exam_manifest(source, solution_suffix="_L")["solution_layout"]["status"] == "missing"
 
 
 @needs_chromium
