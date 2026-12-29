@@ -82,7 +82,7 @@ Der Korrektor liest Aufgaben, Punkte und Erwartungen einer Klausur als JSON (Ver
 python -m blattwerk.cli.exam_manifest_cli --file <klausur.kbw> --pretty
 ```
 
-Zum Bearbeiten der Erwartungen gibt es eine zweite Brücke (Vertrag in `blattwerk/cli/exam_expectations_cli.py`). Sie liefert den neuen Dateitext und ändert die Klausur nie selbst:
+Zum Bearbeiten der Erwartungen gibt es eine zweite Brücke (Vertrag in `blattwerk/api/exams.py`, dem Eingang für den Schulpilot). Sie liefert den neuen Dateitext und ändert die Klausur nie selbst:
 
 ```powershell
 python -m blattwerk.cli.exam_expectations_cli --file <klausur.kbw> --pretty

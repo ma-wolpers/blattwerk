@@ -9,7 +9,9 @@ Start points call :func:`install_core_files` once (GUI composition root
 ``bootstrap.wiring.build_gui_dependencies``, CLIs, tools, ``tests/conftest.py``). It also
 configures the bw-gui app context (``configure_app``): ``ExportService`` needs it, and in
 a ``ModuleHost`` every module configures it while it is built (bw-gui
-``MODULE_HOST_CONTRACT.md``, invariant 4).
+``MODULE_HOST_CONTRACT.md``, invariant 4). ``blattwerk.api`` calls only
+:func:`install_core_port` (the port without the app context), because it runs on behalf
+of another program whose context must stay.
 """
 
 from __future__ import annotations
@@ -226,8 +228,24 @@ def install_core_files(*, external_opener: ExternalOpener | None = None) -> None
         external_opener: Opener for PDFs after an export; ``None`` = the system default
             application. Tests pass ``bw_gui.testing.external_open.RecordingOpener``.
     """
+    configure_app(APP_INFO.name, EXPORT_KINDS, external_opener=external_opener)
+    install_core_port()
+
+
+def install_core_port() -> None:
+    """Set only the core's file port and its migration facet, never the bw-gui app context.
+
+    The one place that knows what the port consists of: :func:`install_core_files`
+    builds on it, and ``blattwerk.api`` calls it when another program uses Blattwerk
+    before (or without) Blattwerk's own start point. bw-gui keeps one app context per
+    process, and in a ``ModuleHost`` it belongs to the module that is shown
+    (``MODULE_HOST_CONTRACT.md``, invariant 4), so code running on behalf of another
+    program must not call ``configure_app``. Reading and writing files need no context;
+    only exports do (``bw_gui/files/context.py``).
+
+    Calling it again replaces the port with an equal one; it never raises.
+    """
     from .migration_files_adapter import install_migration_files  # imports this module
 
-    configure_app(APP_INFO.name, EXPORT_KINDS, external_opener=external_opener)
     use_core_files(BwGuiCoreFiles())
     install_migration_files()

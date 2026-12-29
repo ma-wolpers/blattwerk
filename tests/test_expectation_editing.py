@@ -13,6 +13,7 @@ from blattwerk.core.exam_manifest import build_exam_manifest_from_text
 from blattwerk.core.expectation_editing import ExpectationEditError, ItemEdit, TargetEdit, edit_expectations
 from blattwerk.core.expectation_source import TargetKey, read_source_targets
 from blattwerk.core.points_suffix import format_points_suffix, parse_points_suffix
+from blattwerk.storage import local_config_store
 
 EXAM = """---
 document_type: exam
@@ -236,7 +237,7 @@ def exam_file(tmp_path, monkeypatch):
     """Eine synthetische Klausur; die Einstellungen kommen nie aus der echten Konfiguration."""
     path = tmp_path / "probe.kbw"
     path.write_bytes(EXAM.replace("\n", "\r\n").encode("utf-8"))
-    monkeypatch.setattr(cli, "load_user_preferences", lambda: {"backup_on_save": False})
+    monkeypatch.setattr(local_config_store, "load_user_preferences", lambda: {"backup_on_save": False})
     return path
 
 
@@ -276,7 +277,7 @@ def test_cli_reports_a_refused_edit_and_a_changed_file(exam_file, tmp_path, caps
 def test_cli_backs_up_only_when_the_setting_is_on(exam_file, monkeypatch, capsys):
     assert _run(capsys, "--file", exam_file, "--backup")[1]["backup_path"] is None
     assert not (exam_file.parent / "Sicherungen").exists()
-    monkeypatch.setattr(cli, "load_user_preferences", lambda: {"backup_on_save": True, "backup_versions_keep": 2})
+    monkeypatch.setattr(local_config_store, "load_user_preferences", lambda: {"backup_on_save": True, "backup_versions_keep": 2})
     copy = _run(capsys, "--file", exam_file, "--backup")[1]["backup_path"]
     assert (exam_file.parent / "Sicherungen").is_dir() and open(copy, "rb").read() == exam_file.read_bytes()
 

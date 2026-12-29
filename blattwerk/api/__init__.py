@@ -9,15 +9,24 @@ Everything else in ``blattwerk`` is internal and may change without notice.
 Rules, enforced by ``tests/test_public_api.py``:
 
 * importing ``blattwerk.api`` never loads ``tkinter``;
+* no function here ever changes bw-gui's app context (one per process; in a
+  ``ModuleHost`` it belongs to the module shown). Blattwerk's core gets only its
+  file port, set on first use if Blattwerk itself has not started
+  (`exams.ensure_core_files`);
 * nothing in Blattwerk imports ``schulpilot``: the hub depends on the apps,
   never the other way round, so Blattwerk keeps running on its own;
-* a name is added here only when a Schulpilot bridge needs it (Stufe 2: the
-  exam manifest for Korrektor's grading catalog), each with a docstring stating
-  its contract.
+* a name is added here only when a Schulpilot bridge needs it, each with a
+  docstring stating its contract.
+
+Names (Schulpilot Stufe 2, bridge Blattwerk → Korrektor; contract in `exams`):
+`exam_manifest`, `expectation_view`, `apply_expectation_edit`, `backup_exam`.
+The command lines ``exam_manifest_cli`` and ``exam_expectations_cli`` are adapters
+onto the same functions.
 """
 
 from __future__ import annotations
 
+from blattwerk.api.exams import apply_expectation_edit, backup_exam, exam_manifest, expectation_view
 from blattwerk.app_info import APP_INFO, AppInfo
 
-__all__ = ["APP_INFO", "AppInfo"]
+__all__ = ["APP_INFO", "AppInfo", "apply_expectation_edit", "backup_exam", "exam_manifest", "expectation_view"]
