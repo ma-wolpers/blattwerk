@@ -12,6 +12,7 @@ verteilt über Validierungscode.
 # line-limit: data-only
 from __future__ import annotations
 
+from .answer_scoring import DEFAULT_SCORING, SCORING_ALIASES, SCORING_OPTION
 from .blatt_kern_shared_data import CONTROL_MARKERS, JA_NEIN_BOOLEAN_TOKENS
 from .crossword_symbol_presets import SYMBOL_THEME_NAMES
 from .derived_block_catalog import DERIVED_BLOCK_NAMES, DERIVED_BLOCKS, derive_option_specs
@@ -322,6 +323,9 @@ _OPT_MODE = BlockOptionSpec("mode", "enum", frozenset(KNOWN_BLOCK_MODE_VALUES), 
 _OPT_ALIGN = BlockOptionSpec("align", "enum", frozenset(KNOWN_ALIGN_VALUES), True, MISSING)
 # Schreibfelder (`page_fill_blocks.PAGE_FILL_BLOCK_TYPES`): ohne Angabe feste Höhe.
 _OPT_FILL = BlockOptionSpec(FILL_OPTION, "enum", FILL_VALUES, True, None)
+# Ankreuz-Wertung in Klausuren (`answer_scoring`). Eigener Prüfzweig statt `OP002` (nur ein
+# Hinweis): einen unbekannten Wert meldet `blatt_validator_scoring` als Fehler `KL018`.
+_OPT_SCORING = BlockOptionSpec(SCORING_OPTION, "enum", frozenset(SCORING_ALIASES), True, DEFAULT_SCORING)
 _OPT_ALIGNMENT_GENERIC = BlockOptionSpec(
     "alignment", "enum", frozenset(KNOWN_ALIGN_VALUES), True, MISSING
 )
@@ -488,6 +492,7 @@ BLOCK_OPTION_SPECS: dict[str, tuple[BlockOptionSpec, ...]] = {
         BlockOptionSpec("true_false", "boolean", None, False, False),  # Alias von tf
         BlockOptionSpec("correct", "text", None, False, MISSING),
         BlockOptionSpec("options", "text", None, False, MISSING),
+        _OPT_SCORING,
         _OPT_WIDTHS,
         _OPT_ALIGN,
     ),
@@ -560,6 +565,7 @@ BLOCK_OPTION_SPECS: dict[str, tuple[BlockOptionSpec, ...]] = {
     "checkgrid": (
         _OPT_SHOW,
         _OPT_MODE,
+        _OPT_SCORING,
         _OPT_ALIGN,
     ),
     "mindmap": (

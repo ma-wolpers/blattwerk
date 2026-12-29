@@ -52,8 +52,9 @@ _BOOLEAN_VALUES = BLOCK_FLAG_TOKENS
 _POSITIVE_INTEGER_OPTIONS = frozenset({"rows", "cols", "lines", "branches", "steps", "maxw", "maxh"})
 """Zahlen, bei denen 0 oder weniger nichts zu zeichnen übrig ließe."""
 
-_OWN_BRANCH_ENUM_OPTIONS = frozenset({"show", "align", "alignment"})
-"""Enum-Optionen mit eigenem Prüfzweig (Deprecation bzw. Ausrichtungs-Aliase), nicht generisch."""
+_OWN_BRANCH_ENUM_OPTIONS = frozenset({"show", "align", "alignment", "scoring"})
+"""Enum-Optionen mit eigenem Prüfzweig (Deprecation, Ausrichtungs-Aliase bzw. `scoring` als Fehler
+`KL018` in `blatt_validator_scoring`), nicht generisch."""
 
 _ALIAS_NORMALIZERS = {
     ("crossword", "position"): normalize_wordbank_position,

@@ -132,19 +132,28 @@ def is_true_false_mode(options) -> bool:
     return _normalize_keyword(raw, default="false") in TRUE_FALSE_MODE_TOKENS
 
 
-def _render_multiple_choice_answer(options, content, include_solutions):
-    """Rendert Multiple-Choice mit horizontalen Ankreuzfeldern."""
+def multiple_choice_groups(options, content):
+    """Fragen eines `:::mc` mit ihren Kästchen, genau wie gedruckt: ``[(frage, [(beschriftung, richtig), ...]), ...]``.
+
+    Einzige Stelle, die entscheidet, welches Kästchen richtig ist. Renderer, Klausur-
+    prüfung (`KL015`) und Antwortmarken der Druckkarte lesen sie, damit „richtig“
+    überall dasselbe heißt:
+
+    - `tf=true`: je Aussagezeile eine Frage mit „richtig“/„falsch“; ``correct`` sagt,
+      welches Feld richtig ist (Standard „richtig“).
+    - sonst die `- [x]`-Listen des Inhalts, ohne sie ``options=``; fehlt beides,
+      „richtig“ (richtig) und „falsch“. ``correct=1,3`` überschreibt die Markierung, aber
+      nur bei genau einer Frage.
+
+    Example:
+        >>> multiple_choice_groups({"options": "A,B,C", "correct": "2"}, "")
+        [('', [('A', False), ('B', True), ('C', False)])]
+    """
     trailing_question_text, parsed_groups = _parse_multiple_choice_content(content)
-
-    true_false_mode = is_true_false_mode(options)
-    inline_mode = flag_or(options.get("inline"), default=False)
-    explicit_inline_weights = _parse_mc_inline_weights(options)
-
-    rendered_groups = []
     language = language_from_options(options)
     true_text, false_text = document_label("choice_true", language), document_label("choice_false", language)
 
-    if true_false_mode:
+    if is_true_false_mode(options):
         correct_raw = _normalize_keyword(options.get("correct"), default="true")
         is_true_correct = correct_raw not in {"false", "falsch", "0", "no", "off"}
         choice_items = [
@@ -152,34 +161,34 @@ def _render_multiple_choice_answer(options, content, include_solutions):
             (false_text, not is_true_correct),
         ]
         tf_questions = [line.strip() for line in (content or "").splitlines() if line.strip()]
-        if not tf_questions:
-            tf_questions = [""]
-        rendered_groups = [(question_text, list(choice_items)) for question_text in tf_questions]
+        return [(question_text, list(choice_items)) for question_text in tf_questions or [""]]
+
+    if parsed_groups:
+        rendered_groups = [(question_text, list(group_choices)) for question_text, group_choices in parsed_groups]
     else:
-        if parsed_groups:
-            rendered_groups = [(question_text, list(group_choices)) for question_text, group_choices in parsed_groups]
-        else:
-            configured_options = _normalize_choice_values(options.get("options"))
-            choice_items = [(label, False) for label in configured_options]
+        configured_options = _normalize_choice_values(options.get("options"))
+        choice_items = [(label, False) for label in configured_options]
+        if not choice_items:
+            choice_items = [(true_text, True), (false_text, False)]
+        rendered_groups = [(trailing_question_text, choice_items)]
 
-            if not choice_items:
-                choice_items = [(true_text, True), (false_text, False)]
+    correct_indexes = set()
+    for value in _normalize_choice_values(options.get("correct")):
+        try:
+            correct_indexes.add(max(0, int(value) - 1))
+        except ValueError:
+            continue
+    if correct_indexes and len(rendered_groups) == 1:
+        question_text, group_choices = rendered_groups[0]
+        rendered_groups[0] = (question_text, [(label, idx in correct_indexes) for idx, (label, _is_correct) in enumerate(group_choices)])
+    return rendered_groups
 
-            rendered_groups = [(trailing_question_text, choice_items)]
 
-        correct_indexes = set()
-        for value in _normalize_choice_values(options.get("correct")):
-            try:
-                correct_indexes.add(max(0, int(value) - 1))
-            except ValueError:
-                continue
-
-        if correct_indexes and len(rendered_groups) == 1:
-            question_text, group_choices = rendered_groups[0]
-            updated_items = []
-            for idx, (label, _is_correct) in enumerate(group_choices):
-                updated_items.append((label, idx in correct_indexes))
-            rendered_groups[0] = (question_text, updated_items)
+def _render_multiple_choice_answer(options, content, include_solutions):
+    """Rendert Multiple-Choice mit horizontalen Ankreuzfeldern (Fragen und Richtiges aus `multiple_choice_groups`)."""
+    inline_mode = flag_or(options.get("inline"), default=False)
+    explicit_inline_weights = _parse_mc_inline_weights(options)
+    rendered_groups = multiple_choice_groups(options, content)
 
     group_html = []
     for question_text, choice_items in rendered_groups:

@@ -23,6 +23,7 @@ from __future__ import annotations
 from html import escape
 from pathlib import Path
 
+from .answer_scoring import SCORING_LABELS, scoring_by_code
 from .core_files import core_files
 from .blatt_kern_io_pdf import write_pdf_from_html
 from .markdown_factory import new_markdown, unwrap_single_paragraph
@@ -31,6 +32,7 @@ from .blatt_kern_shared import parse_blocks
 from .frontmatter import parse_frontmatter
 from .blatt_validator import has_blocking_diagnostics, inspect_markdown_text, summarize_blocking_diagnostics
 from .blatt_validator_types import BuildDiagnostic
+from .exam_layout import block_codes
 from .exam_parts import resolve_exam_parts
 from .exam_analysis import analyze_exam
 from .export_path_guardrails import validate_export_output_path
@@ -45,6 +47,7 @@ from .points_model import (
     points_text,
     points_with_bonus,
     subtask_effective,
+    unit_code,
 )
 from .expectation_items import collect_expectation_targets
 from .expectation_kinds import EXPECTATION_KINDS, deduction_label_for, kind_by_key
@@ -88,6 +91,7 @@ def build_expectation_horizon_html(text: str) -> tuple[str, list[BuildDiagnostic
     analysis = analyze_exam(blocks, "exam")
     diagnostics: list[BuildDiagnostic] = []
     targets_by_key = {(t.unit_index, t.subtask_position): t for t in targets}
+    scorings = scoring_by_code(blocks, block_codes(blocks))
 
     body = [f"<h1>Erwartungshorizont</h1>", _meta_line(meta)]
     current_part = None
@@ -105,7 +109,7 @@ def build_expectation_horizon_html(text: str) -> tuple[str, list[BuildDiagnostic
             keys.append((unit_index, None))  # Aufgabenebene (bei Teilaufgaben nur, wenn dort Erwartungen stehen)
         keys.extend((unit_index, position) for position in range(len(unit.subtasks)))
         for key in keys:
-            body.extend(_target_rows(unit, key, targets_by_key.get(key), diagnostics))
+            body.extend(_target_rows(unit, key, targets_by_key.get(key), diagnostics, scorings))
         body.append("</table>")
     if current_part is not None:
         body.append(_part_sum(analysis.parts[current_part.order]))
@@ -146,8 +150,12 @@ def _meta_line(meta) -> str:
     return f"<p class='meta'>{escape(' · '.join(parts))}</p>" if parts else ""
 
 
-def _target_rows(unit, key, target, diagnostics) -> list[str]:
-    """Tabellenzeilen eines Ziels (Aufgabe oder Teilaufgabe); ergänzt SL005/SL007 in `diagnostics`."""
+def _target_rows(unit, key, target, diagnostics, scorings) -> list[str]:
+    """Tabellenzeilen eines Ziels (Aufgabe oder Teilaufgabe); ergänzt SL005/SL007 in `diagnostics`.
+
+    ``scorings`` (Code → Ankreuz-Wertung, `answer_scoring.scoring_by_code`): Hat der Code
+    Ankreuzblöcke, sagt eine Zeile unter dem Ziel, wie die Kreuze zählen.
+    """
     _unit_index, position = key
     if position is None:
         target_label = label("task_numbered", DEFAULT_LANGUAGE, number=unit.number)
@@ -160,6 +168,9 @@ def _target_rows(unit, key, target, diagnostics) -> list[str]:
     rows = []
     if position is not None:
         rows.append(f"<tr class='target-row'><td colspan='4'>{escape(target_label)} ({escape(points)})</td></tr>")
+    code = None if position is None and unit.subtasks else unit_code(unit.number, None if position is None else unit.subtasks[position].letter)
+    if scorings.get(code):
+        rows.append(f"<tr class='option-cap'><td class='num'></td><td>Ankreuzen: {escape(SCORING_LABELS[scorings[code]])}</td><td class='pts'></td><td class='pts'></td></tr>")
     if target is None or not target.items:
         diagnostics.append(_diag("SL007", f"Erwartungshorizont: {target_label} hat keine Erwartung (`:::expectation`)."))
         rows.append("<tr><td class='num'></td><td class='missing'>keine Erwartung hinterlegt</td><td class='pts'></td><td class='pts'></td></tr>")

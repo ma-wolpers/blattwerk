@@ -97,6 +97,10 @@ Subprozess siehe `tests/test_blatt_diagnostics_cli.py` (Validator) sowie
 - `KL011`: Die Wahlteile eines Bereichs haben unterschiedlich viele Punkte (geprueft, wenn alle Punkte gueltig sind). Fehler.
 - `KL012`: `--w` ausserhalb einer Klausur (`.kbw`). Fehler.
 - `KL014`: Ein Wahlteil hat keinen Titel (`--w` statt `--w Titel`); die Ueberschrift zeigt dann nur die Nummer. Warnung.
+- `KL015`: `scoring` steht an einem `:::mc` mit einer Frage ohne richtige Antwort bzw. an einem `:::checkgrid`, in dem keine Zeile `correct:` hat; der Korrektor koennte nichts werten. Nur in Klausuren. Fehler.
+- `KL016`: `scoring` steht ausserhalb einer Klausur (`.kbw`) und wirkt dort nicht. Warnung.
+- `KL017`: Zwei Ankreuzbloecke derselben (Teil-)Aufgabe werten verschieden (ohne `scoring` gilt `je_kreuz_mit_abzug`). Nur in Klausuren. Fehler.
+- `KL018`: Unbekannter Wert fuer `scoring` (erlaubt: `alles`/`all_or_nothing`, `je_kreuz`/`per_box`, `je_kreuz_mit_abzug`/`per_box_penalty`). Nur in Klausuren; ein stiller Rueckfall auf den Standard wuerde anders werten. Fehler.
 - `KL013`: Eine (Teil-)Aufgabe hat eine Lernhilfe, aber weder ihre Erwartungen (`:::expectation`) noch die der zugehoerigen Aufgabe enthalten einen Lernhilfe-Abzug, z. B. `Lernhilfe genutzt (−1P Lh)`. Nur in Klausuren. Warnung.
 - `PK001`: Aufgabe hat `points`, die nicht der Summe ihrer (vollstaendig bepunkteten) Teilaufgaben entsprechen. Fehler (blockiert den Export).
 - `PK002`: Summe der Teilpunkte `(xP)` in den Erwartungen (`:::expectation`) einer (Teil-)Aufgabe weicht von deren Punktzahl ab (nur wenn alle Erwartungen annotiert sind). Bei alternativen Wegen (`(0,5aP)`/`(1bP)`) zaehlt gemeinsam (ohne Buchstabe) + bester Weg, bei summativen Optionen (`(1/2P)`) zusaetzlich deren Summe bis zum Hoechstwert; Abzuege je Fehler (`(−0,5P)`) zaehlen nie mit; der Vergleich ist exakt. Fehler.

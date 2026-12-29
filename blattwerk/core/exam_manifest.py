@@ -27,7 +27,9 @@ Vertrag (Version 1, `SCHEMA`/`VERSION`):
   Teilaufgaben) ``code`` (``"2A"``, ``"3"``), ``task`` (Nummer), ``subtask``
   (Buchstabe oder ``null``), ``task_title``, ``points`` (Dezimal-String oder
   ``null`` bei Punktproblemen), ``bonus``, ``afb``, ``part`` (Teil-Label oder
-  ``null``), ``expectations``, ``expectations_max``.
+  ``null``), ``expectations``, ``expectations_max``, ``scoring`` (Ankreuz-Wertung
+  ``all_or_nothing|per_box|per_box_penalty`` aus `answer_scoring`, wenn der Code
+  Ankreuzblöcke enthält, sonst ``null``; die Formel kennt nur der Korrektor).
 * ``task_expectations``: Erwartungen auf Aufgabenebene einer Aufgabe *mit*
   Teilaufgaben (``{"task", "expectations"}``) - sie gehören zu keinem Code.
 * Eine Erwartung: ``index`` (Position im Ziel, Abzüge eingeschlossen),
@@ -54,12 +56,14 @@ from __future__ import annotations
 from decimal import Decimal
 from pathlib import Path
 
+from .answer_scoring import scoring_by_code
 from .core_files import core_files
 from .blatt_kern_shared import parse_blocks
 from .blatt_validator import blocking_diagnostics, inspect_markdown_text
 from .document_semantics import type_for_path
 from .document_type_registry import DEFAULT_SOLUTION_SUFFIX, DOCUMENT_TYPE_EXAM
 from .exam_analysis import parse_afb
+from .exam_layout import block_codes
 from .exam_parts import resolve_exam_parts
 from .expectation_items import collect_expectation_targets, expectation_points_total
 from .expectation_kinds import kind_by_key
@@ -122,6 +126,9 @@ def build_exam_manifest_from_text(text: str) -> dict:
                 unit.number, sub.letter, title, subtask_effective(unit, sub), sub.is_bonus or unit.is_bonus, afb, part,
                 by_key.get((unit_index, position)),
             ))
+    scorings = scoring_by_code(blocks, block_codes(blocks))
+    for task in manifest["tasks"]:
+        task["scoring"] = scorings.get(task["code"])
     return manifest
 
 

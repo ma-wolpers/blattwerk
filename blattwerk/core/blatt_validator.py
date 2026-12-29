@@ -52,6 +52,7 @@ from .blatt_validator_value_helpers import (
 )
 from .blatt_validator_evaluation import validate_evaluation
 from .blatt_validator_exam import validate_exam
+from .blatt_validator_scoring import validate_scoring
 from .blatt_validator_help import validate_help_blocks
 from .blatt_validator_solution_display import validate_solution_display
 from .blatt_validator_page_fill import validate_page_fill
@@ -179,6 +180,7 @@ def _collect_document_diagnostics(meta, blocks, content_text, content_base_line=
     diagnostics.extend(_validate_columns_structure(blocks))
     diagnostics.extend(validate_points(blocks, document_type))
     diagnostics.extend(validate_exam(blocks, document_type))
+    diagnostics.extend(validate_scoring(blocks, document_type))
     diagnostics.extend(validate_block_availability(blocks, document_type))
     diagnostics.extend(validate_solution_display(blocks, document_type))
     diagnostics.extend(validate_page_fill(blocks, document_type))

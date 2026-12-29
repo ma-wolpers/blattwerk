@@ -941,6 +941,18 @@ PROSE_SECTIONS: dict[str, str] = {
         "(interne Statistik, nicht im Erwartungshorizont). Bonuspunkte zählen nicht mit. Eine "
         "Teilaufgabe ohne eigene Angabe erbt die AFB ihrer Aufgabe."
     ),
+    "option:scoring": (
+        "Nur in Klausuren (`.kbw`), an `:::mc` (auch mit `tf=true`) und `:::checkgrid`: wie der "
+        "Korrektor (im Schulpilot) die Kreuze der Aufgabe wertet. `alles` (auch `all_or_nothing`): "
+        "Punkte nur, wenn alle Kästchen stimmen. `je_kreuz` (auch `per_box`): Punkte je richtiges "
+        "Kästchen. `je_kreuz_mit_abzug` (auch `per_box_penalty`), der Standard: ebenso, aber ein "
+        "falsches Kreuz zieht ab. Wie viele Punkte ein Kästchen bringt, rechnet der Korrektor aus den "
+        "Punkten der (Teil-)Aufgabe. Der Erwartungshorizont nennt die Wertung unter der Aufgabe. "
+        "Fehler blockieren den Export: ein unbekannter Wert (`KL018`), eine Frage ohne richtige "
+        "Antwort (`KL015`) und zwei Ankreuzblöcke derselben (Teil-)Aufgabe mit verschiedener Wertung "
+        "(`KL017`). In `:::checkgrid` bleiben Zeilen ohne `correct:` ungewertet. Außerhalb einer "
+        "Klausur wirkt `scoring` nicht (Hinweis `KL016`)."
+    ),
     "option:bonus": (
         "`bonus=true` an einer Aufgabe oder Teilaufgabe macht ihre Punkte zu Bonuspunkten: Sie zählen "
         "nicht zur Gesamtpunktzahl (= 100 %), können aber zusätzlich erreicht werden. Am Kopf steht "

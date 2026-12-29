@@ -39,6 +39,7 @@ from dataclasses import dataclass, field
 from .blatt_kern_shared import should_render_block
 from .blatt_validator_constants import ANSWER_BLOCK_TYPES
 from .document_type_registry import DOCUMENT_TYPE_EXAM
+from .exam_parts_position import PART_SPLIT_BLOCKS
 from .points_model import iter_units, unit_code
 
 TOLERANCE_PT = 0.5
@@ -137,6 +138,26 @@ def region_starts(blocks) -> dict[int, str]:
             starts[unit.block_index] = unit_code(unit.number, first.letter)
         starts.update({sub.block_index: unit_code(unit.number, sub.letter) for sub in unit.subtasks})
     return starts
+
+
+def block_codes(blocks) -> dict[int, str]:
+    """Quellindex jedes Blocks, der zu einem Code gehört → Code (dieselben Regeln wie die Bereiche).
+
+    Ein Block gehört zum Code der letzten Bereichs-Marke davor. Kein Code: vor der
+    ersten Aufgabe, im Aufgabenkopf ohne Antwortfeld (Regel 4) und nach einem
+    Teil-Trenner bis zur nächsten Aufgabe (`PART_SPLIT_BLOCKS`, wie `iter_units`).
+    Genutzt für die Ankreuz-Wertung je Code (`answer_scoring.scoring_by_code`).
+    """
+    starts = region_starts(blocks)
+    codes: dict[int, str] = {}
+    current: str | None = None
+    for index, (block_type, _options, _content) in enumerate(blocks):
+        if block_type in PART_SPLIT_BLOCKS or (block_type == "task" and index not in starts):
+            current = None
+        current = starts.get(index, current)
+        if current is not None:
+            codes[index] = current
+    return codes
 
 
 def _header_has_answer(header_blocks) -> bool:
