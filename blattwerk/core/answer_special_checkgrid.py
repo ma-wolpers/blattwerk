@@ -12,6 +12,7 @@ from html import escape
 import yaml
 
 from .answer_special_shared import _new_markdown_converter, convert_markdown_with_math
+from .task_region_probes import answer_box_html
 
 _CHECKED_GLYPH = "☑"
 _UNCHECKED_GLYPH = "☐"
@@ -79,14 +80,14 @@ def render_checkgrid_answer(options, content, include_solutions):
     header_cells = "".join(f"<th class='checkgrid-column'>{escape(column)}</th>" for column in columns)
 
     body_rows = []
-    for text, correct_index in rows:
+    for row_index, (text, correct_index) in enumerate(rows):
         statement_html = convert_markdown_with_math(md, text).strip()
         checkbox_cells = []
         for column_index in range(1, len(columns) + 1):
             is_correct = include_solutions and column_index == correct_index
             glyph = _CHECKED_GLYPH if is_correct else _UNCHECKED_GLYPH
             cell_classes = "checkgrid-box is-correct" if is_correct else "checkgrid-box"
-            checkbox_cells.append(f"<td class='{cell_classes}'>{glyph}</td>")
+            checkbox_cells.append(f"<td class='{cell_classes}'>{answer_box_html(options, glyph, row_index, column_index - 1)}</td>")
         body_rows.append(
             f"<tr><td class='checkgrid-statement'>{statement_html}</td>{''.join(checkbox_cells)}</tr>"
         )

@@ -16,6 +16,7 @@ from .blatt_kern_shared import (
 from .cloze_gaps import find_cloze_gaps, split_cloze_distractors, visible_length
 from .document_language import label as document_label, language_from_options
 from .flag_values import FLAG_TRUE_TOKENS, flag_or
+from .task_region_probes import answer_box_html
 from .wordbank_position import normalize_wordbank_position, wrap_with_wordbank_position
 
 def _normalize_choice_values(raw_value):
@@ -191,15 +192,15 @@ def _render_multiple_choice_answer(options, content, include_solutions):
     rendered_groups = multiple_choice_groups(options, content)
 
     group_html = []
-    for question_text, choice_items in rendered_groups:
+    for group_index, (question_text, choice_items) in enumerate(rendered_groups):
         choice_html = []
-        for label, is_correct in choice_items:
+        for option_index, (label, is_correct) in enumerate(choice_items):
             checked = include_solutions and is_correct
             option_classes = ["mc-option"]
             if include_solutions and is_correct:
                 option_classes.append("is-correct")
 
-            box_symbol = "☑" if checked else "☐"
+            box_symbol = answer_box_html(options, "☑" if checked else "☐", group_index, option_index)
             label_html = _render_choice_fragment(label)
             choice_html.append(
                 f"<div class='{' '.join(option_classes)}'><span class='mc-box'>{box_symbol}</span><span class='mc-label'>{label_html}</span></div>"

@@ -2753,6 +2753,8 @@ pre,
 .layout-probe-column-bottom { bottom: 0; left: 0; right: 0; width: auto; }
 .column:has(> .layout-probe) { position: relative; }
 .column > .layout-probe:first-child + .layout-probe + * { margin-top: 0; }
+/* Antwortmarke (`answer_box_html`): hüllt nur das Kästchen-Zeichen ein und sieht aus wie ohne Link. */
+.answer-probe { color: inherit; text-decoration: none; pointer-events: none; }
 
 /* `fill=page` (`page_fill_blocks`): Der Abstand nach dem Feld sitzt am Wrapper, damit die
    untere Messmarke direkt an der Feldunterkante liegt. Pass 2 (`page_end_placement`) setzt

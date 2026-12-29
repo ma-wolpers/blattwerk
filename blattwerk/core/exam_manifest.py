@@ -40,7 +40,8 @@ Vertrag (Version 1, `SCHEMA`/`VERSION`):
 * ``errors``: blockierende Diagnosen (wie beim Export); dann ist ``tasks`` leer.
 * ``layout`` (nur `build_exam_manifest`, aus einer Datei): Lage der Aufgaben aus
   der Druckkarte von ``<stem>.pdf`` neben der .kbw, ``{"status": ok|missing|outdated,
-  "message", "pages", "regions", "template_pdf"}`` (`print_map.exam_layout_status`).
+  "message", "pages", "regions", "answer_fields", "template_pdf"}``
+  (`print_map.exam_layout_status`; ``answer_fields`` = Ankreuzkästchen, Vertrag dort).
   Fehlt das PDF oder ist es veraltet, bleiben Punkte und Erwartungen trotzdem
   nutzbar; nur die Lage fehlt, und ``message`` sagt, was zu tun ist.
 * ``solution_layout``: dasselbe für die Lösungs-PDF ``<stem><solution_suffix>.pdf``

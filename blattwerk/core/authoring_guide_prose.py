@@ -171,8 +171,10 @@ PROSE_SECTIONS: dict[str, str] = {
     ),
     "exam:print_map": (
         "Beim PDF-Export einer Klausur merkt sich Blattwerk unsichtbar im PDF, wo jede Aufgabe und "
-        "Teilaufgabe steht: nur Seiten, Rechtecke und Aufgabennummern, keine Namen. Der Korrektor (im "
-        "Schulpilot) nutzt das, um die Scans der Abgaben aufzuteilen; er liest es aus `<Name>.pdf` neben "
+        "Teilaufgabe und jedes Ankreuzkästchen steht (aus `:::mc`, `:::checkgrid` und „Diesen Wahlteil "
+        "wähle ich.“): nur Seiten, Rechtecke, Aufgabennummern und welches Kästchen richtig ist, keine "
+        "Namen. Der Korrektor (im Schulpilot) nutzt das, um die Scans der Abgaben aufzuteilen und Kreuze "
+        "zu lesen; er liest es aus `<Name>.pdf` neben "
         "der `.kbw`, also aus dem Export unter dem vorgeschlagenen Namen. Ändert sich danach etwas, das "
         "auf dem Aufgabenblatt steht, gilt dieses PDF als veraltet, und der Korrektor bittet darum, neu "
         "zu exportieren. Geänderte Erwartungen (`:::expectation`) und Musterlösungen (`:::solution`) "

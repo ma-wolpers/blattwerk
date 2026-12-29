@@ -268,3 +268,95 @@ def test_solution_export_is_marked_as_solution_and_read_under_the_suffix(tmp_pat
 def test_other_documents_get_no_map(tmp_path):
     pdf = _export(tmp_path, ":::task\nA\n:::\n:::columns cols=2 :::\nL\n:::nextcol :::\nR\n:::endcolumns :::\n", suffix=".abw", document_type="worksheet")
     assert read_print_map(pdf) is None
+
+
+BOXES = """:::task points=2 afb=1 title="Kreuze"
+Kreuze an.
+:::
+:::mc
+- [ ] Falsch
+- [x] Richtig
+:::
+:::mc tf=true correct=false
+Die Erde ist eine Scheibe.
+Wasser ist trocken.
+:::
+:::task points=2 afb=1 title="Tabelle"
+Kreuze in der Tabelle an.
+:::
+:::checkgrid
+columns: [stimmt, stimmt nicht]
+rows:
+  - text: Eins
+    correct: 1
+  - text: Zwei
+:::
+--w[1] Erster Weg
+:::task points=2 afb=2
+Weg eins.
+:::
+:::lines rows=2
+:::
+--w Zweiter Weg
+:::task points=2 afb=2
+Weg zwei.
+:::
+:::lines rows=2
+:::
+"""
+
+
+def _glyphs_in(pdf: Path, field: dict) -> list[str]:
+    """Kästchen-Zeichen, deren Mitte im Feldrechteck liegt."""
+    x0, y0, x1, y1 = field["box"]
+    with fitz.open(pdf) as doc:
+        chars = [c for block in doc[field["page"] - 1].get_text("rawdict")["blocks"] for line in block.get("lines", [])
+                 for span in line["spans"] for c in span["chars"]]
+    return [c["c"] for c in chars if c["c"] in "☐☑"
+            and x0 <= (c["bbox"][0] + c["bbox"][2]) / 2 <= x1 and y0 <= (c["bbox"][1] + c["bbox"][3]) / 2 <= y1]
+
+
+@needs_chromium
+def test_answer_marks_move_no_word(tmp_path, monkeypatch):
+    marked = _words(_export(tmp_path, BOXES, name="mit"))
+    monkeypatch.setattr(blatt_kern_layout_render, "annotate_layout_probes", lambda blocks, _type: blocks)
+    assert _words(_export(tmp_path, BOXES, name="ohne")) == marked
+
+
+@needs_chromium
+def test_every_box_is_in_the_map_with_identity_and_correctness(tmp_path):
+    pdf = _export(tmp_path, BOXES)
+    fields = read_print_map(pdf)["answer_fields"]
+    with fitz.open(pdf) as doc:
+        assert sum(len(page.get_links()) for page in doc) == 0
+    identity = [(f["kind"], f["code"], f["part"], f["group"], f["option"], f["correct"]) for f in fields]
+    assert identity == [
+        ("mc", "1", None, 0, 0, False), ("mc", "1", None, 0, 1, True),
+        ("mc", "1", None, 0, 0, False), ("mc", "1", None, 0, 1, True),  # tf: erste Aussage, „falsch“ ist richtig
+        ("mc", "1", None, 1, 0, False), ("mc", "1", None, 1, 1, True),
+        ("checkgrid", "2", None, 0, 0, True), ("checkgrid", "2", None, 0, 1, False),
+        ("checkgrid", "2", None, 1, 0, False), ("checkgrid", "2", None, 1, 1, False),
+        ("choice", None, "Wahlteil 1", 0, 0, None), ("choice", None, "Wahlteil 2", 0, 0, None),
+    ]
+    assert all(_glyphs_in(pdf, field) == ["☐"] for field in fields), [(f, _glyphs_in(pdf, f)) for f in fields]
+    manifest = build_exam_manifest(tmp_path / "probe.kbw")
+    assert manifest["layout"]["answer_fields"] == fields
+
+
+@needs_chromium
+def test_solution_map_marks_the_same_boxes(tmp_path):
+    task = read_print_map(_export(tmp_path, BOXES))["answer_fields"]
+    pdf = _export(tmp_path, BOXES, solutions=True)
+    solution = read_print_map(pdf)["answer_fields"]
+    key = lambda f: (f["kind"], f["block"], f["group"], f["option"], f["correct"])  # noqa: E731
+    assert [key(f) for f in solution] == [key(f) for f in task]
+    assert [_glyphs_in(pdf, f) for f in solution if f["kind"] != "choice"] == [["☑"] if f["correct"] else ["☐"] for f in solution if f["kind"] != "choice"]
+
+
+def test_doctests_of_the_mark_modules():
+    import doctest
+
+    from blattwerk.core import answer_field_probes, task_region_probes
+
+    assert doctest.testmod(task_region_probes).failed == 0
+    assert doctest.testmod(answer_field_probes).failed == 0

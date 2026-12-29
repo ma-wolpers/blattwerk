@@ -39,12 +39,15 @@ from .exam_layout import ColumnBox, LayoutMarks, MarkPoint
 from .exam_parts_position import PART_SPLIT_BLOCKS
 from .operator_legend_blocks import OPERATORS_BLOCK_TYPE
 from .page_end_probes import (
+    PROBE_KIND_ANSWER,
     PROBE_KIND_COLUMN,
     PROBE_KIND_END,
     PROBE_KIND_TASK,
     find_probe_links,
     layout_probe_html,
+    probe_uri,
 )
+from .answer_scoring import SCORING_BLOCK_TYPES
 
 LAYOUT_PROBE_KEY = "_layout_probe"
 """Block-Option (Art, Quellindex); gesetzt nur von `annotate_layout_probes`."""
@@ -56,7 +59,9 @@ _OPEN_TAG = re.compile(r"<[a-zA-Z][^>]*>")
 
 
 def _probe_kind(block_type: str) -> str | None:
-    """Markenart eines Blocktyps oder ``None`` (kein Bereichsrand)."""
+    """Markenart eines Blocktyps oder ``None`` (keine Marke): Bereichsrand, Spalten oder Ankreuzblock."""
+    if block_type in SCORING_BLOCK_TYPES:
+        return PROBE_KIND_ANSWER
     if block_type in START_BLOCK_TYPES:
         return PROBE_KIND_TASK
     if block_type in END_BLOCK_TYPES:
@@ -94,13 +99,33 @@ def with_layout_probe(html: str, options) -> str:
     in ``options``, ohne HTML oder ohne öffnendes Element bleibt ``html`` unverändert.
     """
     probe = (options or {}).get(LAYOUT_PROBE_KEY)
-    if not html or not probe or probe[0] == PROBE_KIND_COLUMN:
+    if not html or not probe or probe[0] in (PROBE_KIND_COLUMN, PROBE_KIND_ANSWER):
         return html
     tag = _OPEN_TAG.match(html, _LEADING_BREAKS.match(html).end())
     if tag is None:
         return html
     kind, index = probe
     return html[: tag.end()] + layout_probe_html(kind, index, "top") + html[tag.end():]
+
+
+def answer_box_html(options, glyph: str, group: int, option: int) -> str:
+    """Kästchen-Zeichen ``glyph``, in einer Klausur in den Messlink seiner Identität gehüllt.
+
+    Ohne Marke in ``options`` (kein Klausurexport) bleibt ``glyph`` unverändert, damit
+    andere Typen Byte für Byte gleich bleiben. Die Marke trägt der Ankreuzblock selbst
+    (`mc`, `checkgrid`) bzw. der `--w`-Trenner des Wahlteils; gezählt wird ihr Quellindex.
+    Ausgewertet in `answer_field_probes`.
+
+    Example:
+        >>> answer_box_html({}, "☐", 0, 1)
+        '☐'
+        >>> answer_box_html({"_layout_probe": ("answer", 4)}, "☐", 0, 1)
+        "<a class='answer-probe' href='https://blattwerk.invalid/answer/4/0/1' tabindex='-1'>☐</a>"
+    """
+    probe = (options or {}).get(LAYOUT_PROBE_KEY)
+    if not probe:
+        return glyph
+    return f"<a class='answer-probe' href='{probe_uri(PROBE_KIND_ANSWER, probe[1], group, option)}' tabindex='-1'>{glyph}</a>"
 
 
 def column_probe_pair(options, column_number: int) -> str:

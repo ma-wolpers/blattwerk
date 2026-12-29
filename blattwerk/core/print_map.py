@@ -12,12 +12,16 @@ Vertrag (Version 1, `SCHEMA`/`VERSION`)::
     {"schema", "version", "variant": "task"|"solution", "print_digest",
      "pages": [{"width", "height"}],
      "task_regions": [{"code", "page", "box": [x0, y0, x1, y1]}],
-     "answer_fields": []}
+     "answer_fields": [{"kind": "mc"|"checkgrid"|"choice", "code", "part", "block",
+                        "group", "option", "correct", "page", "box"}]}
 
 Seiten zählen ab 1, Maße in pt mit Ursprung oben links, auf 0,1 pt gerundet. Die
 Karte enthält nur Geometrie und Codes: keine Namen, keine Lerngruppen, keine Pfade.
-``answer_fields`` bleibt bis zu den Ankreuzfeldern leer. Versionsregel wie beim
-Manifest: neue Felder ohne Versionssprung.
+``answer_fields`` (`answer_field_probes`): je Ankreuzkästchen eines. ``code`` ist die
+(Teil-)Aufgabe (``null`` beim Wahlteil-Kästchen ``choice``, das ``part`` trägt), ``block``
+der Quellindex des Blocks, ``group``/``option`` Frage bzw. Zeile und Kästchen bzw.
+Spalte, ``correct`` richtig laut Renderer (``null`` bei ``choice``). Versionsregel wie
+beim Manifest: neue Felder ohne Versionssprung.
 
 Zwei Fingerabdrücke mit verschiedenem Zweck:
 
@@ -42,6 +46,7 @@ import logging
 from pathlib import Path
 
 from .blatt_kern_shared import parse_blocks, should_render_block
+from .answer_field_probes import answer_fields, measure_answer_boxes
 from .core_files import core_files
 from .document_type_registry import DOCUMENT_TYPE_EXAM
 from .exam_layout import PageFrame, TaskLayout, build_task_layout
@@ -91,8 +96,8 @@ def _rounded(value: float) -> float:
     return round(float(value), 1)
 
 
-def print_map_payload(*, digest: str, variant: str, frames: list[PageFrame], layout: TaskLayout) -> dict:
-    """Die Karte als JSON-Objekt (Vertrag im Modul-Docstring)."""
+def print_map_payload(*, digest: str, variant: str, frames: list[PageFrame], layout: TaskLayout, fields: list[dict] = ()) -> dict:
+    """Die Karte als JSON-Objekt (Vertrag im Modul-Docstring); ``fields`` aus `answer_field_probes.answer_fields`."""
     return {
         "schema": SCHEMA,
         "version": VERSION,
@@ -103,7 +108,7 @@ def print_map_payload(*, digest: str, variant: str, frames: list[PageFrame], lay
             {"code": region.code, "page": region.page + 1, "box": [_rounded(value) for value in region.box]}
             for region in layout.regions
         ],
-        "answer_fields": [],
+        "answer_fields": [{**field, "box": [_rounded(value) for value in field["box"]]} for field in fields],
     }
 
 
@@ -158,11 +163,12 @@ def exam_layout_status(kbw_path: Path, text: str, *, variant: str = VARIANT_TASK
         solution_suffix: Suffix der Lösungs-PDF; nur für `VARIANT_SOLUTION`.
 
     Returns:
-        ``{"status", "message", "pages", "regions", "template_pdf"}``. ``ok``: Karte
+        ``{"status", "message", "pages", "regions", "answer_fields", "template_pdf"}``. ``ok``: Karte
         der Aufgabenfassung passt zum Text (``template_pdf`` = Pfad des PDFs, nur ein
         Hinweis zum Kopieren). ``missing``: kein PDF, keine Karte (älterer Export) oder
         nicht lesbar. ``outdated``: Das PDF druckt nicht mehr, was die .kbw enthält.
-        Außer bei ``ok`` sind ``pages``/``regions`` leer; die Meldung sagt, was zu tun ist.
+        Außer bei ``ok`` sind ``pages``/``regions``/``answer_fields`` leer; die Meldung sagt,
+        was zu tun ist.
     """
     is_solution = variant == VARIANT_SOLUTION
     pdf_path = kbw_path.with_name(f"{kbw_path.stem}{solution_suffix if is_solution else ''}.pdf")
@@ -179,12 +185,17 @@ def exam_layout_status(kbw_path: Path, text: str, *, variant: str = VARIANT_TASK
     if payload.get("print_digest") != print_digest(text, variant):
         return _layout(STATUS_OUTDATED, f"{pdf_path.name} ist älter als die Klausur. Bitte in Blattwerk neu exportieren.")
     layout = _layout(STATUS_OK, "")
-    layout.update(pages=payload.get("pages", []), regions=payload.get("task_regions", []), template_pdf=str(pdf_path))
+    layout.update(
+        pages=payload.get("pages", []),
+        regions=payload.get("task_regions", []),
+        answer_fields=payload.get("answer_fields", []),
+        template_pdf=str(pdf_path),
+    )
     return layout
 
 
 def _layout(status: str, message: str) -> dict:
-    return {"status": status, "message": message, "pages": [], "regions": [], "template_pdf": None}
+    return {"status": status, "message": message, "pages": [], "regions": [], "answer_fields": [], "template_pdf": None}
 
 
 class PrintMapRecorder:
@@ -220,9 +231,13 @@ class PrintMapRecorder:
         marks = measure_layout(doc)
         frames = [self._frame_for_page(page) for page in doc]
         layout = build_task_layout(self._blocks, marks, frames)
-        if marks.unclear or layout.unplaced:
-            _LOG.info("Druckkarte: unklare Marken %s, ohne Bereich %s", list(marks.unclear), list(layout.unplaced))
-        self._payload = print_map_payload(digest=print_digest(self._text, self._variant), variant=self._variant, frames=frames, layout=layout)
+        unclear = list(marks.unclear)
+        fields = answer_fields(self._blocks, measure_answer_boxes(doc, unclear))
+        if unclear or layout.unplaced:
+            _LOG.info("Druckkarte: unklare Marken %s, ohne Bereich %s", unclear, list(layout.unplaced))
+        self._payload = print_map_payload(
+            digest=print_digest(self._text, self._variant), variant=self._variant, frames=frames, layout=layout, fields=fields
+        )
 
     def embed(self, pdf_path: Path) -> None:
         """Legt die gemessene Karte ins PDF; ohne Messung oder bei einem Fehler bleibt das PDF ohne Karte."""

@@ -15,10 +15,14 @@ Arten:
   wächst bis zum Seitenende.
 * ``task``, ``end``, ``column``: Druckkarte einer Klausur (`task_region_probes`):
   Anfang einer Aufgabe oder Teilaufgabe, Ende eines Aufgabenbereichs, Spalten.
+* ``answer``: Ankreuzkästchen einer Klausur (`task_region_probes.answer_box_html`,
+  ausgewertet in `answer_field_probes`).
 
-Zwei Formen: ``legend``/``fill`` sind Block-Links im Fluss (`probe_link_html`, je
-1 px hoch, ein Paar ``top``/``bottom`` um das Element). Die Marken der Druckkarte
-sind absolut positioniert (`layout_probe_html`) und verschieben nichts.
+Drei Formen: ``legend``/``fill`` sind Block-Links im Fluss (`probe_link_html`, je
+1 px hoch, ein Paar ``top``/``bottom`` um das Element). Die Bereichsmarken der
+Druckkarte sind absolut positioniert (`layout_probe_html`) und verschieben nichts.
+Eine Antwortmarke hüllt das Kästchen-Zeichen als Inline-Link ein; ihr Rechteck ist
+seine Zeichenzelle.
 
 Dieses Modul ist die einzige Stelle für Messmarken-Format, die Suche im PDF
 (`find_probe_links`), Satzspiegel und die Prüfungen „Inhalt darüber/darunter“.
@@ -40,6 +44,7 @@ PROBE_KIND_FILL = "fill"
 PROBE_KIND_TASK = "task"
 PROBE_KIND_END = "end"
 PROBE_KIND_COLUMN = "column"
+PROBE_KIND_ANSWER = "answer"
 PROBE_EDGES = ("top", "bottom")
 _POINTS_PER_CM = 72.0 / 2.54
 TOLERANCE_PT = 0.5

@@ -29,6 +29,7 @@ from html import escape
 from .document_language import DEFAULT_LANGUAGE, label, language_from_options
 from .exam_parts import AID_PART_LABELS, AID_SPLIT_BLOCK, resolve_exam_parts  # noqa: F401 (AID_PART_LABELS: Re-Export)
 from .exam_parts_invariants import PART_KIND_CHOICE
+from .task_region_probes import answer_box_html
 
 PART_ID_KEY = "_exam_part"
 """Block-Option: `part_id` des Teils, der an diesem (Pseudo-)Block beginnt."""
@@ -137,7 +138,7 @@ def render_exam_part(options) -> str:
     html += f"<h2 class='aid-part'>{escape(str(opts.get(PART_HEADING_KEY) or ''))}</h2>"
     if opts.get(PART_CHOICE_CHECK_KEY):
         check_text = escape(label("choice_part_check", language_from_options(opts)))
-        html += f"<p class='exam-choice-check'><span class='exam-choice-box' aria-hidden='true'>☐</span> {check_text}</p>"
+        html += f"<p class='exam-choice-check'><span class='exam-choice-box' aria-hidden='true'>{answer_box_html(opts, "☐", 0, 0)}</span> {check_text}</p>"
     if part_starts_new_page(opts):
         return _PAGEBREAK_HTML + str(opts.get(PART_HEADER_HTML_KEY) or "") + html
     return html
