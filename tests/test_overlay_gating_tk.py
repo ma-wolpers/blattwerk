@@ -55,7 +55,7 @@ class _FormerRegistry:
 
     def dialog_open(self) -> bool:
         self.sync()
-        if self.menu_bar is not None and bool(self.menu_bar._popup_stack):
+        if self.menu_bar is not None and bool(self.menu_bar.open_popups):
             return True
         return any(blocks for _pid, blocks in self.stack)
 
@@ -135,11 +135,11 @@ def scene(root):
             root.update_idletasks()
             # Fokus-Watchdog für die Szene aussetzen (sonst schliesst er das Popup, sobald
             # Testfenster den Fokus zurückholen; wie bw-gui test_menu_popup_placement).
-            suspended = bar._focus_watchdog_suspended()
+            suspended = bar.focus_watchdog_suspended()
             suspended.__enter__()
             bar.open_popup(anchor, (MenuItem(type="command", label="Eins"),), 0, "datei")
             opened.append((bar, anchor, suspended))
-            return bar._popup_stack[0]
+            return bar.open_popups[0]
 
         def new(self):
             root.update()
