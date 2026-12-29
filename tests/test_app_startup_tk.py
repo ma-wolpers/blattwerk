@@ -1,8 +1,7 @@
 """Starttest: echtes Blattwerk-Hauptfenster (isolierte Konfiguration, kein Dokument), Tasten ohne OS-Fokus.
 
-Baut ``BlattwerkApp`` ohne Startdatei; die lokale Konfiguration liegt (wie in der
-autouse-Fixture von ``conftest.py``, hier modulweit) im Temp-Verzeichnis -- keine
-echten Einstellungen.
+Baut ``BlattwerkApp`` ohne Startdatei mit isolierter Konfiguration (Fixture ``app`` in
+``app_window_support.py``).
 Tastendrücke laufen über ``bw_gui.testing.keys.press_key`` durch die bw-gui-
 Dispatcher; das ``background_windows``-Plugin gibt den OS-Vordergrund sofort zurück.
 
@@ -14,31 +13,12 @@ Menü-Hinweistexte kommen aus der Registry.
 
 from __future__ import annotations
 
-import pytest
-
 from bw_gui.runtime.key_router import router_for
 from bw_gui.testing.keys import press_key
-from bw_gui.testing.tk_root import create_tk_root
+
+from app_window_support import app  # noqa: F401  (fixture)
 
 SHIFT, CONTROL = 0x0001, 0x0004
-
-
-@pytest.fixture(scope="module")
-def app(tmp_path_factory):
-    """Ein Hauptfenster für das Modul (ein Tk-Interpreter; isolierte Konfiguration)."""
-    from blattwerk.storage import local_config_store, state_location
-    from blattwerk.ui.blatt_ui import BlattwerkApp
-
-    state_dir = tmp_path_factory.mktemp("blattwerk_start_state")
-    patcher = pytest.MonkeyPatch()
-    patcher.setattr(state_location, "_state_dir", state_dir)
-    for name in ("ROOT_LEGACY_RECENT_FILES_PATH", "ROOT_LEGACY_UI_SETTINGS_PATH"):
-        patcher.setattr(local_config_store, name, state_dir / f"{name.lower()}.json")
-    instance = create_tk_root(BlattwerkApp)
-    instance.root.update()
-    yield instance
-    instance.root.destroy()
-    patcher.undo()
 
 
 def test_start_installs_router_and_window_shortcuts(app):
