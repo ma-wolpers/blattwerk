@@ -45,9 +45,9 @@ class BlattwerkAppEditorCompletionRankingMixin:
         normalized = str(block_type or "").strip().lower()
         kind = str(candidate.get("kind") or "").strip().lower()
         if kind == "option_value":
-            option_key = str(candidate.get("option_key") or self._editor_completion_context_meta.get("option_key") or "").strip().lower()
+            option_key = str(candidate.get("option_key") or "").strip().lower()
             value = str(candidate.get("insert_text") or "").strip().lower()
-            block_type_for_value = str(candidate.get("block_type") or self._editor_completion_context_meta.get("block_type") or "").strip().lower()
+            block_type_for_value = str(candidate.get("block_type") or "").strip().lower()
             if block_type_for_value and option_key and value:
                 try:
                     record_option_value_usage(block_type_for_value, option_key, value)

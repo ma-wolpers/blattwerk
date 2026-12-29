@@ -51,6 +51,7 @@ So vermeiden wir Klebercode und Verwirrung.
   - Warnungen in dieser Diagnostik-Liste koennen einzeln als gelesen abgehakt werden (Checkbox, Rechtsklick-Menue). Der Abhak-Zustand wird in `blattwerk/storage` gespeichert und ist an "Zuletzt geoeffnet" gekoppelt. Der Programmkern greift auf diesen Speicher nur ueber eine kleine Schnittstelle zu, nie direkt -- so bleibt die Regel "Kern kennt keine Speicherdetails" auch hier eingehalten.
   - Syntax-Highlighting und Completion sind UI-Funktionen; ihre fachlichen Vorschlagsquellen kommen weiterhin aus dem Programmkern.
   - Completion-Kandidaten kommen zentral aus `blattwerk/core/completion_catalogs.py`; die UI hält dafür keine eigenen statischen Fachlisten.
+  - Die Vorschlagsliste als Fenster kommt aus bw-gui (`SuggestionPopup`); Blattwerk entscheidet nur, was darin steht, was beim Übernehmen in den Text kommt und welche Tasten sie bedienen.
   - Als Folding-Ersatz gibt es eine Struktur-Outline im UI, die direkt zu Frontmatter/Blockstellen springt.
   - Die Vorschau wird weiterhin bewusst manuell aktualisiert.
 

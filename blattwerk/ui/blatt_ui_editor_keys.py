@@ -80,7 +80,7 @@ class BlattwerkAppEditorKeysMixin(BlattwerkAppEditorMarkersMixin):
         if event.key is Key.OTHER and event.text is None:
             return
 
-        if event.text in {".", ":"} and self._is_editor_completion_visible():
+        if event.text in {".", ":"} and self._editor_completion.visible:
             return
 
         if event.key in self._EDITOR_ARROWS:
@@ -138,13 +138,6 @@ class BlattwerkAppEditorKeysMixin(BlattwerkAppEditorMarkersMixin):
         if self.root is not None and bool(self.root.winfo_exists()):
             self.root.focus_set()
         return EventResult.HANDLED
-
-    def _on_editor_tab(self, _event=None):
-        """Applies selected completion on tab when popup is visible."""
-
-        if self._is_editor_completion_visible():
-            return self._on_editor_completion_accept()
-        return None
 
     def _on_editor_delete_word_before(self, _event=None):
         """Deletes the word (or whitespace token) before the cursor (Ctrl+Backspace)."""

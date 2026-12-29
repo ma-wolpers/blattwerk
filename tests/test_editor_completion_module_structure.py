@@ -31,6 +31,7 @@ def test_central_popup_methods_resolve_from_completion_popup_module():
         "_open_editor_completion",
         "_close_editor_completion",
         "_on_editor_completion_accept",
+        "_insert_editor_completion",
         "_resolve_completion_insert",
     ):
         resolved = getattr(BlattwerkApp, method_name)

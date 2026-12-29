@@ -24,7 +24,7 @@ class _Editor(_RealEditor, BlattwerkAppEditorCompletionPopupMixin):
     def __init__(self, root):
         super().__init__(root)
         self._attach_editor_multicursor()
-        self._editor_completion_items = []
+        self._editor_completion = self._create_editor_completion()
         self._editor_save_after_id = None
         self._editor_save_delay_ms = 600000
         self._bind_editor_keys()

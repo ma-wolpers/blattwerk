@@ -22,30 +22,16 @@ class _FakeEditorWidget:
     def focus_set(self):
         self.focused = True
 
-    def index(self, _index):
-        return "1.0"
-
-
-class _FakeListbox:
-    def __init__(self, selected_index):
-        self._selected_index = selected_index
-
-    def curselection(self):
-        return (self._selected_index,) if self._selected_index is not None else ()
-
 
 class _DummyAcceptEditor(BlattwerkAppEditorCompletionPopupMixin):
-    def __init__(self, items, selected_index=0):
+    """Takes one candidate the way the list reports it (it has closed itself by then)."""
+
+    def __init__(self):
         self.editor_widget = _FakeEditorWidget()
-        self._editor_completion_listbox = _FakeListbox(selected_index)
-        self._editor_completion_items = items
-        self._editor_completion_replace_start = "1.0"
-        self._editor_completion_replace_end = "1.0"
-        self._editor_completion_context_kind = None
-        self._editor_completion_context_meta = {}
-        self._editor_completion_popup = None
         self.open_calls = []
-        self.close_calls = []
+
+    def take(self, candidate):
+        self._insert_editor_completion(self._editor_suggestion(candidate, "1.0", "1.0"))
 
     def _record_editor_completion_usage(self, candidate):
         pass
@@ -62,40 +48,30 @@ class _DummyAcceptEditor(BlattwerkAppEditorCompletionPopupMixin):
     def _open_editor_completion(self, auto):
         self.open_calls.append(auto)
 
-    def _close_editor_completion(self):
-        self.close_calls.append(True)
-
 
 def test_accepting_block_option_key_reopens_completion_for_value():
-    editor = _DummyAcceptEditor([{"label": "rows", "insert_text": "rows=", "kind": "block_option"}])
+    editor = _DummyAcceptEditor()
 
-    editor._on_editor_completion_accept()
+    editor.take({"label": "rows", "insert_text": "rows=", "kind": "block_option"})
 
     assert editor.editor_widget.inserted == [("1.0", "rows=")]
     assert editor.open_calls == [True]
-    assert editor.close_calls == []
 
 
 def test_accepting_block_type_does_not_reopen_completion():
-    editor = _DummyAcceptEditor(
-        [{"label": "lines", "insert_text": "lines", "kind": "block_type", "block_type": "lines"}]
-    )
+    editor = _DummyAcceptEditor()
 
-    editor._on_editor_completion_accept()
+    editor.take({"label": "lines", "insert_text": "lines", "kind": "block_type", "block_type": "lines"})
 
     assert editor.open_calls == []
-    assert editor.close_calls == [True]
 
 
 def test_accepting_option_value_does_not_reopen_completion():
-    editor = _DummyAcceptEditor(
-        [{"label": "worksheet", "insert_text": "worksheet", "kind": "option_value"}]
-    )
+    editor = _DummyAcceptEditor()
 
-    editor._on_editor_completion_accept()
+    editor.take({"label": "worksheet", "insert_text": "worksheet", "kind": "option_value"})
 
     assert editor.open_calls == []
-    assert editor.close_calls == [True]
 
 
 def test_should_chain_completion_after_accept_true_for_key_equals():

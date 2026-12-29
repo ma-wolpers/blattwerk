@@ -139,16 +139,7 @@ class BlattwerkAppBase(
         self._preview_auto_refresh_after_id = None
         self._preview_auto_refresh_on_edit_idle_enabled = False
         self._preview_auto_refresh_on_edit_idle_delay_ms = 1200
-        self._editor_completion_popup = None
-        self._editor_completion_listbox = None
-        self._editor_completion_detail_frame = None
-        self._editor_completion_detail_title_label = None
-        self._editor_completion_detail_body_label = None
-        self._editor_completion_items = []
-        self._editor_completion_replace_start = None
-        self._editor_completion_replace_end = None
-        self._editor_completion_context_kind = None
-        self._editor_completion_context_meta = {}
+        self._editor_completion = self._create_editor_completion()
         self._editor_search_frame = None
         self._editor_search_replace_row = None
         self._editor_search_before_widget = None

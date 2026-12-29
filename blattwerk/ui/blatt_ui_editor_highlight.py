@@ -7,7 +7,6 @@ Priorität kommen aus `editor_syntax_palette.py`."""
 
 from __future__ import annotations
 
-from bw_gui.runtime import ui
 
 from ..core.block_line_scan import scan_block_lines
 from ..core.document_type_registry import PIPELINE_WORKSHEET, spec_for_type
@@ -94,19 +93,6 @@ class BlattwerkAppEditorHighlightMixin:
 
         if self.editor_outline_listbox is not None:
             self.editor_outline_listbox.configure(**listbox_kwargs)
-
-        if self._editor_completion_listbox is not None:
-            self._editor_completion_listbox.configure(**listbox_kwargs)
-
-        if self._editor_completion_popup is not None and self._editor_completion_popup.winfo_exists():
-            try:
-                self._editor_completion_popup.configure(
-                    background=theme["bg_surface"],
-                    highlightthickness=1,
-                    highlightbackground=border_hex,
-                )
-            except ui.TclError:
-                pass
 
     def _queue_editor_highlighting(self, immediate: bool = False):
         """Schedules syntax highlighting refresh with light debounce."""

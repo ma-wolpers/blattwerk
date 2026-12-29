@@ -124,10 +124,10 @@ def build_editor_commands(app) -> tuple[EditorCommand, ...]:
             label="Blockpaar ::: ::: einfügen", on_menu=app._on_editor_insert_triple_pair, menu_group="insert",
         ),
         EditorCommand("escape", _k("Escape (tolerate: Shift)"), app._on_editor_escape),
-        EditorCommand("completion.tab", _k("Tab"), app._on_editor_tab, applies_when=app._editor_single_cursor_applies),
+        EditorCommand("completion.tab", _k("Tab"), app._on_editor_completion_accept, applies_when=app._editor_single_cursor_applies),
         EditorCommand("completion.up", _k("Up"), app._on_editor_completion_move_up, applies_when=app._editor_single_cursor_applies),
         EditorCommand("completion.down", _k("Down"), app._on_editor_completion_move_down, applies_when=app._editor_single_cursor_applies),
-        EditorCommand("completion.enter", _k("Enter"), app._on_editor_completion_enter, applies_when=app._editor_single_cursor_applies),
+        EditorCommand("completion.enter", _k("Enter"), app._on_editor_completion_accept, applies_when=app._editor_single_cursor_applies),
         EditorCommand(
             "completion.reject_newline", (_k("Ctrl+Enter (tolerate: Shift)"), _k("Shift+Enter")),
             app._on_editor_completion_reject_and_newline, applies_when=app._editor_single_cursor_applies,
