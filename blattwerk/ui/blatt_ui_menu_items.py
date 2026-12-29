@@ -9,12 +9,11 @@ Menü „Ansicht“ steht in ``blatt_ui_menu_view.py``, „Bearbeiten“ in
 from __future__ import annotations
 
 from bw_gui.menu import MenuItem as SharedMenuItem
-from bw_gui.shortcuts import compose_menu_label
+from bw_gui.shortcuts import compose_menu_label, iter_overview_lines, registry_overview_entries
 
 import dataclasses
 
 from .editor_commands import editor_overview_entries
-from .shortcut_overview import iter_overview_lines, registry_overview_entries
 from .ui_intents import UiIntent
 
 _MENU_ITEM_FIELDS = frozenset(field.name for field in dataclasses.fields(SharedMenuItem))
@@ -58,7 +57,7 @@ class BlattwerkAppMenuItemsMixin:
         """Zeilen des Menüs „Shortcuts“: Fenster-Tasten, dann die Tasten des Schreibbereichs.
 
         Beide Teile entstehen aus den Tabellen, die die Tasten binden
-        (``shortcut_overview``). Ein Teil fehlt, wenn seine Tasten nicht gebunden sind
+        (``bw_gui.shortcuts.overview``). Ein Teil fehlt, wenn seine Tasten nicht gebunden sind
         (``_window_shortcuts_enabled``; Editor-Tasten über ``_editor_command_keys_bound``,
         die bw-gui-Tasten Rückgängig/Zwischenablage bleiben). Sind Menü-Hinweise
         abgeschaltet, ist das Menü leer.

@@ -1,23 +1,17 @@
 """Kürzelübersicht (Menü „Shortcuts“): Zeilen aus den KeySpecs, Gruppen über ein ausdrückliches Feld.
 
-Geprüft werden das Zeilenformat, die Gruppierung, beide Adapter (Registry und
-Befehlstabelle des Schreibbereichs) und die Filter nach Einstellungen. Die Tabellen
-selbst sind die echten; nur die App-Methoden sind Stubs.
+Geprüft werden die Zeilen aus Registry und Befehlstabelle des Schreibbereichs und die
+Filter nach Einstellungen. Die Tabellen sind die echten; nur die App-Methoden sind Stubs.
+Zeilenformat und Gruppierung prüft bw-gui (``tests/test_shortcut_overview.py`` dort).
 """
 
 from __future__ import annotations
 
-import pytest
-
-from bw_gui.contracts.key_spec import KeySpec
-from bw_gui.shortcuts import humanize_key_group
+from bw_gui.shortcuts import OVERVIEW_GROUP_KEY, humanize_key_group, iter_overview_lines, registry_overview_entries
 
 from blattwerk.ui.blatt_shortcuts import build_preview_keybinding_registry
 from blattwerk.ui.blatt_ui_menu_items import EDITOR_OVERVIEW_HEADING, BlattwerkAppMenuItemsMixin
 from blattwerk.ui.editor_commands import build_editor_commands, editor_overview_entries
-from blattwerk.ui.shortcut_overview import OVERVIEW_GROUP_KEY, OverviewEntry, iter_overview_lines, overview_line, registry_overview_entries
-
-_k = KeySpec.parse
 
 
 class _AnyMethodStubApp:
@@ -33,18 +27,6 @@ def _registry_lines():
 
 def _editor_lines():
     return list(iter_overview_lines(editor_overview_entries(build_editor_commands(_AnyMethodStubApp()))))
-
-
-def test_line_format_and_grouping():
-    entries = [OverviewEntry("a", (_k("4"),), "Format"), OverviewEntry("a", (_k("Q"),)), OverviewEntry("b", (_k("Ctrl+E"),), "Export")]
-    assert list(iter_overview_lines(entries)) == ["4/Q   Format", "Strg+E   Export"]
-    assert overview_line("Esc", "Zurück") == "Esc   Zurück"
-
-
-@pytest.mark.parametrize("entries", [[OverviewEntry("a", (_k("4"),))], [OverviewEntry("a", (_k("4"),), "x"), OverviewEntry("a", (_k("5"),), "y")]])
-def test_a_group_needs_exactly_one_label(entries):
-    with pytest.raises(ValueError, match="genau ein Label"):
-        list(iter_overview_lines(entries))
 
 
 def test_registry_rows_have_a_label_or_a_group_with_a_label():

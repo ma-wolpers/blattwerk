@@ -32,7 +32,7 @@ Verbindliche Regeln:
 
 6. Zentrale UI-Steuerung
 - Tasten stehen nur in den Tabellen, die sie binden: Fenster-Tasten (modusabhaengig) in `blattwerk/ui/blatt_shortcuts.py`, Tasten des Schreibbereichs (inkl. Menue „Bearbeiten“) in `blattwerk/ui/editor_commands.py`, Rueckgaengig/Wiederholen/Zwischenablage in bw-guis `MULTICURSOR_COMMANDS`. Vertrag: bw-gui `KeyBindingDefinition`/`KeySpec` (`bw_gui.contracts`).
-- Neue Shortcuts kommen zuerst in eine dieser Tabellen. Menueeintraege mit Taste entstehen daraus (`_intent_command`/`_intent_radio` bzw. die Befehlstabelle), die Kuerzeluebersicht ueber `blattwerk/ui/shortcut_overview.py`; Tastentext wird nie von Hand geschrieben.
+- Neue Shortcuts kommen zuerst in eine dieser Tabellen. Menueeintraege mit Taste entstehen daraus (`_intent_command`/`_intent_radio` bzw. die Befehlstabelle), die Kuerzeluebersicht ueber `iter_overview_lines` aus `bw_gui.shortcuts`; Tastentext wird nie von Hand geschrieben.
 - Pop-ups: bw-gui-Dialogbausteine (Regel 7); eine eigene Pop-up-Policy gibt es in Blattwerk nicht.
 
 7. Strict bw-gui-only-Policy

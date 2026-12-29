@@ -8,7 +8,7 @@ Jede Zeile ist ein ``EditorCommand``. Daraus entstehen
   gruppiert nach ``menu_group`` in der Reihenfolge von ``EDITOR_MENU_GROUPS``; der
   Hinweis in Klammern ist ``keys[0]``.
 * die Kürzelübersicht im Menü „Shortcuts“ (``editor_overview_entries`` ->
-  ``shortcut_overview.iter_overview_lines``), für jede Zeile mit Text.
+  ``bw_gui.shortcuts.iter_overview_lines``), für jede Zeile mit Text.
 
 Rückgängig, Wiederholen und die Zwischenablage gehören bw-guis Multi-Cursor-Controller
 (``MULTICURSOR_COMMANDS``): Ihre Zeilen haben kein ``on_key`` (bw-gui bindet die Tasten
@@ -26,9 +26,9 @@ from dataclasses import dataclass
 
 from bw_gui.contracts.key_spec import KeySpec
 from bw_gui.contracts.multicursor_commands import MULTICURSOR_COMMANDS
+from bw_gui.shortcuts import OverviewEntry
 
 from .editor_marker_shortcuts import COMMENT_KEY, COMMENT_LABEL, MARKER_KEY_ACTIONS
-from .shortcut_overview import OverviewEntry
 
 EDITOR_MENU_BLOCKS = (("history",), ("clipboard",), ("search",), ("comment", "format"), ("insert",))
 """Aufbau des Menüs „Bearbeiten“: Blöcke in dieser Reihenfolge, getrennt durch

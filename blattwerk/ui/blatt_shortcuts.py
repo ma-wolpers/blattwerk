@@ -25,7 +25,7 @@ from bw_gui.contracts.keybinding import (
     KeyBindingDefinition,
     KeybindingRegistry,
 )
-from .shortcut_overview import OVERVIEW_GROUP_KEY
+from bw_gui.shortcuts import OVERVIEW_GROUP_KEY
 from .ui_intents import UiIntent
 from .ui_constants import (
     EDITOR_VIEW_BOTH,
@@ -62,7 +62,7 @@ def _follows(head_binding_id: str) -> dict[str, str]:
     """Metadaten einer Zeile, die in der Übersicht zur Gruppe von *head_binding_id* gehört.
 
     Die Kopfzeile trägt das Label (``description``); Folgezeilen haben keines und
-    steuern nur ihre Taste bei („4/Q/5   Seitenformat …“), siehe ``shortcut_overview``.
+    steuern nur ihre Taste bei („4/Q/5   Seitenformat …“), siehe ``bw_gui.shortcuts.overview``.
     """
     return {OVERVIEW_GROUP_KEY: head_binding_id}
 
