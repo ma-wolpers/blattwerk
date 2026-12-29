@@ -314,6 +314,25 @@ class BlattwerkAppEditorSourceMixin:
         dialog.wait_window()
         return result["value"]
 
+    def _external_change_mtime_ns(self, input_path: Path) -> int | None:
+        """Zeitstempel der Datei, wenn sie seit dem letzten bekannten Stand von außen geändert wurde, sonst ``None``.
+
+        Die eine Prüfung für Fokus, Tabwechsel und Speichern. Ist der bekannte Stand
+        für eine andere Datei oder noch keiner, wird der jetzige Stand gemerkt (keine
+        Änderung). Ist die Datei nicht lesbar, gilt sie als unverändert; das Speichern
+        meldet dann selbst den Fehler.
+        """
+        try:
+            current_mtime_ns = self._get_editor_source_snapshot(input_path)[1]
+        except Exception:
+            return None
+        known_mtime_ns = self._editor_last_known_source_mtime_ns
+        if self._editor_last_known_source_path != input_path or known_mtime_ns is None:
+            self._editor_last_known_source_path = input_path
+            self._editor_last_known_source_mtime_ns = current_mtime_ns
+            return None
+        return current_mtime_ns if current_mtime_ns > known_mtime_ns else None
+
     def _sync_editor_with_source(self, trigger: str = "focus"):
         """Reconciles editor state with external file changes before editing continues."""
 
@@ -330,20 +349,8 @@ class BlattwerkAppEditorSourceMixin:
         if input_path is None:
             return
 
-        try:
-            current_mtime_ns = self._get_editor_source_snapshot(input_path)[1]
-        except Exception:
-            return
-
-        known_path = self._editor_last_known_source_path
-        known_mtime_ns = self._editor_last_known_source_mtime_ns
-
-        if known_path != input_path or known_mtime_ns is None:
-            self._editor_last_known_source_path = input_path
-            self._editor_last_known_source_mtime_ns = current_mtime_ns
-            return
-
-        if current_mtime_ns <= known_mtime_ns:
+        current_mtime_ns = self._external_change_mtime_ns(input_path)
+        if current_mtime_ns is None:
             return
 
         self._editor_source_sync_in_progress = True
@@ -355,7 +362,7 @@ class BlattwerkAppEditorSourceMixin:
                     self._load_editor_content(input_path)
                     self.status_var.set("Externe Änderung übernommen (lokale Änderungen verworfen)")
                 elif decision == "overwrite":
-                    self._save_editor_content()
+                    self._save_editor_content(overwrite_external=True)
                     if self._editor_has_unsaved_changes:
                         self.status_var.set("Überschreiben fehlgeschlagen")
                     else:
@@ -502,8 +509,16 @@ class BlattwerkAppEditorSourceMixin:
             return str(error)
         return None
 
-    def _save_editor_content(self):
-        """Writes the current editor content back to the selected markdown file."""
+    def _save_editor_content(self, *, overwrite_external: bool = False):
+        """Writes the current editor content back to the selected markdown file.
+
+        Wurde die Datei seit dem letzten bekannten Stand von außen geändert, wird nicht
+        gespeichert, sondern abgeglichen (`_sync_editor_with_source`: ohne eigene
+        Änderungen neu laden, sonst der Dialog Verwerfen/Überschreiben/Abbrechen). Nur
+        ``overwrite_external=True`` (die Wahl „Überschreiben“) schreibt trotzdem. Läuft der
+        Dialog schon (ein Autospeichern-Timer feuert, während er offen ist), wird nichts
+        geschrieben; die Änderungen bleiben ungespeichert, bis entschieden ist.
+        """
 
         self._editor_save_after_id = None
 
@@ -519,6 +534,13 @@ class BlattwerkAppEditorSourceMixin:
             # Originaldatei bleibt unverändert, gespeichert wird nur per Speichern-unter als .md.
             self._editor_has_unsaved_changes = True
             self._prompt_markdown_save_as_once(input_path)
+            return
+
+        if not overwrite_external and self._external_change_mtime_ns(input_path) is not None:
+            # Erst abgleichen, sonst überschriebe (Auto-)Speichern still eine fremde Änderung,
+            # etwa Erwartungen, die der Korrektor im Schulpilot geschrieben hat.
+            self._editor_has_unsaved_changes = True
+            self._sync_editor_with_source("save")
             return
 
         content = self.editor_widget.get("1.0", "end-1c")

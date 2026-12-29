@@ -137,6 +137,8 @@ The format is based on Keep a Changelog.
 - **„Tooltips anzeigen“ entfällt.** Tooltips sind immer an. Damit gibt es auch den Tab „Bedienung und Accessibility“ nicht mehr.
 
 ### Fixed
+- **Speichern überschreibt keine Änderung von außen mehr still.** Hat ein anderes Programm die offene Datei geändert (etwa der Korrektor im Schulpilot die Erwartungen einer Klausur), fragt Blattwerk auch beim (automatischen) Speichern nach, statt sie zu überschreiben: Verwerfen, Überschreiben oder Abbrechen, wie schon beim Zurückkehren ins Fenster. Ohne eigene Änderungen lädt es die neue Fassung einfach.
+- **„Keine Antwort ist als richtig markiert“ (`AN021`) prüft `:::mc` so, wie es gedruckt wird.** Bisher schwieg die Warnung bei mehreren Fragen in einem Block, sobald `correct=` gesetzt war, obwohl `correct=` dort nicht wirkt; und eine Liste aus `options=` ohne `correct=` wurde gar nicht geprüft. Beides meldet sie jetzt.
 - **Escape führt wieder zuverlässig zur reinen Vorschau.** War im Schreibbereich einmal die Vorschlagsliste offen gewesen, tat Escape außerhalb des Textes danach nichts mehr. Außerdem bleibt die Liste benutzbar, wenn Escape sie von außerhalb des Textes schließt.
 - **Zahlenfelder im Einstellungsfenster nennen Art und Bereich nur noch einmal**, auf Deutsch: „Ganzzahl, 1 bis 20“ statt „integer | min=1 max=20 | Ganzzahl | min=1 max=20“.
 - **„Schließen“ statt „Schliessen“** im Fenster der Tastenkürzel-Fehlersuche.

@@ -20,7 +20,7 @@ from .answer_special_checkgrid import parse_checkgrid_payload
 from .answer_special_ordering import parse_ordering_entries, parse_ordering_items
 from .answer_special_shared import _parse_option_list
 from .answer_special_wordsearch import parse_wordsearch_words
-from .blatt_kern_answer_choice import _normalize_word_position, _parse_multiple_choice_content, is_true_false_mode
+from .blatt_kern_answer_choice import _normalize_word_position, _parse_multiple_choice_content, is_true_false_mode, multiple_choice_groups
 from .cloze_gaps import find_cloze_gaps, split_cloze_distractors, strip_cloze_gaps
 from .blatt_validator_answers_math import check_geometry, check_numberline, check_table
 from .blatt_validator_structure import check_document_structure, check_mindmap, check_task_title, check_help
@@ -31,15 +31,20 @@ _CHECKBOX_RE = re.compile(r"^\s*[-*+]\s+\[[ xX]?\]\s")
 
 
 def check_mc(collect, options, content) -> None:
-    """Prüft Auswahlaufgaben (`AN021`-`AN024`)."""
+    """Prüft Auswahlaufgaben (`AN021`-`AN024`).
+
+    `AN021`/`AN022` lesen die Fragen so, wie sie gedruckt werden
+    (`multiple_choice_groups`, dieselbe Quelle wie Renderer und `KL015`): ``correct=``
+    zählt nur bei genau einer Frage, und auch die Rückfallliste ``options=`` wird geprüft.
+    """
     if is_true_false_mode(options):
         if any(_CHECKBOX_RE.match(line) for line in (content or "").splitlines()):
             collect.add("AN023", "`tf=true` erwartet reine Aussagen, eine pro Zeile. `- [x]` erscheint sonst wörtlich.", severity="error")
         return
     _question, groups = _parse_multiple_choice_content(content)
-    for question, choices in groups:
+    for question, choices in multiple_choice_groups(options, content):
         where = f" bei „{question}“" if question else ""
-        if not any(correct for _label, correct in choices) and not options.get("correct"):
+        if not any(correct for _label, correct in choices):
             collect.add("AN021", f"Keine Antwort ist als richtig markiert{where}.", anchor=f"AN021:{question}")
         repeated = [label for label, count in Counter(label for label, _correct in choices).items() if count > 1]
         if repeated:

@@ -23,6 +23,9 @@ def _codes(body: str) -> list[str]:
     ("code", "body"),
     [
         ("AN021", ":::mc\n- [ ] a\n- [ ] b\n:::"),
+        # `correct=` zählt nur bei genau einer Frage (wie gedruckt, `multiple_choice_groups`).
+        ("AN021", ":::mc correct=1\nErste?\n- [ ] a\n- [ ] b\n\nZweite?\n- [x] c\n- [ ] d\n:::"),
+        ("AN021", ':::mc options="a|b"\n:::'),
         ("AN022", ":::mc\n- [x] a\n- [ ] a\n:::"),
         ("AN023", ":::mc tf=true\n- [x] a\n:::"),
         ("AN025", ':::checkgrid\ncolumns:\n  - "r"\n  - "f"\nrows:\n  - text: "a"\n    correct: 5\n:::'),
@@ -75,6 +78,8 @@ def test_existing_blocks_report_contradictions(code, body):
     "body",
     [
         ":::mc\n- [x] a\n- [ ] b\n:::",
+        ":::mc correct=2\n- [ ] a\n- [ ] b\n:::",
+        ':::mc options="a|b" correct=2\n:::',
         ":::mc tf=true correct=true\nAussage\n:::",
         ':::checkgrid\ncolumns:\n  - "r"\n  - "f"\nrows:\n  - text: "a"\n    correct: 2\n  - text: "ohne Wertung"\n:::',
         f':::matching layout=horizontal\n{PAIR}matches:\n  - "1-2"\n  - "2-1"\nworksheet_matches:\n  - "1-2"\n:::',
