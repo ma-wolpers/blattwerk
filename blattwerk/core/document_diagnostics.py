@@ -10,6 +10,7 @@ Kurzentwurf-DSL, Material (`material.validator`), Arbeitsblatt-Pipeline
 from __future__ import annotations
 
 from dataclasses import dataclass
+from decimal import Decimal
 from pathlib import Path
 
 from .core_files import core_files
@@ -46,12 +47,14 @@ class DocumentDiagnosticsResult:
     diagnostics: tuple[BuildDiagnostic, ...]
 
 
-def inspect_document_text(markdown_text: str, *, document_type: str) -> DocumentDiagnosticsResult:
+def inspect_document_text(markdown_text: str, *, document_type: str, point_step: Decimal | None = None) -> DocumentDiagnosticsResult:
     """Prüft einen Dokumenttext mit Marker-Diagnose und dem Validator seines Typs.
 
     Args:
         markdown_text: Vollständiger Dokumenttext.
         document_type: Kanonischer Typ (aus `type_for_path`/`type_for_tab`).
+        point_step: Kleinster Punkteschritt für die Warnung `KL019` (nur Editor und
+            Vorschau übergeben ihn); ``None`` prüft ihn nicht.
     """
     spec = spec_for_type(document_type)
     try:
@@ -66,24 +69,28 @@ def inspect_document_text(markdown_text: str, *, document_type: str) -> Document
     elif spec.pipeline == PIPELINE_MATERIAL:
         diagnostics.extend(inspect_material_text(markdown_text))
     elif spec.pipeline != PIPELINE_MARKDOWN:
-        diagnostics.extend(inspect_markdown_text(markdown_text, document_type=spec.id).diagnostics)
+        diagnostics.extend(inspect_markdown_text(markdown_text, document_type=spec.id, point_step=point_step).diagnostics)
 
     return DocumentDiagnosticsResult(document_type=spec.id, diagnostics=tuple(diagnostics))
 
 
-def inspect_document_path(input_path: str | Path, *, document_type: str | None = None) -> DocumentDiagnosticsResult:
+def inspect_document_path(
+    input_path: str | Path, *, document_type: str | None = None, point_step: Decimal | None = None
+) -> DocumentDiagnosticsResult:
     """Liest ein Dokument und prüft es; ohne expliziten Typ gilt die Dateiendung.
 
     Raises:
         ValueError: wenn weder ein Typ übergeben wurde noch die Endung bekannt ist
             (eine unbekannte Endung wird nie stillschweigend als Markdown behandelt).
+
+    `point_step` wie bei `inspect_document_text`.
     """
     path_obj = Path(input_path)
     resolved_type = document_type or type_for_path(path_obj)
     if resolved_type is None:
         raise ValueError(f"Unbekannte Dateiendung ohne expliziten Dokumenttyp: {path_obj.name}")
     text = core_files().read_text(path_obj)
-    return inspect_document_text(text, document_type=resolved_type)
+    return inspect_document_text(text, document_type=resolved_type, point_step=point_step)
 
 
 def document_warning_title(document_type: str, context_label: str) -> str:

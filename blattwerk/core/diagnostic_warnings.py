@@ -18,6 +18,7 @@ def build_warning_payload(
     max_items: int = 8,
     document_type: str | None = None,
     html_export: bool = False,
+    point_step=None,
 ):
     """Create warning title/message/signature for non-blocking diagnostics.
 
@@ -29,11 +30,12 @@ def build_warning_payload(
     `document_type` overrides the type derived from the file extension
     (needed for a tab temporarily interpreted as Markdown). `html_export` keeps
     the notices that only concern an exported HTML file
-    (`document_diagnostics.HTML_EXPORT_ONLY_CODES`).
+    (`document_diagnostics.HTML_EXPORT_ONLY_CODES`). `point_step` (kleinster
+    Punkteschritt) schaltet `KL019` zu; nur der Diagnosedialog der Vorschau übergibt ihn.
     """
 
     try:
-        inspected = inspect_document_path(input_path, document_type=document_type)
+        inspected = inspect_document_path(input_path, document_type=document_type, point_step=point_step)
     except Exception:
         return None
 

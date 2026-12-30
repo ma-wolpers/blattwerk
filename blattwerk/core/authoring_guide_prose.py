@@ -953,7 +953,10 @@ PROSE_SECTIONS: dict[str, str] = {
         "Fehler blockieren den Export: ein unbekannter Wert (`KL018`), eine Frage ohne richtige "
         "Antwort (`KL015`) und zwei Ankreuzblöcke derselben (Teil-)Aufgabe mit verschiedener Wertung "
         "(`KL017`). In `:::checkgrid` bleiben Zeilen ohne `correct:` ungewertet. Außerhalb einer "
-        "Klausur wirkt `scoring` nicht (Hinweis `KL016`)."
+        "Klausur wirkt `scoring` nicht (Hinweis `KL016`). Ergeben die Punkte geteilt durch die "
+        "richtigen Kästchen keinen Wert im kleinsten Punkteschritt (Einstellungen → Bewertung, "
+        "Standard 0,5), warnt `KL019`: 2 P auf 3 Kästchen wären 0,67 P je Kreuz, und solche Kreuze "
+        "liest der Korrektor nicht. Gerundet wird nie."
     ),
     "option:bonus": (
         "`bonus=true` an einer Aufgabe oder Teilaufgabe macht ihre Punkte zu Bonuspunkten: Sie zählen "
@@ -967,7 +970,9 @@ PROSE_SECTIONS: dict[str, str] = {
         "Komma oder Punkt als Dezimaltrenner). Halbe Punkte sind möglich: `points=0,5` oder `points=1.5` "
         "erscheinen einheitlich als `0,5 P` bzw. `1,5 P`. Sind alle Teilaufgaben bepunktet, ergibt ihre Summe die Punktzahl "
         "der Aufgabe; ein zusätzlich gesetztes `points` an der Aufgabe muss genau dieser Summe "
-        "entsprechen (`PK001`). Nur einen Teil der Teilaufgaben zu bepunkten ist ein Fehler (`PK004`)."
+        "entsprechen (`PK001`). Nur einen Teil der Teilaufgaben zu bepunkten ist ein Fehler (`PK004`). "
+        "In Klausuren warnt `KL019`, wenn eine Punktzahl oder eine Erwartung `(xP)` nicht zum "
+        "kleinsten Punkteschritt passt (Einstellungen → Bewertung, Standard 0,5)."
     ),
     "option:id": (
         "Name des Blocks für Verweise; er wird nicht angezeigt. Bei Aufgaben und Teilaufgaben ist er das Ziel "

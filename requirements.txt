@@ -2,5 +2,7 @@
 # bearbeitbaren Installationen.
 # bw-gui (gemeinsames GUI-Toolkit) als bearbeitbares Paket aus dem Nachbar-Checkout.
 -e ../bw-gui
+# stammbuch (gemeinsame Schulregeln: Ankreuz-Wertung, kleinster Punkteschritt) ebenso.
+-e ../stammbuch
 # Blattwerk selbst (Paket blattwerk), damit `import blattwerk` überall dieses Repo findet.
 -e .

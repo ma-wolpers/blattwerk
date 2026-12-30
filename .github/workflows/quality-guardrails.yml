@@ -6,9 +6,9 @@ on:
     branches:
       - main
 
-# bw-gui ist eine Laufzeitabhaengigkeit als Nachbar-Repo (<blattwerk>/../bw-gui), das
-# requirements.txt bearbeitbar installiert (-e ../bw-gui, siehe docs/intern/ARCHITEKTUR.md).
-# Deshalb werden beide Repos nebeneinander in den Workspace ausgecheckt; bw-gui immer
+# bw-gui und stammbuch sind Laufzeitabhaengigkeiten als Nachbar-Repos (<blattwerk>/../bw-gui, ../stammbuch), die
+# requirements.txt bearbeitbar installiert (-e ../bw-gui, -e ../stammbuch, siehe docs/intern/ARCHITEKTUR.md).
+# Deshalb werden alle Repos nebeneinander in den Workspace ausgecheckt, jeweils immer
 # in seinem aktuellen main. tests/test_bw_gui_dependency.py beweist die Invariante
 # auf diesem frischen Checkout.
 jobs:
@@ -31,6 +31,13 @@ jobs:
           repository: ma-wolpers/bw-gui
           ref: main
           path: bw-gui
+
+      - name: Checkout stammbuch (Nachbar-Repo, gemeinsame Schulregeln)
+        uses: actions/checkout@v4
+        with:
+          repository: ma-wolpers/stammbuch
+          ref: main
+          path: stammbuch
 
       - name: Setup Python
         uses: actions/setup-python@v5

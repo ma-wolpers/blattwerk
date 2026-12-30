@@ -8,6 +8,7 @@ Normalisierung leben in `user_preferences_adapter.py`, das diese Namen re-export
 from __future__ import annotations
 
 from bw_gui.dialogs import APPEARANCE_SECTION_KEY, APPEARANCE_SECTION_LABEL
+from stammbuch.point_step import DEFAULT_POINT_STEP, POINT_STEP_KEY, POINT_STEPS, step_text
 
 from .shared_preference_fields import appearance_preference_entries, export_preference_entries
 from ..core.document_type_registry import DEFAULT_SOLUTION_SUFFIX, SOLUTION_SUFFIX_PREFERENCE
@@ -67,6 +68,7 @@ TAB_ORDER = [
     "document_defaults",
     "document_types",
     "backup",
+    "grading",
 ]
 
 TAB_LABELS = {
@@ -82,9 +84,19 @@ TAB_LABELS = {
     "document_defaults": "Dokument Defaults",
     "document_types": "Dokumenttypen",
     "backup": "Sicherheit und Backup",
+    "grading": "Bewertung",
 }
 
 PREFERENCE_SPECS = {
+    # Bewertung (Klausuren): Regel und Stufen aus stammbuch.point_step, wie im Korrektor
+    POINT_STEP_KEY: {
+        "tab": "grading",
+        "label": "Kleinster Punkteschritt",
+        "type": "enum",
+        "default": step_text(DEFAULT_POINT_STEP),
+        "values": [step_text(step) for step in POINT_STEPS],
+        "hint": "In Klausuren warnt KL019 vor Punkten, Erwartungen und Ankreuz-Anteilen daneben; es wird nie gerundet.",
+    },
     # Allgemein
     "max_recent_files": {
         "tab": "general",

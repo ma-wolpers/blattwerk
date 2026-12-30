@@ -9,6 +9,7 @@ from __future__ import annotations
 from copy import deepcopy
 
 from bw_gui.dialogs import THEME_KEY, normalize_appearance_settings
+from stammbuch.point_step import POINT_STEP_KEY
 
 from ..core.flag_values import flag_or
 from ..ui.ui_theme import DEFAULT_THEME
@@ -121,6 +122,11 @@ def normalize_user_preferences(raw: object) -> dict[str, object]:
             continue
 
         normalized[key] = _coerce_str(raw_value, str(default_value))
+
+    # Kleinster Punkteschritt: roh behalten, nie still auf den Standard (das Enum oben täte es).
+    # Unlesbar heißt: KL019 setzt aus, der Editor sagt es (blatt_validator_point_step.point_step_setting).
+    if raw_payload.get(POINT_STEP_KEY) is not None:
+        normalized[POINT_STEP_KEY] = raw_payload[POINT_STEP_KEY]
 
     # Abschnitt "Darstellung": eine Normalisierung, die von bw-gui (z. B. Skalierung auf die naechste
     # Stufe statt zurueck auf 100, Schriftnamen ohne Ruecksicht auf Gross-/Kleinschreibung).

@@ -19,6 +19,9 @@ from ..core.blatt_validator_types import BuildDiagnostic
 from ..core.blatt_validator_value_helpers import _extract_validation_content_and_base_line
 from ..core.block_line_scan import scan_block_lines
 from ..core.diagnostic_identity import compute_diagnostic_identity
+from stammbuch.point_step import POINT_STEP_KEY
+
+from ..core.blatt_validator_point_step import point_step_setting
 from ..core.document_diagnostics import inspect_document_text, without_html_export_notices
 from ..storage import acknowledged_warnings_store
 from .ui_theme import get_theme
@@ -130,7 +133,8 @@ class BlattwerkAppEditorDiagnosticsMixin:
             if document_type is None:
                 self._set_editor_diagnostics([])
                 return
-            inspected = inspect_document_text(text, document_type=document_type)
+            point_step, step_hints = point_step_setting(self.user_preferences.get(POINT_STEP_KEY), document_type)
+            inspected = inspect_document_text(text, document_type=document_type, point_step=point_step)
             if hasattr(self, "_refresh_exam_overview"):
                 self._refresh_exam_overview(text, document_type)
         except Exception:
@@ -141,7 +145,7 @@ class BlattwerkAppEditorDiagnosticsMixin:
         # Blockstruktur für Blockpaar-Hervorhebung (`_refresh_editor_block_pair_highlight`).
         self._editor_block_scan = scan_block_lines(text)
 
-        source_diagnostics: list[BuildDiagnostic] = without_html_export_notices(inspected.diagnostics)
+        source_diagnostics: list[BuildDiagnostic] = step_hints + without_html_export_notices(inspected.diagnostics)
 
         items = []
         for diagnostic in source_diagnostics:

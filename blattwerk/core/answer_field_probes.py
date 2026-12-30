@@ -32,9 +32,8 @@ Klausur. Dort sehen sie aus wie das Zeichen allein und sind nicht anklickbar
 
 from __future__ import annotations
 
+from .answer_correct_boxes import correct_boxes
 from .answer_scoring import SCORING_BLOCK_TYPES
-from .answer_special_checkgrid import parse_checkgrid_payload
-from .blatt_kern_answer_choice import multiple_choice_groups
 from .exam_layout import block_codes
 from .exam_parts import CHOICE_SPLIT_BLOCK, resolve_exam_parts
 from .page_end_probes import PROBE_KIND_ANSWER, find_probe_links
@@ -74,7 +73,7 @@ def answer_fields(blocks, boxes) -> list[dict]:
         if block_type not in SCORING_BLOCK_TYPES and block_type != CHOICE_SPLIT_BLOCK:
             continue
         if index not in correct_by_block:
-            correct_by_block[index] = _correct_boxes(block_type, options or {}, content)
+            correct_by_block[index] = correct_boxes(block_type, options or {}, content)
         is_choice = block_type == CHOICE_SPLIT_BLOCK
         fields.append({
             "kind": FIELD_KIND_CHOICE if is_choice else block_type,
@@ -88,24 +87,6 @@ def answer_fields(blocks, boxes) -> list[dict]:
             "box": list(box),
         })
     return fields
-
-
-def _correct_boxes(block_type: str, options, content) -> dict[tuple[int, int], bool]:
-    """(Gruppe, Option) → richtig, wie der Renderer es sieht."""
-    if block_type == "mc":
-        return {
-            (group, option): correct
-            for group, (_question, choices) in enumerate(multiple_choice_groups(options, content))
-            for option, (_label, correct) in enumerate(choices)
-        }
-    if block_type == "checkgrid":
-        columns, rows = parse_checkgrid_payload(content)
-        return {
-            (row, column): correct_index == column + 1
-            for row, (_text, correct_index) in enumerate(rows)
-            for column in range(len(columns))
-        }
-    return {}
 
 
 def _part_label(blocks, index: int) -> str | None:

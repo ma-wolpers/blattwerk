@@ -52,6 +52,7 @@ from .blatt_validator_value_helpers import (
 )
 from .blatt_validator_evaluation import validate_evaluation
 from .blatt_validator_exam import validate_exam
+from .blatt_validator_point_step import validate_point_step
 from .blatt_validator_scoring import validate_scoring
 from .blatt_validator_help import validate_help_blocks
 from .blatt_validator_solution_display import validate_solution_display
@@ -83,7 +84,7 @@ __all__ = [
 ]
 
 
-def _collect_document_diagnostics(meta, blocks, content_text, content_base_line=1, cache=None, document_type="worksheet"):
+def _collect_document_diagnostics(meta, blocks, content_text, content_base_line=1, cache=None, document_type="worksheet", point_step=None):
     """Orchestriert die vollständige Dokumentprüfung: Marker-Syntax, Frontmatter, je Block Optionen/Typ/YAML,
     abschließend die dokumentweite `columns`/`nextcol`/`endcolumns`-Paarungsprüfung (`BL007`-`BL011`).
 
@@ -91,7 +92,10 @@ def _collect_document_diagnostics(meta, blocks, content_text, content_base_line=
     `blattwerk/core/block_computation_cache.py`), der an `_validate_yaml_answer_payload`
     durchgereicht wird -- Blocktypen mit teurer, deterministischer Validierung
     (z. B. `crossword`) können damit dasselbe Ergebnis wiederverwenden, das
-    später beim Rendern erneut gebraucht wird, statt es zweimal zu berechnen."""
+    später beim Rendern erneut gebraucht wird, statt es zweimal zu berechnen.
+
+    `point_step` (kleinster Punkteschritt, ``Decimal``) schaltet `KL019` zu; ohne ihn
+    (Export, Manifest, Kommandozeile) prüft `blatt_validator_point_step` nichts."""
     diagnostics = _collect_block_marker_syntax_diagnostics(
         content_text, base_line=content_base_line
     )
@@ -181,6 +185,7 @@ def _collect_document_diagnostics(meta, blocks, content_text, content_base_line=
     diagnostics.extend(validate_points(blocks, document_type))
     diagnostics.extend(validate_exam(blocks, document_type))
     diagnostics.extend(validate_scoring(blocks, document_type))
+    diagnostics.extend(validate_point_step(blocks, document_type, point_step))
     diagnostics.extend(validate_block_availability(blocks, document_type))
     diagnostics.extend(validate_solution_display(blocks, document_type))
     diagnostics.extend(validate_page_fill(blocks, document_type))
@@ -278,7 +283,7 @@ def summarize_blocking_diagnostics(diagnostics):
     return "\n".join(lines)
 
 
-def inspect_markdown_text(markdown_text, cache=None, document_type="worksheet"):
+def inspect_markdown_text(markdown_text, cache=None, document_type="worksheet", point_step=None):
     """Parse markdown text and return parsed document plus diagnostics.
 
     `cache` is an optional `BlockComputationCache`, forwarded to
@@ -288,6 +293,8 @@ def inspect_markdown_text(markdown_text, cache=None, document_type="worksheet"):
 
     `document_type` (aus der Dateiendung) schaltet typabhängige Prüfungen
     zu, z. B. Punkt-/Lösungsdiagnosen nur für Arbeitsblatt und Klausur.
+    `point_step` (kleinster Punkteschritt) schaltet die Warnung `KL019` zu; nur Editor
+    und Diagnosedialog der Vorschau übergeben ihn.
     """
     meta, _content_unused = parse_frontmatter(markdown_text)
     content, content_base_line = _extract_validation_content_and_base_line(markdown_text)
@@ -299,6 +306,7 @@ def inspect_markdown_text(markdown_text, cache=None, document_type="worksheet"):
         content_base_line=content_base_line,
         cache=cache,
         document_type=document_type,
+        point_step=point_step,
     )
     return InspectedDocument(meta=meta, blocks=blocks, diagnostics=diagnostics)
 

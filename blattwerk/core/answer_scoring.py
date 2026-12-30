@@ -2,8 +2,9 @@
 
 Nur in Klausuren (`.kbw`): Der Korrektor liest daraus, wie er die Kreuze einer
 (Teil-)Aufgabe wertet (Schulpilot-Plan Stufe 2, Ankreuzfelder; Nutzerentscheidung
-2026-12-24). Blattwerk kennt nur den Schlüssel und seine Beschriftung; die Formel,
-wie viele Punkte ein Kreuz bringt, gibt es allein im Korrektor.
+2026-12-24). Schlüssel und Formel stehen in ``stammbuch.checkbox_scoring`` (Korrektor
+und Blattwerk brauchen denselben Anteil je Kästchen, Nutzerentscheidung 2026-12-30);
+hier stehen nur Blattwerks Schreibweisen und Beschriftungen.
 
 Schlüssel: ``all_or_nothing`` (alles oder nichts), ``per_box`` (je richtiges
 Kästchen), ``per_box_penalty`` (je richtiges Kästchen, ein falsches zieht ab; der
@@ -15,11 +16,12 @@ Prüfungen stehen in `blatt_validator_scoring` (KL015-KL018).
 
 from __future__ import annotations
 
+from stammbuch.checkbox_scoring import ALL_OR_NOTHING as SCORING_ALL_OR_NOTHING
+from stammbuch.checkbox_scoring import DEFAULT_SCORING
+from stammbuch.checkbox_scoring import PER_BOX as SCORING_PER_BOX
+from stammbuch.checkbox_scoring import PER_BOX_PENALTY as SCORING_PER_BOX_PENALTY
+
 SCORING_OPTION = "scoring"
-SCORING_ALL_OR_NOTHING = "all_or_nothing"
-SCORING_PER_BOX = "per_box"
-SCORING_PER_BOX_PENALTY = "per_box_penalty"
-DEFAULT_SCORING = SCORING_PER_BOX_PENALTY
 SCORING_BLOCK_TYPES = frozenset({"mc", "checkgrid"})
 """Blöcke mit Ankreuzfeldern, die der Korrektor werten kann."""
 

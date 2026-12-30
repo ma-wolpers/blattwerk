@@ -23,6 +23,9 @@ from .document_file_dialogs import (
     open_dialog_filetypes,
     save_as_filetypes,
 )
+from stammbuch.point_step import POINT_STEP_KEY
+
+from ..core.blatt_validator_point_step import point_step_setting
 from ..core.diagnostic_warnings import build_warning_payload
 from ..storage import acknowledged_warnings_store
 
@@ -171,11 +174,14 @@ class BlattwerkAppPreviewFilesMixin:
 
     def _show_document_diagnostics(self, input_path: Path, context_label: str):
             """Zeigt nicht-blockierende Blattwerk-Warnungen einmalig pro Dokumentzustand."""
+            document_type = self._read_document_type(input_path)
+            point_step, _hints = point_step_setting(self.user_preferences.get(POINT_STEP_KEY), document_type)
             warning_payload = build_warning_payload(
                 input_path,
                 context_label,
                 acknowledged_repo=acknowledged_warnings_store,
-                document_type=self._read_document_type(input_path),
+                document_type=document_type,
+                point_step=point_step,  # an unreadable step: the editor says so (KL019 hint), here no check
             )
             if warning_payload is None:
                 return
