@@ -33,8 +33,14 @@ class BlattwerkAppExternalOpenMixin:
         self._instance_server = server
         self.root.after(0, self._poll_external_open_requests)
 
-    def _open_external_path_reporting_errors(self, path_text: str, *, raise_window: bool) -> None:
-        """Open a path; show a dialog instead of raising so the poll loop survives a bad file."""
+    def open_path_reporting_errors(self, path_text: str, *, raise_window: bool) -> None:
+        """Open a path (`open_external_path`); show a dialog instead of raising.
+
+        The one way a file handed in from outside is opened: the command line, later
+        Blattwerk starts (the poll loop must survive a bad file) and the jump target
+        ``blattwerk.gui_module.open_file`` (its caller lives in another module and must
+        not need Blattwerk's error handling).
+        """
         try:
             self.open_external_path(path_text, raise_window=raise_window)
         except Exception as exc:
@@ -65,9 +71,9 @@ class BlattwerkAppExternalOpenMixin:
         startup_file = getattr(self, "_startup_file", None)
         if startup_file:
             self._startup_file = None
-            self._open_external_path_reporting_errors(startup_file, raise_window=False)
+            self.open_path_reporting_errors(startup_file, raise_window=False)
         for request in requests:
-            self._open_external_path_reporting_errors(request.path, raise_window=True)
+            self.open_path_reporting_errors(request.path, raise_window=True)
         if server is not None:
             self.root.after(_EXTERNAL_OPEN_POLL_MS, self._poll_external_open_requests)
 

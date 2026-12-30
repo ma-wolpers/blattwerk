@@ -15,6 +15,9 @@ service and the session caches each register their ``atexit`` handler on first u
 
 Blattwerk finds its data folder from its own program folder
 (``storage.state_location.PROGRAM_ROOT``), so it needs no program root handed in.
+
+Jump target: `open_file` shows a file in a built window. The host shows the module
+first (``ModuleHost.show`` returns the window), then calls it.
 """
 
 from __future__ import annotations
@@ -26,7 +29,7 @@ from blattwerk.core.print_service import set_fallback_listener
 from blattwerk.ui.blatt_ui import BlattwerkApp
 from blattwerk.ui.dialog_services import messagebox
 
-__all__ = ["build_window"]
+__all__ = ["build_window", "open_file"]
 
 
 def build_window(*, startup_file: str | None = None, dependencies: AppDependencies | None = None) -> BlattwerkApp:
@@ -56,3 +59,24 @@ def build_window(*, startup_file: str | None = None, dependencies: AppDependenci
     app = BlattwerkApp(deps=resolved, startup_file=startup_file)
     set_fallback_listener(lambda message: messagebox.showwarning("PDF-Druck langsamer", message))
     return app
+
+def open_file(window: BlattwerkApp, path: str) -> None:
+    """Jump target: open ``path`` in Blattwerk's ``window`` as a tab, or bring its open tab to the front.
+
+    The same way as a file handed to Blattwerk by "Öffnen mit" (`open_path_reporting_errors`):
+    an unknown file type is asked about, a file already open is only brought to the front
+    (without the "Bereits geöffnet" message). Nothing is raised: a missing or unreadable
+    file is shown as a message in Blattwerk's window, so a caller in another module needs
+    no error handling of Blattwerk's.
+
+    Contract for the caller (Schulpilot's bridges): show the module first
+    (``ModuleHost.show("blattwerk")``, which also switches the app context to Blattwerk),
+    and never call this while a modal dialog is open; close it first. A modal dialog
+    holds Tk's grab for the whole window (bw-gui ``MODULE_HOST_CONTRACT.md`` invariant 10)
+    and would stay above a module that is no longer shown.
+
+    Args:
+        window: The window `build_window` returned (inside a host: ``ModuleHost.show``).
+        path: Absolute path of the file.
+    """
+    window.open_path_reporting_errors(str(path), raise_window=False)

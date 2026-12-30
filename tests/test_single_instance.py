@@ -23,6 +23,7 @@ from blattwerk.bootstrap.single_instance import (
     forward_to_running_instance,
     startup_file_from_argv,
 )
+from blattwerk import gui_module
 from blattwerk.ui import blatt_ui_external_open
 from blattwerk.ui.blatt_ui_external_open import BlattwerkAppExternalOpenMixin
 from blattwerk.ui.blatt_ui_persistence import BlattwerkAppPersistenceMixin
@@ -266,6 +267,27 @@ def test_open_external_path_reports_missing_file_instead_of_opening_a_broken_tab
 
     assert host.opened == []
     assert errors and errors[0][0] == "Datei nicht gefunden"
+
+
+def test_the_jump_target_opens_like_open_with_and_never_raises(tmp_path, errors):
+    """``gui_module.open_file`` (Schulpilot's jump target) is the "Öffnen mit" path: tab without duplicate warning, errors as message."""
+    document = tmp_path / "Probe.kbw"
+    document.write_text("# x", encoding="utf-8")
+    host = _Host()
+
+    gui_module.open_file(host, str(document))
+    gui_module.open_file(host, str(tmp_path / "fehlt.kbw"))
+
+    assert host.opened == [(document, True, False)]
+    assert host.root.calls == []  # the host shows the module; the window is not raised on its own
+    assert [title for title, _ in errors] == ["Datei nicht gefunden"]
+
+    def broken(*_args, **_kwargs):
+        raise OSError("kaputt")
+
+    host._open_input_path = broken
+    gui_module.open_file(host, str(document))
+    assert errors[-1][0] == "Datei konnte nicht geöffnet werden"
 
 
 def test_open_external_path_with_empty_path_only_raises_the_window():
