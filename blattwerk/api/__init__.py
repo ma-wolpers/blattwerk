@@ -19,14 +19,24 @@ Rules, enforced by ``tests/test_public_api.py``:
   docstring stating its contract.
 
 Names (Schulpilot Stufe 2, bridge Blattwerk → Korrektor; contract in `exams`):
-`exam_manifest`, `expectation_view`, `apply_expectation_edit`, `backup_exam`.
-The command lines ``exam_manifest_cli`` and ``exam_expectations_cli`` are adapters
-onto the same functions.
+`exam_manifest`, `expectation_view`, `apply_expectation_edit`, `backup_exam`, and
+``MISSING_CODES``/``FAILURE_CODES`` - the error codes that name a problem of the program
+(file missing, unexpected failure) rather than of the exam, so the bridge can tell them
+apart. The bridge is the only caller; the former command lines were removed with it.
 """
 
 from __future__ import annotations
 
-from blattwerk.api.exams import apply_expectation_edit, backup_exam, exam_manifest, expectation_view
+from blattwerk.api.exams import FAILURE_CODES, MISSING_CODES, apply_expectation_edit, backup_exam, exam_manifest, expectation_view
 from blattwerk.app_info import APP_INFO, AppInfo
 
-__all__ = ["APP_INFO", "AppInfo", "apply_expectation_edit", "backup_exam", "exam_manifest", "expectation_view"]
+__all__ = [
+    "APP_INFO",
+    "AppInfo",
+    "FAILURE_CODES",
+    "MISSING_CODES",
+    "apply_expectation_edit",
+    "backup_exam",
+    "exam_manifest",
+    "expectation_view",
+]

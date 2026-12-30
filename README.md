@@ -74,20 +74,9 @@ Die Extension ruft den Validator ueber Python auf:
 python -m blattwerk.cli.blatt_diagnostics_cli --file <datei.md>
 ```
 
-### Python-Bridge fuer den Korrektor
+### Klausuren für den Korrektor
 
-Der Korrektor liest Aufgaben, Punkte und Erwartungen einer Klausur als JSON (Vertrag in `blattwerk/core/exam_manifest.py`):
-
-```powershell
-python -m blattwerk.cli.exam_manifest_cli --file <klausur.kbw> --pretty
-```
-
-Zum Bearbeiten der Erwartungen gibt es eine zweite Brücke (Vertrag in `blattwerk/api/exams.py`, dem Eingang für den Schulpilot). Sie liefert den neuen Dateitext und ändert die Klausur nie selbst:
-
-```powershell
-python -m blattwerk.cli.exam_expectations_cli --file <klausur.kbw> --pretty
-python -m blattwerk.cli.exam_expectations_cli --file <klausur.kbw> --request <aenderung.json>
-```
+Der Korrektor bekommt Aufgaben, Punkte und Erwartungen einer Klausur nur im Schulpiloten. Dessen Brücke ruft `blattwerk.api` auf (Vertrag in `blattwerk/api/exams.py`): das Manifest einer `.kbw`, die Bearbeitungsansicht der Erwartungen und deren Änderung. Die Änderung liefert nur den neuen Dateitext, die Klausur selbst ändert Blattwerk dabei nie.
 
 Empfohlene VS Code Setting in diesem Repo:
 

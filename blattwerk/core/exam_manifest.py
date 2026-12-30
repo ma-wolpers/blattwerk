@@ -1,10 +1,10 @@
 """Klausur-Manifest: die Bewertungsdaten einer `.kbw` als versionierter JSON-Vertrag für andere Programme.
 
 Erster Abnehmer ist der Korrektor (Nachbar-Repo): Er liest daraus Aufgaben,
-Punkte und Erwartungen, statt sie neu einzugeben. Er bekommt es über die
-Schulpilot-Brücke (`blattwerk.api.exam_manifest`); bis zu deren Umstellung ruft er
-noch die Kommandozeile `blattwerk/cli/exam_manifest_cli.py` (Adapter auf dieselbe
-Funktion).
+Punkte und Erwartungen, statt sie neu einzugeben. Er bekommt es nur über die
+Brücke des Schulpiloten (``schulpilot/bridges/blattwerk_korrektor``), die
+`blattwerk.api.exam_manifest` aufruft und das Manifest in den Bewertungskatalog des
+Korrektors übersetzt. Eine Kommandozeile dafür gibt es nicht mehr.
 
 Das Manifest **berechnet nichts neu**, es setzt nur die vorhandenen
 Einzelquellen zusammen:

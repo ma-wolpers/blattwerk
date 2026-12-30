@@ -1,14 +1,13 @@
-"""Erwartungen ändern (`expectation_source`, `expectation_editing`) und die JSON-Brücke dafür (`exam_expectations_cli`)."""
+"""Erwartungen ändern (`expectation_source`, `expectation_editing`) und der Eingang dafür (`blattwerk.api`)."""
 
 from __future__ import annotations
 
-import json
 from dataclasses import replace
 from decimal import Decimal
 
 import pytest
 
-from blattwerk.cli import exam_expectations_cli as cli
+from blattwerk import api
 from blattwerk.core.exam_manifest import build_exam_manifest_from_text
 from blattwerk.core.expectation_editing import ExpectationEditError, ItemEdit, TargetEdit, edit_expectations
 from blattwerk.core.expectation_source import TargetKey, read_source_targets
@@ -241,49 +240,39 @@ def exam_file(tmp_path, monkeypatch):
     return path
 
 
-def _run(capsys, *argv) -> tuple[int, dict]:
-    code = cli.main([str(value) for value in argv])
-    return code, json.loads(capsys.readouterr().out)
-
-
-def test_cli_reads_edits_and_never_writes_the_exam(exam_file, tmp_path, capsys):
+def test_api_reads_edits_and_never_writes_the_exam(exam_file):
     before = exam_file.read_bytes()
-    code, view = _run(capsys, "--file", exam_file)
-    assert code == 0 and view["errors"] == [] and view["backup"] is False
+    view = api.expectation_view(exam_file)
+    assert view["errors"] == [] and view["backup"] is False
     assert [(t["code"], t["notes"]) for t in view["targets"]] == [("1", True), ("1A", False), ("1B", False), ("2", False), ("3", False)]
     assert view["manifest"] == build_exam_manifest_from_text(EXAM)
     entries = next(t["entries"] for t in view["targets"] if t["code"] == "3")
     items = [{"index": index, **entry} for index, entry in enumerate(entries)]
     items[0]["text"] = "Änderung"
-    request = tmp_path / "request.json"
-    request.write_text(json.dumps({"digest": view["digest"], "edits": [{"code": "3", "notes": False, "items": items}]}), encoding="utf-8")
-    code, answer = _run(capsys, "--file", exam_file, "--request", request)
-    assert code == 0 and answer["errors"] == [] and answer["warnings"] == []
+    answer = api.apply_expectation_edit(exam_file, {"digest": view["digest"], "edits": [{"code": "3", "notes": False, "items": items}]})
+    assert answer["errors"] == [] and answer["warnings"] == []
     assert answer["text"].encode("utf-8") == before.replace("Beispiel A".encode(), "Änderung".encode())
     assert answer["manifest"]["tasks"][-1]["expectations"][0]["plain"] == "Änderung"
     assert exam_file.read_bytes() == before
 
 
-def test_cli_reports_a_refused_edit_and_a_changed_file(exam_file, tmp_path, capsys):
-    _code, view = _run(capsys, "--file", exam_file)
-    request = tmp_path / "request.json"
-    edit = {"code": "2", "notes": False, "items": [{"index": None, "text": "x", "points": "1"}]}
-    request.write_text(json.dumps({"digest": view["digest"], "edits": [edit]}), encoding="utf-8")
-    assert _run(capsys, "--file", exam_file, "--request", request)[1]["errors"][0]["code"] == "EE004"
+def test_api_reports_a_refused_edit_and_a_changed_file(exam_file):
+    view = api.expectation_view(exam_file)
+    request = {"digest": view["digest"], "edits": [{"code": "2", "notes": False, "items": [{"index": None, "text": "x", "points": "1"}]}]}
+    assert api.apply_expectation_edit(exam_file, request)["errors"][0]["code"] == "EE004"
     exam_file.write_text(EXAM, encoding="utf-8", newline="\n")
-    assert _run(capsys, "--file", exam_file, "--request", request)[1]["errors"][0]["code"] == "EE003"
+    assert api.apply_expectation_edit(exam_file, request)["errors"][0]["code"] == "EE003"
 
 
-def test_cli_backs_up_only_when_the_setting_is_on(exam_file, monkeypatch, capsys):
-    assert _run(capsys, "--file", exam_file, "--backup")[1]["backup_path"] is None
+def test_api_backs_up_only_when_the_setting_is_on(exam_file, monkeypatch):
+    assert api.backup_exam(exam_file)["backup_path"] is None
     assert not (exam_file.parent / "Sicherungen").exists()
     monkeypatch.setattr(local_config_store, "load_user_preferences", lambda: {"backup_on_save": True, "backup_versions_keep": 2})
-    copy = _run(capsys, "--file", exam_file, "--backup")[1]["backup_path"]
+    copy = api.backup_exam(exam_file)["backup_path"]
     assert (exam_file.parent / "Sicherungen").is_dir() and open(copy, "rb").read() == exam_file.read_bytes()
 
 
-def test_cli_names_a_missing_or_foreign_file(tmp_path, capsys):
-    code, answer = _run(capsys, "--file", tmp_path / "fehlt.kbw")
-    assert (code, answer["errors"][0]["code"]) == (1, "EE002")
-    code, answer = _run(capsys, "--file", tmp_path / "blatt.abw")
-    assert (code, answer["errors"][0]["code"]) == (1, "EE001")
+def test_api_names_a_missing_or_foreign_file(tmp_path):
+    missing = api.expectation_view(tmp_path / "fehlt.kbw")["errors"][0]["code"]
+    foreign = api.expectation_view(tmp_path / "blatt.abw")["errors"][0]["code"]
+    assert (missing, foreign) == ("EE002", "EE001") and {missing, foreign} <= api.MISSING_CODES

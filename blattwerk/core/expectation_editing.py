@@ -1,7 +1,7 @@
 """Erwartungen einer Klausur ändern: alter Text + gewünschte Einträge -> neuer Text (rein, schreibt nichts).
 
 Für Programme, die einen Erwartungshorizont bearbeiten, ohne Blattwerks
-Schreibweise zu kennen (Korrektor, über `cli/exam_expectations_cli`). Sie
+Schreibweise zu kennen (Korrektor, über `blattwerk.api` und den Schulpiloten). Sie
 bekommen je Ziel die Einträge mit Rohtext und Werten (`read_source_targets`)
 und schicken je geändertem Ziel die **vollständige** gewünschte Liste zurück:
 

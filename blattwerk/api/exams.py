@@ -1,10 +1,9 @@
 """Exams for other programs: the manifest of a `.kbw` and editing its expectations.
 
-The one implementation behind both ways in: Schulpilot's bridge Blattwerk → Korrektor
-calls these functions directly, and the command lines ``exam_manifest_cli`` and
-``exam_expectations_cli`` print their answers as JSON. Everything here answers with
-plain data in the established JSON contracts; nothing is printed and no exception
-leaves for a problem with the exam itself.
+The one way in for other programs: Schulpilot's bridge Blattwerk → Korrektor
+(``schulpilot/bridges/blattwerk_korrektor``) calls these functions directly. Everything
+here answers with plain data in the established JSON contracts; nothing is printed and
+no exception leaves for a problem with the exam itself.
 
 Contract (binding for every function of this module):
 
@@ -24,8 +23,8 @@ Contract (binding for every function of this module):
   ``errors`` (``[]`` when fine). Codes: manifest ``MF000`` unexpected failure, ``MF001``
   not an exam, ``MF002`` file missing; expectations ``EE000`` unexpected failure,
   ``EE001`` not an exam, ``EE002`` file missing, ``EE003`` file changed since it was
-  read, ``EE004`` edit refused. ``MISSING_CODES``/``FAILURE_CODES`` group them for
-  callers that need a status (the CLIs' exit codes).
+  read, ``EE004`` edit refused. ``MISSING_CODES``/``FAILURE_CODES`` group the codes of a
+  program problem, so a caller tells them from problems of the exam.
 * Synchronous and fast: no printing, no browser; one call reads the file once.
 
 Answer shapes:
@@ -66,9 +65,9 @@ from blattwerk.core.expectation_source import TargetKey, read_source_targets
 EXPECTATIONS_SCHEMA = "blattwerk.exam-expectations"
 EXPECTATIONS_VERSION = 1
 MISSING_CODES = frozenset({"MF002", "EE001", "EE002"})
-"""Codes for "there is no such exam" (the CLIs exit with 1)."""
+"""Codes for "there is no such exam" (file missing, not an exam)."""
 FAILURE_CODES = frozenset({"MF000", "EE000"})
-"""Codes for an unexpected failure (the CLIs exit with 2)."""
+"""Codes for an unexpected failure inside Blattwerk."""
 _MANIFEST_CODES = ("MF002", "MF000")
 _EXPECTATION_CODES = ("EE002", "EE000")
 

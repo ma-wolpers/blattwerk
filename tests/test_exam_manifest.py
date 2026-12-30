@@ -1,11 +1,10 @@
-"""Klausur-Manifest (`exam_manifest`, CLI `exam_manifest_cli`): der JSON-Vertrag für den Korrektor."""
+"""Klausur-Manifest (`exam_manifest`, Eingang `blattwerk.api.exam_manifest`): der JSON-Vertrag für den Schulpiloten."""
 
 from __future__ import annotations
 
-import json
 from pathlib import Path
 
-from blattwerk.cli import exam_manifest_cli
+from blattwerk import api
 from blattwerk.core.blatt_kern_shared import parse_blocks
 from blattwerk.core.blatt_kern_shared_blocks import annotate_standalone_subtasks, assign_task_numbers
 from blattwerk.core.exam_manifest import SCHEMA, VERSION, build_exam_manifest, build_exam_manifest_from_text
@@ -129,13 +128,11 @@ def test_blocking_errors_leave_no_tasks():
     assert manifest["errors"] and manifest["tasks"] == []
 
 
-def test_cli_prints_json_and_reports_wrong_files(tmp_path: Path, capsys):
+def test_api_answers_the_manifest_and_reports_wrong_files(tmp_path: Path):
     exam = tmp_path / "k.kbw"
     exam.write_text(EXAM, encoding="utf-8")
-    assert exam_manifest_cli.main(["--file", str(exam)]) == 0
-    assert [task["code"] for task in json.loads(capsys.readouterr().out)["tasks"]] == ["1A", "1B", "2", "3"]
+    assert [task["code"] for task in api.exam_manifest(exam)["tasks"]] == ["1A", "1B", "2", "3"]
     sheet = tmp_path / "a.abw"
     sheet.write_text("x", encoding="utf-8")
     assert build_exam_manifest(sheet)["errors"][0]["code"] == "MF001"
-    assert exam_manifest_cli.main(["--file", str(tmp_path / "fehlt.kbw")]) == 1
-    assert json.loads(capsys.readouterr().out)["errors"][0]["code"] == "MF002"
+    assert api.exam_manifest(tmp_path / "fehlt.kbw")["errors"][0]["code"] == "MF002" and "MF002" in api.MISSING_CODES

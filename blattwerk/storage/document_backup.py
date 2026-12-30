@@ -12,7 +12,7 @@ Speichern des Dokuments mit um; ein danach leerer Altordner wird entfernt.
 
 Ob und wie viele Versionen, entscheidet `backup_versions` aus den Einstellungen;
 `backup_if_enabled` ist der Einstieg für den Editor und für andere Programme, die
-ein Dokument ändern (`cli/exam_expectations_cli`).
+ein Dokument ändern (`blattwerk.api.backup_exam`).
 
 Alle Dateizugriffe über ``bw_gui.files``; Fehler sind ``FileServiceError``. Der
 Aufrufer meldet sie sichtbar und speichert trotzdem (bw-gui-Entscheidung 45).
