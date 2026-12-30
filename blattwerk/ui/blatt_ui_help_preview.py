@@ -8,6 +8,7 @@ from bw_gui.runtime import WindowShortcutBinder, bind_click, bind_wheel, on_resi
 
 
 from .local_keys import bind_actions, scroll_or_zoom
+from .page_nav_buttons import build_page_nav_buttons
 from .ui_constants import PREVIEW_ZOOM_MAX_PERCENT, PREVIEW_ZOOM_MIN_PERCENT
 from .preview_geometry import clamp
 from .ui_theme import get_theme
@@ -78,22 +79,7 @@ class BlattwerkAppHelpPreviewMixin(BlattwerkAppHelpPreviewRenderMixin):
         actions = widgets.Frame(outer)
         actions.pack(fill="x", pady=(8, 6))
 
-        self.help_prev_btn = widgets.Button(
-            actions,
-            text="◀",
-            command=self._help_prev_page,
-            width=5,
-            style="TButton",
-        )
-        self.help_prev_btn.pack(side="left")
-        self.help_next_btn = widgets.Button(
-            actions,
-            text="▶",
-            command=self._help_next_page,
-            width=5,
-            style="TButton",
-        )
-        self.help_next_btn.pack(side="left", padx=(8, 0))
+        self.help_prev_btn, self.help_next_btn = build_page_nav_buttons(actions, self._help_prev_page, self._help_next_page)
 
         widgets.Separator(actions, orient="vertical").pack(side="left", fill="y", padx=12)
 

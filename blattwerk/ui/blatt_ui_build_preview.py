@@ -9,6 +9,7 @@ from bw_gui.runtime import bind_click, bind_hover, bind_wheel, on_combobox_selec
 from bw_gui.widgets import Switch
 
 from .blatt_ui_document_font import APP_DEFAULT_FONT_CHOICE
+from .page_nav_buttons import build_page_nav_buttons
 from .ui_theme import get_theme
 from ..styles.blatt_styles import (
     FONT_PROFILE_ORDER,
@@ -261,10 +262,7 @@ class BlattwerkPreviewBuildMixin:
 
         actions_group_main = widgets.Frame(actions_section)
         widgets.Label(actions_group_main, text="Vorschau:", width=16).pack(side="left")
-        self.prev_btn = widgets.Button(actions_group_main, text="◀", command=self.prev_page, width=5, style="TButton")
-        self.prev_btn.pack(side="left")
-        self.next_btn = widgets.Button(actions_group_main, text="▶", command=self.next_page, width=5, style="TButton")
-        self.next_btn.pack(side="left", padx=(8, 0))
+        self.prev_btn, self.next_btn = build_page_nav_buttons(actions_group_main, self.prev_page, self.next_page)
 
         actions_group_zoom = widgets.Frame(actions_section)
         widgets.Separator(actions_group_zoom, orient="vertical").pack(side="left", fill="y", padx=(0, 12))

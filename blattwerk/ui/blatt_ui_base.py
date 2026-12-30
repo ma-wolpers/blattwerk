@@ -15,6 +15,7 @@ from .blatt_shortcuts import build_preview_keybinding_registry
 from .ui_constants import EDITOR_DOCUMENT_NOT_LOADED, EDITOR_VIEW_PREVIEW_ONLY, VIEW_FIT_WIDTH, VIEW_LAYOUT_SINGLE
 from bw_gui.contracts.hsm import build_ui_hsm_contract
 from .ui_theme import DEFAULT_THEME
+from .window_identity import app_icon_path
 from bw_gui.dialogs import THEME_KEY
 from ..storage.local_config_store import load_user_preferences
 from ..storage.user_preferences_adapter import normalize_user_preferences
@@ -61,6 +62,7 @@ class BlattwerkAppBase(
             on_close=self._on_shell_close,
             start_maximized=shell_config.start_maximized,
             appearance=stored_preferences,
+            icon=app_icon_path(),  # embedded: the host's symbol (bw-gui MODULE_HOST_CONTRACT.md)
         )
 
     def build_menu(self) -> list:
@@ -75,9 +77,6 @@ class BlattwerkAppBase(
 
     def build_content(self, frame) -> None:
         self.root = self  # backward-compat alias for all self.root.* calls
-        if not self.is_embedded:  # the icon belongs to the host window (bw-gui MODULE_HOST_CONTRACT.md)
-            from .window_identity import apply_window_icon
-            apply_window_icon(self)
 
         self.input_var = ui.StringVar()
         self.preview_mode_var = ui.StringVar(value="worksheet")
