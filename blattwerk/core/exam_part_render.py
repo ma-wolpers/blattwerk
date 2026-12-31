@@ -138,7 +138,7 @@ def render_exam_part(options) -> str:
     html += f"<h2 class='aid-part'>{escape(str(opts.get(PART_HEADING_KEY) or ''))}</h2>"
     if opts.get(PART_CHOICE_CHECK_KEY):
         check_text = escape(label("choice_part_check", language_from_options(opts)))
-        html += f"<p class='exam-choice-check'><span class='exam-choice-box' aria-hidden='true'>{answer_box_html(opts, "☐", 0, 0)}</span> {check_text}</p>"
+        html += f"<p class='exam-choice-check'><span class='exam-choice-box' aria-hidden='true'>{answer_box_html(opts, '☐', 0, 0)}</span> {check_text}</p>"
     if part_starts_new_page(opts):
         return _PAGEBREAK_HTML + str(opts.get(PART_HEADER_HTML_KEY) or "") + html
     return html
