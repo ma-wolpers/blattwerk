@@ -210,15 +210,33 @@ Begründungen tragen den Anspruch (AFB 2/3). Kosten sie zu viel Zeit, sie mit ei
 verkürzen (Satzanfang wie `§ …, weil …`, „in einem Satz“, eine statt drei Begründungen), statt
 sie ganz zu streichen.
 
+## Klausuren: Erwartungen folgen dem Operator
+
+Der Erwartungshorizont bepunktet nur, was der Operator laut Operatorenliste des Fachs
+verlangt. Vor dem Schreiben der Erwartungen die Definition nachlesen und jede Erwartung
+daran prüfen: Wer den Auftrag vollständig erfüllt, muss alle Punkte erreichen können.
+
+- **Beurteilen:** ein Urteil und seine Begründung. Pro **und** Contra, eine Abwägung oder ein
+  Verbesserungsvorschlag werden nicht erwartet.
+- **Erörtern:** Argumente gegenüberstellen und abwägen. Nur hier gibt es Punkte für beide Seiten.
+- **Entscheiden** (Mathematik, Oberstufe): nur die Entscheidung, keine Begründung.
+
+Soll eine Beurteilen-Aufgabe mehr als zwei Punkte bringen, die Begründung in ihre fachlichen
+Bestandteile gliedern, statt weitere Argumente zu verlangen. Beispiel „!!Beurteile!!, ob die
+Redaktion die Überschrift ‚Unsere Schule ist sportlich …‘ so veröffentlichen kann“ (4 P):
+Fachbegriff „repräsentativ“ (1 P), Begründung mithilfe der Größe oder Zusammensetzung der
+Stichprobe (1 P), klarer Bezug zur Formulierung der Überschrift (1 P), Urteil (1 P).
+
 ## Klausuren: Beurteilen-Aufgaben mit beiden Urteilsrichtungen
 
-Bei Beurteilen-, Erörtern- und Bewerten-Aufgaben antizipieren Lösung und Erwartungen
-**beide** möglichen Urteile mit ihren typischen Argumenten („eher erfüllt, weil …“ und
-„eher nicht erfüllt, weil …“), nicht nur das Urteil, das die Lehrkraft selbst fällen würde.
-Bepunktet werden die Abwägung und ein dazu passendes Urteil, nicht die Richtung. Prüfen,
-ob die Situation das Urteil überhaupt trägt: Ein Kriterium wie „fair“ setzt zum Beispiel
-mehrere Projekte voraus, die verglichen werden, und passt nicht zu einer einzelnen Gruppe
-mit nur einem Projekt.
+Bei Beurteilen- und Bewerten-Aufgaben antizipiert die Musterlösung **beide** möglichen Urteile
+mit ihrer typischen Begründung („eher erfüllt, weil …“ und „eher nicht erfüllt, weil …“),
+nicht nur das Urteil, das die Lehrkraft selbst fällen würde. Das hilft bei der Korrektur;
+von den Lernenden wird nur **ein** begründetes Urteil erwartet (siehe „Erwartungen folgen dem
+Operator“). Die Erwartungen sind so formuliert, dass beide Richtungen alle Punkte erreichen
+können. Prüfen, ob die Situation das Urteil überhaupt trägt: Ein Kriterium wie „fair“ setzt
+zum Beispiel mehrere Projekte voraus, die verglichen werden, und passt nicht zu einer
+einzelnen Gruppe mit nur einem Projekt.
 
 ## Klausuren: Endkontrolle vor der Übergabe
 
@@ -280,6 +298,8 @@ als Liste zeigen:
   *gehe zu* gegen *ändere … um*). Sprechende Namen (ein Kostüm „Flügel oben“, das auch in
   der Situation steht) oder Zusätze, die den Unterschied ausbuchstabieren, machen daraus
   eine Leseaufgabe.
+- **Operator und Erwartungen:** Verlangt der Operator jede bepunktete Leistung (siehe
+  „Erwartungen folgen dem Operator“)? Bei Beurteilen kein Pro und Contra.
 - **Beurteilen:** beide Urteilsrichtungen antizipiert, und die Situation trägt das Urteil
   (siehe oben). Das Urteil hat einen Anlass, z. B. „… ob sie das Spiel so veröffentlichen
   können oder vorher etwas ändern sollten“, statt nur „ob das Kriterium erfüllt ist“. Was
